@@ -28,6 +28,11 @@ scheduled tasks. It then backs up the last confirmed entry, verifies the copy, a
 The copy stays with the previous release, outside backup rotation. If creating or checking it fails, the old
 release restarts. A rollback verifies the copy before interrupting the running site.
 
+With updater 3.7.1 or later, the Release `.sha256` file is mandatory and must name the downloaded archive exactly.
+Verification uses a private copy before the site stops. A concurrent update or rollback is refused. If a directory
+move fails before migrations, the updater puts the code and data back and restarts the services. Rollback needs
+enough free space for an additional copy of `var/`. With an older updater, verify the checksum yourself first.
+
 Then check:
 
 ```sh

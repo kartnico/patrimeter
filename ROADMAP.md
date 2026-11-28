@@ -130,6 +130,11 @@ CI. Details in the [CHANGELOG](CHANGELOG.en.md).
 - [x] **Slimmer controllers**: the account rules move to `AccountBook`, the OAuth server to `AuthorizationServer`.
 - [x] No new dependency: native Symfony, PHP and browser features only (rule added to `AGENTS.md`).
 
+## 3.7.1 — Release and update reliability
+
+- [x] Bind Linux updates to their checksum, serialize updates and rollbacks, and recover interrupted directory moves.
+- [x] Avoid decrypting accounts to populate the family perimeter selector.
+
 ## 4.0.0 — Framework, PHP and screens
 
 - [ ] **Symfony 8.4 LTS** (November 2027) with PHP 8.4 minimum; Rector (new development dependency, to be approved)

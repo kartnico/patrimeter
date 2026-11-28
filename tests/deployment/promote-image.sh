@@ -36,5 +36,6 @@ CI_PIPELINE_ID=201 sh ci/publish-image.sh
 grep -qx 'docker://docker.io/test/example:latest' "$PUSHES"
 rm "$PUSHES"
 if CI_PIPELINE_ID=199 sh ci/publish-image.sh; then exit 1; fi
+if SECURITY_SCAN=1 CI_PIPELINE_ID=202 sh ci/publish-image.sh; then exit 1; fi
 if REGISTRY_OK=no CI_PIPELINE_ID=202 sh ci/publish-image.sh; then exit 1; fi
 test ! -e "$PUSHES"

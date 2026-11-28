@@ -4,6 +4,18 @@ All notable changes to Patrimeter are recorded here (English translation of `CHA
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); numbering:
 [semantic versioning](https://semver.org/).
 
+## [3.7.1] - 2026-11-28
+
+### Changed
+
+- Family: showing the family's own accounts in the perimeter selector no longer decrypts every household account.
+
+### Fixed
+
+- Linux updater: refuses an archive with a missing checksum or a checksum naming another file. Updates and rollbacks
+  cannot overlap. A failed switch before migration preserves the live data and the previous rollback copy.
+- Docker Hub: a scheduled rebuild can no longer publish a version that does not already have a public tag.
+
 ## [3.7.0] - 2026-11-28
 
 ### Installation
@@ -1514,6 +1526,7 @@ First version: native PHP, SQLite, single user.
 - Authentication with a single password (Argon2id), limited attempts, hardened sessions, CSRF token, security
   headers including a strict CSP.
 
+[3.7.1]: https://github.com/kartnico/patrimeter/compare/v3.7.0...v3.7.1
 [3.7.0]: https://github.com/kartnico/patrimeter/compare/v3.6.0...v3.7.0
 [3.6.0]: https://github.com/kartnico/patrimeter/compare/v3.4.1...v3.6.0
 [3.5.0]: https://gitlab.example.org/kartzone/patrimeter/-/releases/v3.5.0

@@ -28,6 +28,12 @@ planifiées. Il sauvegarde alors la dernière saisie validée, vérifie la copie
 La copie reste avec la version précédente, hors rotation des sauvegardes. Si sa création ou sa vérification échoue,
 l’ancienne version redémarre. Un retour arrière vérifie la copie avant d’interrompre le site.
 
+Avec l’outil 3.7.1 ou ultérieur, le fichier `.sha256` de la Release est obligatoire et doit désigner exactement
+l’archive téléchargée. Le contrôle porte sur une copie privée, avant l’arrêt du site. Une deuxième mise à jour ou
+un retour arrière simultané est refusé. Si un déplacement de répertoire échoue avant les migrations, l’outil remet
+le code et les données en place et redémarre les services. Un retour arrière nécessite assez d’espace libre pour une
+copie supplémentaire de `var/`. Avec un ancien outil, vérifiez vous-même l’empreinte avant de lancer la mise à jour.
+
 Vérifiez ensuite :
 
 ```sh

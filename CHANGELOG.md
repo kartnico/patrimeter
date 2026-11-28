@@ -4,6 +4,19 @@ Toutes les évolutions notables de Patrimeter sont consignées ici. Format :
 [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ; numérotation :
 [versionnage sémantique](https://semver.org/lang/fr/).
 
+## [3.7.1] - 2026-11-28
+
+### Modifié
+
+- Famille : afficher le choix « Comptes de la famille » ne nécessite plus de déchiffrer tous les comptes du foyer.
+
+### Corrigé
+
+- Mise à jour Linux : l'outil refuse une archive sans empreinte ou dont l'empreinte désigne un autre fichier.
+  Les mises à jour et retours arrière ne peuvent plus se chevaucher. Une erreur de bascule avant la migration
+  préserve les données en service et la copie de retour arrière précédente.
+- Docker Hub : une reconstruction planifiée ne peut plus publier une version qui n'a pas déjà son tag public.
+
 ## [3.7.0] - 2026-11-28
 
 ### Installation
@@ -1563,6 +1576,7 @@ Première version : PHP natif, SQLite, mono-utilisateur.
 - Authentification par mot de passe unique (Argon2id), limitation des tentatives, sessions
   durcies, jeton CSRF, en-têtes de sécurité dont une CSP stricte.
 
+[3.7.1]: https://github.com/kartnico/patrimeter/compare/v3.7.0...v3.7.1
 [3.7.0]: https://github.com/kartnico/patrimeter/compare/v3.6.0...v3.7.0
 [3.6.0]: https://github.com/kartnico/patrimeter/compare/v3.4.1...v3.6.0
 [3.5.0]: https://gitlab.example.org/kartzone/patrimeter/-/releases/v3.5.0

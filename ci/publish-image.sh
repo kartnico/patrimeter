@@ -28,6 +28,10 @@ printf '%s' "$DOCKERHUB_TOKEN" | buildah login --username "$DOCKERHUB_USERNAME" 
 # Read the registry under the GitLab resource-group lock and do not treat lookup failures as an empty list.
 case "$CI_PIPELINE_ID" in ''|*[!0-9]*) exit 1;; esac
 listed=$(skopeo list-tags "docker://docker.io/$DOCKERHUB_REPOSITORY")
+if [ "${SECURITY_SCAN:-0}" = 1 ]; then
+    # A scheduled rebuild cannot introduce a release that never passed tag publication.
+    printf '%s' "$listed" | jq -e --arg v "$IMAGE_VERSION" '.Tags | index($v) != null' >/dev/null
+fi
 newest=$(printf '%s' "$listed" | jq -er --arg v "$IMAGE_VERSION-" '
     [.Tags[] | select(startswith($v)) | ltrimstr($v) | capture("^[0-9]{8}-p(?<id>[0-9]+)$").id | tonumber] | max // 0')
 if [ "$CI_PIPELINE_ID" -lt "$newest" ]; then

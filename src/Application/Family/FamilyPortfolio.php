@@ -115,7 +115,7 @@ final class FamilyPortfolio
         foreach ($members as $member) {
             $choices[] = ['perimeter' => Perimeter::member($member->id), 'name' => $member->name];
         }
-        if ($this->accounts->all($owner) !== [] || $this->budgets->household($owner) !== null) {
+        if ($this->accounts->hasAny($owner) || $this->budgets->household($owner) !== null) {
             $choices[] = ['perimeter' => Perimeter::own(), 'name' => null];
         }
 

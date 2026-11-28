@@ -631,6 +631,7 @@ deployment:
         files: [composer.lock]
       paths: [.cache/composer]
   script:
+    - sh tests/deployment/update-switch.sh
     - sh ci/check-deployment.sh
   after_script:
     # Logs of this throwaway installation, without any secret but its test data.

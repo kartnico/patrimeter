@@ -7,6 +7,7 @@ namespace Patrimeter\Tests\Integration;
 use Patrimeter\Domain\Account;
 use Patrimeter\Domain\Level;
 use Patrimeter\Domain\Nature;
+use Patrimeter\Domain\UserId;
 use Patrimeter\Infrastructure\Persistence\AccountRepository;
 use Patrimeter\Infrastructure\Persistence\AccountTypeRepository;
 use Patrimeter\Tests\Support\IntegrationTestCase;
@@ -54,6 +55,16 @@ final class AccountRepositoryTest extends IntegrationTestCase
 
         $this->accounts->unarchive(self::owner(), $id);
         self::assertNull($this->accounts->find(self::owner(), $id)?->closedOn);
+    }
+
+    public function testExistenceIsOwnerScopedAndIncludesArchivedAccounts(): void
+    {
+        $owner = self::owner();
+        self::assertFalse($this->accounts->hasAny($owner));
+        $id = self::createAccount('Archived', 'livret_a');
+        $this->accounts->archive($owner, $id, '2026-01-01');
+        self::assertTrue($this->accounts->hasAny($owner));
+        self::assertFalse($this->accounts->hasAny(UserId::fromString('00000000-0000-4000-8000-000000000099')));
     }
 
     public function testFindUnknownAccount(): void

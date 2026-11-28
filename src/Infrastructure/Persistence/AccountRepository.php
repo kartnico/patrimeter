@@ -50,6 +50,11 @@ final class AccountRepository
         return $accounts;
     }
 
+    public function hasAny(UserId $owner): bool
+    {
+        return $this->connection->fetchOne('SELECT 1 FROM accounts WHERE user_id = ? LIMIT 1', [$owner->value]) !== false;
+    }
+
     /** @return list<Account> accounts counted for the given month */
     public function activeIn(UserId $owner, Month $month): array
     {
