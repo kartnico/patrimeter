@@ -1890,6 +1890,12 @@ sont ceux que prend le compte quand les colonnes <code>niveau</code> et <code>na
 <td>actif</td>
 </tr>
 <tr>
+<td><code>especes</code></td>
+<td>Espèces</td>
+<td>Précaution (<code>precaution</code>)</td>
+<td>actif</td>
+</tr>
+<tr>
 <td><code>livret_a</code></td>
 <td>Livret A</td>
 <td>Précaution (<code>precaution</code>)</td>
@@ -1904,6 +1910,12 @@ sont ceux que prend le compte quand les colonnes <code>niveau</code> et <code>na
 <tr>
 <td><code>lep</code></td>
 <td>LEP</td>
+<td>Précaution (<code>precaution</code>)</td>
+<td>actif</td>
+</tr>
+<tr>
+<td><code>livret_jeune</code></td>
+<td>Livret jeune</td>
 <td>Précaution (<code>precaution</code>)</td>
 <td>actif</td>
 </tr>
@@ -1926,6 +1938,18 @@ sont ceux que prend le compte quand les colonnes <code>niveau</code> et <code>na
 <td>passif (crédit)</td>
 </tr>
 <tr>
+<td><code>pret_etudiant</code></td>
+<td>Prêt étudiant</td>
+<td>Précaution (<code>precaution</code>)</td>
+<td>passif (crédit)</td>
+</tr>
+<tr>
+<td><code>pret_personnel</code></td>
+<td>Prêt personnel ou familial</td>
+<td>Précaution (<code>precaution</code>)</td>
+<td>passif (crédit)</td>
+</tr>
+<tr>
 <td><code>autre_passif</code></td>
 <td>Autre passif</td>
 <td>Précaution (<code>precaution</code>)</td>
@@ -1938,6 +1962,12 @@ sont ceux que prend le compte quand les colonnes <code>niveau</code> et <code>na
 <td>actif</td>
 </tr>
 <tr>
+<td><code>contrat_capitalisation</code></td>
+<td>Contrat de capitalisation</td>
+<td>Fonds euros (<code>fonds_euros</code>)</td>
+<td>actif</td>
+</tr>
+<tr>
 <td><code>av_uc</code></td>
 <td>Assurance-vie — unités de compte</td>
 <td>Actions (<code>actions</code>)</td>
@@ -1946,6 +1976,12 @@ sont ceux que prend le compte quand les colonnes <code>niveau</code> et <code>na
 <tr>
 <td><code>pea</code></td>
 <td>PEA / PEA-PME</td>
+<td>Actions (<code>actions</code>)</td>
+<td>actif</td>
+</tr>
+<tr>
+<td><code>peac</code></td>
+<td>PEAC (plan d'épargne avenir climat)</td>
 <td>Actions (<code>actions</code>)</td>
 <td>actif</td>
 </tr>
@@ -1974,6 +2010,18 @@ sont ceux que prend le compte quand les colonnes <code>niveau</code> et <code>na
 <td>actif</td>
 </tr>
 <tr>
+<td><code>per_entreprise</code></td>
+<td>PER d'entreprise (PERECO, PERO)</td>
+<td>Actions (<code>actions</code>)</td>
+<td>actif</td>
+</tr>
+<tr>
+<td><code>actions_salarie</code></td>
+<td>Actions gratuites, stock-options, BSPCE</td>
+<td>Actions (<code>actions</code>)</td>
+<td>actif</td>
+</tr>
+<tr>
 <td><code>residence_secondaire</code></td>
 <td>Résidence secondaire</td>
 <td>Immobilier (<code>immobilier</code>)</td>
@@ -1992,8 +2040,38 @@ sont ceux que prend le compte quand les colonnes <code>niveau</code> et <code>na
 <td>actif, <strong>bien</strong></td>
 </tr>
 <tr>
+<td><code>terrain</code></td>
+<td>Terrain</td>
+<td>Immobilier (<code>immobilier</code>)</td>
+<td>actif, <strong>bien</strong></td>
+</tr>
+<tr>
+<td><code>parking</code></td>
+<td>Parking, garage ou box</td>
+<td>Immobilier (<code>immobilier</code>)</td>
+<td>actif, <strong>bien</strong></td>
+</tr>
+<tr>
+<td><code>local_pro</code></td>
+<td>Local commercial ou bureaux</td>
+<td>Immobilier (<code>immobilier</code>)</td>
+<td>actif, <strong>bien</strong></td>
+</tr>
+<tr>
 <td><code>scpi</code></td>
 <td>SCPI</td>
+<td>Immobilier (<code>immobilier</code>)</td>
+<td>actif, <strong>bien</strong></td>
+</tr>
+<tr>
+<td><code>opci</code></td>
+<td>OPCI</td>
+<td>Immobilier (<code>immobilier</code>)</td>
+<td>actif, <strong>bien</strong></td>
+</tr>
+<tr>
+<td><code>nue_propriete</code></td>
+<td>Nue-propriété (démembrement)</td>
 <td>Immobilier (<code>immobilier</code>)</td>
 <td>actif, <strong>bien</strong></td>
 </tr>
@@ -2020,6 +2098,24 @@ sont ceux que prend le compte quand les colonnes <code>niveau</code> et <code>na
 <td>Crédit immobilier locatif</td>
 <td>Immobilier (<code>immobilier</code>)</td>
 <td>passif (crédit)</td>
+</tr>
+<tr>
+<td><code>parts_societe</code></td>
+<td>Parts de société non cotée (entreprise, holding)</td>
+<td>Exotique (<code>exotique</code>)</td>
+<td>actif</td>
+</tr>
+<tr>
+<td><code>compte_courant_associe</code></td>
+<td>Compte courant d'associé</td>
+<td>Exotique (<code>exotique</code>)</td>
+<td>actif</td>
+</tr>
+<tr>
+<td><code>capital_investissement</code></td>
+<td>Capital-investissement (FCPR, FCPI, FIP)</td>
+<td>Exotique (<code>exotique</code>)</td>
+<td>actif</td>
 </tr>
 <tr>
 <td><code>crowdfunding</code></td>
