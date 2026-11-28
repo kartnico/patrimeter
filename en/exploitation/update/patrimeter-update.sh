@@ -41,11 +41,18 @@ done
 if [ "$(id -u)" -ne 0 ]; then
     fail "à lancer en root."
 fi
+# Keep the same open file description across the handover to --apply.
+lock="$project.update.lock"
+if ! [ "/proc/$$/fd/9" -ef "$lock" ]; then
+    exec 9>>"$lock"
+fi
+flock -n 9 || fail "une autre opération de mise à jour est en cours."
 PHP="${PHP:-$(php -r 'echo PHP_MAJOR_VERSION, ".", PHP_MINOR_VERSION;')}"
 export PHP
 
 services() {
-    systemctl "$1" "php$PHP-fpm" patrimeter-scheduler.service
+    # A daemon started by a service manager must never inherit the update lock.
+    systemctl "$1" "php$PHP-fpm" patrimeter-scheduler.service 9>&-
 }
 
 if [ "$phase" = rollback ]; then
@@ -61,16 +68,34 @@ if [ "$phase" = rollback ]; then
     fi
     PATRIMETER_DIR="$previous" /usr/local/sbin/patrimeter-restore --check "$database"
     [ ! -e "$project.failed" ] || fail "retour arrière précédent à examiner : $project.failed."
+    [ ! -e "$previous/var" ] || fail "répertoire de données à examiner : $previous/var."
+    recover_rollback() {
+        trap - EXIT HUP INT TERM
+        if [ -d "$project.failed" ]; then
+            services stop
+            if [ -d "$project" ]; then mv -T "$project" "$previous"; fi
+            mv -T "$project.failed" "$project"
+        fi
+        rm -rf "$previous/var"
+        services start
+        exit 1
+    }
+    trap recover_rollback EXIT
+    trap 'exit 1' HUP INT TERM
     services stop
-    mv "$project/var" "$previous/var"
-    mv "$project" "$project.failed"
-    mv "$previous" "$project"
-    cp -p "$project.failed/.env.local" "$project/.env.local"
+    # Restore offline into the old code; the current data stays untouched until startup succeeds.
+    cp -a --reflink=auto "$project/var" "$previous/var"
+    cp -p "$project/.env.local" "$previous/.env.local"
+    rm -rf "$previous/var/cache/prod"
+    PATRIMETER_DIR="$previous" /usr/local/sbin/patrimeter-restore "$database"
+    mv -T "$project" "$project.failed"
+    mv -T "$previous" "$project"
     rm -rf "$project/var/cache/prod"
-    case "$database" in "$previous"/.rollback/*) database="$project/.rollback/${database##*/}" ;; esac
-    /usr/local/sbin/patrimeter-restore "$database"
-    rm -rf "$project/.rollback" "$project.failed"
+    # The offline cache references the staging path; FPM cannot build a cold translation cache.
+    (cd "$project" && runuser -u www-data -- php bin/console cache:warmup --no-interaction)
     services start
+    trap - EXIT HUP INT TERM
+    rm -rf "$project/.rollback" "$project.failed"
     echo "Patrimeter revenu à la version $(cat "$project/VERSION"), base du $(basename "$database")."
     exit 0
 fi
@@ -79,15 +104,20 @@ if [ "$phase" = prepare ]; then
     [ -n "$archive" ] || fail "indiquez l'archive à installer (patrimeter-update /chemin/patrimeter-vX.Y.Z.tar.gz)."
     [ -f "$archive" ] || fail "archive introuvable : $archive."
     [ -f "$project/VERSION" ] || fail "$project n'est pas une installation de Patrimeter."
-    if [ -f "$archive.sha256" ]; then
-        (cd "$(dirname "$archive")" && sha256sum --quiet -c "$(basename "$archive").sha256") || fail "empreinte de l'archive incorrecte."
-    fi
+    [ -f "$archive.sha256" ] || fail "empreinte de l'archive absente."
+    name=$(basename -- "$archive")
+    work=$(mktemp -d "${project}.update.XXXXXX")
+    trap 'rm -rf "$work"' EXIT
+    # Never reopen a mutable download after verification. Accept only the exact release manifest.
+    cp -- "$archive" "$work/archive"
+    digest=$(sha256sum < "$work/archive")
+    printf '%s  %s\n' "${digest%% *}" "$name" | cmp -s - "$archive.sha256" || fail "empreinte de l'archive incorrecte."
     echo "Version installée : $(cat "$project/VERSION")"
 
     # The new code, ready before anything stops.
     rm -rf "$project.new"
     mkdir "$project.new"
-    tar -xzf "$archive" -C "$project.new" --strip-components=1
+    tar -xzf "$work/archive" -C "$project.new" --strip-components=1
     [ -f "$project.new/VERSION" ] || fail "$archive n'est pas une archive de Patrimeter."
     chown -R root:root "$project.new"
 
@@ -96,24 +126,36 @@ if [ "$phase" = prepare ]; then
     cp -p "$project/.env.local" "$project.new/.env.local"
     # A private directory pairs this snapshot with its code, independently of scheduled backup rotation.
     [ ! -e "$project/.rollback" ] || fail "instantané précédent à examiner : $project/.rollback."
-    snapshot="$(mktemp -d "$project/.rollback.XXXXXX")"
-    trap 'rm -rf "$snapshot"; services start' EXIT
+    snapshot="$work/snapshot"
+    mkdir -m 0700 "$snapshot"
+    copy="$work/apply.sh"
+    cp "$project.new/docs/update/patrimeter-update.sh" "$copy"
+    recover_prepare() {
+        trap - EXIT HUP INT TERM
+        # The checked snapshot identifies the original installation even between the two renames.
+        if [ -d "$previous/.rollback" ] && [ ! -d "$snapshot" ] && [ ! -d "$project/.rollback" ]; then
+            if [ -d "$project" ]; then mv -T "$project" "$project.new"; fi
+            mv -T "$previous" "$project"
+        fi
+        if [ ! -d "$project/var" ]; then mv -T "$project.new/var" "$project/var"; fi
+        if [ -d "$work/previous" ]; then mv -T "$work/previous" "$previous"; fi
+        rm -rf "$project/.rollback" "$work"
+        services start
+        exit 1
+    }
+    trap recover_prepare EXIT
+    trap 'exit 1' HUP INT TERM
     services stop
     PATRIMETER_BACKUP_DIR="$snapshot" /usr/local/sbin/patrimeter-backup
     set -- "$snapshot"/patrimeter-*.sqlite.gz
     [ "$#" -eq 1 ] && [ -f "$1.sha256" ] || fail "instantané incomplet."
     /usr/local/sbin/patrimeter-restore --check "$1"
     mv "$snapshot" "$project/.rollback"
-    trap - EXIT
-    mv "$project/var" "$project.new/var"
-    rm -rf "$previous"
-    mv "$project" "$previous"
-    rm -rf "$previous/var"
-    mv "$project.new" "$project"
-    rm -f "$backups/before-update.archive"
-
-    copy="$(mktemp)"
-    cp "$project/docs/update/patrimeter-update.sh" "$copy"
+    mv -T "$project/var" "$project.new/var"
+    if [ -d "$previous" ]; then mv -T "$previous" "$work/previous"; fi
+    mv -T "$project" "$previous"
+    mv -T "$project.new" "$project"
+    # The rollback copy is now in place; an apply failure must not start writers on a partially migrated database.
     PATRIMETER_UPDATE_SELF="$copy" exec sh "$copy" --apply
 fi
 
@@ -121,7 +163,11 @@ fi
 self="${PATRIMETER_UPDATE_SELF:-}"
 finish() {
     status=$?
-    [ -n "$self" ] && rm -f "$self"
+    case "$self" in
+        "$project".update.??????/apply.sh) rm -rf "${self%/*}" ;;
+        '') ;;
+        *) rm -f "$self" ;;
+    esac
     if [ "$status" -ne 0 ]; then
         echo "patrimeter-update : échec ; services arrêtés. Revenir à la version précédente : patrimeter-update --rollback" >&2
     fi
@@ -143,9 +189,10 @@ install -m 0644 docs/backup/patrimeter-backup.service docs/backup/patrimeter-bac
 install -m 0644 docs/php-fpm/patrimeter-opcache.ini "/etc/php/$PHP/fpm/conf.d/90-patrimeter.ini"
 systemctl daemon-reload
 systemctl enable patrimeter-scheduler.service
-systemctl enable --now patrimeter-restore-check.timer
+systemctl enable --now patrimeter-restore-check.timer 9>&-
 services restart
 
 systemctl is-active --quiet "php$PHP-fpm" patrimeter-scheduler.service || fail "php-fpm ou les tâches planifiées ne démarrent pas."
 runuser -u www-data -- php bin/console doctrine:migrations:up-to-date --no-interaction > /dev/null || fail "des migrations restent à appliquer."
+rm -f "$backups/before-update.archive"
 echo "Patrimeter mis à jour : version $(cat VERSION). Retour arrière possible : patrimeter-update --rollback"
