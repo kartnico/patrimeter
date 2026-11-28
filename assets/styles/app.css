@@ -36,9 +36,9 @@
     --info-soft: #e3edf9;
     --carried: #7a5f14;
     --carried-soft: #fbf3dc;
-    /* Stars of the challenges (text on surface and on star-soft: WCAG AA). */
-    --star: #8a5300;
-    --star-soft: #fdf0d5;
+    /* Stars of the challenges, in the blue of the "À noter" findings (text on surface and on star-soft: WCAG AA). */
+    --star: #2457c5;
+    --star-soft: #e3edf9;
     --focus: #1d5fd1;
     /* Border of the input fields: contrast of at least 3:1 with the background (WCAG 1.4.11). */
     --field-border: #78827c;
@@ -117,8 +117,8 @@
         --info-soft: #1d2a3b;
         --carried: #e2c46d;
         --carried-soft: #3a311a;
-        --star: #f2c94c;
-        --star-soft: #3a311a;
+        --star: #86aef5;
+        --star-soft: #1d2a3b;
         --focus: #8ab4ff;
         --field-border: #7c8982;
         --lvl-residence: #9ad7f4;
@@ -163,8 +163,8 @@
     --info-soft: #1d2a3b;
     --carried: #e2c46d;
     --carried-soft: #3a311a;
-    --star: #f2c94c;
-    --star-soft: #3a311a;
+    --star: #86aef5;
+    --star-soft: #1d2a3b;
     --focus: #8ab4ff;
     --field-border: #7c8982;
     --lvl-residence: #9ad7f4;
@@ -744,11 +744,19 @@ span.mp-year::after { content: none; }
     background: var(--surface); border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 8px 28px rgb(0 0 0 / 18%);
 }
 .combobox-list[hidden] { display: none; }
-.combobox-group { padding: .45rem .6rem .15rem; color: var(--muted); font-size: .8rem; font-weight: 700; }
+.combobox-section { break-inside: avoid; }
+.combobox-group { display: block; padding: .45rem .6rem .15rem; color: var(--muted); font-size: .8rem; font-weight: 700; }
+.combobox-group-options { margin: 0; padding: 0; list-style: none; }
 .combobox-option { display: flex; align-items: center; min-height: 40px; padding: .35rem .6rem; border-radius: 6px; cursor: pointer; }
 .combobox-option:hover, .combobox-option.is-active { background: var(--surface-2); }
 .combobox-option[aria-selected="true"] { font-weight: 700; color: var(--primary); }
 .combobox-empty { padding: .5rem .6rem; color: var(--muted); }
+/* On a wide screen, the whole list at once while nothing is typed: tall, in as many columns as the field's width allows,
+   each level kept in one column; typing goes back to the filtered list. */
+@media (min-width: 760px) {
+    .combobox-list.is-whole { max-height: min(75vh, 46rem); column-width: 15rem; column-gap: .75rem; }
+    .combobox-list.is-whole .combobox-option { min-height: 32px; }
+}
 
 .amount-field { position: relative; }
 .amount-field input { text-align: right; padding-right: 1.8rem; font-variant-numeric: tabular-nums; }
@@ -1009,6 +1017,22 @@ kbd {
 
 /* Budget entry: fields of the monthly entry tables. */
 .budget-scope { margin: 1.5rem 0 .75rem; font-size: 1.15rem; }
+/* Budgets of the household, one tab per person (the shared budget first): underlined, unlike the My account tabs;
+   the current one is marked by its line and its colour, its number of categories beside each name. */
+.scope-tabs { display: flex; overflow-x: auto; margin: .75rem 0 0; border-bottom: 1px solid var(--border); }
+/* One line: shared on a phone, side by side from the left on a wider screen; a long name scrolls sideways. */
+.scope-tabs a {
+    display: inline-flex; flex: 1 0 auto; align-items: center; justify-content: center; gap: .45rem;
+    min-height: var(--control-height); padding: .35rem .6rem; border-bottom: 3px solid transparent;
+    color: var(--muted); font-weight: 600; text-decoration: none; white-space: nowrap;
+}
+@media (min-width: 640px) { .scope-tabs a { flex: 0 0 auto; padding: .35rem .85rem; } }
+.scope-tabs a:hover { color: var(--text); }
+.scope-tabs a[aria-current] { border-bottom-color: var(--primary); color: var(--primary); }
+.scope-tab-count {
+    min-width: 1.5rem; padding: 0 .45rem; border-radius: 999px; background: var(--surface-2); color: var(--muted);
+    font-size: .8rem; text-align: center;
+}
 .budget-category { margin-top: 0; }
 /* Order of the categories and items: small arrow buttons (44 px touch target kept by the padding). */
 .move-form { display: inline-flex; gap: .15rem; margin: 0 0 0 .25rem; vertical-align: middle; }
@@ -1678,7 +1702,7 @@ a.wealth-tile-value { color: var(--text); }
 @media (prefers-reduced-motion: no-preference) {
     /* Hover, focus and current item: the colours change smoothly. */
     a, .btn, .btn-link, .link-button, .theme-toggle, .locale-toggle, .account-toggle, .account-items a, .account-items button,
-    .locale-form button, .segmented a, .mp-step, .mp-year, .mp-cell, .accent-choice, input, select, textarea {
+    .locale-form button, .segmented a, .scope-tabs a, .mp-step, .mp-year, .mp-cell, .accent-choice, input, select, textarea {
         transition: background-color .15s ease, border-color .15s ease, color .15s ease, box-shadow .15s ease;
     }
     /* A button pressed sinks slightly. */

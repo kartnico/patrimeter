@@ -252,7 +252,8 @@
      * Typing list (combobox) instead of a <select data-combobox>: typing in the field keeps only the choices whose
      * label contains the text, regardless of case and accents; the groups keep their order. Mouse, arrows, Enter
      * (choose) and Escape (close). The hidden <select> carries the value sent and receives the "change" event;
-     * without JavaScript, it shows on its own.
+     * without JavaScript, it shows on its own. Each group is a block of the list (its header, then its options), so
+     * that the whole list ("is-whole", nothing typed) can spread over columns on a computer (app.css).
      */
     function initCombobox(select) {
         const { comboboxPlaceholder, comboboxShowAll, statusNone, statusOne, statusMany } = select.dataset;
@@ -312,14 +313,21 @@
             item.addEventListener('click', () => choose(item));
             return item;
         };
-        // Entries in the <select>'s order: groups (with their header) or single options, without the empty option.
+        // Entries in the <select>'s order: groups (a block with its header and its options) or single options,
+        // without the empty option.
         const entries = Array.from(select.children).flatMap((child) => {
             if (child.tagName === 'OPTGROUP') {
-                const header = create('li', 'combobox-group', child.label);
-                header.setAttribute('role', 'presentation');
-                return [{ header, options: Array.from(child.querySelectorAll('option')).map(makeOption) }];
+                const block = create('li', 'combobox-section');
+                block.setAttribute('role', 'presentation');
+                const header = create('span', 'combobox-group', child.label);
+                header.setAttribute('aria-hidden', 'true');
+                const group = create('ul', 'combobox-group-options');
+                group.setAttribute('role', 'group');
+                group.setAttribute('aria-label', child.label);
+                block.append(header, group);
+                return [{ block, group, options: Array.from(child.querySelectorAll('option')).map(makeOption) }];
             }
-            return child.value === '' ? [] : [{ header: null, options: [makeOption(child)] }];
+            return child.value === '' ? [] : [{ block: null, group: null, options: [makeOption(child)] }];
         });
         const empty = create('li', 'combobox-empty', statusNone || '');
         empty.setAttribute('role', 'presentation');
@@ -342,7 +350,7 @@
             const query = normalize(text);
             const shown = [];
             let count = 0;
-            entries.forEach(({ header, options: entryOptions }) => {
+            entries.forEach(({ block, group, options: entryOptions }) => {
                 const matches = entryOptions.filter(
                     (item) => query === '' || normalize(item.textContent).includes(query),
                 );
@@ -350,11 +358,17 @@
                     item.setAttribute('aria-selected', item.dataset.value === select.value ? 'true' : 'false'),
                 );
                 if (matches.length > 0) {
-                    shown.push(...(header ? [header] : []), ...matches);
+                    if (group) {
+                        group.replaceChildren(...matches);
+                        shown.push(block);
+                    } else {
+                        shown.push(...matches);
+                    }
                     count += matches.length;
                 }
             });
             list.replaceChildren(...(count === 0 ? [empty] : shown));
+            list.classList.toggle('is-whole', query === '');
             status.textContent =
                 query === ''
                     ? ''

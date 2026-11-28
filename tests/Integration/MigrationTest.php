@@ -54,7 +54,7 @@ final class MigrationTest extends TestCase
 
         self::assertContains(self::ENCRYPTION, $runner->executedVersions());
         self::assertCount(6, $runner->rows('levels'));
-        self::assertCount(38, $runner->rows('account_types'));
+        self::assertCount(54, $runner->rows('account_types'));
         self::assertSame([], $runner->rows('accounts'));
         self::assertSame([], $runner->rows('users'), 'aucun compte fantôme');
         self::assertSame(0, $runner->newMigrationsCount());
@@ -92,6 +92,8 @@ final class MigrationTest extends TestCase
         $latest = $runner->normalizedSchema();
         self::assertArrayNotHasKey('settings', $latest, 'table de la v1 retirée');
 
+        $runner->migrateDown('DoctrineMigrations\\Version20261128120000');
+        self::assertCount(38, $runner->rows('account_types'), 'the types of 3.8.0 removed');
         $runner->migrateDown('DoctrineMigrations\\Version20261127220000');
         self::assertStringNotContainsString('active_from', $runner->normalizedSchema()['entry_reminders']);
         $runner->migrateDown('DoctrineMigrations\\Version20261126220000');

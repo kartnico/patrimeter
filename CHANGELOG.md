@@ -4,6 +4,29 @@ Toutes les évolutions notables de Patrimeter sont consignées ici. Format :
 [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ; numérotation :
 [versionnage sémantique](https://semver.org/lang/fr/).
 
+## [3.8.0] - 2026-11-28
+
+### Installation
+
+- **Migration** : seize nouveaux types de comptes et de biens ; elle s'applique avec la mise à jour habituelle.
+
+### Ajouté
+
+- **Nouveaux types** : parts de société non cotée (votre entreprise, une holding), compte courant d'associé,
+  capital-investissement (FCPR, FCPI, FIP) ; livret jeune, espèces ; contrat de capitalisation ; PEAC, PER
+  d'entreprise, actions gratuites et stock-options ; terrain, parking, local commercial, OPCI, nue-propriété ; prêt
+  étudiant, prêt personnel ou familial.
+- **Liste des types en grand** sur un écran large : un clic affiche tous les types d'un coup, en colonnes par niveau ;
+  taper filtre toujours la liste.
+
+### Modifié
+
+- **Étoiles en bleu** : sur la page Défis (cadran, barres, carte « Mon niveau ») et partout ailleurs, les étoiles
+  passent du jaune au bleu des repères « À noter », avec des contrastes conformes dans les deux thèmes.
+- **Catégories du foyer en onglets** (Mon compte, Foyer fiscal et catégories) : un onglet par budget, **Commun**
+  d'abord puis un par adulte, avec son nombre de catégories. Une nouvelle catégorie est proposée pour l'onglet ouvert,
+  et chaque changement ramène à l'onglet du budget concerné.
+
 ## [3.7.1] - 2026-11-28
 
 ### Modifié
@@ -1576,6 +1599,7 @@ Première version : PHP natif, SQLite, mono-utilisateur.
 - Authentification par mot de passe unique (Argon2id), limitation des tentatives, sessions
   durcies, jeton CSRF, en-têtes de sécurité dont une CSP stricte.
 
+[3.8.0]: https://github.com/kartnico/patrimeter/compare/v3.7.1...v3.8.0
 [3.7.1]: https://github.com/kartnico/patrimeter/compare/v3.7.0...v3.7.1
 [3.7.0]: https://github.com/kartnico/patrimeter/compare/v3.6.0...v3.7.0
 [3.6.0]: https://github.com/kartnico/patrimeter/compare/v3.4.1...v3.6.0

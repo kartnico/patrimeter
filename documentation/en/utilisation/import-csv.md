@@ -93,28 +93,44 @@ the account takes when the `level` and `nature` columns are empty.
 | `residence_principale` | Main residence (property value) | Main residence (`residence`) | asset, **property** |
 | `credit_immo_rp` | Main residence mortgage | Main residence (`residence`) | liability (loan) |
 | `compte_courant` | Current account | Emergency savings (`precaution`) | asset |
+| `especes` | Cash | Emergency savings (`precaution`) | asset |
 | `livret_a` | Livret A (regulated savings account) | Emergency savings (`precaution`) | asset |
 | `ldds` | LDDS | Emergency savings (`precaution`) | asset |
 | `lep` | LEP | Emergency savings (`precaution`) | asset |
+| `livret_jeune` | Livret jeune (youth savings account) | Emergency savings (`precaution`) | asset |
 | `livret_bancaire` | Bank savings account / term deposit | Emergency savings (`precaution`) | asset |
 | `pel_cel` | PEL / CEL | Emergency savings (`precaution`) | asset |
 | `credit_conso` | Consumer loan | Emergency savings (`precaution`) | liability (loan) |
+| `pret_etudiant` | Student loan | Emergency savings (`precaution`) | liability (loan) |
+| `pret_personnel` | Personal or family loan | Emergency savings (`precaution`) | liability (loan) |
 | `autre_passif` | Other liability | Emergency savings (`precaution`) | liability (loan) |
 | `fonds_euros` | Life insurance — guaranteed fund (fonds euros) | Guaranteed funds (`fonds_euros`) | asset |
+| `contrat_capitalisation` | Capitalisation contract | Guaranteed funds (`fonds_euros`) | asset |
 | `av_uc` | Life insurance — unit-linked | Equities (`actions`) | asset |
 | `pea` | PEA / PEA-PME | Equities (`actions`) | asset |
+| `peac` | PEAC (climate future savings plan) | Equities (`actions`) | asset |
 | `cto` | Securities account (CTO) | Equities (`actions`) | asset |
 | `per` | PER (retirement savings plan) | Equities (`actions`) | asset |
 | `gestion_pilotee` | Managed portfolio | Equities (`actions`) | asset |
 | `epargne_salariale` | Employee savings (PEE, PERCO) | Equities (`actions`) | asset |
+| `per_entreprise` | Company retirement plan (PERECO, PERO) | Equities (`actions`) | asset |
+| `actions_salarie` | Free shares, stock options, BSPCE | Equities (`actions`) | asset |
 | `residence_secondaire` | Second home | Real estate (`immobilier`) | asset, **property** |
 | `lmnp` | LMNP (furnished rental) | Real estate (`immobilier`) | asset, **property** |
 | `location_nue` | Unfurnished rental | Real estate (`immobilier`) | asset, **property** |
+| `terrain` | Land | Real estate (`immobilier`) | asset, **property** |
+| `parking` | Parking space, garage or lock-up | Real estate (`immobilier`) | asset, **property** |
+| `local_pro` | Commercial premises or offices | Real estate (`immobilier`) | asset, **property** |
 | `scpi` | SCPI | Real estate (`immobilier`) | asset, **property** |
+| `opci` | OPCI (real estate fund) | Real estate (`immobilier`) | asset, **property** |
+| `nue_propriete` | Bare ownership (split ownership) | Real estate (`immobilier`) | asset, **property** |
 | `sci` | SCI | Real estate (`immobilier`) | asset, **property** |
 | `siic` | SIIC (listed real estate companies) | Real estate (`immobilier`) | asset, **property** |
 | `credit_immo_rs` | Second home mortgage | Real estate (`immobilier`) | liability (loan) |
 | `credit_immo_locatif` | Buy-to-let mortgage | Real estate (`immobilier`) | liability (loan) |
+| `parts_societe` | Shares of an unlisted company (business, holding) | Alternative (`exotique`) | asset |
+| `compte_courant_associe` | Shareholder current account | Alternative (`exotique`) | asset |
+| `capital_investissement` | Private equity (FCPR, FCPI, FIP) | Alternative (`exotique`) | asset |
 | `crowdfunding` | Crowdfunding | Alternative (`exotique`) | asset |
 | `crypto` | Cryptocurrencies | Alternative (`exotique`) | asset |
 | `gfi` | GFI / GFV (forest and vineyard groups) | Alternative (`exotique`) | asset |

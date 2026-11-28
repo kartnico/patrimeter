@@ -4,6 +4,29 @@ All notable changes to Patrimeter are recorded here (English translation of `CHA
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); numbering:
 [semantic versioning](https://semver.org/).
 
+## [3.8.0] - 2026-11-28
+
+### Installation
+
+- **Migration**: sixteen new account and property types; it applies with the usual update.
+
+### Added
+
+- **New types**: shares of an unlisted company (your business, a holding), shareholder current account, private
+  equity (FCPR, FCPI, FIP); Livret jeune, cash; capitalisation contract; PEAC, company retirement plan, free shares
+  and stock options; land, parking space, commercial premises, OPCI, bare ownership; student loan, personal or family
+  loan.
+- **The type list at full size** on a wide screen: a click shows every type at once, in columns by level; typing
+  still filters the list.
+
+### Changed
+
+- **Blue stars**: on the Challenges page (dial, bars, "My level" card) and everywhere else, the stars move from yellow
+  to the blue of the "À noter" findings, with compliant contrast in both themes.
+- **Household categories in tabs** (My account, Tax household and categories): one tab per budget, **Shared** first
+  then one per adult, with their number of categories. A new category is offered for the open tab, and every change
+  leads back to the tab of the budget concerned.
+
 ## [3.7.1] - 2026-11-28
 
 ### Changed
@@ -1526,6 +1549,7 @@ First version: native PHP, SQLite, single user.
 - Authentication with a single password (Argon2id), limited attempts, hardened sessions, CSRF token, security
   headers including a strict CSP.
 
+[3.8.0]: https://github.com/kartnico/patrimeter/compare/v3.7.1...v3.8.0
 [3.7.1]: https://github.com/kartnico/patrimeter/compare/v3.7.0...v3.7.1
 [3.7.0]: https://github.com/kartnico/patrimeter/compare/v3.6.0...v3.7.0
 [3.6.0]: https://github.com/kartnico/patrimeter/compare/v3.4.1...v3.6.0

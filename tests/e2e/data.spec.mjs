@@ -70,11 +70,11 @@ test('nouveau compte : on tape dans le type, la liste ne garde que ce qui contie
     const options = page.getByRole('listbox').getByRole('option');
 
     await type.click();
-    // 38 types, minus the 7 property types (created from the property form).
-    await expect(options).toHaveCount(31);
+    // 54 types, minus the 12 property types (created from the property form).
+    await expect(options).toHaveCount(42);
 
     await type.fill('LIVRET');
-    await expect(options).toHaveCount(2);
+    await expect(options).toHaveCount(3);
     await type.press('Enter');
     await expect(type).toHaveValue(/Livret/);
     await expect(page.locator('#type_id')).toHaveValue(/\d+/);
@@ -99,7 +99,7 @@ test('nouveau bien : même liste à saisie pour les types de bien', async ({ pag
     const options = page.getByRole('listbox').getByRole('option');
 
     await type.click();
-    await expect(options).toHaveCount(7);
+    await expect(options).toHaveCount(12);
     await type.fill('scpi');
     await expect(options).toHaveCount(1);
     await page.getByRole('option', { name: 'SCPI' }).click();
@@ -107,10 +107,10 @@ test('nouveau bien : même liste à saisie pour les types de bien', async ({ pag
 
     // With a choice made, a click shows the whole list again; so does the arrow of the field.
     await type.click();
-    await expect(options).toHaveCount(7);
+    await expect(options).toHaveCount(12);
     await type.press('Escape');
     await page.locator('.combobox-toggle').click();
-    await expect(options).toHaveCount(7);
+    await expect(options).toHaveCount(12);
 
     await type.fill('RESIDENCE');
     await expect(options).toHaveCount(2);

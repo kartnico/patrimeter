@@ -16,6 +16,7 @@ use Patrimeter\Security\CurrentUser;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Attribute\MapQueryParameter;
 use Symfony\Component\Routing\Attribute\Route;
 
 use function Symfony\Component\Translation\t;
@@ -23,6 +24,9 @@ use function Symfony\Component\Translation\t;
 /**
  * Organisation of the budget: the household (adults, children, emergency savings target), the categories and their
  * items. A category or an item of another user cannot be found (404), like a non-existent identifier.
+ *
+ * The categories show one budget at a time, in tabs: the shared budget by default, or an adult's own budget
+ * (?personne=N). Every change leads back to the tab of the budget it touched.
  */
 final class BudgetSetupController extends AbstractController
 {
@@ -35,15 +39,17 @@ final class BudgetSetupController extends AbstractController
     ) {}
 
     #[Route('/budget/foyer', name: 'app_budget_household', methods: ['GET'])]
-    public function household(): Response
+    public function household(#[MapQueryParameter] ?string $personne = null): Response
     {
         $household = $this->budgets->household($this->currentUser->id());
         if ($household === null) {
             // No household yet: the creation form, in this tab of My account.
             return $this->render('budget/setup.html.twig', ['form' => null]);
         }
+        // An unknown person shows the shared budget, like no choice at all.
+        $adult = $personne !== null && ctype_digit($personne) && $household->hasAdult((int) $personne) ? (int) $personne : null;
 
-        return $this->renderHousehold($household, null);
+        return $this->renderHousehold($household, null, scope: $adult);
     }
 
     /** Creation of the household (with the suggested categories) or change. */
@@ -90,12 +96,14 @@ final class BudgetSetupController extends AbstractController
         $household = $this->householdOr404();
         $form = BudgetCategoryForm::validate($request->request->getString('name'), $request->request->getString('group'), $request->request->getString('adult'), $household);
         if (!$form->isValid() || $form->groupValue === null) {
-            return $this->renderHousehold($household, null, Response::HTTP_UNPROCESSABLE_ENTITY, $form);
+            $scope = $form->adultValue !== null && $household->hasAdult($form->adultValue) ? $form->adultValue : null;
+
+            return $this->renderHousehold($household, null, Response::HTTP_UNPROCESSABLE_ENTITY, $form, scope: $scope);
         }
         $this->budgets->createCategory($owner, $form->name, $form->groupValue, $form->adultValue);
         $this->addFlash('success', t('Catégorie « %name% » créée.', ['%name%' => $form->name]));
 
-        return $this->redirectToRoute('app_budget_household', status: Response::HTTP_SEE_OTHER);
+        return $this->redirectToBudget($form->adultValue);
     }
 
     #[Route('/budget/categories/{id}', name: 'app_budget_category_edit', requirements: ['id' => self::ID], methods: ['GET'])]
@@ -118,7 +126,7 @@ final class BudgetSetupController extends AbstractController
         $this->budgets->updateCategory($this->currentUser->id(), $form->category($category->id));
         $this->addFlash('success', t('Catégorie « %name% » enregistrée.', ['%name%' => $form->name]));
 
-        return $this->redirectToRoute('app_budget_household', status: Response::HTTP_SEE_OTHER);
+        return $this->redirectToBudget($form->adultValue);
     }
 
     /** Deletes the category and its items; their amounts disappear from every month. */
@@ -129,7 +137,7 @@ final class BudgetSetupController extends AbstractController
         $this->budgets->deleteCategory($this->currentUser->id(), $category->id);
         $this->addFlash('success', t('Catégorie « %name% » supprimée, avec ses postes.', ['%name%' => $category->name]));
 
-        return $this->redirectToRoute('app_budget_household', status: Response::HTTP_SEE_OTHER);
+        return $this->redirectToBudget($category->adult);
     }
 
     #[Route('/budget/postes', name: 'app_budget_line_create', methods: ['POST'])]
@@ -147,12 +155,12 @@ final class BudgetSetupController extends AbstractController
             $household,
         );
         if (!$form->isValid() || $form->categoryValue === null) {
-            return $this->renderHousehold($household, null, Response::HTTP_UNPROCESSABLE_ENTITY, lineForm: $form);
+            return $this->renderHousehold($household, null, Response::HTTP_UNPROCESSABLE_ENTITY, lineForm: $form, scope: $form->categoryValue?->adult);
         }
         $this->budgets->createLine($owner, $form->categoryValue->id, $form->name);
         $this->addFlash('success', t('Poste « %name% » créé : son montant se saisit avec le budget du mois.', ['%name%' => $form->name]));
 
-        return $this->redirectToRoute('app_budget_household', status: Response::HTTP_SEE_OTHER);
+        return $this->redirectToBudget($form->categoryValue->adult);
     }
 
     #[Route('/budget/postes/{id}', name: 'app_budget_line_edit', requirements: ['id' => self::ID], methods: ['GET'])]
@@ -182,7 +190,7 @@ final class BudgetSetupController extends AbstractController
         $this->budgets->updateLine($owner, $form->line($line->id));
         $this->addFlash('success', t('Poste « %name% » enregistré.', ['%name%' => $form->name]));
 
-        return $this->redirectToRoute('app_budget_household', status: Response::HTTP_SEE_OTHER);
+        return $this->redirectToBudget($form->categoryValue?->adult);
     }
 
     /** Moves the category one place up or down among those of the same budget (field "sens": haut or bas). */
@@ -192,7 +200,7 @@ final class BudgetSetupController extends AbstractController
         $category = $this->categoryOr404($id);
         $this->budget->moveCategory($this->currentUser->id(), $category->id, self::offset($request));
 
-        return $this->redirectToRoute('app_budget_household', ['_fragment' => 'categories-title'], Response::HTTP_SEE_OTHER);
+        return $this->redirectToBudget($category->adult);
     }
 
     /** Moves the item one place up or down within its category (field "sens": haut or bas). */
@@ -202,7 +210,7 @@ final class BudgetSetupController extends AbstractController
         $line = $this->lineOr404($id);
         $this->budget->moveLine($this->currentUser->id(), $line->id, self::offset($request));
 
-        return $this->redirectToRoute('app_budget_household', ['_fragment' => 'categories-title'], Response::HTTP_SEE_OTHER);
+        return $this->redirectToBudget($this->adultOfLine($line));
     }
 
     private static function offset(Request $request): int
@@ -218,10 +226,27 @@ final class BudgetSetupController extends AbstractController
         $this->budgets->deleteLine($this->currentUser->id(), $line->id);
         $this->addFlash('success', t('Poste « %name% » supprimé.', ['%name%' => $line->name]));
 
-        return $this->redirectToRoute('app_budget_household', status: Response::HTTP_SEE_OTHER);
+        return $this->redirectToBudget($this->adultOfLine($line));
     }
 
-    private function renderHousehold(Household $household, ?HouseholdForm $form, int $status = Response::HTTP_OK, ?BudgetCategoryForm $categoryForm = null, ?BudgetLineForm $lineForm = null): Response
+    /** Back to the categories, in the tab of the budget touched: an adult's, or the shared one (null). */
+    private function redirectToBudget(?int $adult): Response
+    {
+        return $this->redirect($this->budgetUrl($adult), Response::HTTP_SEE_OTHER);
+    }
+
+    private function budgetUrl(?int $adult): string
+    {
+        return $this->generateUrl('app_budget_household', ($adult === null ? [] : ['personne' => $adult]) + ['_fragment' => 'categories-title']);
+    }
+
+    private function adultOfLine(BudgetLine $line): ?int
+    {
+        return $this->budgets->findCategory($this->currentUser->id(), $line->categoryId)?->adult;
+    }
+
+    /** @param ?int $scope budget shown in the categories tabs: an adult's, or the shared one (null) */
+    private function renderHousehold(Household $household, ?HouseholdForm $form, int $status = Response::HTTP_OK, ?BudgetCategoryForm $categoryForm = null, ?BudgetLineForm $lineForm = null, ?int $scope = null): Response
     {
         $owner = $this->currentUser->id();
         $lines = [];
@@ -241,6 +266,7 @@ final class BudgetSetupController extends AbstractController
             'accounts' => $accounts,
             'category_form' => $categoryForm,
             'line_form' => $lineForm,
+            'scope' => $scope,
         ])->setStatusCode($status);
     }
 
@@ -248,8 +274,13 @@ final class BudgetSetupController extends AbstractController
     {
         $lines = array_values(array_filter($this->budgets->lines($this->currentUser->id()), static fn(BudgetLine $line): bool => $line->categoryId === $category->id));
 
-        return $this->render('budget/category.html.twig', ['household' => $household, 'category' => $category, 'form' => $form, 'line_count' => count($lines)])
-            ->setStatusCode($status);
+        return $this->render('budget/category.html.twig', [
+            'household' => $household,
+            'category' => $category,
+            'form' => $form,
+            'line_count' => count($lines),
+            'back_url' => $this->budgetUrl($category->adult),
+        ])->setStatusCode($status);
     }
 
     private function renderLine(Household $household, BudgetLine $line, ?BudgetLineForm $form, int $status = Response::HTTP_OK): Response
@@ -262,6 +293,7 @@ final class BudgetSetupController extends AbstractController
             'form' => $form,
             'categories' => $this->budgets->categories($owner),
             'accounts' => $this->budget->savingsAccounts($owner, $line->accountId),
+            'back_url' => $this->budgetUrl($this->adultOfLine($line)),
         ])->setStatusCode($status);
     }
 

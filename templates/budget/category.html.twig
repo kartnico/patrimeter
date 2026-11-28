@@ -7,7 +7,7 @@
 {% block body %}
 <div class="page-head">
     <h1>{{ category.name }}</h1>
-    <a class="btn btn-small" href="{{ path('app_budget_household') }}">‹ {{ 'Foyer fiscal et catégories'|trans }}</a>
+    <a class="btn btn-small" href="{{ back_url }}">‹ {{ 'Foyer fiscal et catégories'|trans }}</a>
 </div>
 <p class="sheet-lead">{{ 'Catégorie du budget : %count% poste.|Catégorie du budget : %count% postes.'|trans({'%count%': line_count}) }}</p>
 

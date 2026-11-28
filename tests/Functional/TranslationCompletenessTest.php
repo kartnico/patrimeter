@@ -83,7 +83,7 @@ final class TranslationCompletenessTest extends KernelTestCase
         }
         /** @var list<string> $types */
         $types = self::getContainer()->get(Connection::class)->fetchFirstColumn('SELECT label FROM account_types');
-        self::assertCount(38, $types);
+        self::assertCount(54, $types);
         foreach ($types as $type) {
             self::assertTrue($catalogue->defines($type, 'account_types'), $type);
         }

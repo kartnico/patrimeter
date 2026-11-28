@@ -22,7 +22,7 @@ Changing the opening date cannot put an existing statement before the account’
 | Field | Purpose |
 |---|---|
 | Name | What you call it ("Marie's Livret A") |
-| Type | Predefined types; the type suggests the level and the nature. In the Alternative level, tangible assets: gold, silver and other precious metals, jewellery, watches, works of art and collectibles, wines and spirits, car, motorbike (enter their estimated resale value). A click on the field (or on its arrow) shows the whole list; type to keep only the types that contain the text ("livret", "pea", "mortgage"…), ignoring case and accents; arrows and Enter to choose with the keyboard |
+| Type | Predefined types; the type suggests the level and the nature. In the Alternative level, tangible assets: gold, silver and other precious metals, jewellery, watches, works of art and collectibles, wines and spirits, car, motorbike (enter their estimated resale value). Manager or partner of a company: **Shares of an unlisted company** (your share of its value) and, if you lent it money, **Shareholder current account**, both in the Alternative level, which you may change. A click on the field (or on its arrow) shows the whole list, over several columns on a wide screen; type to keep only the types that contain the text ("livret", "pea", "mortgage"…), ignoring case and accents; arrows and Enter to choose with the keyboard |
 | Pyramid level | Main residence, emergency savings, guaranteed funds, equities, real estate, alternative |
 | Asset or liability | **Asset** (account, investment, property) or **liability** (loan, debt) |
 | Opening date | The account counts from this month on |

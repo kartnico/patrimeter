@@ -36,7 +36,16 @@
 <section class="sheet" aria-labelledby="categories-title">
     <h2 id="categories-title">{{ 'Catégories et postes'|trans }}</h2>
     <p class="sheet-lead">{{ 'Les catégories communes sont payées par le compte commun ; celles d\'un adulte, sur ce qui lui reste ensuite. Leur famille (besoins, envies, épargne) compte pour la règle 50/30/20. Les montants se saisissent avec le budget du mois.'|trans }}</p>
-    {% for scope in [null]|merge(household.adultIds) %}
+    {#- One budget at a time: the shared one by default, then each adult's own (BudgetSetupController, ?personne=N).
+        Links, not script: each tab has its own address, and every change comes back to its tab. -#}
+    <nav class="scope-tabs" aria-label="{{ 'Budgets du foyer'|trans }}">
+        {% for tab_scope in [null]|merge(household.adultIds) %}
+        {%- set tab_count = categories|filter(c => c.adult == tab_scope)|length -%}
+        <a href="{{ path('app_budget_household', tab_scope is null ? {_fragment: 'categories-title'} : {personne: tab_scope, _fragment: 'categories-title'}) }}"{% if tab_scope == scope %} aria-current="page"{% endif %}>
+            {{- tab_scope is null ? 'Commun'|trans : household.adultName(tab_scope) }} <span class="scope-tab-count"><span aria-hidden="true">{{ tab_count }}</span><span class="visually-hidden">{{ '%count% catégorie|%count% catégories'|trans({'%count%': tab_count}) }}</span></span>
+        </a>
+        {% endfor %}
+    </nav>
     <h3 class="budget-scope">{{ scope is null ? 'Budget commun'|trans : 'Budget propre à %name%'|trans({'%name%': household.adultName(scope)}) }}</h3>
     {%- set scope_categories = categories|filter(c => c.adult == scope) -%}
     {% if scope_categories is empty %}
@@ -71,7 +80,6 @@
         </form>
     </div>
     {% endfor %}
-    {% endfor %}
 </section>
 
 <section class="sheet" aria-labelledby="new-category-title">
@@ -85,7 +93,7 @@
             {{ hh.error(new_category_errors, 'name') }}
         </div>
         <div class="form-row">
-            {{ include('budget/_category_fields.html.twig', {household: household, group: category_form ? category_form.group : 'needs', adult: category_form ? category_form.adult : '', errors: new_category_errors}) }}
+            {{ include('budget/_category_fields.html.twig', {household: household, group: category_form ? category_form.group : 'needs', adult: category_form ? category_form.adult : (scope ?? '') ~ '', errors: new_category_errors}) }}
         </div>
         <div class="actions">
             <button type="submit" class="btn">{{ 'Créer la catégorie'|trans }}</button>

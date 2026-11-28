@@ -197,6 +197,22 @@ describe('liste à saisie', () => {
         expect(visibleOptions()).toHaveLength(4);
     });
 
+    test('the whole list keeps each level as one block, marked to spread over columns until something is typed', () => {
+        page();
+        const input = document.querySelector('input[role="combobox"]');
+        const list = document.querySelector('[role="listbox"]');
+        input.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+
+        expect(list.classList.contains('is-whole')).toBe(true);
+        const groups = Array.from(list.querySelectorAll('[role="group"]'));
+        expect(groups.map((group) => group.getAttribute('aria-label'))).toEqual(['Épargne de précaution', 'Actions']);
+        expect(groups[0].querySelectorAll('[role="option"]')).toHaveLength(3);
+
+        type(input, 'livret');
+        expect(list.classList.contains('is-whole')).toBe(false);
+        expect(list.querySelectorAll('[role="group"]')).toHaveLength(1);
+    });
+
     test('Entrée choisit l’option active et met à jour le <select>', () => {
         page();
         const input = document.querySelector('input[role="combobox"]');

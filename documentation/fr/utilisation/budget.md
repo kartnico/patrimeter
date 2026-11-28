@@ -132,7 +132,9 @@ budget :
   rejoint le foyer reçoit les catégories proposées ; un adulte ne quitte le foyer qu'une fois ses catégories propres
   supprimées ou rattachées au budget commun ;
 - **Catégories** : nom, famille de la règle 50/30/20 (besoins, envies, épargne) et qui la paie (le compte commun, ou
-  un adulte sur ce qui lui reste) ;
+  un adulte sur ce qui lui reste). Un onglet par budget les sépare : **Commun**, ouvert d'abord, puis un onglet au
+  prénom de chaque adulte, avec son nombre de catégories. Une nouvelle catégorie est d'abord proposée pour le budget de
+  l'onglet ouvert, et chaque changement ramène à l'onglet du budget concerné ;
 - **Postes** : **Ajouter** sous une catégorie ; le nom d'un poste ouvre sa page : catégorie, enfant éventuel et, pour
   un poste d'épargne, le compte qui reçoit le versement.
 

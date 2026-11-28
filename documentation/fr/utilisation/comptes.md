@@ -21,7 +21,7 @@ Modifier la date d’ouverture ne peut pas placer un relevé existant avant le p
 | Champ | Rôle |
 |---|---|
 | Nom | Comme vous l'appelez (« Livret A de Marie ») |
-| Type | Types prédéfinis ; il propose le niveau et la nature. Au niveau Exotique, des biens tangibles : or, argent et autres métaux précieux, bijoux, montres, œuvres d'art et objets de collection, vins et spiritueux, voiture, moto (saisissez leur valeur de revente estimée). Un clic sur le champ (ou sur sa flèche) affiche toute la liste ; tapez pour ne garder que les types qui contiennent le texte (« livret », « pea », « credit »…), sans tenir compte des majuscules ni des accents ; flèches et Entrée pour choisir au clavier |
+| Type | Types prédéfinis ; il propose le niveau et la nature. Au niveau Exotique, des biens tangibles : or, argent et autres métaux précieux, bijoux, montres, œuvres d'art et objets de collection, vins et spiritueux, voiture, moto (saisissez leur valeur de revente estimée). Gérant ou associé d'une société : **Parts de société non cotée** (votre quote-part de sa valeur) et, si vous lui avez prêté de l'argent, **Compte courant d'associé**, tous deux au niveau Exotique, à changer si vous le souhaitez. Un clic sur le champ (ou sur sa flèche) affiche toute la liste, en plusieurs colonnes sur un écran large ; tapez pour ne garder que les types qui contiennent le texte (« livret », « pea », « credit »…), sans tenir compte des majuscules ni des accents ; flèches et Entrée pour choisir au clavier |
 | Niveau de la pyramide | Résidence principale, épargne de précaution, fonds euros, actions, immobilier, exotique |
 | Nature | **Actif** (compte, placement, bien) ou **passif** (crédit, dette) |
 | Date d'ouverture | Le compte compte à partir de ce mois |

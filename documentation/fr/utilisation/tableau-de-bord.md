@@ -10,11 +10,11 @@ vers eux ; les boutons **Comptes** et **Biens immobiliers**, en haut, mènent à
 | Niveau | Exemples |
 |---|---|
 | Résidence principale | Votre résidence, et son crédit |
-| Épargne de précaution | Compte courant, livrets |
+| Épargne de précaution | Compte courant, livrets, espèces |
 | Fonds euros | Fonds euros d'assurance-vie |
-| Actions | PEA, compte-titres, unités de compte |
-| Immobilier | Biens locatifs, SCPI |
-| Exotique | Cryptoactifs, or et autres métaux précieux, bijoux, montres, œuvres d'art, vins, voiture, moto, placements atypiques |
+| Actions | PEA, compte-titres, unités de compte, PER, épargne salariale, actions gratuites |
+| Immobilier | Biens locatifs, résidence secondaire, terrain, parking, local commercial, SCPI, OPCI |
+| Exotique | Parts de votre société non cotée, compte courant d'associé, capital-investissement, cryptoactifs, or et autres métaux précieux, bijoux, montres, œuvres d'art, vins, voiture, moto, placements atypiques |
 
 Chaque niveau affiche sa **valeur nette** (ses actifs moins les crédits qui lui sont rattachés) et sa part
 du total. Les flèches et le sélecteur changent de mois. Tant qu'aucun compte n'existe, la page reste sur le mois en

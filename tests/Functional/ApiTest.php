@@ -144,7 +144,7 @@ final class ApiTest extends ApiTestCase
         $this->api('GET', '/api/v1/account-types', $token);
         $types = $this->json()['account_types'];
         self::assertIsArray($types);
-        self::assertCount(38, $types);
+        self::assertCount(54, $types);
         $type = self::typeId('livret_a');
 
         $this->api('POST', '/api/v1/accounts', $token, ['name' => self::MARKER, 'type_id' => $type, 'opened_on' => '2025-01-15', 'initial_amount_cents' => 50_000]);

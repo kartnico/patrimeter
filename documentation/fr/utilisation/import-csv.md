@@ -94,28 +94,44 @@ sont ceux que prend le compte quand les colonnes `niveau` et `nature` sont vides
 | `residence_principale` | Résidence principale (valeur du bien) | Résidence principale (`residence`) | actif, **bien** |
 | `credit_immo_rp` | Crédit immobilier résidence principale | Résidence principale (`residence`) | passif (crédit) |
 | `compte_courant` | Compte courant | Précaution (`precaution`) | actif |
+| `especes` | Espèces | Précaution (`precaution`) | actif |
 | `livret_a` | Livret A | Précaution (`precaution`) | actif |
 | `ldds` | LDDS | Précaution (`precaution`) | actif |
 | `lep` | LEP | Précaution (`precaution`) | actif |
+| `livret_jeune` | Livret jeune | Précaution (`precaution`) | actif |
 | `livret_bancaire` | Livret bancaire / compte à terme | Précaution (`precaution`) | actif |
 | `pel_cel` | PEL / CEL | Précaution (`precaution`) | actif |
 | `credit_conso` | Crédit à la consommation | Précaution (`precaution`) | passif (crédit) |
+| `pret_etudiant` | Prêt étudiant | Précaution (`precaution`) | passif (crédit) |
+| `pret_personnel` | Prêt personnel ou familial | Précaution (`precaution`) | passif (crédit) |
 | `autre_passif` | Autre passif | Précaution (`precaution`) | passif (crédit) |
 | `fonds_euros` | Assurance-vie — fonds euros | Fonds euros (`fonds_euros`) | actif |
+| `contrat_capitalisation` | Contrat de capitalisation | Fonds euros (`fonds_euros`) | actif |
 | `av_uc` | Assurance-vie — unités de compte | Actions (`actions`) | actif |
 | `pea` | PEA / PEA-PME | Actions (`actions`) | actif |
+| `peac` | PEAC (plan d'épargne avenir climat) | Actions (`actions`) | actif |
 | `cto` | Compte-titres (CTO) | Actions (`actions`) | actif |
 | `per` | PER | Actions (`actions`) | actif |
 | `gestion_pilotee` | Gestion pilotée | Actions (`actions`) | actif |
 | `epargne_salariale` | Épargne salariale (PEE, PERCO) | Actions (`actions`) | actif |
+| `per_entreprise` | PER d'entreprise (PERECO, PERO) | Actions (`actions`) | actif |
+| `actions_salarie` | Actions gratuites, stock-options, BSPCE | Actions (`actions`) | actif |
 | `residence_secondaire` | Résidence secondaire | Immobilier (`immobilier`) | actif, **bien** |
 | `lmnp` | LMNP | Immobilier (`immobilier`) | actif, **bien** |
 | `location_nue` | Location nue | Immobilier (`immobilier`) | actif, **bien** |
+| `terrain` | Terrain | Immobilier (`immobilier`) | actif, **bien** |
+| `parking` | Parking, garage ou box | Immobilier (`immobilier`) | actif, **bien** |
+| `local_pro` | Local commercial ou bureaux | Immobilier (`immobilier`) | actif, **bien** |
 | `scpi` | SCPI | Immobilier (`immobilier`) | actif, **bien** |
+| `opci` | OPCI | Immobilier (`immobilier`) | actif, **bien** |
+| `nue_propriete` | Nue-propriété (démembrement) | Immobilier (`immobilier`) | actif, **bien** |
 | `sci` | SCI | Immobilier (`immobilier`) | actif, **bien** |
 | `siic` | SIIC (foncières cotées) | Immobilier (`immobilier`) | actif, **bien** |
 | `credit_immo_rs` | Crédit immobilier résidence secondaire | Immobilier (`immobilier`) | passif (crédit) |
 | `credit_immo_locatif` | Crédit immobilier locatif | Immobilier (`immobilier`) | passif (crédit) |
+| `parts_societe` | Parts de société non cotée (entreprise, holding) | Exotique (`exotique`) | actif |
+| `compte_courant_associe` | Compte courant d'associé | Exotique (`exotique`) | actif |
+| `capital_investissement` | Capital-investissement (FCPR, FCPI, FIP) | Exotique (`exotique`) | actif |
 | `crowdfunding` | Crowdfunding | Exotique (`exotique`) | actif |
 | `crypto` | Cryptomonnaies | Exotique (`exotique`) | actif |
 | `gfi` | GFI / GFV | Exotique (`exotique`) | actif |

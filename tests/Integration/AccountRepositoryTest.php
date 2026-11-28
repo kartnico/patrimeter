@@ -88,9 +88,10 @@ final class AccountRepositoryTest extends IntegrationTestCase
     {
         $types = self::service(AccountTypeRepository::class)->all();
 
-        self::assertCount(38, $types);
+        self::assertCount(54, $types);
         self::assertSame('residence_principale', $types[0]['code']);
         self::assertSame('residence', $types[0]['default_level']);
-        self::assertSame('exotique', $types[27]['default_level']);
+        self::assertSame('exotique', $types[38]['default_level']);
+        self::assertSame('immobilier', $types[37]['default_level']);
     }
 }

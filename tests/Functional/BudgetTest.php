@@ -321,21 +321,22 @@ final class BudgetTest extends FunctionalTestCase
     public function testCategoriesAndItemsCanBeOrganised(): void
     {
         $lines = $this->givenAHousehold();
+        // Each change leads back to the tab of the budget it touched: here Nico's own budget.
         $this->submit('/budget/categories', ['name' => 'Animaux', 'group' => 'wants', 'adult' => '2'], '/budget/foyer');
-        self::assertResponseRedirects('/budget/foyer', Response::HTTP_SEE_OTHER);
+        self::assertResponseRedirects('/budget/foyer?personne=2#categories-title', Response::HTTP_SEE_OTHER);
         $category = $this->category('Animaux');
         self::assertSame(BudgetGroup::Wants, $category->group);
         self::assertSame(2, $category->adult);
 
         $this->submit('/budget/postes', ['name' => 'Vétérinaire', 'category_id' => (string) $category->id], '/budget/foyer');
-        self::assertResponseRedirects('/budget/foyer', Response::HTTP_SEE_OTHER);
+        self::assertResponseRedirects('/budget/foyer?personne=2#categories-title', Response::HTTP_SEE_OTHER);
         $line = $this->line('Vétérinaire');
 
         // The item moves into the shared savings, tied to a child and to a savings account.
         $livret = self::createAccount('Livret A', 'livret_a', '2024-01-01');
         $savings = $this->category('Épargne du foyer');
         $this->submit("/budget/postes/{$line->id}", ['name' => 'Épargne Eva', 'category_id' => (string) $savings->id, 'child' => '1', 'account' => (string) $livret], "/budget/postes/{$line->id}");
-        self::assertResponseRedirects('/budget/foyer', Response::HTTP_SEE_OTHER);
+        self::assertResponseRedirects('/budget/foyer#categories-title', Response::HTTP_SEE_OTHER);
         $moved = self::service(BudgetRepository::class)->findLine(self::owner(), $line->id);
         self::assertEquals(new BudgetLine($line->id, $savings->id, 'Épargne Eva', 1, $livret), $moved);
 
@@ -347,12 +348,41 @@ final class BudgetTest extends FunctionalTestCase
         self::assertSame('Animaux de compagnie', $this->category('Animaux de compagnie')->name);
 
         $this->submit("/budget/categories/{$category->id}/supprimer", [], "/budget/categories/{$category->id}");
-        self::assertResponseRedirects('/budget/foyer', Response::HTTP_SEE_OTHER);
+        self::assertResponseRedirects('/budget/foyer#categories-title', Response::HTTP_SEE_OTHER);
         self::assertNull(self::service(BudgetRepository::class)->findCategory(self::owner(), $category->id));
         self::assertNull(self::service(BudgetRepository::class)->findLine(self::owner(), $line->id), 'ses postes disparaissent avec elle');
 
         $this->submit("/budget/postes/{$lines['rent']}/supprimer", [], '/budget/foyer');
         self::assertNull(self::service(BudgetRepository::class)->findLine(self::owner(), $lines['rent']));
+    }
+
+    public function testCategoriesShowOneBudgetAtATimeInTabs(): void
+    {
+        $this->givenAHousehold();
+        $this->submit('/budget/categories', ['name' => 'Animaux', 'group' => 'wants', 'adult' => '2'], '/budget/foyer');
+
+        // The shared budget by default: its categories only, its tab current, one tab per adult.
+        $crawler = $this->client->request('GET', '/budget/foyer');
+        self::assertSelectorTextContains('.budget-scope', 'Budget commun');
+        self::assertSelectorTextContains('.scope-tabs a[aria-current="page"]', 'Commun');
+        self::assertCount(3, $crawler->filter('.scope-tabs a'));
+        self::assertSelectorExists('.scope-tabs a[href="/budget/foyer?personne=2#categories-title"]');
+        self::assertStringNotContainsString('Animaux', $crawler->filter('#categories-title')->ancestors()->first()->text());
+        self::assertSelectorExists('#category-adult option[value=""][selected]');
+
+        // Nico's tab: his categories, and a new category is his by default.
+        $crawler = $this->client->request('GET', '/budget/foyer?personne=2');
+        self::assertSelectorTextContains('.budget-scope', 'Budget propre à Nico');
+        self::assertSelectorTextContains('.scope-tabs a[aria-current="page"]', 'Nico');
+        self::assertStringContainsString('Animaux', $crawler->filter('#categories-title')->ancestors()->first()->text());
+        self::assertSelectorExists('#category-adult option[value="2"][selected]');
+
+        // An unknown person shows the shared budget.
+        foreach (['3', 'x', ''] as $unknown) {
+            $this->client->request('GET', '/budget/foyer?personne=' . $unknown);
+            self::assertResponseIsSuccessful();
+            self::assertSelectorTextContains('.budget-scope', 'Budget commun');
+        }
     }
 
     public function testInvalidCategoryOrItemIsRefused(): void

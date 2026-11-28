@@ -72,7 +72,7 @@ final class AccountManagementTest extends FunctionalTestCase
         self::assertSame('Filtrer : livret, PEA, crédit…', $select->attr('data-combobox-placeholder'));
         self::assertSame('Aucun type ne correspond.', $select->attr('data-status-none'));
         self::assertSelectorExists('label[for="type_id"]');
-        self::assertCount(31, $crawler->filter('#type_id optgroup option'), '38 types, minus the 7 property types');
+        self::assertCount(42, $crawler->filter('#type_id optgroup option'), '54 types, minus the 12 property types');
 
         $this->client->request('GET', '/biens/nouveau');
         self::assertSelectorExists('select#type_id[data-combobox][data-combobox-placeholder]');
@@ -84,7 +84,7 @@ final class AccountManagementTest extends FunctionalTestCase
 
         $exotic = $crawler->filter('#type_id optgroup')->reduce(static fn($group): bool => $group->attr('label') === 'Exotique');
         self::assertSame(
-            ['Crowdfunding', 'Cryptomonnaies', 'GFI / GFV', 'Or', 'Argent (métal)', 'Platine, palladium et autres métaux précieux', 'Bijoux', 'Montres', 'Œuvres d\'art et objets de collection', 'Vins et spiritueux', 'Voiture', 'Moto', 'Autre actif'],
+            ['Parts de société non cotée (entreprise, holding)', 'Compte courant d\'associé', 'Capital-investissement (FCPR, FCPI, FIP)', 'Crowdfunding', 'Cryptomonnaies', 'GFI / GFV', 'Or', 'Argent (métal)', 'Platine, palladium et autres métaux précieux', 'Bijoux', 'Montres', 'Œuvres d\'art et objets de collection', 'Vins et spiritueux', 'Voiture', 'Moto', 'Autre actif'],
             $exotic->filter('option')->each(static fn($option): string => $option->text()),
         );
         $watch = $exotic->filter('option')->reduce(static fn($option): bool => $option->text() === 'Montres');

@@ -135,6 +135,13 @@ CI. Details in the [CHANGELOG](CHANGELOG.en.md).
 - [x] Bind Linux updates to their checksum, serialize updates and rollbacks, and recover interrupted directory moves.
 - [x] Avoid decrypting accounts to populate the family perimeter selector.
 
+## 3.8.0 — Blue stars and household budgets in tabs
+
+- [x] **Blue stars**: the Challenges page and every star leave the yellow for the blue of the "À noter" findings.
+- [x] **Household categories in tabs**: one tab per budget (Shared first, then each adult).
+- [x] **Sixteen new types** (company shares, shareholder current account, private equity, Livret jeune, land…) and
+  the whole type list at once on a wide screen.
+
 ## 4.0.0 — Framework, PHP and screens
 
 - [ ] **Symfony 8.4 LTS** (November 2027) with PHP 8.4 minimum; Rector (new development dependency, to be approved)

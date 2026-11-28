@@ -10,11 +10,11 @@ totals ([indicators](indicateurs.md)).
 | Level | Examples |
 |---|---|
 | Main residence | Your home, and its mortgage |
-| Emergency savings | Current account, savings accounts |
+| Emergency savings | Current account, savings accounts, cash |
 | Guaranteed funds | Guaranteed funds (fonds euros) of life insurance |
-| Equities | PEA, securities account, unit-linked funds |
-| Real estate | Rental properties, SCPI |
-| Alternative | Crypto-assets, gold and other precious metals, jewellery, watches, works of art, wines, car, motorbike, unusual investments |
+| Equities | PEA, securities account, unit-linked funds, PER, employee savings, free shares |
+| Real estate | Rental properties, second home, land, parking space, commercial premises, SCPI, OPCI |
+| Alternative | Shares of your unlisted company, shareholder current account, private equity, crypto-assets, gold and other precious metals, jewellery, watches, works of art, wines, car, motorbike, unusual investments |
 
 Each level shows its **net value** (its assets minus the loans linked to it) and its share of the total. The
 arrows and the selector change the month. As long as no account exists, the page stays on the current month, the one

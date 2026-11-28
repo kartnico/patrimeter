@@ -32,7 +32,7 @@ final class StarterAccounts
         'fonds_euros',
         'av_uc', 'pea', 'cto', 'per', 'epargne_salariale',
         'scpi', 'location_nue', 'residence_secondaire', 'credit_immo_locatif',
-        'crypto', 'or', 'crowdfunding',
+        'parts_societe', 'crypto', 'or', 'crowdfunding',
     ];
 
     public function __construct(
