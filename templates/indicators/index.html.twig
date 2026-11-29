@@ -9,7 +9,7 @@
     <h1>{{ 'Indicateurs'|trans }} <span class="muted">{{ month|month_label|capitalize }}</span></h1>
     <a class="btn btn-small" href="{{ path('app_dashboard') }}">{{ 'Patrimoine'|trans }}</a>
 </div>
-<p class="sheet-lead">{{ 'Vos propres totaux : des niveaux de la pyramide et des comptes choisis, suivis chaque mois comme le patrimoine net (parts de propriété et crédits liés compris).'|trans }}</p>
+<p class="sheet-lead">{{ 'Regroupez des niveaux de la pyramide ou des comptes pour suivre un total, par exemple votre épargne disponible. Retrouvez ce total chaque mois sur la page Patrimoine, dans « Mes indicateurs ». Les parts de propriété et les crédits liés sont pris en compte.'|trans }}</p>
 
 {% if values is not empty %}
 <section class="sheet" aria-labelledby="indicator-list-title">

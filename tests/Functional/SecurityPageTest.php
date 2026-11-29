@@ -32,7 +32,7 @@ final class SecurityPageTest extends FunctionalTestCase
         self::assertSame(['/securite', '/securite/connexion', '/comptes', '/biens', '/budget/foyer', '/budget/carbure', '/securite/agents-ia'], $tabs->each(static fn($tab): ?string => $tab->attr('href')));
         self::assertSame(['Profil', 'Connexion et sécurité', 'Comptes', 'Biens immobiliers', 'Foyer fiscal et catégories', 'Carbure', 'Agents IA'], $tabs->each(static fn($tab): string => trim($tab->text())));
         self::assertSame('page', $tabs->eq(0)->attr('aria-current'));
-        self::assertCount(1, $crawler->filter('.account-items a[rel="help"][href="https://kartnico.github.io/patrimeter/fr/"]'), 'user guide in the menu');
+        self::assertCount(1, $crawler->filter('.account-items a[rel="help"][href="https://docs.patrimeter.fr/fr/"]'), 'user guide in the menu');
         self::assertSelectorNotExists('table.journal', 'the sign-in log is in the sign-in and security tab');
 
         $crawler = $this->client->request('GET', '/securite/connexion');
@@ -62,7 +62,7 @@ final class SecurityPageTest extends FunctionalTestCase
         self::assertSame('Mon compte', $menu->filter('summary .account-label')->text());
         self::assertNotNull($menu->filter('summary')->attr('data-current'), 'Mon compte en cours');
         $links = $menu->filter('.account-items a');
-        self::assertSame(['/securite', '/securite/agents-ia', 'https://kartnico.github.io/patrimeter/fr/'], $links->each(static fn($link): ?string => $link->attr('href')));
+        self::assertSame(['/securite', '/securite/agents-ia', 'https://docs.patrimeter.fr/fr/'], $links->each(static fn($link): ?string => $link->attr('href')));
         self::assertSame(['Mon profil', 'Agents IA', 'Documentation'], $links->each(static fn($link): string => trim($link->text())));
         self::assertSame('page', $links->eq(0)->attr('aria-current'));
         self::assertSame('/deconnexion', $menu->filter('.account-items form')->attr('action'));

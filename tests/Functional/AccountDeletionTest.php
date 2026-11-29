@@ -23,6 +23,26 @@ final class AccountDeletionTest extends FunctionalTestCase
         $this->logIn();
     }
 
+    public function testPortfolioResetRequiresThePasswordAndOnlyErasesTheOwnersPortfolio(): void
+    {
+        $owner = self::owner();
+        self::createAccount('Livret', 'livret_a');
+        self::createFamilyMember($owner, 'Alex', 'Livret', 100);
+        $neighbour = TestUsers::create(static::getContainer(), TestUsers::OTHER_EMAIL);
+        self::createAccount('Livret', 'livret_a', '2025-01-01', $neighbour);
+        foreach ([['confirm' => '1', 'password' => 'invalid'], ['password' => self::PASSWORD]] as $invalid) {
+            $this->submit('/securite/reinitialiser-les-donnees', $invalid, '/securite');
+            self::assertResponseRedirects('/securite', Response::HTTP_SEE_OTHER);
+            self::assertSame(1, self::queryInt('SELECT COUNT(*) FROM accounts WHERE user_id = ?', [$owner->value]));
+        }
+        $this->submit('/securite/reinitialiser-les-donnees', ['password' => self::PASSWORD, 'confirm' => '1'], '/securite');
+        self::assertResponseRedirects('/', Response::HTTP_SEE_OTHER);
+        $this->client->followRedirect();
+        self::assertSelectorExists('#welcome-title');
+        self::assertSame(0, self::queryInt('SELECT COUNT(*) FROM family_members WHERE user_id = ?', [$owner->value]));
+        self::assertSame(1, self::queryInt('SELECT COUNT(*) FROM accounts WHERE user_id = ?', [$neighbour->value]));
+    }
+
     public function testTheFormAppearsOnlyAfterTheIdentityIsConfirmed(): void
     {
         $this->client->request('GET', '/securite');

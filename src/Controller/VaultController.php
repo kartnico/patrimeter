@@ -122,7 +122,7 @@ final class VaultController extends AbstractController
         }
         $this->addFlash('success', t('Clé de récupération enregistrée.'));
 
-        return $this->redirectToRoute('app_dashboard', status: Response::HTTP_SEE_OTHER);
+        return $this->redirectToRoute($replacing ? 'app_dashboard' : 'app_welcome_scope', status: Response::HTTP_SEE_OTHER);
     }
 
     private function newPendingKey(Request $request, User $user): string

@@ -4,6 +4,8 @@ Un **indicateur** est un total que vous définissez vous-même : des niveaux de 
 suivis chaque mois comme le patrimoine net. Par exemple, « Retraite » : le niveau Actions et une assurance-vie ; ou
 « Épargne disponible » : l'épargne de précaution et un compte titres.
 
+Une fois créé, le total apparaît dans **Mes indicateurs** sur la page **Patrimoine** du mois choisi.
+
 ## Créer un indicateur
 
 Sur la page **Patrimoine**, **Indicateurs**, puis **Nouvel indicateur** :

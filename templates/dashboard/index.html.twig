@@ -26,11 +26,13 @@
     </nav>
     {% endif %}
     {#- What the net worth is made of: the accounts and the properties. -#}
+    {% if has_accounts %}
     <p class="page-head-links">
         <a class="btn btn-small" href="{{ path('app_accounts') }}">{{ 'Comptes'|trans }}</a>
         <a class="btn btn-small" href="{{ path('app_properties') }}">{{ 'Biens immobiliers'|trans }}</a>
         <a class="btn btn-small" href="{{ path('app_indicators') }}">{{ 'Indicateurs'|trans }}</a>
     </p>
+    {% endif %}
 </div>
 {{ include('_perimeter.html.twig') }}
 
@@ -43,9 +45,9 @@
 {#- Welcome, last step of the first start: the beginner's questions recommended, the pyramid next, the other three ways
     folded; then a family account, which imports its members instead of being filled. -#}
 <section class="card welcome" aria-labelledby="welcome-title">
-    {{ include('_onboarding_steps.html.twig', {current: 4, duration: 'environ 4 minutes'|trans}, with_context = false) }}
+    {{ include('_onboarding_steps.html.twig', {current: 5, duration: 'environ 4 minutes'|trans}, with_context = false) }}
     <h2 id="welcome-title">{{ 'Dessinons votre pyramide'|trans }}</h2>
-    <p>{{ 'Votre compte est prêt. Des ordres de grandeur suffisent : vous les préciserez lors de la saisie du mois.'|trans }}</p>
+    <p>{{ 'Choisissez une façon de démarrer parmi les options ci-dessous. Des ordres de grandeur suffisent : vous les préciserez lors de la saisie du mois.'|trans }}</p>
     <ul class="welcome-choices">
         <li>
             <a class="welcome-choice is-default" href="{{ path('app_welcome_questions') }}">

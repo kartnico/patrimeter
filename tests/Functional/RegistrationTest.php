@@ -50,7 +50,7 @@ final class RegistrationTest extends FunctionalTestCase
         $crawler = $this->client->followRedirect();
         self::assertSelectorTextContains('h1', 'Protégez votre compte');
         // The steps of the first start, the account already done: no "last step" any more before three more screens.
-        self::assertSelectorTextContains('.onboarding-steps', 'Étape 2 sur 4');
+        self::assertSelectorTextContains('.onboarding-steps', 'Étape 2 sur 5');
         self::assertSelectorTextContains('.onboarding-steps [aria-current="step"]', 'Sécurité');
         self::assertSelectorTextContains('.onboarding-steps .is-done', 'Compte');
         self::assertSelectorTextNotContains('main', 'Dernière étape');

@@ -19,16 +19,18 @@ On the first visit, the **installation wizard** checks the configuration and cre
 
 1. **Create your account** from the sign-in page ("Create an account"), then confirm your address with the link
    received by email. → [First sign-in](utilisation/premiere-connexion.md)
-2. **Set up your authenticator app** (Google Authenticator, Aegis, 1Password…) by scanning the QR code, and
+2. **Set up your authenticator app** (Google Authenticator, Proton Authenticator, 1Password…) by scanning the QR code, and
    write down your **backup codes**.
 3. **Write down your recovery key**: it is what saves your data if you forget your password.
-4. **Create your accounts and loans**: current account, savings accounts, life insurance, PEA, consumer loan…
+4. **Choose how to track your household**: set up one tax household for a shared pyramid, or create a
+   [family account](utilisation/famille.md) to combine exports from two independent accounts.
+5. **Create your accounts and loans**: current account, savings accounts, life insurance, PEA, consumer loan…
    Your **properties** and their loans are created in the **Real estate** tab of My account.
    → [Accounts](utilisation/comptes.md)
-5. **Enter their balances** for the month. → [Monthly update](utilisation/saisie.md)
-6. **Look at your pyramid** on the Net worth page, then come back every month: the Monthly update menu reminds you
+6. **Enter their balances** for the month. → [Monthly update](utilisation/saisie.md)
+7. **Look at your pyramid** on the Net worth page, then come back every month: the Monthly update menu reminds you
    as long as the month is not entered. → [Net worth and history](utilisation/tableau-de-bord.md)
-7. **Set yourself goals** (Monthly update, Goals tab) and follow them in the **Goals** menu; and, if you wish, the
+8. **Set yourself goals** (Monthly update, Goals tab) and follow them in the **Goals** menu; and, if you wish, the
    **household budget**. → [Savings goals](utilisation/objectifs.md), [budget](utilisation/budget.md)
 
 To discover Patrimeter without an account: **Try the demo** on the sign-in page, if the instance offers it

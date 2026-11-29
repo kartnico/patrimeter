@@ -322,7 +322,7 @@ synchronisé.
 
 | Variable | Valeur / portée |
 |---|---|
-| `GITHUB_REPOSITORY` | `kartnico/patrimeter` sur github.com (site Pages de projet, sans domaine personnalisé) |
+| `GITHUB_REPOSITORY` | `kartnico/patrimeter` sur github.com (site Pages de projet, domaine `docs.patrimeter.fr`) |
 | `DOCKERHUB_REPOSITORY` | `namespace/dépôt` sur Docker Hub, sans hôte ni tag |
 | `PUBLIC_FIRST_VERSION` | premier tag relu pour publication, par exemple `vX.Y.Z` ; aucune ancienne image ne doit sortir |
 | `PUBLIC_RELEASE_ENABLED` | `1` après revue du premier tag ; absent ou `0` désactive les publications publiques |
@@ -333,8 +333,11 @@ synchronisé.
 
 Créer la première version **contenant cette CI** selon la procédure de publication. Après la première publication,
 choisir sur GitHub *Settings > Pages > Deploy from a branch > gh-pages > / (root)*. Vérifier l’accès anonyme à la
-page d’accueil, aux deux langues, au code et à l’image. Les deux plateformes ne forment pas une transaction : si
-GitHub échoue après Docker Hub, relancer uniquement le job GitHub du même tag. Les archives GitLab restent privées.
+page d’accueil, aux deux langues, au code et à l’image. Configurer `docs.patrimeter.fr` comme domaine personnalisé
+(CNAME DNS vers `kartnico.github.io`) et activer HTTPS. Le site publié conserve son fichier `CNAME` ; la Release
+GitHub du tag reprend les notes publiques en français et en anglais. Les deux plateformes ne forment pas une
+transaction : si GitHub échoue après Docker Hub, relancer uniquement le job GitHub du même tag.
+Les archives GitLab restent privées.
 
 Créer `stable` sur ce tag, **sans commits de développement**. Une fusion de dépendances déclenche le pipeline complet.
 Le job `stable-patch` compare les audits Composer de production du dernier tag et du candidat. Il ne prépare une

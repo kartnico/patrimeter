@@ -27,6 +27,11 @@ final class FamilyTest extends FunctionalTestCase
 
     public function testImportsAMemberAndShowsTheFamilyByDefault(): void
     {
+        $this->client->request('GET', '/bienvenue/organisation');
+        $this->client->clickLink('Importer les membres de la famille');
+        self::assertRouteSame('app_family');
+        self::assertSelectorExists('form[action="/famille/membres"] input[type="file"]');
+
         $this->import(null, 'Alex', self::memberExport('Livret d\'Alex', 1_000_000));
         self::assertResponseRedirects('/famille', Response::HTTP_SEE_OTHER);
         $this->client->followRedirect();

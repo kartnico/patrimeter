@@ -27,7 +27,7 @@ final class DemoTest extends FunctionalTestCase
     {
         $crawler = $this->client->request('GET', '/connexion');
 
-        self::assertCount(1, $crawler->filter('a[rel="help"][href="https://kartnico.github.io/patrimeter/fr/"]'), 'user guide');
+        self::assertCount(1, $crawler->filter('a[rel="help"][href="https://docs.patrimeter.fr/fr/"]'), 'user guide');
 
         self::assertCount(1, $crawler->filter('.demo-offer form[action="/demo"] button'));
         self::assertStringContainsString('120 minutes', $crawler->filter('.demo-offer')->text());

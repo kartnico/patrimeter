@@ -562,6 +562,7 @@ documentation:
   needs: *after-disk-check
   script:
     - pip install --quiet --no-cache-dir "zensical==$ZENSICAL_VERSION"
+    - python3 -B tests/deployment/github-release.py
     - sh documentation/build.sh
   # The site built, to read on a branch before it reaches GitHub Pages (Browse > documentation/site/fr/index.html).
   artifacts:
@@ -1193,6 +1194,7 @@ github-publish:
     - command -v git >/dev/null || (apt-get update -qq && apt-get install -y -qq git)
     - pip install --quiet --no-cache-dir "zensical==$ZENSICAL_VERSION"
   script:
+    - for tool in python3 git tar sed find grep sort zensical; do command -v "$tool" >/dev/null || exit 1; done
     - sh ci/publish-github.sh
 
 stable-patch:

@@ -77,7 +77,7 @@ final class ApiAvailabilityTest extends FunctionalTestCase
         self::assertSame('http://localhost/mcp', trim($crawler->filter('#mcp-url')->text()));
         self::assertNotNull($button->attr('hidden'));
         self::assertSame('Copier l\'adresse du service MCP', $button->attr('aria-label'));
-        self::assertSelectorExists('a[href="https://kartnico.github.io/patrimeter/fr/utilisation/api/"]');
+        self::assertSelectorExists('a[href="https://docs.patrimeter.fr/fr/utilisation/api/"]');
         $this->client->request('GET', '/api/v1/me');
         self::assertResponseStatusCodeSame(404);
     }

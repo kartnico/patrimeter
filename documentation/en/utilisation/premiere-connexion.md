@@ -37,8 +37,10 @@ creates the account for you.
 
 ## Authenticator app
 
-The first start has four steps, recalled at the top of each screen ("Step 2 of 4 · about 2 minutes"): your account,
-security (authenticator app and backup codes), the recovery key, then your first accounts.
+The first start has five steps, recalled at the top of each screen ("Step 2 of 5 · about 2 minutes"): your account,
+security (authenticator app and backup codes), the recovery key, household setup, then your first accounts.
+Enter groups 12 and 13 of the key. Then choose a single portfolio (set up the household and choose how to start)
+or a Family account (import each person’s export).
 
 At the first sign-in, Patrimeter asks you to set up an **authenticator app** (mandatory second factor), on the
 **Protect your account** screen: scan the QR code, then enter the 6-digit code it shows and **Enable and see my backup

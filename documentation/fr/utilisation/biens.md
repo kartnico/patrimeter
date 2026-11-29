@@ -11,6 +11,7 @@ se créent ici seulement, avec leur part et leurs crédits ; le formulaire de co
 
 ## Créer un bien et ses crédits
 
+Sur ordinateur, le formulaire utilise la largeur disponible à côté du menu. Sur téléphone, les champs s'empilent.
 **Nouveau bien** crée en une fois le bien et ses crédits :
 
 - **Type** : résidence principale, résidence secondaire, location meublée (LMNP) ou nue, SCPI, SCI, SIIC. Un clic

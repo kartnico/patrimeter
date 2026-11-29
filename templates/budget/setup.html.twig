@@ -4,7 +4,10 @@
 
 {% block body %}
 {#- Shown on the Budget page, and in the household tab of My account (same form) until the household exists. -#}
-{% if account_tab(app.request.pathInfo) %}
+{% if onboarding|default(false) %}
+{{ include('_onboarding_steps.html.twig', {current: 4, duration: 'environ 2 minutes'|trans}, with_context = false) }}
+<h1>{{ 'Votre foyer fiscal'|trans }}</h1>
+{% elseif account_tab(app.request.pathInfo) %}
 {{ include('_account_tabs.html.twig') }}
 <div class="tab-head">
     <h2>{{ 'Budget du foyer'|trans }}</h2>
@@ -22,6 +25,7 @@
 <section class="sheet">
     <h2>{{ 'Votre foyer fiscal'|trans }}</h2>
     <form method="post" action="{{ path('app_budget_household_save') }}" class="form" novalidate>
+        {% if onboarding|default(false) %}<input type="hidden" name="demarrage" value="1">{% endif %}
         <input type="hidden" name="_csrf" value="{{ csrf_token('patrimeter') }}">
         {{ include('budget/_household_fields.html.twig', {household: null, form: form}) }}
         <p class="hint">{{ 'Des catégories et des postes vous sont proposés : vous pourrez les renommer, en ajouter ou en supprimer.'|trans }}</p>

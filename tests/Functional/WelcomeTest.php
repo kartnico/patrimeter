@@ -27,6 +27,26 @@ final class WelcomeTest extends FunctionalTestCase
         $this->logIn();
     }
 
+    public function testHouseholdSetupContinuesToFirstAccountsAfterCorrectingAnError(): void
+    {
+        $this->client->request('GET', '/bienvenue/organisation');
+        self::assertSelectorTextContains('.onboarding-steps [aria-current="step"]', 'Organisation');
+        $this->client->clickLink('Configurer mon foyer fiscal');
+        self::assertSelectorTextContains('h1', 'Votre foyer fiscal');
+
+        $this->client->submitForm('Créer le budget');
+        self::assertResponseStatusCodeSame(Response::HTTP_UNPROCESSABLE_ENTITY);
+        self::assertSelectorExists('#adult-1[aria-invalid="true"]');
+        self::assertSelectorTextContains('.onboarding-steps [aria-current="step"]', 'Organisation');
+
+        $this->client->submitForm('Créer le budget', ['adult_names[1]' => 'Camille', 'adult_years[1]' => '1985']);
+        self::assertResponseRedirects('/', Response::HTTP_SEE_OTHER);
+        $this->client->followRedirect();
+        self::assertSelectorTextContains('.onboarding-steps [aria-current="step"]', 'Premiers comptes');
+        $this->client->request('GET', '/budget/foyer');
+        self::assertInputValueSame('adult_names[1]', 'Camille');
+    }
+
     public function testThePyramidIsBuiltLevelByLevel(): void
     {
         $crawler = $this->client->request('GET', '/bienvenue/pyramide');

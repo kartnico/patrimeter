@@ -16,7 +16,7 @@ Patrimeter suit chaque mois votre **patrimoine net**, affiché en **pyramide** (
 > ce n'est pas un conseil en investissement.
 
 Tickets publics : [GitHub Issues](https://github.com/kartnico/patrimeter/issues) ; ne signalez pas les vulnérabilités publiquement.
-**Documentation d'utilisation**, en français et en anglais : <https://kartnico.github.io/patrimeter/fr/>.
+**Documentation d'utilisation**, en français et en anglais : <https://docs.patrimeter.fr/fr/>.
 Nouveautés : [CHANGELOG.md](CHANGELOG.md) ; feuille de route : [ROADMAP.md](ROADMAP.md) (en anglais).
 
 ## Fonctionnalités
@@ -50,7 +50,7 @@ Nouveautés : [CHANGELOG.md](CHANGELOG.md) ; feuille de route : [ROADMAP.md](ROA
 Deux façons, avec les prérequis en tête de chaque page :
 
 - **Avec Docker** (ou Podman) : [docs/docker.md](docs/docker.md). L'image de chaque version est publiée dans
-  Docker Hub : `kartnico1/patrimeter`.
+  Docker Hub : `kartnico/patrimeter`.
 - **Sur Linux**, à partir de l'archive d'une version : [docs/installation.md](docs/installation.md).
 - **Mise à jour** : [docs/mise-a-jour.md](docs/mise-a-jour.md) ; **sauvegarde** : [docs/backup.md](docs/backup.md).
 - **Configuration** : variables d'environnement dans `.env.local`, modèle commenté dans [.env.example](.env.example).

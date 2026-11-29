@@ -36,3 +36,9 @@ On the other instance, create your account, then **Your data** → **Import** wi
 - file of 2 MB at most.
 
 Detailed format of the file: [export and import](../exploitation/export.md).
+
+## Resetting your portfolio
+
+Under **My account → Profile**, open **Reset my portfolio data** to restart at **First accounts**.
+Export anything you want to keep. Enter your password and tick the confirmation box: portfolio data is permanently
+erased, but your sign-in account and authentication methods are preserved.

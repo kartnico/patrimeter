@@ -11,6 +11,7 @@ created here, with their share and their loans; the account form does not offer 
 
 ## Creating a property and its loans
 
+On desktop, the form uses the space beside the menu. On a phone, the fields are stacked.
 **New property** creates the property and its loans in one go:
 
 - **Type**: main residence, second home, furnished (LMNP) or unfurnished rental, SCPI, SCI, SIIC. A click on the

@@ -7,7 +7,7 @@
     {% if first_setup %}
     {{ include('_onboarding_steps.html.twig', {current: 2, duration: 'environ 2 minutes'|trans}, with_context = false) }}
     <h1>{{ 'Protégez votre compte'|trans }}</h1>
-    <p>{{ 'À chaque connexion, Patrimeter vous demandera, en plus du mot de passe, un code à 6 chiffres donné par une application de votre téléphone (Aegis, FreeOTP, Google Authenticator, Microsoft Authenticator, 2FAS, Bitwarden…). Vous noterez ensuite dix codes de secours, au cas où vous perdriez ce téléphone.'|trans }}</p>
+    <p>{{ 'À chaque connexion, Patrimeter vous demandera, en plus du mot de passe, un code à 6 chiffres donné par une application de votre téléphone (Proton Authenticator, FreeOTP, Google Authenticator, Microsoft Authenticator, 2FAS, Bitwarden…). Vous noterez ensuite dix codes de secours, au cas où vous perdriez ce téléphone.'|trans }}</p>
     {% else %}
     <h1>{{ 'Application d\'authentification'|trans }}</h1>
     <p>{{ 'Configurez votre nouvelle application. L\'ancienne reste valable jusqu\'à la validation du code ci-dessous.'|trans }}</p>

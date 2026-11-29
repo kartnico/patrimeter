@@ -4,6 +4,8 @@ An **indicator** is a total you define yourself: pyramid levels and chosen accou
 worth. For instance, "Retirement": the Shares level and a life insurance; or "Available savings": the emergency
 savings and a securities account.
 
+Once created, the total appears under **My indicators** on the **Net worth** page for the selected month.
+
 ## Creating an indicator
 
 On the **Net worth** page, **Indicators**, then **New indicator**:

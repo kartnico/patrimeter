@@ -4,6 +4,26 @@ All notable changes to Patrimeter are recorded here (English translation of `CHA
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); numbering:
 [semantic versioning](https://semver.org/).
 
+## [3.9.0] - 2026-11-29
+
+### Added
+
+- When getting started, choose between a single portfolio for the tax household and a Family account that combines
+  exports from separate Patrimeter accounts. For a single portfolio, set up the household before drawing the pyramid.
+- Under **Your data**, restart at **First accounts** without deleting your sign-in account. Resetting portfolio data
+  requires your password. Export anything you want to keep before confirming.
+
+### Changed
+
+- Registration mentions Proton Authenticator and explains which recovery key groups to copy.
+- **First accounts** highlights the ways to get started. **Indicators** explains where to find your totals.
+- An export can populate a Family account. The form highlights that the exported file is not encrypted.
+- Public documentation: <https://docs.patrimeter.fr/en/>. GitHub Releases include bilingual release notes.
+
+### Fixed
+
+- On desktop, **New property** uses the available width beside the menu; on mobile, the fields remain stacked.
+
 ## [3.8.0] - 2026-11-28
 
 ### Installation
@@ -154,12 +174,12 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); numbering:
   every month as the net worth, with their share of the net worth if you wish; **Indicators** page (values of the
   month, change over a month, last twelve months of each), **My indicators** box on the Net worth page. Encrypted as
   the other data, they follow the export (format 4, files 1 to 3 still import) and the key rotation
-  ([indicators](https://kartnico.github.io/patrimeter/en/utilisation/indicateurs/)).
+  ([indicators](https://docs.patrimeter.fr/en/utilisation/indicateurs/)).
 - **Reading a bank statement** on an account page: the file exported by the bank (OFX or CAMT.053) gives its closing
   balance and its date, which fill in the statement form, to check then save; nothing is saved nor kept before. QIF
   or CSV file (without a balance), in a foreign currency or with several accounts: refused with a message that says
   what to export; XML document without DOCTYPE, nor network access
-  ([accounts](https://kartnico.github.io/patrimeter/en/utilisation/comptes/#reading-a-bank-statement)).
+  ([accounts](https://docs.patrimeter.fr/en/utilisation/comptes/#reading-a-bank-statement)).
 - **"Settings" page** in the documentation: changing a setting at any time, on Linux as with Docker (file to edit,
   service to restart), with examples (demonstration mode, email server) and the main settings, their default value
   and their effect.
@@ -901,10 +921,10 @@ Net worth page, savings of the year, password strength in real time, account del
 - **Since the start of the year**: under the source of the investment split, what was put into or taken out of each
   level of the pyramid since the end of December (or January), and for the net worth: an overview of the savings of
   the year, gains and repayments included
-  ([net worth](https://kartnico.github.io/patrimeter/en/utilisation/tableau-de-bord/#since-the-start-of-the-year)).
+  ([net worth](https://docs.patrimeter.fr/en/utilisation/tableau-de-bord/#since-the-start-of-the-year)).
 - **Account deletion**: **Profile** tab of My account, after confirming your identity, a box to tick and a last
   message; the account and all its data are deleted, an email confirms it
-  ([My account](https://kartnico.github.io/patrimeter/en/utilisation/securite/#deleting-your-account)).
+  ([My account](https://docs.patrimeter.fr/en/utilisation/securite/#deleting-your-account)).
 - **Monthly update in two parts**: **Net worth** (balances of the accounts) and **Budget**, for the same month.
 - **Password strength in real time**: at registration, password change, password reset and when choosing an unlock
   passphrase, a bar and a label (from Very weak to Very strong) estimate the strength the way the server does, and
@@ -1275,7 +1295,7 @@ account" page and update guide.
 
 ### Changed
 
-- **Accessibility** (WCAG 2.2 AA targeted, [Accessibility](https://kartnico.github.io/patrimeter/en/utilisation/accessibilite/)
+- **Accessibility** (WCAG 2.2 AA targeted, [Accessibility](https://docs.patrimeter.fr/en/utilisation/accessibilite/)
   page of the documentation):
     - level colours reviewed to remain distinct for colour-blind people (protanopia, deuteranopia, tritanopia) and
       readable under white text (light) or dark text (dark theme, new shades);
@@ -1549,6 +1569,7 @@ First version: native PHP, SQLite, single user.
 - Authentication with a single password (Argon2id), limited attempts, hardened sessions, CSRF token, security
   headers including a strict CSP.
 
+[3.9.0]: https://github.com/kartnico/patrimeter/compare/v3.8.0...v3.9.0
 [3.8.0]: https://github.com/kartnico/patrimeter/compare/v3.7.1...v3.8.0
 [3.7.1]: https://github.com/kartnico/patrimeter/compare/v3.7.0...v3.7.1
 [3.7.0]: https://github.com/kartnico/patrimeter/compare/v3.6.0...v3.7.0

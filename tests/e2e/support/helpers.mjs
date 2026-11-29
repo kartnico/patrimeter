@@ -134,7 +134,7 @@ export const confirmRecoveryKey = async (page) => {
     const groups = (await page.locator('.secret-key code').innerText()).trim().split(/[\s-]+/);
     await page.getByLabel('Pour confirmer').fill(groups.slice(-2).join(' '));
     await page.getByRole('button', { name: "J'ai noté ma clé" }).click();
-    await expect(page).toHaveURL(/\/$/);
+    await expect(page).toHaveURL(/\/bienvenue\/organisation$/);
 };
 
 export const parseAmount = (text) =>

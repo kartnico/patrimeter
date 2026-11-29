@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Patrimeter\Controller;
 
 use Patrimeter\Infrastructure\Mail\AccountMailer;
+use Patrimeter\Infrastructure\Persistence\PortfolioReset;
 use Patrimeter\Infrastructure\Persistence\UserRepository;
 use Patrimeter\Security\CurrentUser;
 use Patrimeter\Security\Reauthentication;
@@ -30,6 +31,22 @@ final class AccountDeletionController extends AbstractController
         private readonly AccountMailer $mailer,
         private readonly LoggerInterface $logger,
     ) {}
+
+    #[Route('/securite/reinitialiser-les-donnees', name: 'app_data_reset', methods: ['POST'])]
+    public function reset(Request $request, PortfolioReset $reset): Response
+    {
+        $user = $this->currentUser->user();
+        if ($request->request->getString('confirm') !== '1'
+            || !$this->reauthentication->confirm($request, $user, $request->request->getString('password'))['confirmed']) {
+            $this->addFlash('error', t('Confirmation refusée : vos données sont inchangées.'));
+
+            return $this->redirectToRoute('app_security', status: Response::HTTP_SEE_OTHER);
+        }
+        $reset->erase($user->id);
+        $this->addFlash('success', t('Vos données patrimoniales ont été réinitialisées.'));
+
+        return $this->redirectToRoute('app_dashboard', status: Response::HTTP_SEE_OTHER);
+    }
 
     #[Route('/securite/supprimer-le-compte', name: 'app_security_delete_account', methods: ['POST'])]
     public function delete(Request $request, Security $security): Response

@@ -74,7 +74,7 @@ Le proxy inverse doit laisser passer `/mcp`, `/api/`, `/oauth/` et `/.well-known
 
 Description complète au format **OpenAPI 3.1** : [openapi.yaml](openapi.yaml), à importer dans un client (Bruno,
 Insomnia, Postman…) ou un générateur de code. Sa version lisible, avec chaque opération, ses paramètres, ses réponses
-et ses schémas : [référence de l'API](https://kartnico.github.io/patrimeter/fr/exploitation/api-reference/)
+et ses schémas : [référence de l'API](https://docs.patrimeter.fr/fr/exploitation/api-reference/)
 (documentation en ligne). Un test vérifie qu'elle couvre exactement les routes de l'API et que les réponses réelles
 respectent ses schémas.
 

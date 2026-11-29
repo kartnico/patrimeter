@@ -87,11 +87,11 @@ l'identité (mot de passe, 5 minutes).
   Depuis Patrimeter 2.26 : `adult_birth_years` (dans l'ordre des adultes) et `birth_year` d'un enfant, années de
   naissance (`null` si inconnue) ; `child_incomes` d'un mois, revenus d'un enfant en âge de travailler (16 ans dans
   l'année), `child_ref` renvoyant à l'enfant. Absents d'un fichier plus ancien, qui s'importe tel quel.
-- `goals` : les [objectifs d'épargne](https://kartnico.github.io/patrimeter/fr/utilisation/objectifs/) ;
+- `goals` : les [objectifs d'épargne](https://docs.patrimeter.fr/fr/utilisation/objectifs/) ;
   `scope` vaut `net` (patrimoine net), `level` (niveau `level`) ou `accounts` (comptes du fichier, `account_refs`) ;
   le point de départ (`start_month`, `start_cents`) est gardé tel quel.
 - `indicators` (depuis Patrimeter 3.4) : les
-  [indicateurs personnalisés](https://kartnico.github.io/patrimeter/fr/utilisation/indicateurs/), leurs
+  [indicateurs personnalisés](https://docs.patrimeter.fr/fr/utilisation/indicateurs/), leurs
   niveaux (`levels`) et leurs comptes du fichier (`account_refs`).
 - `<`, `>`, `&`, `'` et `"` sont écrits `\u003C`, `\u003E`… : du texte saisi ne peut jamais être pris pour du
   HTML ; le fichier se relit à l'identique.
@@ -114,7 +114,7 @@ jetons d'API), qui se recrée sur l'autre instance.
 
 ## Compte famille
 
-Le même fichier s'importe dans un [compte famille](https://kartnico.github.io/patrimeter/fr/utilisation/famille/),
+Le même fichier s'importe dans un [compte famille](https://docs.patrimeter.fr/fr/utilisation/famille/),
 pour l'un de ses deux membres au plus :
 
 - **Mêmes contrôles** que l'import dans un compte vide (`ExportReader`, sans base de données) : types, dates, mois

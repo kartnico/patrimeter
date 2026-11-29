@@ -4,6 +4,26 @@ Toutes les évolutions notables de Patrimeter sont consignées ici. Format :
 [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ; numérotation :
 [versionnage sémantique](https://semver.org/lang/fr/).
 
+## [3.9.0] - 2026-11-29
+
+### Ajouté
+
+- Au démarrage, choisissez entre un seul patrimoine pour le foyer fiscal et un compte Famille qui réunit les exports
+  de comptes Patrimeter distincts. Dans le premier cas, configurez le foyer avant de dessiner la pyramide.
+- Dans **Vos données**, repartez de **Premiers comptes** sans supprimer votre accès. La réinitialisation des données
+  patrimoniales nécessite votre mot de passe. Exportez les données à conserver avant de confirmer.
+
+### Modifié
+
+- L'inscription cite Proton Authenticator et précise quels groupes de la clé de récupération recopier.
+- **Premiers comptes** met en avant les façons de commencer. **Indicateurs** explique où retrouver les totaux.
+- L'export peut alimenter un compte Famille. Le formulaire souligne que le fichier exporté n'est pas chiffré.
+- Documentation publique : <https://docs.patrimeter.fr/fr/>. Les Releases GitHub reprennent les notes bilingues.
+
+### Corrigé
+
+- Sur ordinateur, **Nouveau bien** utilise la largeur disponible à côté du menu ; sur mobile, les champs restent empilés.
+
 ## [3.8.0] - 2026-11-28
 
 ### Installation
@@ -157,12 +177,12 @@ Toutes les évolutions notables de Patrimeter sont consignées ici. Format :
   souhaitez ; page **Indicateurs** (valeurs du mois, écart sur un mois, douze derniers mois de chacun), cadre **Mes
   indicateurs** sur la page Patrimoine. Chiffrés comme les autres données, ils suivent l'export (format 4, les
   fichiers 1 à 3 s'importent toujours) et la rotation des clés
-  ([indicateurs](https://kartnico.github.io/patrimeter/fr/utilisation/indicateurs/)).
+  ([indicateurs](https://docs.patrimeter.fr/fr/utilisation/indicateurs/)).
 - **Lire un relevé bancaire** sur la fiche d'un compte : le fichier exporté par la banque (OFX ou CAMT.053) donne
   son solde de fin de période et sa date, qui remplissent le formulaire du relevé, à vérifier puis enregistrer ;
   rien n'est enregistré ni conservé avant. Fichier QIF ou CSV (sans solde), en devise étrangère ou à plusieurs
   comptes : refusé avec un message qui dit quoi exporter ; document XML sans DOCTYPE, ni accès réseau
-  ([comptes](https://kartnico.github.io/patrimeter/fr/utilisation/comptes/#lire-un-releve-bancaire)).
+  ([comptes](https://docs.patrimeter.fr/fr/utilisation/comptes/#lire-un-releve-bancaire)).
 - **Page « Réglages »** dans la documentation : changer un réglage à tout moment, sur Linux comme avec Docker
   (fichier à modifier, service à redémarrer), avec des exemples (mode démonstration, serveur d'e-mails) et les
   principaux réglages, leur valeur par défaut et leur effet.
@@ -934,10 +954,10 @@ de la page Patrimoine, épargne de l'année, robustesse du mot de passe en temps
 - **Depuis le début de l'année** : sous la source de la répartition des placements, ce qui a été mis ou retiré dans
   chaque niveau de la pyramide depuis fin décembre (ou janvier), et pour le patrimoine net : un aperçu de l'épargne
   de l'année, plus-values et remboursements compris
-  ([patrimoine](https://kartnico.github.io/patrimeter/fr/utilisation/tableau-de-bord/#depuis-le-debut-de-lannee)).
+  ([patrimoine](https://docs.patrimeter.fr/fr/utilisation/tableau-de-bord/#depuis-le-debut-de-lannee)).
 - **Suppression du compte** : onglet **Profil** de Mon compte, après confirmation de l'identité, d'une case à cocher et
   d'un dernier message ; le compte et toutes ses données sont supprimés, un e-mail le confirme
-  ([Mon compte](https://kartnico.github.io/patrimeter/fr/utilisation/securite/#supprimer-votre-compte)).
+  ([Mon compte](https://docs.patrimeter.fr/fr/utilisation/securite/#supprimer-votre-compte)).
 - **Saisie du mois en deux parties** : **Patrimoine** (soldes des comptes) et **Budget**, pour le même mois.
 - **Robustesse du mot de passe en temps réel** : à l'inscription, au changement de mot de passe, à la
   réinitialisation et au choix d'une phrase de déverrouillage, une barre et un libellé (de Très faible à Très forte)
@@ -1314,7 +1334,7 @@ page « Mon compte » et guide de mise à jour.
 
 ### Modifié
 
-- **Accessibilité** (WCAG 2.2 AA visé, page [Accessibilité](https://kartnico.github.io/patrimeter/fr/utilisation/accessibilite/)
+- **Accessibilité** (WCAG 2.2 AA visé, page [Accessibilité](https://docs.patrimeter.fr/fr/utilisation/accessibilite/)
   de la documentation) :
     - couleurs des niveaux revues pour rester distinctes en cas de daltonisme (protanopie, deutéranopie,
       tritanopie) et lisibles sous un texte blanc (clair) ou sombre (thème sombre, nouvelles teintes) ;
@@ -1599,6 +1619,7 @@ Première version : PHP natif, SQLite, mono-utilisateur.
 - Authentification par mot de passe unique (Argon2id), limitation des tentatives, sessions
   durcies, jeton CSRF, en-têtes de sécurité dont une CSP stricte.
 
+[3.9.0]: https://github.com/kartnico/patrimeter/compare/v3.8.0...v3.9.0
 [3.8.0]: https://github.com/kartnico/patrimeter/compare/v3.7.1...v3.8.0
 [3.7.1]: https://github.com/kartnico/patrimeter/compare/v3.7.0...v3.7.1
 [3.7.0]: https://github.com/kartnico/patrimeter/compare/v3.6.0...v3.7.0

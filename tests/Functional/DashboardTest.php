@@ -31,7 +31,7 @@ final class DashboardTest extends FunctionalTestCase
         $this->client->request('GET', '/');
 
         // Last step of the first start: the questions recommended, the pyramid next, the other three ways folded.
-        self::assertSelectorTextContains('.welcome .onboarding-steps', 'Étape 4 sur 4');
+        self::assertSelectorTextContains('.welcome .onboarding-steps', 'Étape 5 sur 5');
         self::assertSelectorTextContains('.welcome .onboarding-steps [aria-current="step"]', 'Premiers comptes');
         self::assertSelectorTextContains('.welcome h2', 'Dessinons votre pyramide');
         $crawler = $this->client->getCrawler();

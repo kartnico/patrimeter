@@ -39,9 +39,11 @@ l'administrateur crée le compte pour vous.
 
 ## Application d'authentification
 
-Le premier démarrage compte quatre étapes, rappelées en haut de chaque écran (« Étape 2 sur 4 · environ 2 minutes ») :
-votre compte, la sécurité (application d'authentification et codes de secours), la clé de récupération, puis vos
-premiers comptes.
+Le premier démarrage compte cinq étapes, rappelées en haut de chaque écran (« Étape 2 sur 5 · environ 2 minutes ») :
+votre compte, la sécurité (application d'authentification et codes de secours), la clé de récupération, le choix du
+foyer, puis vos premiers comptes.
+Recopiez les groupes 12 et 13 de la clé. Choisissez ensuite un patrimoine global (configuration du foyer puis choix
+de démarrage) ou un compte Famille (import des exports de chaque personne).
 
 À la première connexion, Patrimeter demande de configurer une **application d'authentification** (second
 facteur obligatoire), sur l'écran **Protégez votre compte** : scannez le QR code, puis saisissez le code à 6 chiffres

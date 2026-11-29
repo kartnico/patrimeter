@@ -16,7 +16,7 @@ Patrimeter tracks your **net worth** every month, shown as a **pyramid** (a mode
 > is not investment advice.
 
 Public issues: use [GitHub Issues](https://github.com/kartnico/patrimeter/issues); do not report vulnerabilities publicly.
-**User documentation**, in French and in English: <https://kartnico.github.io/patrimeter/en/>.
+**User documentation**, in French and in English: <https://docs.patrimeter.fr/en/>.
 What's new: [CHANGELOG.en.md](CHANGELOG.en.md); roadmap: [ROADMAP.md](ROADMAP.md).
 
 ## Features
@@ -50,7 +50,7 @@ What's new: [CHANGELOG.en.md](CHANGELOG.en.md); roadmap: [ROADMAP.md](ROADMAP.md
 Two ways, with the requirements at the top of each page:
 
 - **With Docker** (or Podman): [docs/docker.en.md](docs/docker.en.md). The image of each version is published in
-  Docker Hub: `kartnico1/patrimeter`.
+  Docker Hub: `kartnico/patrimeter`.
 - **On Linux**, from the archive of a version: [docs/installation.en.md](docs/installation.en.md).
 - **Updating**: [docs/mise-a-jour.en.md](docs/mise-a-jour.en.md); **backup**: [docs/backup.en.md](docs/backup.en.md).
 - **Configuration**: environment variables in `.env.local`, commented template in [.env.example](.env.example).

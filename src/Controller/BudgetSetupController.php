@@ -39,12 +39,12 @@ final class BudgetSetupController extends AbstractController
     ) {}
 
     #[Route('/budget/foyer', name: 'app_budget_household', methods: ['GET'])]
-    public function household(#[MapQueryParameter] ?string $personne = null): Response
+    public function household(#[MapQueryParameter] ?string $personne = null, #[MapQueryParameter] bool $demarrage = false): Response
     {
         $household = $this->budgets->household($this->currentUser->id());
         if ($household === null) {
             // No household yet: the creation form, in this tab of My account.
-            return $this->render('budget/setup.html.twig', ['form' => null]);
+            return $this->render('budget/setup.html.twig', ['form' => null, 'onboarding' => $demarrage]);
         }
         // An unknown person shows the shared budget, like no choice at all.
         $adult = $personne !== null && ctype_digit($personne) && $household->hasAdult((int) $personne) ? (int) $personne : null;
@@ -75,10 +75,13 @@ final class BudgetSetupController extends AbstractController
         }
         if (!$form->isValid() || $form->household === null) {
             return $current === null
-                ? $this->render('budget/setup.html.twig', ['form' => $form])->setStatusCode(Response::HTTP_UNPROCESSABLE_ENTITY)
+                ? $this->render('budget/setup.html.twig', ['form' => $form, 'onboarding' => $request->request->getString('demarrage') === '1'])->setStatusCode(Response::HTTP_UNPROCESSABLE_ENTITY)
                 : $this->renderHousehold($current, $form, Response::HTTP_UNPROCESSABLE_ENTITY);
         }
         $this->budget->saveHousehold($owner, $form->household, $request->getLocale());
+        if ($request->request->getString('demarrage') === '1') {
+            return $this->redirectToRoute('app_dashboard', status: Response::HTTP_SEE_OTHER);
+        }
         if ($current === null) {
             $this->addFlash('success', t('Foyer fiscal créé, avec des catégories et des postes à adapter. Saisissez maintenant les montants de votre budget.'));
 

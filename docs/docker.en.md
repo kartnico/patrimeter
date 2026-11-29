@@ -13,14 +13,14 @@ backup. The commands run as **root** (or as a user of the `docker` group).
 ## 2. Installing
 
 Open the version tag in the public GitHub repository. Download `compose.yaml` and `patrimeter.env.example` from
-the `docker/` directory. Replace `kartnico1/patrimeter` below with the published repository.
+the `docker/` directory. Replace `kartnico/patrimeter` below with the published repository.
 
 ```sh
 # Folder of the installation, with the two downloaded files
 mkdir -p /srv/patrimeter-docker
 cd /srv/patrimeter-docker
 # Configuration from the template, readable by root only
-printf 'PATRIMETER_IMAGE=docker.io/kartnico1/patrimeter:latest\n' > .env
+printf 'PATRIMETER_IMAGE=docker.io/kartnico/patrimeter:latest\n' > .env
 cp patrimeter.env.example patrimeter.env
 chmod 600 patrimeter.env
 # Two secrets to copy into patrimeter.env: APP_SECRET, then AUTH_SECRET_KEY
@@ -98,7 +98,7 @@ the selected tag and preserves named volumes; never use `down -v`. A digest stay
 ```sh
 cd /srv/patrimeter-docker
 # Previous version (example)
-export PATRIMETER_IMAGE=docker.io/kartnico1/patrimeter:vX.Y.Z
+export PATRIMETER_IMAGE=docker.io/kartnico/patrimeter:vX.Y.Z
 # Stop, then restore the latest backup made before the update
 docker compose stop app scheduler backup
 docker compose run --rm --no-deps app sh -c \

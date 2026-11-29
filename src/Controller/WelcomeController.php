@@ -38,6 +38,12 @@ final class WelcomeController extends AbstractController
         private readonly BeginnerQuestions $questions,
     ) {}
 
+    #[Route('/bienvenue/organisation', name: 'app_welcome_scope', methods: ['GET'])]
+    public function scope(): Response
+    {
+        return $this->render('welcome/scope.html.twig');
+    }
+
     #[Route('/bienvenue/pyramide', name: 'app_welcome_pyramid', methods: ['GET'])]
     public function pyramid(): Response
     {

@@ -73,7 +73,7 @@ header. As the site remains restricted to the local network, a client must be th
 
 Complete description in **OpenAPI 3.1** format: [openapi.yaml](openapi.en.yaml), to import into a client (Bruno,
 Insomnia, Postman…) or a code generator. Its readable version, with each operation, its parameters, its responses and
-its schemas: [API reference](https://kartnico.github.io/patrimeter/en/exploitation/api-reference/) (online
+its schemas: [API reference](https://docs.patrimeter.fr/en/exploitation/api-reference/) (online
 documentation). A test checks that the description covers exactly the API routes and that the actual responses follow
 its schemas.
 

@@ -94,6 +94,10 @@ test('nouveau compte : on tape dans le type, la liste ne garde que ce qui contie
 test('nouveau bien : même liste à saisie pour les types de bien', async ({ page }) => {
     await logIn(page, seededUser(11));
     await page.goto('/biens/nouveau');
+    const form = page.locator('form.property-form');
+    expect((await form.boundingBox()).width).toBeLessThanOrEqual(390);
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await expect.poll(async () => (await form.boundingBox()).width).toBeGreaterThan(900);
     const type = page.getByRole('combobox', { name: 'Type' });
     // Options of the typing list only (the other lists of the page have options too).
     const options = page.getByRole('listbox').getByRole('option');

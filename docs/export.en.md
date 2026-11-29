@@ -87,11 +87,11 @@ safe and delete it after use. The export requires a recent confirmation of ident
   Since Patrimeter 2.26: `adult_birth_years` (in the order of the adults) and a child's `birth_year`, years of birth
   (`null` if unknown); a month's `child_incomes`, incomes of a child of working age (16 in the year), `child_ref`
   referring to the child. Absent from an older file, which is imported as it is.
-- `goals`: the [savings goals](https://kartnico.github.io/patrimeter/en/utilisation/objectifs/); `scope` is
+- `goals`: the [savings goals](https://docs.patrimeter.fr/en/utilisation/objectifs/); `scope` is
   `net` (net worth), `level` (level `level`) or `accounts` (accounts of the file, `account_refs`); the starting point
   (`start_month`, `start_cents`) is kept as it is.
 - `indicators` (since Patrimeter 3.4): the
-  [custom indicators](https://kartnico.github.io/patrimeter/en/utilisation/indicateurs/), their levels
+  [custom indicators](https://docs.patrimeter.fr/en/utilisation/indicateurs/), their levels
   (`levels`) and their accounts of the file (`account_refs`).
 - `<`, `>`, `&`, `'` and `"` are written `\u003C`, `\u003E`…: entered text can never be taken for HTML; the file
   reads back identically.
@@ -115,7 +115,7 @@ created again on the other instance.
 
 ## Family account
 
-The same file can be imported into a [family account](https://kartnico.github.io/patrimeter/en/utilisation/famille/),
+The same file can be imported into a [family account](https://docs.patrimeter.fr/en/utilisation/famille/),
 for one of its two members at most:
 
 - **Same checks** as the import into an empty account (`ExportReader`, without a database): types, dates, months

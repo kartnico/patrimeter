@@ -38,7 +38,7 @@ final class RouteCatalog
         'app_security', 'app_security_signin', 'app_security_agents', 'app_security_journal', 'app_security_reauthenticate', 'app_security_password', 'app_security_backup_codes', 'app_security_sessions', 'app_security_session_revoke', 'app_security_trusted_browser_revoke', 'app_security_trusted_browsers_revoke', 'app_security_delete_account', 'app_recovery_key_renew',
         'app_passkey_options', 'app_passkey_register', 'app_passkey_rename', 'app_passkey_delete',
         'app_oauth_authorize', 'app_oauth_authorize_submit', 'app_access_token_create', 'app_access_token_revoke',
-        'app_data', 'app_data_export', 'app_data_import', 'app_data_import_csv', 'app_data_csv_model', 'app_demo_tour', 'app_reminder_save',
+        'app_welcome_scope', 'app_data_reset', 'app_data', 'app_data_export', 'app_data_import', 'app_data_import_csv', 'app_data_csv_model', 'app_demo_tour', 'app_reminder_save',
         'app_security_email_locale', 'app_security_appearance', 'app_challenges_style', 'app_challenges_settings',
     ];
 

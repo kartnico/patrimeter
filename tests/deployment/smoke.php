@@ -284,7 +284,8 @@ function finishEnrollment(Browser $browser, Page $page, string $email): Page
         throw new RuntimeException('Clé de récupération illisible.');
     }
     $home = $browser->post(base() . '/securite/cle-de-recuperation', ['_csrf' => $next->csrf(), 'confirmation' => implode(' ', array_slice($groups, -2))]);
-    check($home->path() === '/' && $home->status === 200, 'accueil atteint');
+    check($home->path() === '/bienvenue/organisation' && $home->status === 200, 'choix du foyer atteint');
+    $home = $browser->get(base() . '/');
 
     return $home;
 }

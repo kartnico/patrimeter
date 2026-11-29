@@ -37,3 +37,9 @@ Sur l'autre instance, créez votre compte, puis **Vos données** → **Importer*
 - fichier de 2 Mo au plus.
 
 Format détaillé du fichier : [export et import](../exploitation/export.md).
+
+## Réinitialiser le patrimoine
+
+Dans **Mon compte → Profil**, ouvrez **Réinitialiser mes données patrimoniales** pour repartir de **Premiers comptes**.
+Exportez ce que vous souhaitez conserver. Confirmez avec votre mot de passe et cochez la case : les données du
+portefeuille sont effacées définitivement, mais votre accès et vos moyens de connexion sont conservés.

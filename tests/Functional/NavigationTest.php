@@ -37,8 +37,11 @@ final class NavigationTest extends FunctionalTestCase
 
     public function testTheWealthPageLeadsToTheAccountsThePropertiesAndTheIndicatorsWithoutAnAssetsMenu(): void
     {
-        $crawler = $this->client->request('GET', '/');
+        $this->client->request('GET', '/');
+        self::assertSelectorNotExists('.page-head .page-head-links a.btn-small');
 
+        self::createAccount('Livret A', 'livret_a', '2020-01-01');
+        $crawler = $this->client->request('GET', '/');
         self::assertSelectorNotExists('nav.nav details');
         $links = $crawler->filter('.page-head .page-head-links a.btn-small');
         self::assertSame(['/comptes', '/biens', '/indicateurs'], $links->each(static fn($link): ?string => $link->attr('href')));

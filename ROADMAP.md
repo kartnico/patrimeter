@@ -142,6 +142,12 @@ CI. Details in the [CHANGELOG](CHANGELOG.en.md).
 - [x] **Sixteen new types** (company shares, shareholder current account, private equity, Livret jeune, land…) and
   the whole type list at once on a wide screen.
 
+## 3.9.0 — Starting and restarting a portfolio
+
+- Guided setup for a single tax household or separately maintained portfolios in a family account.
+- Password-confirmed portfolio reset without deleting the sign-in account; clearer export and indicator guidance.
+- Full-width desktop property form, custom documentation domain and bilingual GitHub release notes.
+
 ## 4.0.0 — Framework, PHP and screens
 
 - [ ] **Symfony 8.4 LTS** (November 2027) with PHP 8.4 minimum; Rector (new development dependency, to be approved)

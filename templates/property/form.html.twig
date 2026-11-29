@@ -12,7 +12,7 @@
     <h1>{{ 'Nouveau bien'|trans }}</h1>
     <a class="btn btn-small" href="{{ path('app_properties') }}">‹ {{ 'Biens'|trans }}</a>
 </div>
-<form method="post" action="{{ path('app_property_create') }}" class="form" novalidate>
+<form method="post" action="{{ path('app_property_create') }}" class="form property-form" novalidate>
     <input type="hidden" name="_csrf" value="{{ csrf_token('patrimeter') }}">
     <section class="sheet">
         <h2>{{ 'Le bien'|trans }}</h2>

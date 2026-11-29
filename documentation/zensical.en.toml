@@ -6,7 +6,7 @@
 [project]
 site_name = "Patrimeter"
 site_description = "Monthly net worth tracking, shown as a pyramid"
-site_url = "https://kartnico.github.io/patrimeter/en/"
+site_url = "https://docs.patrimeter.fr/en/"
 repo_url = "https://github.com/kartnico/patrimeter"
 repo_name = "kartnico/patrimeter"
 docs_dir = "en"
@@ -54,8 +54,8 @@ nav = [
 
 [project.extra]
 alternate = [
-  { name = "Français", link = "/patrimeter/fr/", lang = "fr" },
-  { name = "English", link = "/patrimeter/en/", lang = "en" },
+  { name = "Français", link = "/fr/", lang = "fr" },
+  { name = "English", link = "/en/", lang = "en" },
 ]
 
 [project.theme]

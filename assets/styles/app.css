@@ -444,6 +444,7 @@ p { margin: 0 0 .75rem; }
  */
 @media (min-width: 1024px) {
     .is-auth:has(> .topbar) { display: grid; grid-template-columns: 15rem minmax(0, 1fr); align-items: start; }
+    .main:has(.property-form) { width: 100%; }
     .is-auth > .topbar {
         display: grid;
         grid-template:

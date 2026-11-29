@@ -1,9 +1,9 @@
 {#-
     Steps of the first start, shown on the screens of the first sign-in: account, security (authentication app and
     backup codes), recovery key, first accounts. The current one is marked in words, never by the colour alone.
-    Variables: current (2 to 4), duration (translated sentence, e.g. "about 2 minutes").
+    Variables: current (2 to 5), duration (translated sentence, e.g. "about 2 minutes").
 -#}
-{%- set onboarding_labels = ['Compte'|trans, 'Sécurité'|trans, 'Clé'|trans, 'Premiers comptes'|trans] -%}
+{%- set onboarding_labels = ['Compte'|trans, 'Sécurité'|trans, 'Clé'|trans, 'Organisation'|trans, 'Premiers comptes'|trans] -%}
 <nav class="onboarding-steps" aria-label="{{ 'Premier démarrage'|trans }}">
     <p class="onboarding-steps-count">{{ 'Étape %number% sur %total%'|trans({'%number%': current, '%total%': onboarding_labels|length}) }} · {{ duration }}</p>
     <ol>

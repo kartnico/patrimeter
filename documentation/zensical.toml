@@ -13,7 +13,7 @@
 [project]
 site_name = "Patrimeter"
 site_description = "Suivi mensuel du patrimoine net, affiché en pyramide"
-site_url = "https://kartnico.github.io/patrimeter/fr/"
+site_url = "https://docs.patrimeter.fr/fr/"
 repo_url = "https://github.com/kartnico/patrimeter"
 repo_name = "kartnico/patrimeter"
 docs_dir = "fr"
@@ -61,8 +61,8 @@ nav = [
 
 [project.extra]
 alternate = [
-  { name = "Français", link = "/patrimeter/fr/", lang = "fr" },
-  { name = "English", link = "/patrimeter/en/", lang = "en" },
+  { name = "Français", link = "/fr/", lang = "fr" },
+  { name = "English", link = "/en/", lang = "en" },
 ]
 
 [project.theme]

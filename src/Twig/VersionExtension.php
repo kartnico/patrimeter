@@ -23,7 +23,7 @@ final class VersionExtension extends AbstractExtension
     public const string PROJECT_URL = 'https://github.com/kartnico/patrimeter';
     public const string LICENSE_URL = self::PROJECT_URL . '/blob/main/LICENSE';
     /** Online user documentation (GitHub Pages), followed by the language: fr/ or en/. */
-    public const string DOCUMENTATION_URL = 'https://kartnico.github.io/patrimeter/';
+    public const string DOCUMENTATION_URL = 'https://docs.patrimeter.fr/';
     /** Year of the first version (LICENSE file). */
     public const int FIRST_YEAR = 2026;
 

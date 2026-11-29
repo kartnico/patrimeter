@@ -137,7 +137,7 @@ final class EncryptionTest extends FunctionalTestCase
         self::assertSame(implode(' ', $groups), $this->client->getCrawler()->filter('.secret-key code')->text(), 'même clé tant qu\'elle n\'est pas confirmée');
 
         $this->submit('/securite/cle-de-recuperation', ['confirmation' => $groups[11] . ' ' . $groups[12]], '/securite/cle-de-recuperation');
-        self::assertResponseRedirects('/', Response::HTTP_SEE_OTHER);
+        self::assertResponseRedirects('/bienvenue/organisation', Response::HTTP_SEE_OTHER);
         $this->client->request('GET', '/comptes');
         self::assertResponseIsSuccessful();
         $this->client->request('GET', '/securite/cle-de-recuperation');

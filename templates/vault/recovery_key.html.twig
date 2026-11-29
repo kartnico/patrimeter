@@ -34,7 +34,8 @@
     <form method="post" action="{{ path('app_recovery_key_confirm') }}" class="form">
         <input type="hidden" name="_csrf" value="{{ csrf_token('patrimeter') }}">
         <label for="confirmation">{{ 'Pour confirmer, saisissez les deux derniers groupes de la clé'|trans }}</label>
-        <input type="text" id="confirmation" name="confirmation" autocomplete="off" maxlength="12" required>
+        <p class="hint" id="key-groups"><strong>{{ 'Recopiez les groupes 12 et 13 : les huit derniers caractères de votre clé. Les espaces sont facultatifs.'|trans }}</strong></p>
+        <input type="text" id="confirmation" name="confirmation" autocomplete="off" maxlength="12" aria-describedby="key-groups" required>
         <button type="submit" class="btn btn-primary btn-block">{{ replacing ? 'J\'ai noté ma clé'|trans : 'J\'ai noté ma clé, continuer'|trans }}</button>
     </form>
 </section>

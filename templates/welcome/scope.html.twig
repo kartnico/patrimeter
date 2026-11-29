@@ -1,0 +1,14 @@
+{% extends 'base.html.twig' %}
+{% block title %}{{ 'Organisation'|trans }}{% endblock %}
+{% block body %}
+{{ include('_onboarding_steps.html.twig', {current: 4, duration: 'environ 1 minute'|trans}, with_context = false) }}
+<h1>{{ 'Comment suivez-vous votre patrimoine ?'|trans }}</h1>
+<div class="welcome-choices">
+    <section class="card"><h2>{{ 'Un compte pour tout le foyer fiscal'|trans }}</h2>
+        <p>{{ 'Saisissez ensemble vos biens, vos comptes et vos crédits dans ce compte Patrimeter.'|trans }}</p>
+        <a class="btn btn-primary" href="{{ path('app_budget_household', {demarrage: 1}) }}">{{ 'Configurer mon foyer fiscal'|trans }}</a></section>
+    <section class="card"><h2>{{ 'Un compte Famille pour réunir des comptes distincts'|trans }}</h2>
+        <p>{{ 'Chaque personne garde son propre compte Patrimeter. Importez leurs exports dans ce compte Famille pour consulter les données réunies.'|trans }}</p>
+        <a class="btn" href="{{ path('app_family') }}">{{ 'Importer les membres de la famille'|trans }}</a></section>
+</div>
+{% endblock %}

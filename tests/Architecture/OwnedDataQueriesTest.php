@@ -21,6 +21,7 @@ final class OwnedDataQueriesTest extends TestCase
         __DIR__ . '/../../src/Infrastructure/Persistence/SavingsGoalRepository.php',
         __DIR__ . '/../../src/Infrastructure/Persistence/CustomIndicatorRepository.php',
         __DIR__ . '/../../src/Infrastructure/Persistence/GameRepository.php',
+        __DIR__ . '/../../src/Infrastructure/Persistence/PortfolioReset.php',
     ];
 
     /** @return iterable<string, array{string}> */
