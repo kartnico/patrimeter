@@ -1,117 +1,117 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
       <url>
-        <loc>https://kartnico.github.io/patrimeter/fr/</loc>
+        <loc>https://docs.patrimeter.fr/fr/</loc>
       </url>
       <url>
-        <loc>https://kartnico.github.io/patrimeter/fr/CHANGELOG/</loc>
+        <loc>https://docs.patrimeter.fr/fr/CHANGELOG/</loc>
       </url>
       <url>
-        <loc>https://kartnico.github.io/patrimeter/fr/SECURITY/</loc>
+        <loc>https://docs.patrimeter.fr/fr/SECURITY/</loc>
       </url>
       <url>
-        <loc>https://kartnico.github.io/patrimeter/fr/demarrage-rapide/</loc>
+        <loc>https://docs.patrimeter.fr/fr/demarrage-rapide/</loc>
       </url>
       <url>
-        <loc>https://kartnico.github.io/patrimeter/fr/exploitation/api-reference/</loc>
+        <loc>https://docs.patrimeter.fr/fr/exploitation/api-reference/</loc>
       </url>
       <url>
-        <loc>https://kartnico.github.io/patrimeter/fr/exploitation/api/</loc>
+        <loc>https://docs.patrimeter.fr/fr/exploitation/api/</loc>
       </url>
       <url>
-        <loc>https://kartnico.github.io/patrimeter/fr/exploitation/architecture/</loc>
+        <loc>https://docs.patrimeter.fr/fr/exploitation/architecture/</loc>
       </url>
       <url>
-        <loc>https://kartnico.github.io/patrimeter/fr/exploitation/auth-flows/</loc>
+        <loc>https://docs.patrimeter.fr/fr/exploitation/auth-flows/</loc>
       </url>
       <url>
-        <loc>https://kartnico.github.io/patrimeter/fr/exploitation/backup/</loc>
+        <loc>https://docs.patrimeter.fr/fr/exploitation/backup/</loc>
       </url>
       <url>
-        <loc>https://kartnico.github.io/patrimeter/fr/exploitation/choix-techniques/</loc>
+        <loc>https://docs.patrimeter.fr/fr/exploitation/choix-techniques/</loc>
       </url>
       <url>
-        <loc>https://kartnico.github.io/patrimeter/fr/exploitation/ci/</loc>
+        <loc>https://docs.patrimeter.fr/fr/exploitation/ci/</loc>
       </url>
       <url>
-        <loc>https://kartnico.github.io/patrimeter/fr/exploitation/data-model/</loc>
+        <loc>https://docs.patrimeter.fr/fr/exploitation/data-model/</loc>
       </url>
       <url>
-        <loc>https://kartnico.github.io/patrimeter/fr/exploitation/developpement/</loc>
+        <loc>https://docs.patrimeter.fr/fr/exploitation/developpement/</loc>
       </url>
       <url>
-        <loc>https://kartnico.github.io/patrimeter/fr/exploitation/docker/</loc>
+        <loc>https://docs.patrimeter.fr/fr/exploitation/docker/</loc>
       </url>
       <url>
-        <loc>https://kartnico.github.io/patrimeter/fr/exploitation/encryption/</loc>
+        <loc>https://docs.patrimeter.fr/fr/exploitation/encryption/</loc>
       </url>
       <url>
-        <loc>https://kartnico.github.io/patrimeter/fr/exploitation/export/</loc>
+        <loc>https://docs.patrimeter.fr/fr/exploitation/export/</loc>
       </url>
       <url>
-        <loc>https://kartnico.github.io/patrimeter/fr/exploitation/installation/</loc>
+        <loc>https://docs.patrimeter.fr/fr/exploitation/installation/</loc>
       </url>
       <url>
-        <loc>https://kartnico.github.io/patrimeter/fr/exploitation/mise-a-jour/</loc>
+        <loc>https://docs.patrimeter.fr/fr/exploitation/mise-a-jour/</loc>
       </url>
       <url>
-        <loc>https://kartnico.github.io/patrimeter/fr/exploitation/reglages/</loc>
+        <loc>https://docs.patrimeter.fr/fr/exploitation/reglages/</loc>
       </url>
       <url>
-        <loc>https://kartnico.github.io/patrimeter/fr/exploitation/supervision/</loc>
+        <loc>https://docs.patrimeter.fr/fr/exploitation/supervision/</loc>
       </url>
       <url>
-        <loc>https://kartnico.github.io/patrimeter/fr/exploitation/technologies/</loc>
+        <loc>https://docs.patrimeter.fr/fr/exploitation/technologies/</loc>
       </url>
       <url>
-        <loc>https://kartnico.github.io/patrimeter/fr/utilisation/accessibilite/</loc>
+        <loc>https://docs.patrimeter.fr/fr/utilisation/accessibilite/</loc>
       </url>
       <url>
-        <loc>https://kartnico.github.io/patrimeter/fr/utilisation/api/</loc>
+        <loc>https://docs.patrimeter.fr/fr/utilisation/api/</loc>
       </url>
       <url>
-        <loc>https://kartnico.github.io/patrimeter/fr/utilisation/biens/</loc>
+        <loc>https://docs.patrimeter.fr/fr/utilisation/biens/</loc>
       </url>
       <url>
-        <loc>https://kartnico.github.io/patrimeter/fr/utilisation/budget/</loc>
+        <loc>https://docs.patrimeter.fr/fr/utilisation/budget/</loc>
       </url>
       <url>
-        <loc>https://kartnico.github.io/patrimeter/fr/utilisation/carbure/</loc>
+        <loc>https://docs.patrimeter.fr/fr/utilisation/carbure/</loc>
       </url>
       <url>
-        <loc>https://kartnico.github.io/patrimeter/fr/utilisation/comptes/</loc>
+        <loc>https://docs.patrimeter.fr/fr/utilisation/comptes/</loc>
       </url>
       <url>
-        <loc>https://kartnico.github.io/patrimeter/fr/utilisation/defis/</loc>
+        <loc>https://docs.patrimeter.fr/fr/utilisation/defis/</loc>
       </url>
       <url>
-        <loc>https://kartnico.github.io/patrimeter/fr/utilisation/donnees/</loc>
+        <loc>https://docs.patrimeter.fr/fr/utilisation/donnees/</loc>
       </url>
       <url>
-        <loc>https://kartnico.github.io/patrimeter/fr/utilisation/famille/</loc>
+        <loc>https://docs.patrimeter.fr/fr/utilisation/famille/</loc>
       </url>
       <url>
-        <loc>https://kartnico.github.io/patrimeter/fr/utilisation/import-csv/</loc>
+        <loc>https://docs.patrimeter.fr/fr/utilisation/import-csv/</loc>
       </url>
       <url>
-        <loc>https://kartnico.github.io/patrimeter/fr/utilisation/indicateurs/</loc>
+        <loc>https://docs.patrimeter.fr/fr/utilisation/indicateurs/</loc>
       </url>
       <url>
-        <loc>https://kartnico.github.io/patrimeter/fr/utilisation/objectifs/</loc>
+        <loc>https://docs.patrimeter.fr/fr/utilisation/objectifs/</loc>
       </url>
       <url>
-        <loc>https://kartnico.github.io/patrimeter/fr/utilisation/premiere-connexion/</loc>
+        <loc>https://docs.patrimeter.fr/fr/utilisation/premiere-connexion/</loc>
       </url>
       <url>
-        <loc>https://kartnico.github.io/patrimeter/fr/utilisation/questions/</loc>
+        <loc>https://docs.patrimeter.fr/fr/utilisation/questions/</loc>
       </url>
       <url>
-        <loc>https://kartnico.github.io/patrimeter/fr/utilisation/saisie/</loc>
+        <loc>https://docs.patrimeter.fr/fr/utilisation/saisie/</loc>
       </url>
       <url>
-        <loc>https://kartnico.github.io/patrimeter/fr/utilisation/securite/</loc>
+        <loc>https://docs.patrimeter.fr/fr/utilisation/securite/</loc>
       </url>
       <url>
-        <loc>https://kartnico.github.io/patrimeter/fr/utilisation/tableau-de-bord/</loc>
+        <loc>https://docs.patrimeter.fr/fr/utilisation/tableau-de-bord/</loc>
       </url>
 </urlset>
