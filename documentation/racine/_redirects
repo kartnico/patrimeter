@@ -1,6 +1,0 @@
-# GitLab Pages redirections: site addresses without a language (up to 2.6.0), to the French site.
-/demarrage-rapide/ /fr/demarrage-rapide/ 301
-/utilisation/* /fr/utilisation/:splat 301
-/exploitation/* /fr/exploitation/:splat 301
-/CHANGELOG/ /fr/CHANGELOG/ 301
-/SECURITY/ /fr/SECURITY/ 301

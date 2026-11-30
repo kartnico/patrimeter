@@ -39,6 +39,8 @@ Detailed format of the file: [export and import](../exploitation/export.md).
 
 ## Resetting your portfolio
 
-Under **My account → Profile**, open **Reset my portfolio data** to restart at **First accounts**.
-Export anything you want to keep. Enter your password and tick the confirmation box: portfolio data is permanently
-erased, but your sign-in account and authentication methods are preserved.
+Under **My account → Profile**, below the **Your data** box, open **Reset my portfolio data** to restart at **First
+accounts**. First export anything you want to keep. Enter your password, tick the box, then **Erase and return to First
+accounts**: your accounts, balances, properties, budgets, goals, indicators, challenges, monthly reminder, Carbure link
+and family members are permanently erased. Your account, sign-in methods, sessions and API tokens are kept. The reset
+appears in the [sign-in log](securite.md) and an email confirms it.

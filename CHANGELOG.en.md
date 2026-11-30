@@ -4,14 +4,33 @@ All notable changes to Patrimeter are recorded here (English translation of `CHA
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); numbering:
 [semantic versioning](https://semver.org/).
 
+## [3.9.1] - 2026-11-30
+
+### Installation
+
+- **Documentation address**: it is now <https://docs.patrimeter.fr/>. An instance whose `.env.local` (or
+  `patrimeter.env` with Docker) still sets `DOCUMENTATION_URL=https://kartnico.github.io/patrimeter/` keeps working
+  thanks to GitHub's redirection; replace the value, or remove the line to keep the default one
+  ([settings](https://docs.patrimeter.fr/en/exploitation/reglages/)).
+
+### Changed
+
+- **Portfolio data reset**: it is recorded in the sign-in log ("Portfolio data reset") and confirmed by an email, like
+  the deletion of the account.
+- **Documentation**: **Setup** section of the first sign-in (tax household or Family account), groups 12 and 13 to
+  type in the recovery key section, access to the Family account from the first start, reset listed in the Profile tab
+  of My account, with what it erases and what it keeps; screenshot of the new screen.
+- CI: removal of the one-off job that seeded the Docker Hub repository for 3.9.0 and of the GitLab Pages redirections
+  file, unused since GitHub Pages.
+
 ## [3.9.0] - 2026-11-29
 
 ### Added
 
 - When getting started, choose between a single portfolio for the tax household and a Family account that combines
   exports from separate Patrimeter accounts. For a single portfolio, set up the household before drawing the pyramid.
-- Under **Your data**, restart at **First accounts** without deleting your sign-in account. Resetting portfolio data
-  requires your password. Export anything you want to keep before confirming.
+- In **My account**, **Profile** tab, restart at **First accounts** without deleting your sign-in account. Resetting
+  portfolio data requires your password. Export anything you want to keep before confirming.
 
 ### Changed
 
@@ -1569,6 +1588,7 @@ First version: native PHP, SQLite, single user.
 - Authentication with a single password (Argon2id), limited attempts, hardened sessions, CSRF token, security
   headers including a strict CSP.
 
+[3.9.1]: https://github.com/kartnico/patrimeter/compare/v3.9.0...v3.9.1
 [3.9.0]: https://github.com/kartnico/patrimeter/compare/v3.8.0...v3.9.0
 [3.8.0]: https://github.com/kartnico/patrimeter/compare/v3.7.1...v3.8.0
 [3.7.1]: https://github.com/kartnico/patrimeter/compare/v3.7.0...v3.7.1

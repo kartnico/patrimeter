@@ -4,14 +4,35 @@ Toutes les évolutions notables de Patrimeter sont consignées ici. Format :
 [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ; numérotation :
 [versionnage sémantique](https://semver.org/lang/fr/).
 
+## [3.9.1] - 2026-11-30
+
+### Installation
+
+- **Adresse de la documentation** : elle est désormais <https://docs.patrimeter.fr/>. Une instance dont `.env.local`
+  (ou `patrimeter.env` avec Docker) fixe encore `DOCUMENTATION_URL=https://kartnico.github.io/patrimeter/` continue de
+  fonctionner grâce à la redirection de GitHub ; remplacez la valeur, ou supprimez la ligne pour garder celle par
+  défaut ([réglages](https://docs.patrimeter.fr/fr/exploitation/reglages/)).
+
+### Modifié
+
+- **Réinitialisation des données patrimoniales** : elle est inscrite au journal des connexions (« Données
+  patrimoniales réinitialisées ») et confirmée par un e-mail, comme la suppression du compte.
+- **Documentation** : section **Organisation** de la première connexion (foyer fiscal ou compte Famille), saisie des
+  groupes 12 et 13 dans la section de la clé de récupération, accès au compte Famille depuis le premier démarrage,
+  réinitialisation citée dans l'onglet Profil de Mon compte, avec ce qu'elle efface et ce qu'elle garde ; capture du
+  nouvel écran.
+- CI : retrait du job ponctuel qui a amorcé le dépôt Docker Hub de la 3.9.0 et du fichier de redirections de GitLab
+  Pages, inutilisé depuis GitHub Pages.
+
 ## [3.9.0] - 2026-11-29
 
 ### Ajouté
 
 - Au démarrage, choisissez entre un seul patrimoine pour le foyer fiscal et un compte Famille qui réunit les exports
   de comptes Patrimeter distincts. Dans le premier cas, configurez le foyer avant de dessiner la pyramide.
-- Dans **Vos données**, repartez de **Premiers comptes** sans supprimer votre accès. La réinitialisation des données
-  patrimoniales nécessite votre mot de passe. Exportez les données à conserver avant de confirmer.
+- Dans **Mon compte**, onglet **Profil**, repartez de **Premiers comptes** sans supprimer votre accès. La
+  réinitialisation des données patrimoniales nécessite votre mot de passe. Exportez les données à conserver avant de
+  confirmer.
 
 ### Modifié
 
@@ -1619,6 +1640,7 @@ Première version : PHP natif, SQLite, mono-utilisateur.
 - Authentification par mot de passe unique (Argon2id), limitation des tentatives, sessions
   durcies, jeton CSRF, en-têtes de sécurité dont une CSP stricte.
 
+[3.9.1]: https://github.com/kartnico/patrimeter/compare/v3.9.0...v3.9.1
 [3.9.0]: https://github.com/kartnico/patrimeter/compare/v3.8.0...v3.9.0
 [3.8.0]: https://github.com/kartnico/patrimeter/compare/v3.7.1...v3.8.0
 [3.7.1]: https://github.com/kartnico/patrimeter/compare/v3.7.0...v3.7.1

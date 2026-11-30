@@ -11,7 +11,8 @@ Net worth page (with its history), the Budget page and the report then show **th
 1. Each person creates their Patrimeter account and enters their accounts, their balances and, if they wish, their
    [budget](budget.md).
 2. Create a **third account**, for the family (another email address).
-3. In this account, open **Family members** (**Bring a family together** on the welcome Net worth page, or the
+3. In this account, open **Family members** (**Import family members** at the [Setup](premiere-connexion.md#setup)
+   step of the first start, **Bring a family together** on the welcome Net worth page, or the
    [Your data](donnees.md) page), then **Add a member**: their name and their export file. As long as no member is
    imported, the page starts with the three monthly steps.
 

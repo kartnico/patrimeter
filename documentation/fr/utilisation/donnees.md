@@ -40,6 +40,9 @@ Format détaillé du fichier : [export et import](../exploitation/export.md).
 
 ## Réinitialiser le patrimoine
 
-Dans **Mon compte → Profil**, ouvrez **Réinitialiser mes données patrimoniales** pour repartir de **Premiers comptes**.
-Exportez ce que vous souhaitez conserver. Confirmez avec votre mot de passe et cochez la case : les données du
-portefeuille sont effacées définitivement, mais votre accès et vos moyens de connexion sont conservés.
+Dans **Mon compte → Profil**, sous le cadre **Vos données**, ouvrez **Réinitialiser mes données patrimoniales** pour
+repartir de **Premiers comptes**. Exportez d'abord ce que vous souhaitez conserver. Saisissez votre mot de passe, cochez
+la case, puis **Effacer et revenir à Premiers comptes** : vos comptes, relevés, biens, budgets, objectifs, indicateurs,
+défis, rappel mensuel, lien Carbure et membres de la famille sont effacés définitivement. Votre compte, vos moyens de
+connexion, vos sessions et vos jetons d'API sont conservés. La réinitialisation apparaît dans le
+[journal des connexions](securite.md) et un e-mail la confirme.

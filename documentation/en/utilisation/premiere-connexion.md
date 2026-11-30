@@ -38,9 +38,8 @@ creates the account for you.
 ## Authenticator app
 
 The first start has five steps, recalled at the top of each screen ("Step 2 of 5 · about 2 minutes"): your account,
-security (authenticator app and backup codes), the recovery key, household setup, then your first accounts.
-Enter groups 12 and 13 of the key. Then choose a single portfolio (set up the household and choose how to start)
-or a Family account (import each person’s export).
+security (authenticator app and backup codes), the recovery key, the [setup](#setup), then your
+[first accounts](#first-accounts).
 
 At the first sign-in, Patrimeter asks you to set up an **authenticator app** (mandatory second factor), on the
 **Protect your account** screen: scan the QR code, then enter the 6-digit code it shows and **Enable and see my backup
@@ -52,12 +51,26 @@ Then, at every sign-in: address and password, then the code from the app (or a b
 
 ## Recovery key
 
-Patrimeter shows a **recovery key**, only once, and asks you to type part of it again.
+Patrimeter shows a **recovery key**, only once, and asks you to type part of it again: its groups 12 and 13, that is
+its last eight characters (spaces are optional).
 **Why two secrets?** recalls the role of each: the backup codes replace the phone to sign in, the key opens your data
 again if you forget your password. **Print** prints the key. Your data is encrypted
 with a key that only your password opens: **without a recovery key, a forgotten password means losing the
 data** (access to the account, however, can be restored). Keep it with your backup codes, for example in a
 password manager: **Copy the key** puts it in the clipboard.
+
+## Setup
+
+After the key, **How do you track your net worth?** offers two ways:
+
+![How do you track your net worth?](../captures/bienvenue-organisation-mobile.png)
+
+- **One account for the whole tax household**: you record your properties, accounts and loans together in this
+  account. **Set up my tax household** opens the **Your tax household** form (adults, children, emergency savings
+  target), which also prepares the [household budget](budget.md); **Create the budget** then leads to the
+  [first accounts](#first-accounts);
+- **A Family account to combine separate accounts**: each person keeps their own Patrimeter account and exports it;
+  **Import family members** opens the [family account](famille.md) page, which imports these files.
 
 ## Unlocking
 

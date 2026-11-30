@@ -448,6 +448,7 @@
 "Données déverrouillées": "Data unlocked"
 "Mot de passe réinitialisé": "Password reset"
 "Données effacées (mot de passe oublié)": "Data erased (forgotten password)"
+"Données patrimoniales réinitialisées": "Portfolio data reset"
 "Appareil de connexion ajouté": "Sign-in device added"
 "Appareil de connexion retiré": "Sign-in device removed"
 "Accès à l'API accordé": "API access granted"
@@ -1582,3 +1583,5 @@
 "Cette action efface vos comptes, relevés, biens, budgets, objectifs, indicateurs, défis, rappels, lien Carbure et imports Famille. Votre accès et vos moyens de connexion sont conservés. Exportez au préalable les données à conserver.": "This erases your accounts, balances, properties, budgets, goals, indicators, challenges, reminders, Carbure link and Family imports. Your sign-in methods are kept. Export anything you want to keep first."
 "Je confirme la suppression définitive de mes données patrimoniales.": "I confirm permanent deletion of my portfolio data."
 "Effacer et revenir à Premiers comptes": "Erase and return to First accounts"
+"Patrimeter : données patrimoniales réinitialisées": "Patrimeter: portfolio data reset"
+"Vos comptes, relevés, biens, budgets, objectifs, indicateurs et défis ont été effacés. Votre compte et vos moyens de connexion sont conservés.": "Your accounts, balances, properties, budgets, goals, indicators and challenges have been erased. Your account and sign-in methods are kept."

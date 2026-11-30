@@ -31,6 +31,7 @@ const screens = [
     ['nouveau-bien', '/biens/nouveau'],
     ['objectifs', '/objectifs'],
     ['defis', '/defis'],
+    ['bienvenue-organisation', '/bienvenue/organisation'],
     ['bienvenue-pyramide', '/bienvenue/pyramide'],
     ['saisie-express', '/bienvenue/express'],
     ['bienvenue-questions', '/bienvenue/questions'],

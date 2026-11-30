@@ -339,6 +339,11 @@ GitHub du tag reprend les notes publiques en français et en anglais. Les deux p
 transaction : si GitHub échoue après Docker Hub, relancer uniquement le job GitHub du même tag.
 Les archives GitLab restent privées.
 
+Un dépôt Docker Hub neuf ou renommé, sans aucun tag, répond `NAME_UNKNOWN` et fait échouer `container-publish`.
+En novembre 2026, un job manuel temporaire y a copié par empreinte l'image contrôlée de la 3.9.0, puis
+`container-publish` relancé a écrit `v3.9.0` et `latest` ; ce job a été retiré en 3.9.1. Dans ce cas, refaire de même
+pour la seule version concernée, puis retirer le job.
+
 Créer `stable` sur ce tag, **sans commits de développement**. Une fusion de dépendances déclenche le pipeline complet.
 Le job `stable-patch` compare les audits Composer de production du dernier tag et du candidat. Il ne prépare une
 version que si des avis existaient, qu’il n’en reste aucun et que seules les dépendances verrouillées et leurs

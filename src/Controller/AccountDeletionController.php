@@ -7,6 +7,7 @@ namespace Patrimeter\Controller;
 use Patrimeter\Infrastructure\Mail\AccountMailer;
 use Patrimeter\Infrastructure\Persistence\PortfolioReset;
 use Patrimeter\Infrastructure\Persistence\UserRepository;
+use Patrimeter\Security\AuthJournal;
 use Patrimeter\Security\CurrentUser;
 use Patrimeter\Security\Reauthentication;
 use Psr\Log\LoggerInterface;
@@ -21,6 +22,8 @@ use function Symfony\Component\Translation\t;
 /**
  * Deletion of one's own account (My account > Profile): identity confirmed less than 5 minutes ago, then the address
  * of the account typed again; sign out (session and vault cookie), then deletion of the user and of all their data.
+ * Reset of the portfolio (same tab): password and ticked box, then erasure of the portfolio data only; the account,
+ * its sign-in methods and its keys stay. Both are recorded in the log and confirmed by e-mail.
  */
 final class AccountDeletionController extends AbstractController
 {
@@ -29,6 +32,7 @@ final class AccountDeletionController extends AbstractController
         private readonly Reauthentication $reauthentication,
         private readonly UserRepository $users,
         private readonly AccountMailer $mailer,
+        private readonly AuthJournal $journal,
         private readonly LoggerInterface $logger,
     ) {}
 
@@ -43,6 +47,13 @@ final class AccountDeletionController extends AbstractController
             return $this->redirectToRoute('app_security', status: Response::HTTP_SEE_OTHER);
         }
         $reset->erase($user->id);
+        $this->journal->record($user->id, AuthJournal::PORTFOLIO_RESET, $request);
+        $this->logger->notice('Portfolio data reset.', ['user' => $user->id->value]);
+        if ($user->email !== null) {
+            $this->mailer->send($user->email, t('Patrimeter : données patrimoniales réinitialisées'), 'security_notice', [
+                'event' => t('Vos comptes, relevés, biens, budgets, objectifs, indicateurs et défis ont été effacés. Votre compte et vos moyens de connexion sont conservés.'),
+            ]);
+        }
         $this->addFlash('success', t('Vos données patrimoniales ont été réinitialisées.'));
 
         return $this->redirectToRoute('app_dashboard', status: Response::HTTP_SEE_OTHER);

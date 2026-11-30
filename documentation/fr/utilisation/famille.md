@@ -11,9 +11,10 @@ Patrimoine (avec son historique) et Budget, et le rapport, montrent alors **la f
 1. Chacun crée son compte Patrimeter et y saisit ses comptes, ses soldes et, s'il le souhaite, son
    [budget](budget.md).
 2. Créez un **troisième compte**, pour la famille (une autre adresse e-mail).
-3. Dans ce compte, ouvrez **Membres de la famille** (**Réunir une famille** sur la page Patrimoine de bienvenue, ou
-   la page [Vos données](donnees.md)), puis **Ajouter un membre** : son nom et son fichier d'export. Tant qu'aucun
-   membre n'est importé, la page commence par les trois étapes du mois.
+3. Dans ce compte, ouvrez **Membres de la famille** (**Importer les membres de la famille** à l'étape
+   [Organisation](premiere-connexion.md#organisation) du premier démarrage, **Réunir une famille** sur la page
+   Patrimoine de bienvenue, ou la page [Vos données](donnees.md)), puis **Ajouter un membre** : son nom et son
+   fichier d'export. Tant qu'aucun membre n'est importé, la page commence par les trois étapes du mois.
 
 Un compte famille réunit **deux membres au plus**.
 

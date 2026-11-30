@@ -144,9 +144,14 @@ CI. Details in the [CHANGELOG](CHANGELOG.en.md).
 
 ## 3.9.0 — Starting and restarting a portfolio
 
-- Guided setup for a single tax household or separately maintained portfolios in a family account.
-- Password-confirmed portfolio reset without deleting the sign-in account; clearer export and indicator guidance.
-- Full-width desktop property form, custom documentation domain and bilingual GitHub release notes.
+- [x] Guided setup for a single tax household or separately maintained portfolios in a family account.
+- [x] Password-confirmed portfolio reset without deleting the sign-in account; clearer export and indicator guidance.
+- [x] Full-width desktop property form, custom documentation domain and bilingual GitHub release notes.
+
+## 3.9.1 — Reset traceability and onboarding documentation
+
+- [x] Record the portfolio reset in the sign-in log and confirm it by email.
+- [x] Document the Setup step, the reset and the Family entry point; remove the one-off Docker Hub job.
 
 ## 4.0.0 — Framework, PHP and screens
 

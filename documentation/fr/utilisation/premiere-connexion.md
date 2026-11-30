@@ -40,10 +40,8 @@ l'administrateur crée le compte pour vous.
 ## Application d'authentification
 
 Le premier démarrage compte cinq étapes, rappelées en haut de chaque écran (« Étape 2 sur 5 · environ 2 minutes ») :
-votre compte, la sécurité (application d'authentification et codes de secours), la clé de récupération, le choix du
-foyer, puis vos premiers comptes.
-Recopiez les groupes 12 et 13 de la clé. Choisissez ensuite un patrimoine global (configuration du foyer puis choix
-de démarrage) ou un compte Famille (import des exports de chaque personne).
+votre compte, la sécurité (application d'authentification et codes de secours), la clé de récupération,
+l'[organisation](#organisation), puis vos [premiers comptes](#premiers-comptes).
 
 À la première connexion, Patrimeter demande de configurer une **application d'authentification** (second
 facteur obligatoire), sur l'écran **Protégez votre compte** : scannez le QR code, puis saisissez le code à 6 chiffres
@@ -55,13 +53,28 @@ Ensuite, à chaque connexion : adresse et mot de passe, puis code de l'applicati
 
 ## Clé de récupération
 
-Patrimeter affiche une **clé de récupération**, une seule fois, et vous demande d'en ressaisir une partie.
+Patrimeter affiche une **clé de récupération**, une seule fois, et vous demande d'en ressaisir une partie : ses
+groupes 12 et 13, c'est-à-dire ses huit derniers caractères (les espaces sont facultatifs).
 **Pourquoi deux secrets ?** rappelle le rôle de chacun : les codes de secours remplacent le téléphone pour vous
 connecter, la clé rouvre vos données si vous oubliez votre mot de passe. **Imprimer** imprime la clé.
 Vos données sont chiffrées avec une clé que seul votre mot de passe ouvre : **sans clé de récupération, un
 mot de passe oublié fait perdre les données** (l'accès au compte, lui, se retrouve). Rangez-la avec vos
 codes de secours, par exemple dans un gestionnaire de mots de passe : **Copier la clé** la met dans le
 presse-papiers.
+
+## Organisation
+
+Après la clé, **Comment suivez-vous votre patrimoine ?** propose deux façons de faire :
+
+![Comment suivez-vous votre patrimoine ?](../captures/bienvenue-organisation-mobile.png)
+
+- **Un compte pour tout le foyer fiscal** : vous saisissez ensemble vos biens, vos comptes et vos crédits dans ce
+  compte. **Configurer mon foyer fiscal** ouvre le formulaire **Votre foyer fiscal** (adultes, enfants, épargne de
+  précaution visée), qui prépare aussi le [budget du foyer](budget.md) ; **Créer le budget** mène ensuite aux
+  [premiers comptes](#premiers-comptes) ;
+- **Un compte Famille pour réunir des comptes distincts** : chaque personne garde son propre compte Patrimeter et
+  l'exporte ; **Importer les membres de la famille** ouvre la page du [compte famille](famille.md), qui importe ces
+  fichiers.
 
 ## Déverrouillage
 

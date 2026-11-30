@@ -34,6 +34,7 @@ final class AuthJournal
     public const string RECOVERY_KEY_CREATED = 'recovery_key_created';
     public const string PASSWORD_RESET = 'password_reset';
     public const string DATA_ERASED = 'data_erased';
+    public const string PORTFOLIO_RESET = 'portfolio_reset';
     public const string PASSKEY_ADDED = 'passkey_added';
     public const string PASSKEY_REMOVED = 'passkey_removed';
     public const string API_GRANTED = 'api_granted';
@@ -60,6 +61,7 @@ final class AuthJournal
         self::RECOVERY_KEY_CREATED => 'Nouvelle clé de récupération',
         self::PASSWORD_RESET => 'Mot de passe réinitialisé',
         self::DATA_ERASED => 'Données effacées (mot de passe oublié)',
+        self::PORTFOLIO_RESET => 'Données patrimoniales réinitialisées',
         self::PASSKEY_ADDED => 'Appareil de connexion ajouté',
         self::PASSKEY_REMOVED => 'Appareil de connexion retiré',
         self::API_GRANTED => 'Accès à l\'API accordé',

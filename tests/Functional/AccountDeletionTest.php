@@ -23,6 +23,15 @@ final class AccountDeletionTest extends FunctionalTestCase
         $this->logIn();
     }
 
+    /**
+     * Tables of the access to the account, kept by a reset: every other table with a user_id column holds portfolio
+     * data and must be emptied for the owner (a new table forgotten in PortfolioReset fails here).
+     */
+    private const array ACCESS_TABLES = [
+        'users', 'auth_events', 'backup_codes', 'key_envelopes', 'webauthn_credentials', 'trusted_browsers',
+        'user_sessions', 'one_time_tokens', 'api_grants', 'oauth_codes', 'demo_accounts',
+    ];
+
     public function testPortfolioResetRequiresThePasswordAndOnlyErasesTheOwnersPortfolio(): void
     {
         $owner = self::owner();
@@ -41,6 +50,64 @@ final class AccountDeletionTest extends FunctionalTestCase
         self::assertSelectorExists('#welcome-title');
         self::assertSame(0, self::queryInt('SELECT COUNT(*) FROM family_members WHERE user_id = ?', [$owner->value]));
         self::assertSame(1, self::queryInt('SELECT COUNT(*) FROM accounts WHERE user_id = ?', [$neighbour->value]));
+    }
+
+    public function testPortfolioResetErasesEveryPortfolioTableKeepsTheAccessAndNotifiesTheOwner(): void
+    {
+        $owner = self::owner();
+        $neighbour = TestUsers::create(static::getContainer(), TestUsers::OTHER_EMAIL);
+        $connection = self::service(Connection::class);
+        foreach ([$owner, $neighbour] as $user) {
+            $account = self::createAccount('Livret A', 'livret_a', '2025-01-01', $user);
+            self::service(StatementRepository::class)->save($user, $account, Month::fromString('2026-11'), 100_000);
+            $connection->insert('approximate_statements', ['user_id' => $user->value, 'account_id' => $account, 'month' => '2026-11']);
+            $connection->insert('ownership_shares', ['user_id' => $user->value, 'account_id' => $account, 'effective_month' => '2026-01', 'ciphertext' => 'sealed']);
+            self::createBudget($user, 'Flo', 'Logement', 'Loyer', 80_000);
+            self::createFamilyMember($user, 'Alex', 'Livret d\'Alex', 100_000);
+            foreach (['savings_goals', 'custom_indicators', 'carbure_links'] as $table) {
+                $connection->insert($table, ['user_id' => $user->value, 'ciphertext' => 'sealed']);
+            }
+            $connection->insert('entry_reminders', ['user_id' => $user->value, 'day' => 5, 'locale' => 'fr']);
+            $connection->insert('game_settings', ['user_id' => $user->value, 'saver_style' => 'ant']);
+            $connection->insert('game_stars', ['user_id' => $user->value, 'challenge' => 'first-month', 'stars' => 1, 'earned_on' => '2026-11-01']);
+        }
+        $portfolioTables = [];
+        foreach ($connection->fetchFirstColumn("SELECT name FROM sqlite_master WHERE type = 'table'") as $table) {
+            self::assertIsString($table);
+            $columns = $connection->fetchFirstColumn('SELECT name FROM pragma_table_info(?)', [$table]);
+            if (in_array('user_id', $columns, true) && !in_array($table, self::ACCESS_TABLES, true)) {
+                $portfolioTables[] = $table;
+            }
+        }
+        self::assertGreaterThan(12, count($portfolioTables));
+        foreach ($portfolioTables as $table) {
+            self::assertGreaterThan(0, self::queryInt("SELECT COUNT(*) FROM \"$table\" WHERE user_id = ?", [$owner->value]), "$table seeded");
+        }
+        $envelopes = self::queryInt('SELECT COUNT(*) FROM key_envelopes WHERE user_id = ?', [$owner->value]);
+
+        $this->submit('/securite/reinitialiser-les-donnees', ['password' => self::PASSWORD, 'confirm' => '1'], '/securite');
+
+        self::assertResponseRedirects('/', Response::HTTP_SEE_OTHER);
+        self::assertEmailCount(1);
+        $email = self::getMailerMessage();
+        self::assertNotNull($email);
+        self::assertEmailHeaderSame($email, 'Subject', 'Patrimeter : données patrimoniales réinitialisées');
+        self::assertEmailTextBodyContains($email, 'Votre compte et vos moyens de connexion sont conservés.');
+        foreach ($portfolioTables as $table) {
+            self::assertSame(0, self::queryInt("SELECT COUNT(*) FROM \"$table\" WHERE user_id = ?", [$owner->value]), $table);
+            self::assertGreaterThan(0, self::queryInt("SELECT COUNT(*) FROM \"$table\" WHERE user_id = ?", [$neighbour->value]), "$table of the neighbour");
+        }
+        self::assertSame($envelopes, self::queryInt('SELECT COUNT(*) FROM key_envelopes WHERE user_id = ?', [$owner->value]));
+        self::assertSame(1, self::queryInt("SELECT COUNT(*) FROM auth_events WHERE user_id = ? AND type = 'portfolio_reset'", [$owner->value]));
+
+        // Still signed in, the data still readable: the first start again, and a new account works.
+        $this->client->followRedirect();
+        self::assertSelectorTextContains('.flash-success', 'Vos données patrimoniales ont été réinitialisées.');
+        self::assertSelectorExists('#welcome-title');
+        self::createAccount('Nouveau livret', 'livret_a');
+        $this->client->request('GET', '/comptes');
+        self::assertResponseIsSuccessful();
+        self::assertSelectorTextContains('main', 'Nouveau livret');
     }
 
     public function testTheFormAppearsOnlyAfterTheIdentityIsConfirmed(): void

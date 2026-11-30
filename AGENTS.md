@@ -154,7 +154,7 @@ security/      exclusions justifiées et datées de la barrière de sécurité
 tools/         coverage-check.php, security-gate.php, pipeline-report.php, règle PHPStan (PHPStan/), routeur de make serve
 var/           base SQLite, sessions, cache, journaux (seul dossier inscriptible par www-data)
 docs/          installation Linux, conteneur (docker.md), mise à jour, sauvegarde (backup/), architecture, chiffrement, CI, nginx, php-fpm
-documentation/ documentation d'utilisation (Zensical, GitLab Pages) : pages dans fr/ et en/, docs/ repris à la construction
+documentation/ documentation d'utilisation (Zensical, GitHub Pages, docs.patrimeter.fr) : pages dans fr/ et en/, docs/ repris
 ```
 
 ## Commandes utiles
@@ -187,8 +187,8 @@ Branches et MR : pipeline rapide (lint, analyse, tests, couverture, W3C, Gitleak
 documentation). Pipeline complet sur `main`, ou sur une branche en lançant un pipeline avec `FULL_PIPELINE=1` :
 à faire avant de fusionner un changement de déploiement, de nginx, de sécurité ou des parcours e2e. `main` est
 protégée : fusion par merge request seulement. Un seul pipeline à la fois sur le runner : sous la charge d'un
-autre, k6 échoue. Le lundi (`SECURITY_SCAN=1`) : analyses de sécurité, image de la dernière version reconstruite et
-republiée. Chaque jour (`RENOVATE=1`) : Renovate seul (`renovate.json`, `DEPENDENCY_BOT_TOKEN`,
+autre, k6 échoue. Chaque jour à 6 h (`SECURITY_SCAN=1`) : analyses de sécurité, image de la dernière version
+reconstruite et republiée. Chaque jour (`RENOVATE=1`) : Renovate seul (`renovate.json`, `DEPENDENCY_BOT_TOKEN`,
 [docs/ci.md](docs/ci.md#renovate)), qui ouvre les MR de mise à jour des dépendances ; tout nouveau job s'exclut de ce
 pipeline (`.not-renovate`, `RenovatePipelineTest`). OpenSSF Scorecard
 dans chaque pipeline de `main` (`SCORECARD_TOKEN` en lecture seule ; son badge est le dernier artefact de `main`,
@@ -198,8 +198,8 @@ dans chaque pipeline de `main` (`SCORECARD_TOKEN` en lecture seule ; son badge e
 nouvelle). Pipeline d'étiquette réduit par la règle `.not-tag` : tout nouveau job la reçoit, sauf s'il sert la
 livraison (liste de `TagPipelineTest`). Markdown vérifié par markdownlint (`.markdownlint-cli2.jsonc`, `make js`) et
 ancres de Zensical par `DocumentationLinksTest` : listes imbriquées à 4 espaces, lignes de 120 caractères. Nuclei
-(`ci/run-nuclei.sh`) : sur l'application du pipeline (barrière de sécurité), et sur l'instance déployée le lundi
-(`nuclei-production`, `PRODUCTION_URL`).
+(`ci/run-nuclei.sh`) : sur l'application du pipeline (barrière de sécurité), et sur l'instance déployée lors
+des analyses quotidiennes (`nuclei-production`, `PRODUCTION_URL`).
 
 ## Documentation exécutée
 

@@ -14,7 +14,7 @@ $zensical build --clean --strict
 # shellcheck disable=SC2086
 $zensical build --clean --strict --config-file zensical.en.toml
 cp racine/CNAME racine/index.html racine/langue.js site/
-# GitHub Pages does not process GitLab's _redirects. Keep existing bookmarks working with static pages.
+# Addresses without a language (up to 2.6.0): static pages redirect existing bookmarks to the French site.
 python3 - site <<'PYREDIRECT'
 from pathlib import Path
 import os
