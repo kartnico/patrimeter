@@ -608,6 +608,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#organisation" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Organisation
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#deverrouillage" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -1615,6 +1626,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#organisation" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Organisation
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#deverrouillage" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -1785,10 +1807,8 @@ connectez-vous avec votre mot de passe habituel. Si les inscriptions sont fermé
 l'administrateur crée le compte pour vous.</p>
 <h2 id="application-dauthentification">Application d'authentification<a class="headerlink" href="#application-dauthentification" title="Permanent link">&para;</a></h2>
 <p>Le premier démarrage compte cinq étapes, rappelées en haut de chaque écran (« Étape 2 sur 5 · environ 2 minutes ») :
-votre compte, la sécurité (application d'authentification et codes de secours), la clé de récupération, le choix du
-foyer, puis vos premiers comptes.
-Recopiez les groupes 12 et 13 de la clé. Choisissez ensuite un patrimoine global (configuration du foyer puis choix
-de démarrage) ou un compte Famille (import des exports de chaque personne).</p>
+votre compte, la sécurité (application d'authentification et codes de secours), la clé de récupération,
+l'<a href="#organisation">organisation</a>, puis vos <a href="#premiers-comptes">premiers comptes</a>.</p>
 <p>À la première connexion, Patrimeter demande de configurer une <strong>application d'authentification</strong> (second
 facteur obligatoire), sur l'écran <strong>Protégez votre compte</strong> : scannez le QR code, puis saisissez le code à 6 chiffres
 affiché et <strong>Activer et voir mes codes de secours</strong>. Patrimeter affiche alors <strong>dix codes de secours</strong> à usage unique :
@@ -1796,13 +1816,26 @@ notez-les en lieu sûr, ils remplacent le téléphone s'il est perdu. <strong>Co
 un par ligne, pour les coller dans un gestionnaire de mots de passe ; <strong>Imprimer</strong> les imprime.</p>
 <p>Ensuite, à chaque connexion : adresse et mot de passe, puis code de l'application (ou un code de secours).</p>
 <h2 id="cle-de-recuperation">Clé de récupération<a class="headerlink" href="#cle-de-recuperation" title="Permanent link">&para;</a></h2>
-<p>Patrimeter affiche une <strong>clé de récupération</strong>, une seule fois, et vous demande d'en ressaisir une partie.
+<p>Patrimeter affiche une <strong>clé de récupération</strong>, une seule fois, et vous demande d'en ressaisir une partie : ses
+groupes 12 et 13, c'est-à-dire ses huit derniers caractères (les espaces sont facultatifs).
 <strong>Pourquoi deux secrets ?</strong> rappelle le rôle de chacun : les codes de secours remplacent le téléphone pour vous
 connecter, la clé rouvre vos données si vous oubliez votre mot de passe. <strong>Imprimer</strong> imprime la clé.
 Vos données sont chiffrées avec une clé que seul votre mot de passe ouvre : <strong>sans clé de récupération, un
 mot de passe oublié fait perdre les données</strong> (l'accès au compte, lui, se retrouve). Rangez-la avec vos
 codes de secours, par exemple dans un gestionnaire de mots de passe : <strong>Copier la clé</strong> la met dans le
 presse-papiers.</p>
+<h2 id="organisation">Organisation<a class="headerlink" href="#organisation" title="Permanent link">&para;</a></h2>
+<p>Après la clé, <strong>Comment suivez-vous votre patrimoine ?</strong> propose deux façons de faire :</p>
+<p><img alt="Comment suivez-vous votre patrimoine ?" src="../../captures/bienvenue-organisation-mobile.png" /></p>
+<ul>
+<li><strong>Un compte pour tout le foyer fiscal</strong> : vous saisissez ensemble vos biens, vos comptes et vos crédits dans ce
+  compte. <strong>Configurer mon foyer fiscal</strong> ouvre le formulaire <strong>Votre foyer fiscal</strong> (adultes, enfants, épargne de
+  précaution visée), qui prépare aussi le <a href="../budget/">budget du foyer</a> ; <strong>Créer le budget</strong> mène ensuite aux
+  <a href="#premiers-comptes">premiers comptes</a> ;</li>
+<li><strong>Un compte Famille pour réunir des comptes distincts</strong> : chaque personne garde son propre compte Patrimeter et
+  l'exporte ; <strong>Importer les membres de la famille</strong> ouvre la page du <a href="../famille/">compte famille</a>, qui importe ces
+  fichiers.</li>
+</ul>
 <h2 id="deverrouillage">Déverrouillage<a class="headerlink" href="#deverrouillage" title="Permanent link">&para;</a></h2>
 <p>Après une connexion par passkey sans déverrouillage, Patrimeter demande votre mot de passe pour ouvrir vos
 données : c'est l'écran <strong>Déverrouiller</strong>.</p>
