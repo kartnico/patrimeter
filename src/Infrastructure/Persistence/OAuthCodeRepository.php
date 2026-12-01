@@ -9,15 +9,16 @@ use Patrimeter\Domain\UserId;
 
 /**
  * Authorization codes (`oauth_codes` table): single-use, very short-lived. The data key is wrapped there under a key
- * derived from the code, which only the client receives.
+ * derived from the code, which only the client receives, next to the credentials fingerprint of the user at the time of
+ * the consent: a global revocation since then makes the code useless.
  *
- * @phpstan-type CodeRow array{user_id: UserId, client_id: string, redirect_uri: string, code_challenge: string, scope: string, resource: string, verifier_hash: string, wrapped_key: string, expires_at: string, used_at: ?string}
+ * @phpstan-type CodeRow array{user_id: UserId, client_id: string, redirect_uri: string, code_challenge: string, scope: string, resource: string, verifier_hash: string, wrapped_key: string, fingerprint: string, expires_at: string, used_at: ?string}
  */
 final class OAuthCodeRepository
 {
     public function __construct(private readonly Connection $connection) {}
 
-    public function create(string $selector, UserId $user, string $clientId, string $redirectUri, string $challenge, string $scope, string $resource, string $verifierHash, string $wrappedKey, string $expiresAt): void
+    public function create(string $selector, UserId $user, string $clientId, string $redirectUri, string $challenge, string $scope, string $resource, string $verifierHash, string $wrappedKey, string $fingerprint, string $expiresAt): void
     {
         $this->connection->insert('oauth_codes', [
             'selector' => $selector,
@@ -29,6 +30,7 @@ final class OAuthCodeRepository
             'resource' => $resource,
             'verifier_hash' => $verifierHash,
             'wrapped_key' => $wrappedKey,
+            'fingerprint' => $fingerprint,
             'expires_at' => $expiresAt,
         ]);
     }
@@ -50,6 +52,7 @@ final class OAuthCodeRepository
             'resource' => Row::string($row, 'resource'),
             'verifier_hash' => Row::string($row, 'verifier_hash'),
             'wrapped_key' => Row::string($row, 'wrapped_key'),
+            'fingerprint' => Row::string($row, 'fingerprint'),
             'expires_at' => Row::string($row, 'expires_at'),
             'used_at' => Row::nullableString($row, 'used_at'),
         ];

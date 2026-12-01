@@ -4,6 +4,35 @@ All notable changes to Patrimeter are recorded here (English translation of `CHA
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); numbering:
 [semantic versioning](https://semver.org/).
 
+## [3.11.0] - 2026-12-01
+
+### Added
+
+- **AI agents** (My account): configuration examples to connect Claude (Claude Code and the Claude apps), Codex,
+  GitHub Copilot (VS Code and Copilot CLI) and Hermes Agent to the MCP service, with the address of your instance and
+  a **Copy** button for each. Approval in the browser first; otherwise a personal token read from an environment
+  variable, never written in the page ([API and assistants](https://docs.patrimeter.fr/en/utilisation/api/)).
+
+### Fixed
+
+- **AI agents**: the link to the connection guide follows the documentation chosen by the administrator
+  (`DOCUMENTATION_URL`) and disappears when it is empty; it always led to the public site.
+
+### Security
+
+Following a security review of the API and the MCP service:
+
+- **API and MCP**: an encoded address (`/%6Dcp` for `/mcp`, for example) escaped the checks specific to these
+  services, which read the raw address while the router decodes it. A token meant for the API opened the MCP service,
+  the origin of MCP requests was no longer checked, the rate limit no longer counted, and a disabled service, the
+  default setting, answered all the same, OAuth client registration included. All these checks now rely on a single
+  classification of the requests, from the resolved route. The data stayed protected by a valid token and its rights.
+- **OAuth**:
+    - a consent given just before a password change or a sign-out from all devices can no longer be exchanged for
+      tokens; the codes pending during the update are cancelled (they last 60 seconds);
+    - a refresh token presented twice at the same time revokes the whole authorization, like a later replay; a failure
+      during the refresh no longer loses the access.
+
 ## [3.10.1] - 2026-12-01
 
 ### Fixed
@@ -1685,6 +1714,7 @@ First version: native PHP, SQLite, single user.
 - Authentication with a single password (Argon2id), limited attempts, hardened sessions, CSRF token, security
   headers including a strict CSP.
 
+[3.11.0]: https://github.com/kartnico/patrimeter/compare/v3.10.1...v3.11.0
 [3.10.1]: https://github.com/kartnico/patrimeter/compare/v3.10.0...v3.10.1
 [3.10.0]: https://github.com/kartnico/patrimeter/compare/v3.9.2...v3.10.0
 [3.9.2]: https://github.com/kartnico/patrimeter/compare/v3.9.1...v3.9.2

@@ -3,8 +3,8 @@
 The **My account** button (profile icon), at the top right of every page, opens the account menu:
 
 - **My profile**: the My account page;
-- **AI agents**: tokens and applications of the API and the MCP service, if the administrator has enabled them
-  ([API and MCP](api.md));
+- **AI agents**: tokens and applications of the API and the MCP service, if the administrator has enabled them,
+  with configuration examples for Claude, Codex, GitHub Copilot and Hermes Agent ([API and MCP](api.md));
 - **Documentation**: this documentation, in the language of the interface (if the administrator offers it);
 - **Sign out**.
 

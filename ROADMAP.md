@@ -175,6 +175,15 @@ CI. Details in the [CHANGELOG](CHANGELOG.en.md).
   the conditional; the other adult's bounds and name; lowest income over the projected months.
 - [x] Import refused when scenarios, goals or indicators are already there; PCRE2 warning of the passkey routes gone.
 
+## 3.11.0 — API and MCP hardening, AI agent examples
+
+- [x] One classification of the API and MCP requests, from the resolved route: an encoded address no longer escapes
+  the availability switches, the MCP origin check, the rate limit or the token audience (`RouteServiceTest`).
+- [x] OAuth: a code keeps the credentials of the consent; a refresh token replayed at the same time revokes the grant;
+  the rotation runs in one transaction.
+- [x] Configuration examples of Claude, Codex, GitHub Copilot and Hermes Agent in the AI agents tab and the user guide;
+  the guide link follows `DOCUMENTATION_URL`.
+
 ## 4.0.0 — Framework, PHP and screens
 
 - [ ] **Symfony 8.4 LTS** (November 2027) with PHP 8.4 minimum; Rector (new development dependency, to be approved)
@@ -192,6 +201,10 @@ CI. Details in the [CHANGELOG](CHANGELOG.en.md).
 
 ## Not tied to a version
 
+- **Next**: an API reference served by the instance itself and matching its version (read-only page by resource,
+  method and path, and the French and English OpenAPI files to download), readable on a network without Internet
+  access; built when the release is built, present in the archive and the container image; no Swagger UI, CDN or
+  "try it out" console. The guide link of the AI agents tab already follows `DOCUMENTATION_URL` (3.11.0).
 - **Next**: stylelint 18 together with stylelint-config-standard 41, as one change reviewed by hand (new rules, CSS
   fixes): each one alone fails `npm ci` (Renovate MRs !155 and !165, closed).
 

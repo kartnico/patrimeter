@@ -39,7 +39,8 @@
 
         // Copy buttons (addresses of the AI agents tab, backup codes, recovery key): shown only if the browser lets the
         // page write to the clipboard; the text of the element named by data-copy is copied (a list: one item per
-        // line), the button says so for two seconds.
+        // line), the button says so for two seconds, and the status region announces its data-copied-message (or the
+        // region's own message).
         const copyStatus = document.querySelector('[data-copy-status]');
         if (navigator.clipboard && window.isSecureContext) {
             document.querySelectorAll('[data-copy]').forEach((button) => {
@@ -59,7 +60,7 @@
                     button.textContent = button.dataset.copied;
                     button.classList.add('is-copied');
                     if (copyStatus) {
-                        copyStatus.textContent = copyStatus.dataset.copiedMessage;
+                        copyStatus.textContent = button.dataset.copiedMessage ?? copyStatus.dataset.copiedMessage;
                     }
                     window.setTimeout(() => {
                         button.textContent = label;

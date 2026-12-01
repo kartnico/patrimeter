@@ -1,0 +1,70 @@
+{#-
+    Configuration examples of common AI agents for the MCP service of this instance (mcp_url), as their publishers
+    document them. Sign-in in the browser (OAuth) first, when the agent supports it: no token to copy, an access that
+    this page lists and revokes. Otherwise a personal token read from the PATRIMETER_TOKEN environment variable, never a
+    token written in the example. Copy buttons: app.js, as for the addresses above.
+-#}
+<section class="card agent-examples" aria-labelledby="agent-examples-title">
+    <h2 id="agent-examples-title">{{ 'Exemples de configuration'|trans }}</h2>
+    <p>{{ 'Avec l\'accord dans le navigateur, aucun jeton n\'est à copier : l\'agent ouvre la page d\'autorisation de Patrimeter, puis son accès apparaît dans la liste ci-dessous, d\'où vous pouvez le retirer.'|trans }}</p>
+    <p class="hint">{{ 'Avec un jeton personnel, gardez-le dans la variable d\'environnement PATRIMETER_TOKEN, jamais dans un fichier partagé ni dans un dépôt Git : qui le détient lit vos données.'|trans }}</p>
+
+    <details class="agent-example">
+        <summary>Claude</summary>
+        <p>{{ 'Claude Code, avec l\'accord dans le navigateur :'|trans }}</p>
+        <pre><code id="example-claude">claude mcp add --transport http --scope user patrimeter {{ mcp_url }}</code></pre>
+        <button type="button" class="btn btn-small copy-button" data-copy="example-claude" data-copied="{{ 'Copié'|trans }}" data-copied-message="{{ 'Configuration copiée dans le presse-papiers.'|trans }}" aria-label="{{ 'Copier la commande de Claude Code'|trans }}" hidden>{{ 'Copier'|trans }}</button>
+        <p>{{ 'Puis, dans Claude Code, la commande /mcp ouvre la page d\'autorisation.'|trans }}</p>
+        <p>{{ 'Avec un jeton personnel (il est alors enregistré dans la configuration de Claude Code) :'|trans }}</p>
+        <pre><code id="example-claude-token">claude mcp add --transport http --scope user patrimeter {{ mcp_url }} --header "Authorization: Bearer $PATRIMETER_TOKEN"</code></pre>
+        <button type="button" class="btn btn-small copy-button" data-copy="example-claude-token" data-copied="{{ 'Copié'|trans }}" data-copied-message="{{ 'Configuration copiée dans le presse-papiers.'|trans }}" aria-label="{{ 'Copier la commande de Claude Code avec un jeton'|trans }}" hidden>{{ 'Copier'|trans }}</button>
+        <p>{{ 'Applications Claude (web et bureau) : ajoutez un connecteur personnalisé avec l\'adresse du service MCP. La connexion part alors des serveurs d\'Anthropic : l\'instance doit être joignable depuis Internet.'|trans }}</p>
+    </details>
+
+    <details class="agent-example">
+        <summary>Codex (OpenAI)</summary>
+        <p class="hint">{{ 'Fichier %file%'|trans({'%file%': '~/.codex/config.toml'}) }}</p>
+        <pre><code id="example-codex">[mcp_servers.patrimeter]
+url = "{{ mcp_url }}"</code></pre>
+        <button type="button" class="btn btn-small copy-button" data-copy="example-codex" data-copied="{{ 'Copié'|trans }}" data-copied-message="{{ 'Configuration copiée dans le presse-papiers.'|trans }}" aria-label="{{ 'Copier la configuration de Codex'|trans }}" hidden>{{ 'Copier'|trans }}</button>
+        <p>{{ 'Puis la commande codex mcp login patrimeter ouvre la page d\'autorisation. Avec un jeton personnel, ajoutez plutôt la ligne :'|trans }}</p>
+        <pre><code id="example-codex-token">bearer_token_env_var = "PATRIMETER_TOKEN"</code></pre>
+        <button type="button" class="btn btn-small copy-button" data-copy="example-codex-token" data-copied="{{ 'Copié'|trans }}" data-copied-message="{{ 'Configuration copiée dans le presse-papiers.'|trans }}" aria-label="{{ 'Copier la ligne du jeton pour Codex'|trans }}" hidden>{{ 'Copier'|trans }}</button>
+    </details>
+
+    <details class="agent-example">
+        <summary>GitHub Copilot</summary>
+        <p>{{ 'Visual Studio Code, fichier %file% : à la première utilisation, VS Code ouvre la page d\'autorisation.'|trans({'%file%': '.vscode/mcp.json'}) }}</p>
+        <pre><code id="example-vscode">{
+  "servers": {
+    "patrimeter": {
+      "type": "http",
+      "url": "{{ mcp_url }}"
+    }
+  }
+}</code></pre>
+        <button type="button" class="btn btn-small copy-button" data-copy="example-vscode" data-copied="{{ 'Copié'|trans }}" data-copied-message="{{ 'Configuration copiée dans le presse-papiers.'|trans }}" aria-label="{{ 'Copier la configuration de VS Code'|trans }}" hidden>{{ 'Copier'|trans }}</button>
+        <p>{{ 'Copilot CLI, avec un jeton personnel :'|trans }}</p>
+        <pre><code id="example-copilot-cli">copilot mcp add --transport http --header "Authorization: Bearer $PATRIMETER_TOKEN" patrimeter {{ mcp_url }}</code></pre>
+        <button type="button" class="btn btn-small copy-button" data-copy="example-copilot-cli" data-copied="{{ 'Copié'|trans }}" data-copied-message="{{ 'Configuration copiée dans le presse-papiers.'|trans }}" aria-label="{{ 'Copier la commande de Copilot CLI'|trans }}" hidden>{{ 'Copier'|trans }}</button>
+    </details>
+
+    <details class="agent-example">
+        <summary>Hermes Agent (Nous Research)</summary>
+        <p class="hint">{{ 'Fichier %file%'|trans({'%file%': '~/.hermes/config.yaml'}) }}</p>
+        <pre><code id="example-hermes">mcp_servers:
+  patrimeter:
+    url: "{{ mcp_url }}"
+    auth: oauth</code></pre>
+        <button type="button" class="btn btn-small copy-button" data-copy="example-hermes" data-copied="{{ 'Copié'|trans }}" data-copied-message="{{ 'Configuration copiée dans le presse-papiers.'|trans }}" aria-label="{{ 'Copier la configuration de Hermes'|trans }}" hidden>{{ 'Copier'|trans }}</button>
+        <p>{{ 'Hermes ouvre la page d\'autorisation à la première connexion. Avec un jeton personnel, placé dans %file% :'|trans({'%file%': '~/.hermes/.env'}) }}</p>
+        <pre><code id="example-hermes-token">mcp_servers:
+  patrimeter:
+    url: "{{ mcp_url }}"
+    headers:
+      Authorization: "Bearer ${PATRIMETER_TOKEN}"</code></pre>
+        <button type="button" class="btn btn-small copy-button" data-copy="example-hermes-token" data-copied="{{ 'Copié'|trans }}" data-copied-message="{{ 'Configuration copiée dans le presse-papiers.'|trans }}" aria-label="{{ 'Copier la configuration de Hermes avec un jeton'|trans }}" hidden>{{ 'Copier'|trans }}</button>
+    </details>
+
+    <p class="hint">{{ 'Formats documentés par chaque éditeur en décembre 2026 ; tout client MCP compatible avec OAuth 2.1 ou un jeton porteur convient aussi.'|trans }}</p>
+</section>

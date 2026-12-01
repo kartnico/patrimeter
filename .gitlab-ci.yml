@@ -48,7 +48,7 @@ variables:
   RECOMMENDED_DEBIAN_IMAGE: "public.ecr.aws/docker/library/debian:13-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0"
   RECOMMENDED_PHP_VERSION: "8.5"
   # Node 24 (LTS) on Debian 13: PHP is also installed on it from the Surý repository.
-  NODE_IMAGE: "public.ecr.aws/docker/library/node:24-trixie-slim@sha256:4d00acb4bcc42c454c4eb801526f7ad7f772ea3bd4fd168c5cc2e384abcbb9d4"
+  NODE_IMAGE: "public.ecr.aws/docker/library/node:24-trixie-slim@sha256:83079001d4ca6bf276035aa1c7b819b9542fc87a858a4fdc52ccc014bbf92143"
   PYTHON_IMAGE: "public.ecr.aws/docker/library/python:3.14-slim-trixie@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604"
   VNU_IMAGE: "ghcr.io/validator/validator@sha256:2dd4135ca29ec0ebf40d8cc34041214f43a516396384283ea92c98e67a3cd5e2"
   GITLEAKS_IMAGE: "ghcr.io/gitleaks/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f"
@@ -78,7 +78,7 @@ variables:
   # Deployed instance scanned by Nuclei on the security schedule and on demand (job "nuclei-production", docs/ci.md); empty: no scan.
   PRODUCTION_URL: "https://patrimeter.example.org"
   # Renovate (job "renovate", daily schedule with RENOVATE=1, renovate.json): pinned image.
-  RENOVATE_IMAGE: "ghcr.io/renovatebot/renovate:44.264.1-full@sha256:65aafc5b9bd6e6c5671fe1c90bc51bf5abd9d81ee438b69e36e41119bf2e5671"
+  RENOVATE_IMAGE: "ghcr.io/renovatebot/renovate:45.6.4-full@sha256:91c4a124e4bfbb26f3d092ee6bb4cee289bdc350a09abb4e2501b94019dbbfc1"
   # Generator of the user documentation (documentation/, published by GitHub Pages).
   # renovate: datasource=pypi depName=zensical
   ZENSICAL_VERSION: "0.1.1"

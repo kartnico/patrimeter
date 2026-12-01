@@ -57,13 +57,15 @@ final class ApiTokens
     public function issueCode(User $user, string $clientId, string $redirectUri, string $challenge, string $scope, string $resource, #[\SensitiveParameter] string $dataKey): string
     {
         [$token, $selector, $hash, $wrapped] = $this->seal($dataKey, 'code');
-        $this->codes->create($selector, $user->id, $clientId, $redirectUri, $challenge, $scope, $resource, $hash, $wrapped, $this->calendar->timestamp(self::CODE_LIFETIME));
+        $this->codes->create($selector, $user->id, $clientId, $redirectUri, $challenge, $scope, $resource, $hash, $wrapped, $user->credentialsFingerprint(), $this->calendar->timestamp(self::CODE_LIFETIME));
 
         return $token;
     }
 
     /**
-     * Exchanges a code for tokens, once only.
+     * Exchanges a code for tokens, once only, if the credentials of the user are still those of the consent: a password
+     * change or a global sign-out since then (credentials fingerprint) leaves the code useless. The authorization keeps
+     * the fingerprint of the consent, never a more recent one.
      *
      * @return array{access_token: string, token_type: string, expires_in: int, refresh_token: string, scope: string}|null
      */
@@ -81,20 +83,24 @@ final class ApiTokens
         }
         $user = $this->user($row['user_id']);
         $key = self::open($parts, $row['wrapped_key'], 'code');
-        if ($user === null || $key === null) {
+        if ($user === null || $key === null || !hash_equals($row['fingerprint'], $user->credentialsFingerprint())) {
             return null;
         }
         $grant = Uuid::v7()->toRfc4122();
 
         return $this->connection->transactional(function () use ($grant, $user, $row, $clientId, $clientName, $key): array {
-            $this->grants->createGrant($grant, $user->id, $clientId, $clientName, $row['scope'], $row['resource'], $user->credentialsFingerprint(), null, $this->calendar->timestamp());
+            $this->grants->createGrant($grant, $user->id, $clientId, $clientName, $row['scope'], $row['resource'], $row['fingerprint'], null, $this->calendar->timestamp());
 
             return $this->tokenPair($grant, $row['scope'], $key);
         });
     }
 
     /**
-     * Rotates a refresh token. Replayed, it reveals a theft: the whole authorization falls.
+     * Rotates a refresh token. Replayed, it reveals a theft: the whole authorization falls, the tokens that replaced it
+     * included, whether the replay comes after the first use or at the same time as it. Only the holder of the token and
+     * its client can cause that: a wrong secret or another client is refused before. The old token is consumed and its
+     * replacement created in one transaction: a technical failure in between leaves the old token usable, and proves no
+     * theft.
      *
      * @return array{access_token: string, token_type: string, expires_in: int, refresh_token: string, scope: string}|null
      */
@@ -117,12 +123,18 @@ final class ApiTokens
         $user = $this->user($grant['user_id']);
         $key = self::open($parts, $token['wrapped_key'], self::REFRESH);
         if ($token['expires_at'] < $this->calendar->timestamp() || $user === null || $key === null
-            || !hash_equals($grant['fingerprint'], $user->credentialsFingerprint())
-            || !$this->grants->markTokenUsed($parts[0], $this->calendar->timestamp())) {
+            || !hash_equals($grant['fingerprint'], $user->credentialsFingerprint())) {
             return null;
         }
+        $pair = $this->connection->transactional(
+            fn(): ?array => $this->grants->markTokenUsed($parts[0], $this->calendar->timestamp()) ? $this->tokenPair($grant['id'], $grant['scope'], $key) : null,
+        );
+        if ($pair === null) {
+            // Consumed by another request since it was read above: a replay all the same, which no pair survives.
+            $this->grants->revokeById($grant['id']);
+        }
 
-        return $this->tokenPair($grant['id'], $grant['scope'], $key);
+        return $pair;
     }
 
     /** Personal token, created from the My account page: valid for the API and for MCP. */

@@ -4,6 +4,37 @@ Toutes les évolutions notables de Patrimeter sont consignées ici. Format :
 [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ; numérotation :
 [versionnage sémantique](https://semver.org/lang/fr/).
 
+## [3.11.0] - 2026-12-01
+
+### Ajouté
+
+- **Agents IA** (Mon compte) : exemples de configuration pour connecter au service MCP Claude (Claude Code et les
+  applications Claude), Codex, GitHub Copilot (VS Code et Copilot CLI) et Hermes Agent, avec l'adresse de votre
+  instance et un bouton **Copier** pour chacun. L'accord dans le navigateur d'abord ; sinon un jeton personnel lu dans
+  une variable d'environnement, jamais écrit dans la page
+  ([API et assistants](https://docs.patrimeter.fr/fr/utilisation/api/)).
+
+### Corrigé
+
+- **Agents IA** : le lien du guide de connexion suit la documentation choisie par l'administrateur
+  (`DOCUMENTATION_URL`) et disparaît si elle est vide ; il menait toujours au site public.
+
+### Sécurité
+
+D'après une revue de sécurité de l'API et du service MCP :
+
+- **API et MCP** : une adresse encodée (`/%6Dcp` pour `/mcp`, par exemple) échappait aux contrôles propres à ces
+  services, qui lisaient l'adresse brute alors que le routeur la décode. Un jeton réservé à l'API ouvrait le service
+  MCP, l'origine des requêtes MCP n'était plus vérifiée, la limite de débit ne comptait plus, et un service désactivé,
+  le réglage par défaut, répondait quand même, inscription de clients OAuth comprise. Tous ces contrôles reposent
+  maintenant sur une seule classification des requêtes, d'après la route résolue. Les données restaient protégées par
+  un jeton valide et ses droits.
+- **OAuth** :
+    - un accord donné juste avant un changement de mot de passe ou une déconnexion de tous les appareils ne s'échange
+      plus contre des jetons ; les codes en attente lors de la mise à jour sont annulés (ils durent 60 secondes) ;
+    - un jeton de renouvellement présenté deux fois en même temps retire toute l'autorisation, comme un rejeu plus
+      tardif ; une panne pendant le renouvellement ne fait plus perdre l'accès.
+
 ## [3.10.1] - 2026-12-01
 
 ### Corrigé
@@ -1740,6 +1771,7 @@ Première version : PHP natif, SQLite, mono-utilisateur.
 - Authentification par mot de passe unique (Argon2id), limitation des tentatives, sessions
   durcies, jeton CSRF, en-têtes de sécurité dont une CSP stricte.
 
+[3.11.0]: https://github.com/kartnico/patrimeter/compare/v3.10.1...v3.11.0
 [3.10.1]: https://github.com/kartnico/patrimeter/compare/v3.10.0...v3.10.1
 [3.10.0]: https://github.com/kartnico/patrimeter/compare/v3.9.2...v3.10.0
 [3.9.2]: https://github.com/kartnico/patrimeter/compare/v3.9.1...v3.9.2

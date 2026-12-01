@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Patrimeter\Security\Api;
 
+use Patrimeter\Http\ApiService;
 use Patrimeter\Security\User;
 use Patrimeter\Security\Vault\Vault;
 use Symfony\Component\HttpFoundation\RequestStack;
@@ -27,8 +28,11 @@ final class ApiTokenHandler implements AccessTokenHandlerInterface
     #[\Override]
     public function getUserBadgeFrom(#[\SensitiveParameter] string $accessToken): UserBadge
     {
-        $path = $this->requests->getMainRequest()?->getPathInfo() ?? '';
-        $access = $this->tokens->authenticate($accessToken, $this->resources->forPath($path));
+        // The route resolved by the router decides which resource the token must be meant for (ApiService): never a
+        // guess from the path, and no default resource for a route that is neither the API nor the MCP endpoint.
+        $request = $this->requests->getMainRequest();
+        $resource = $request === null ? null : $this->resources->forService(ApiService::endpointOf($request));
+        $access = $resource === null ? null : $this->tokens->authenticate($accessToken, $resource);
         if ($access === null) {
             throw new BadCredentialsException('Jeton invalide.');
         }

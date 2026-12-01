@@ -25,6 +25,13 @@ Un service désactivé répond 404 sur toutes ses adresses, avant le routage et 
 `/.well-known/oauth-authorization-server`) et les jetons personnels (page Mon compte) n'existent que si l'un des
 deux est activé. Les jetons déjà émis restent en base et resservent si le service est réactivé.
 
+Tous les contrôles propres à ces services demandent à `Http\ApiService` à quel service une requête s'adresse :
+disponibilité, origine des requêtes MCP, débit par jeton, destinataire du jeton, format des erreurs. Après le
+routage, la route résolue décide ; avant lui, le chemin décodé comme le décodent le routeur et les pare-feu
+(`/%6Dcp` est `/mcp`). Une requête n'est donc jamais routée vers un service et contrôlée comme un autre
+(`RouteServiceTest`, pour toutes les routes et leurs adresses encodées). Un jeton présenté à une route qui n'est ni
+l'API ni le MCP n'ouvre rien.
+
 ## Authentification
 
 Patrimeter est son propre serveur d'autorisation OAuth 2.1 : code d'autorisation avec PKCE (S256), clients
@@ -121,6 +128,10 @@ et le consentement. Par exemple avec Claude Code :
 ```sh
 claude mcp add --transport http patrimeter https://patrimeter.example.org/mcp
 ```
+
+Exemples pour Claude, Codex, GitHub Copilot et Hermes Agent, avec OAuth ou un jeton personnel :
+[connecter un agent IA](https://docs.patrimeter.fr/fr/utilisation/api/#connecter-un-agent-ia-au-service-mcp) ; l'onglet
+« Agents IA » de Mon compte les donne avec l'adresse de l'instance.
 
 | Outil | Portée | Rôle |
 |---|---|---|

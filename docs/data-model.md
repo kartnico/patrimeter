@@ -76,7 +76,7 @@ compteur, aucun secret), `created_at`, `last_used_at`.
 | Table | Colonnes | Remarques |
 |---|---|---|
 | `oauth_clients` | `client_id`, `client_name`, `redirect_uris`, `created_at` | Clients publics, sans secret ; une adresse de retour par ligne. |
-| `oauth_codes` | `selector`, `user_id`, `client_id`, `redirect_uri`, `code_challenge`, `scope`, `resource`, `verifier_hash`, `wrapped_key`, `expires_at`, `used_at` | Usage unique, 60 s. |
+| `oauth_codes` | `selector`, `user_id`, `client_id`, `redirect_uri`, `code_challenge`, `scope`, `resource`, `verifier_hash`, `wrapped_key`, `fingerprint`, `expires_at`, `used_at` | Usage unique, 60 s ; refusé si l'empreinte des identifiants a changé depuis le consentement. |
 | `api_grants` | `id`, `user_id`, `client_id`, `name`, `scope`, `resource`, `fingerprint`, `expires_at`, `created_at`, `last_used_at` | `client_id` vide : jeton personnel. `fingerprint` : empreinte du mot de passe et du tampon de session. |
 | `api_tokens` | `selector`, `grant_id`, `kind`, `verifier_hash`, `wrapped_key`, `expires_at`, `used_at` | Empreinte du secret ; clé de données enveloppée sous une clé dérivée du secret. |
 

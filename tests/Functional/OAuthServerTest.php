@@ -8,6 +8,7 @@ use Doctrine\DBAL\Connection;
 use Patrimeter\Security\Api\ApiTokens;
 use Patrimeter\Tests\Support\ApiTestCase;
 use Patrimeter\Tests\Support\TestUsers;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\HttpFoundation\Response;
 
 /** Authorization server: the sign-in and its factors are the site's, then consent and PKCE. */
@@ -207,6 +208,44 @@ final class OAuthServerTest extends ApiTestCase
         self::assertSame('invalid_grant', $this->json()['error'], 'code déjà utilisé');
     }
 
+    /** @return iterable<string, array{string}> */
+    public static function revocations(): iterable
+    {
+        yield 'déconnexion de tous les appareils' => ["UPDATE users SET session_stamp = 'nouveau-tampon'"];
+        yield 'changement de mot de passe' => ["UPDATE users SET password_hash = password_hash || 'changé'"];
+    }
+
+    /**
+     * Regression (3.10.1): the authorization was created with the credentials of the moment of the exchange, so a
+     * consent given just before a global revocation took effect after it.
+     */
+    #[DataProvider('revocations')]
+    public function testAConsentGivenBeforeAGlobalRevocationCannotBeExchanged(string $revocation): void
+    {
+        [$client, $code] = $this->authorizedCode();
+        self::service(Connection::class)->executeStatement($revocation);
+
+        $this->tokenRequest(['grant_type' => 'authorization_code', 'client_id' => $client, 'code' => $code, 'redirect_uri' => self::REDIRECT, 'code_verifier' => self::VERIFIER]);
+
+        self::assertResponseStatusCodeSame(Response::HTTP_BAD_REQUEST);
+        self::assertSame('invalid_grant', $this->json()['error']);
+        self::assertSame(0, self::queryInt('SELECT COUNT(*) FROM api_grants'), 'aucune autorisation');
+        self::assertSame(0, self::queryInt('SELECT COUNT(*) FROM api_tokens'), 'aucun jeton');
+    }
+
+    public function testTheAuthorizationKeepsTheCredentialsOfTheConsent(): void
+    {
+        [$client, $code] = $this->authorizedCode();
+        $consented = self::service(Connection::class)->fetchOne('SELECT fingerprint FROM oauth_codes');
+        self::assertIsString($consented);
+        self::assertSame(64, strlen($consented));
+
+        $this->tokenRequest(['grant_type' => 'authorization_code', 'client_id' => $client, 'code' => $code, 'redirect_uri' => self::REDIRECT, 'code_verifier' => self::VERIFIER]);
+
+        self::assertResponseIsSuccessful();
+        self::assertSame($consented, self::service(Connection::class)->fetchOne('SELECT fingerprint FROM api_grants'));
+    }
+
     public function testAnExpiredCodeIsRefused(): void
     {
         [$client, $code] = $this->authorizedCode();
@@ -257,12 +296,62 @@ final class OAuthServerTest extends ApiTestCase
         self::assertSame(0, self::queryInt('SELECT COUNT(*) FROM api_grants'), 'autorisation retirée');
     }
 
+    /**
+     * Regression (3.10.1): when two requests used the same refresh token at the same time, the one that lost the race
+     * was refused without revoking anything, and the pair given to the other one stayed valid.
+     */
+    public function testAReplayThatLosesTheRaceRevokesTheWholeGrant(): void
+    {
+        [$client, $tokens] = $this->exchanged();
+        $independent = $this->personalToken();
+        $this->tokenRequest(['grant_type' => 'refresh_token', 'client_id' => $client, 'refresh_token' => $tokens['refresh_token']]);
+        self::assertResponseIsSuccessful();
+        $winner = $this->json()['access_token'];
+        self::assertIsString($winner);
+        // The second request read the token before the first one consumed it: its own consumption finds nothing to do.
+        $connection = self::service(Connection::class);
+        $connection->executeStatement('UPDATE api_tokens SET used_at = NULL WHERE used_at IS NOT NULL');
+        $connection->executeStatement('CREATE TEMP TRIGGER lost_race BEFORE UPDATE OF used_at ON api_tokens BEGIN SELECT RAISE(IGNORE); END');
+
+        self::clock()->sleep(5);
+        $this->tokenRequest(['grant_type' => 'refresh_token', 'client_id' => $client, 'refresh_token' => $tokens['refresh_token']]);
+        $connection->executeStatement('DROP TRIGGER lost_race');
+
+        self::assertSame('invalid_grant', $this->json()['error']);
+        self::assertSame(0, self::queryInt('SELECT COUNT(*) FROM api_grants WHERE client_id IS NOT NULL'), 'autorisation retirée');
+        $this->client->request('POST', '/mcp', server: ['HTTP_AUTHORIZATION' => "Bearer $winner"], content: 'x');
+        self::assertResponseStatusCodeSame(Response::HTTP_UNAUTHORIZED, 'la paire du gagnant tombe aussi');
+        $this->client->request('GET', '/api/v1/me', server: ['HTTP_AUTHORIZATION' => "Bearer $independent"]);
+        self::assertResponseIsSuccessful('une autre autorisation du même utilisateur reste valable');
+    }
+
+    /** A technical failure while issuing the new pair proves no theft: the refresh token stays usable. */
+    public function testAFailureWhileIssuingTheNewPairKeepsTheRefreshToken(): void
+    {
+        [$client, $tokens] = $this->exchanged();
+        $connection = self::service(Connection::class);
+        $connection->executeStatement("CREATE TEMP TRIGGER broken_disk BEFORE INSERT ON api_tokens BEGIN SELECT RAISE(ABORT, 'panne simulée'); END");
+
+        $this->tokenRequest(['grant_type' => 'refresh_token', 'client_id' => $client, 'refresh_token' => $tokens['refresh_token']]);
+        $connection->executeStatement('DROP TRIGGER broken_disk');
+        self::assertResponseStatusCodeSame(Response::HTTP_INTERNAL_SERVER_ERROR);
+        self::assertSame(1, self::queryInt('SELECT COUNT(*) FROM api_grants'), 'autorisation intacte');
+
+        self::clock()->sleep(5);
+        $this->tokenRequest(['grant_type' => 'refresh_token', 'client_id' => $client, 'refresh_token' => $tokens['refresh_token']]);
+        self::assertResponseIsSuccessful();
+    }
+
     public function testRefreshIsRefusedForAnotherClientAfterExpiryOrWhenSessionsWereClosed(): void
     {
         [$client, $tokens] = $this->exchanged();
         $other = $this->client('Autre');
         $this->tokenRequest(['grant_type' => 'refresh_token', 'client_id' => $other, 'refresh_token' => $tokens['refresh_token']]);
         self::assertSame('invalid_grant', $this->json()['error']);
+        // Neither another client nor a wrong secret can make the authorization fall.
+        $this->tokenRequest(['grant_type' => 'refresh_token', 'client_id' => $client, 'refresh_token' => substr($tokens['refresh_token'], 0, -4) . 'AAAA']);
+        self::assertSame('invalid_grant', $this->json()['error']);
+        self::assertSame(1, self::queryInt('SELECT COUNT(*) FROM api_grants'), 'autorisation intacte');
 
         self::clock()->sleep(5);
         self::service(Connection::class)->executeStatement("UPDATE users SET session_stamp = 'nouveau-tampon'");

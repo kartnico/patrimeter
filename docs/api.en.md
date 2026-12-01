@@ -24,6 +24,12 @@ A disabled service answers 404 on all its addresses, before routing and the fire
 `/.well-known/oauth-authorization-server`) and personal tokens (My account page) only exist if one of the two is
 enabled. Tokens already issued stay in the database and work again if the service is enabled again.
 
+Every check specific to these services asks `Http\ApiService` which service a request is meant for: availability,
+origin of the MCP requests, rate per token, audience of the token, format of the errors. After routing, the resolved
+route decides; before it, the path decoded as the router and the firewalls decode it (`/%6Dcp` is `/mcp`). A request
+is thus never routed to one service and checked as another (`RouteServiceTest`, for every route and its encoded
+addresses). A token presented to a route that is neither the API nor MCP opens nothing.
+
 ## Authentication
 
 Patrimeter is its own OAuth 2.1 authorization server: authorization code with PKCE (S256), public clients,
@@ -119,6 +125,10 @@ consenting. For example with Claude Code:
 ```sh
 claude mcp add --transport http patrimeter https://patrimeter.example.org/mcp
 ```
+
+Examples for Claude, Codex, GitHub Copilot and Hermes Agent, with OAuth or a personal token:
+[connecting an AI agent](https://docs.patrimeter.fr/en/utilisation/api/#connecting-an-ai-agent-to-the-mcp-service); the
+"AI agents" tab of My account gives them with the address of the instance.
 
 | Tool | Scope | Role |
 |---|---|---|

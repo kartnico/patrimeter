@@ -11,7 +11,8 @@ use Symfony\Component\HttpKernel\KernelEvents;
 
 /**
  * Addresses of the API, of the MCP service and of the OAuth server of a disabled service (ApiAvailability): 404, as if
- * they did not exist, before the routing and the firewall.
+ * they did not exist, before the routing and the firewall. The path is classified as the router will read it
+ * (ApiService): an encoded address ("/%61pi/…") is the same address.
  */
 final class ApiAvailabilitySubscriber implements EventSubscriberInterface
 {
@@ -25,7 +26,7 @@ final class ApiAvailabilitySubscriber implements EventSubscriberInterface
 
     public function onRequest(RequestEvent $event): void
     {
-        if ($event->isMainRequest() && !$this->availability->allows($event->getRequest()->getPathInfo())) {
+        if ($event->isMainRequest() && !$this->availability->allows(ApiService::of($event->getRequest()))) {
             throw new NotFoundHttpException('Service désactivé sur cette instance.');
         }
     }

@@ -41,7 +41,10 @@ abstract class ApiTestCase extends FunctionalTestCase
         $owner = self::owner();
         TestUsers::unlock(static::getContainer(), $owner);
         $user = self::service(UserProvider::class)->loadUserByIdentifier($owner->value);
-        self::service(\Patrimeter\Infrastructure\Persistence\OAuthClientRepository::class)->create('client-de-test', 'Client de test', ['https://client.example/retour'], '2026-01-01T00:00:00Z');
+        $clients = self::service(\Patrimeter\Infrastructure\Persistence\OAuthClientRepository::class);
+        if ($clients->find('client-de-test') === null) {
+            $clients->create('client-de-test', 'Client de test', ['https://client.example/retour'], '2026-01-01T00:00:00Z');
+        }
         $verifier = str_repeat('v', 43);
         $code = self::service(ApiTokens::class)->issueCode($user, 'client-de-test', 'https://client.example/retour', ApiTokens::challenge($verifier), $write ? ApiScope::READ . ' ' . ApiScope::WRITE : ApiScope::READ, $resource, self::service(Vault::class)->key($owner));
         $tokens = self::service(ApiTokens::class)->exchangeCode($code, 'client-de-test', 'https://client.example/retour', $verifier, $resource, 'Client de test');

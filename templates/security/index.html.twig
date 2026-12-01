@@ -416,8 +416,12 @@
             <button type="button" class="btn btn-small copy-button" data-copy="api-url" data-copied="{{ 'Copié'|trans }}" aria-label="{{ 'Copier l\'adresse de l\'API REST'|trans }}" hidden>{{ 'Copier'|trans }}</button></dd></div>{% endif %}
     </dl>
     <p class="visually-hidden" role="status" data-copy-status data-copied-message="{{ 'Adresse copiée dans le presse-papiers.'|trans }}"></p>
-    <p><a href="{{ app_documentation_url(app.request.locale, 'utilisation/api/') }}">{{ 'Guide : connecter un agent IA ou un script'|trans }}</a></p>
+    {#- The documentation set for this instance (DOCUMENTATION_URL), in the language of the page; none: no link. -#}
+    {% if documentation_url() is not null %}<p><a href="{{ documentation_url('utilisation/api/') }}" rel="help">{{ 'Guide : connecter un agent IA ou un script'|trans }}</a></p>{% endif %}
 </section>
+{% if api_available.mcp %}
+{{ include('security/_agent_examples.html.twig', {mcp_url: mcp_url}) }}
+{% endif %}
 
 <section class="card">
     <h2>{{ 'API et applications'|trans }}</h2>

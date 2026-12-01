@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Patrimeter\Tests\Functional;
 
 use Patrimeter\Http\ApiAvailability;
+use Patrimeter\Http\ApiService;
 use Patrimeter\Tests\Support\FunctionalTestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
 
@@ -28,15 +29,59 @@ final class ApiAvailabilityTest extends FunctionalTestCase
             yield "$label : jeton OAuth" => [$api, $mcp, '/oauth/token', $api || $mcp];
             yield "$label : jetons personnels" => [$api, $mcp, '/securite/jetons/3/retirer', $api || $mcp];
             yield "$label : onglet Agents IA" => [$api, $mcp, '/securite/agents-ia', $api || $mcp];
+            // Decoded as the router and the firewalls decode them: the same addresses.
+            yield "$label : API, adresse encodée" => [$api, $mcp, '/%61pi/v1/me', $api];
+            yield "$label : API, barre oblique encodée" => [$api, $mcp, '/api%2Fv1/me', $api];
+            yield "$label : MCP, adresse encodée" => [$api, $mcp, '/%6Dcp', $mcp];
+            yield "$label : serveur OAuth, adresse encodée" => [$api, $mcp, '/%6Fauth/register', $api || $mcp];
+            yield "$label : jetons personnels, adresse encodée" => [$api, $mcp, '/securite/%6Aetons', $api || $mcp];
         }
         yield 'pages ordinaires' => [false, false, '/connexion', true];
         yield 'adresse voisine' => [false, false, '/apiculture', true];
+        yield 'adresse voisine encodée' => [false, false, '/%61piculture', true];
+        yield 'adresse voisine du MCP' => [false, false, '/mcpx', true];
     }
 
     #[DataProvider('paths')]
     public function testPathsFollowTheSwitches(bool $api, bool $mcp, string $path, bool $served): void
     {
-        self::assertSame($served, (new ApiAvailability($api, $mcp))->allows($path));
+        self::assertSame($served, (new ApiAvailability($api, $mcp))->allows(ApiService::ofPath($path)));
+    }
+
+    /** @return iterable<string, array{bool, bool}> API, MCP */
+    public static function switches(): iterable
+    {
+        yield 'sans API ni MCP' => [false, false];
+        yield 'API seule' => [true, false];
+        yield 'MCP seul' => [false, true];
+        yield 'API et MCP' => [true, true];
+    }
+
+    /**
+     * Regression (3.10.1): an encoded address ("/%6Dcp") reached the routes of a disabled service, and even the OAuth
+     * client registration with both disabled, because the check read the raw path and the router the decoded one.
+     */
+    #[DataProvider('switches')]
+    public function testEncodedAddressesFollowTheSwitches(bool $api, bool $mcp): void
+    {
+        self::getContainer()->set(ApiAvailability::class, new ApiAvailability($api, $mcp));
+
+        foreach ([
+            ['GET', '/%61pi/v1/me', $api],
+            ['GET', '/api%2Fv1/me', $api],
+            ['GET', '/.well-known/oauth-protected-resource/%61pi', $api],
+            ['POST', '/%6Dcp', $mcp],
+            ['GET', '/.well-known/oauth-protected-resource/%6Dcp', $mcp],
+            ['GET', '/.well-known/%6Fauth-authorization-server', $api || $mcp],
+            ['POST', '/%6Fauth/register', $api || $mcp],
+        ] as [$method, $path, $served]) {
+            $this->client->request($method, $path, server: ['CONTENT_TYPE' => 'application/json'], content: '{}');
+            $status = $this->client->getResponse()->getStatusCode();
+            self::assertSame($served, $status !== 404, "$method $path : $status");
+        }
+        // An ordinary page is not concerned.
+        $this->client->request('GET', '/%63onnexion');
+        self::assertResponseIsSuccessful();
     }
 
     public function testDisabledServicesAnswerNotFoundAndHideTokens(): void
@@ -57,6 +102,8 @@ final class ApiAvailabilityTest extends FunctionalTestCase
         self::assertSelectorTextNotContains('main', 'agents IA');
         self::assertSame([], $crawler->filter('a[href="/securite/agents-ia"]')->each(static fn($link): string => $link->text()), 'ni onglet ni entrée de menu');
         $this->client->request('GET', '/securite/agents-ia');
+        self::assertResponseStatusCodeSame(404);
+        $this->client->request('GET', '/securite/%61gents-ia');
         self::assertResponseStatusCodeSame(404);
     }
 
@@ -80,5 +127,37 @@ final class ApiAvailabilityTest extends FunctionalTestCase
         self::assertSelectorExists('a[href="https://docs.patrimeter.fr/fr/utilisation/api/"]');
         $this->client->request('GET', '/api/v1/me');
         self::assertResponseStatusCodeSame(404);
+    }
+    public function testTheAgentsTabGivesExamplesForTheMcpServiceOfThisInstance(): void
+    {
+        $this->logIn();
+
+        $crawler = $this->client->request('GET', '/securite/agents-ia');
+
+        self::assertResponseIsSuccessful();
+        self::assertSame(
+            ['Claude', 'Codex (OpenAI)', 'GitHub Copilot', 'Hermes Agent (Nous Research)'],
+            $crawler->filter('details.agent-example > summary')->each(static fn($summary): string => $summary->text()),
+        );
+        $examples = $crawler->filter('.agent-examples pre code')->each(static fn($code): string => $code->text());
+        self::assertCount(8, $examples);
+        foreach ($examples as $example) {
+            self::assertTrue(str_contains($example, 'http://localhost/mcp') || str_contains($example, 'PATRIMETER_TOKEN'), $example);
+        }
+        // Every example has its copy button, and no token of any kind is ever written in the page.
+        self::assertCount(8, $crawler->filter('.agent-examples button[data-copy]'));
+        self::assertDoesNotMatchRegularExpression('/' . \Patrimeter\Security\Api\ApiTokens::PATTERN . '/', $this->body());
+        self::assertSelectorExists('a[rel="help"][href="https://docs.patrimeter.fr/fr/utilisation/api/"]');
+    }
+
+    public function testNoMcpExampleWhenOnlyTheRestApiIsEnabled(): void
+    {
+        self::getContainer()->set(ApiAvailability::class, new ApiAvailability(true, false));
+        $this->logIn();
+
+        $this->client->request('GET', '/securite/agents-ia');
+
+        self::assertResponseIsSuccessful();
+        self::assertSelectorNotExists('.agent-examples');
     }
 }

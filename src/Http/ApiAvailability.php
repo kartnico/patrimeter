@@ -25,16 +25,14 @@ final class ApiAvailability
         return $this->api || $this->mcp;
     }
 
-    /** True if the address is still served: ordinary pages, or the address of an enabled service. */
-    public function allows(string $path): bool
+    /** True if the service is served on this instance: an ordinary page (null) always, a service if it is enabled. */
+    public function allows(?ApiService $service): bool
     {
-        return match (true) {
-            str_starts_with($path, '/api/'), $path === '/.well-known/oauth-protected-resource/api' => $this->api,
-            $path === '/mcp', $path === '/.well-known/oauth-protected-resource/mcp' => $this->mcp,
-            $path === '/.well-known/oauth-protected-resource', $path === '/.well-known/oauth-authorization-server',
-            str_starts_with($path, '/oauth/'), $path === '/securite/jetons', str_starts_with($path, '/securite/jetons/'),
-            $path === '/securite/agents-ia' => $this->any(),
-            default => true,
+        return match ($service) {
+            ApiService::Api => $this->api,
+            ApiService::Mcp => $this->mcp,
+            ApiService::Shared => $this->any(),
+            null => true,
         };
     }
 }

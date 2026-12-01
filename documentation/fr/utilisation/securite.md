@@ -3,8 +3,8 @@
 Le bouton **Mon compte** (icône de profil), en haut à droite de chaque page, ouvre le menu du compte :
 
 - **Mon profil** : la page Mon compte ;
-- **Agents IA** : jetons et applications de l'API et du service MCP, si l'administrateur les a activés
-  ([API et MCP](api.md)) ;
+- **Agents IA** : jetons et applications de l'API et du service MCP, si l'administrateur les a activés, avec des
+  exemples de configuration pour Claude, Codex, GitHub Copilot et Hermes Agent ([API et MCP](api.md)) ;
 - **Documentation** : cette documentation, dans la langue de l'interface (si l'administrateur la propose) ;
 - **Déconnexion**.
 

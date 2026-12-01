@@ -350,6 +350,15 @@ p { margin: 0 0 .75rem; }
 /* Addresses of the AI agents tab: the copy button next to its address, below it on a narrow screen. */
 .agent-urls dd { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .6rem; }
 .copy-button.is-copied { border-color: var(--positive); color: var(--positive); }
+/* Configuration examples of the AI agents: one folding block per agent; the code scrolls sideways on a phone instead of
+   widening the page, and keeps its line breaks (TOML, JSON, YAML). */
+.agent-example { border-top: 1px solid var(--border); padding: .5rem 0; }
+.agent-example > summary { cursor: pointer; font-weight: 600; }
+.agent-example pre {
+    margin: .5rem 0 .25rem; padding: .6rem .75rem; overflow-x: auto;
+    background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius); font-size: .85rem;
+}
+.agent-example pre code { white-space: pre; }
 @media (max-width: 480px) {
     /* Label hidden on screen but read by screen readers: name of the account menu button. */
     .account-label {

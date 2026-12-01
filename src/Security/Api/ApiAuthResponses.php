@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Patrimeter\Security\Api;
 
+use Patrimeter\Http\ApiService;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -59,6 +60,6 @@ final class ApiAuthResponses implements AuthenticationEntryPointInterface, Authe
 
     private function metadata(Request $request): string
     {
-        return $this->resources->metadataUrl($this->resources->forPath($request->getPathInfo()));
+        return $this->resources->metadataUrl($this->resources->forService(ApiService::endpointOf($request) ?? ApiService::of($request)) ?? $this->resources->api());
     }
 }

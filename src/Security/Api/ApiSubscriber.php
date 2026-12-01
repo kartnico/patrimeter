@@ -7,6 +7,7 @@ namespace Patrimeter\Security\Api;
 use Patrimeter\Application\Mcp\PortfolioTools;
 use Patrimeter\Application\NotFound;
 use Patrimeter\Application\ValidationFailed;
+use Patrimeter\Http\ApiService;
 use Patrimeter\Http\PublicUrl;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
@@ -35,12 +36,10 @@ use Symfony\Component\Validator\Exception\ValidationFailedException;
  */
 final class ApiSubscriber implements EventSubscriberInterface
 {
-    private const string API_PREFIX = '/api/';
-    private const string MCP_ROUTE_PREFIX = '_mcp_endpoint_';
-    private const string MCP_PATH = '/mcp';
-    /** Before the router (32) and the firewall (8): a foreign page gets nothing, not even an authentication answer. */
-    private const int PRIORITY_BEFORE_ROUTER = 40;
-    /** Right after the router (32): before anything that reads the session. */
+    /**
+     * Right after the router (32), whose route decides which service a request is meant for (ApiService), and before
+     * the firewall (8): a foreign page gets nothing, not even an authentication answer; nothing has read the session.
+     */
     private const int PRIORITY_AFTER_ROUTER = 31;
     /** After the firewall (8). */
     private const int PRIORITY_AFTER_FIREWALL = 7;
@@ -61,7 +60,7 @@ final class ApiSubscriber implements EventSubscriberInterface
     {
         return [
             KernelEvents::REQUEST => [
-                ['refuseForeignMcpOrigin', self::PRIORITY_BEFORE_ROUTER],
+                ['refuseForeignMcpOrigin', self::PRIORITY_AFTER_ROUTER],
                 ['markMcpStateless', self::PRIORITY_AFTER_ROUTER],
                 ['limitTokenRate', self::PRIORITY_AFTER_FIREWALL],
                 ['enforceMcpWriteScope', self::PRIORITY_AFTER_FIREWALL],
@@ -74,7 +73,7 @@ final class ApiSubscriber implements EventSubscriberInterface
     {
         $request = $event->getRequest();
         $origin = $request->headers->get('Origin');
-        if (!$event->isMainRequest() || $origin === null || !str_starts_with($request->getPathInfo(), self::MCP_PATH)
+        if (!$event->isMainRequest() || $origin === null || ApiService::endpointOf($request) !== ApiService::Mcp
             || in_array(self::normalizeOrigin($origin), $this->allowedOrigins(), true)) {
             return;
         }
@@ -112,7 +111,7 @@ final class ApiSubscriber implements EventSubscriberInterface
     public function markMcpStateless(RequestEvent $event): void
     {
         $request = $event->getRequest();
-        if ($event->isMainRequest() && str_starts_with($request->attributes->getString('_route'), self::MCP_ROUTE_PREFIX)) {
+        if ($event->isMainRequest() && ApiService::endpointOf($request) === ApiService::Mcp) {
             $request->attributes->set('_stateless', true);
         }
     }
@@ -124,9 +123,8 @@ final class ApiSubscriber implements EventSubscriberInterface
     public function limitTokenRate(RequestEvent $event): void
     {
         $request = $event->getRequest();
-        $path = $request->getPathInfo();
         $authorization = (string) $request->headers->get('Authorization');
-        if (!$event->isMainRequest() || (!str_starts_with($path, self::API_PREFIX) && $path !== self::MCP_PATH)
+        if (!$event->isMainRequest() || ApiService::endpointOf($request) === null
             || !str_starts_with($authorization, 'Bearer ')) {
             return;
         }
@@ -143,7 +141,7 @@ final class ApiSubscriber implements EventSubscriberInterface
     public function enforceMcpWriteScope(RequestEvent $event): void
     {
         $request = $event->getRequest();
-        if (!$event->isMainRequest() || !str_starts_with($request->attributes->getString('_route'), self::MCP_ROUTE_PREFIX) || !$request->isMethod('POST')) {
+        if (!$event->isMainRequest() || ApiService::endpointOf($request) !== ApiService::Mcp || !$request->isMethod('POST')) {
             return;
         }
         try {
@@ -167,7 +165,7 @@ final class ApiSubscriber implements EventSubscriberInterface
 
     public function renderProblem(ExceptionEvent $event): void
     {
-        if (!str_starts_with($event->getRequest()->getPathInfo(), self::API_PREFIX)) {
+        if (ApiService::of($event->getRequest()) !== ApiService::Api) {
             return;
         }
         $error = $event->getThrowable();

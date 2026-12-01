@@ -18,6 +18,86 @@ L'API et le service MCP sont **désactivés par défaut** : l'administrateur de 
 les variables `API_ENABLED` et `MCP_ENABLED` ([API et MCP](../exploitation/api.md)). Tant qu'aucun des deux n'est
 activé, l'onglet « Agents IA » n'apparaît pas dans Mon compte, ni dans le menu du compte.
 
+## Connecter un agent IA au service MCP
+
+L'onglet « Agents IA » donne ces exemples avec l'adresse exacte du service MCP de votre instance, et un bouton
+**Copier** pour chacun. Ci-dessous, `https://patrimeter.example.org/mcp` est à remplacer par cette adresse.
+
+L'**accord dans le navigateur** (OAuth) est le plus simple : aucun jeton à copier, l'agent ouvre la page
+d'autorisation de Patrimeter, puis son accès apparaît dans l'onglet, d'où vous le retirez. Sinon, créez un
+**jeton personnel** et gardez-le dans la variable d'environnement `PATRIMETER_TOKEN`, jamais dans un fichier partagé
+ni dans un dépôt Git : qui le détient lit vos données.
+
+Ces formats sont ceux que documente chaque éditeur en décembre 2026 ; tout client MCP compatible avec OAuth 2.1 ou un
+jeton porteur convient aussi.
+
+### Claude
+
+Claude Code, avec l'accord dans le navigateur, puis la commande `/mcp` dans Claude Code :
+
+```sh
+claude mcp add --transport http --scope user patrimeter https://patrimeter.example.org/mcp
+```
+
+Avec un jeton personnel (il est alors enregistré dans la configuration de Claude Code) :
+
+```sh
+claude mcp add --transport http --scope user patrimeter https://patrimeter.example.org/mcp --header "Authorization: Bearer $PATRIMETER_TOKEN"
+```
+
+Applications Claude (web et bureau) : ajoutez un connecteur personnalisé avec l'adresse du service MCP. La connexion
+part alors des serveurs d'Anthropic : l'instance doit être joignable depuis Internet.
+
+### Codex (OpenAI)
+
+Dans `~/.codex/config.toml`, puis la commande `codex mcp login patrimeter` :
+
+```toml
+[mcp_servers.patrimeter]
+url = "https://patrimeter.example.org/mcp"
+```
+
+Avec un jeton personnel, ajoutez la ligne `bearer_token_env_var = "PATRIMETER_TOKEN"`.
+
+### GitHub Copilot
+
+Visual Studio Code, dans `.vscode/mcp.json` : à la première utilisation, VS Code ouvre la page d'autorisation.
+
+```json
+{
+  "servers": {
+    "patrimeter": {
+      "type": "http",
+      "url": "https://patrimeter.example.org/mcp"
+    }
+  }
+}
+```
+
+Copilot CLI, avec un jeton personnel :
+
+```sh
+copilot mcp add --transport http --header "Authorization: Bearer $PATRIMETER_TOKEN" patrimeter https://patrimeter.example.org/mcp
+```
+
+### Hermes Agent (Nous Research)
+
+Dans `~/.hermes/config.yaml` ; Hermes ouvre la page d'autorisation à la première connexion :
+
+```yaml
+mcp_servers:
+  patrimeter:
+    url: "https://patrimeter.example.org/mcp"
+    auth: oauth
+```
+
+Avec un jeton personnel, placé dans `~/.hermes/.env`, remplacez `auth: oauth` par :
+
+```yaml
+    headers:
+      Authorization: "Bearer ${PATRIMETER_TOKEN}"
+```
+
 Référence complète (adresses, outils MCP, exemples) : [API et MCP](../exploitation/api.md). Chaque opération de l'API, ses
 paramètres et ses réponses : [référence de l'API](../exploitation/api-reference.md), générée depuis la description
 OpenAPI ([openapi.yaml](../exploitation/openapi.yaml)).

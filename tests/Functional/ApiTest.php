@@ -285,6 +285,11 @@ final class ApiTest extends ApiTestCase
 
         $this->client->request('POST', '/mcp', server: ['HTTP_AUTHORIZATION' => "Bearer $token", 'CONTENT_TYPE' => 'application/json', 'HTTP_ACCEPT' => 'application/json, text/event-stream'], content: '{"jsonrpc": "2.0", "id": 1, "method": "ping"}');
         self::assertResponseStatusCodeSame(Response::HTTP_TOO_MANY_REQUESTS, 'MCP compris');
+        // Regression (3.10.1): an encoded address reached the same routes without being counted.
+        $this->api('GET', '/%61pi/v1/me', $token);
+        self::assertResponseStatusCodeSame(Response::HTTP_TOO_MANY_REQUESTS, 'adresse encodée de l\'API');
+        $this->client->request('POST', '/%6Dcp', server: ['HTTP_AUTHORIZATION' => "Bearer $token", 'CONTENT_TYPE' => 'application/json', 'HTTP_ACCEPT' => 'application/json, text/event-stream'], content: '{"jsonrpc": "2.0", "id": 1, "method": "ping"}');
+        self::assertResponseStatusCodeSame(Response::HTTP_TOO_MANY_REQUESTS, 'adresse encodée du MCP');
 
         $this->api('GET', '/api/v1/me', $other);
         self::assertResponseIsSuccessful('chaque jeton a son propre débit');
@@ -313,6 +318,9 @@ final class ApiTest extends ApiTestCase
         $forMcp = $this->resourceToken(self::mcpResource());
 
         self::assertSame(Response::HTTP_UNAUTHORIZED, $this->api('GET', '/api/v1/me', $forMcp)->getStatusCode());
+        self::assertSame(Response::HTTP_UNAUTHORIZED, $this->api('GET', '/%61pi/v1/me', $forMcp)->getStatusCode(), 'adresse encodée');
+        $forApi = $this->resourceToken(self::apiResource());
+        self::assertSame(Response::HTTP_OK, $this->api('GET', '/%61pi/v1/me', $forApi)->getStatusCode(), 'même route, même jeton');
     }
 
     public function testNeitherTheTokenNorTheDataKeyIsStored(): void

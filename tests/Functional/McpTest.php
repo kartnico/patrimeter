@@ -35,15 +35,17 @@ final class McpTest extends ApiTestCase
     public function testAForeignOriginIsRefused(): void
     {
         $token = $this->resourceToken(self::mcpResource());
-        $send = function (?string $origin) use ($token): int {
+        $send = function (?string $origin, string $path = '/mcp') use ($token): int {
             $server = self::headers($token, 'tools/list', self::MODERN) + ($origin === null ? [] : ['HTTP_ORIGIN' => $origin]);
-            $this->client->request('POST', '/mcp', server: $server, content: self::message('tools/list', [], self::MODERN));
+            $this->client->request('POST', $path, server: $server, content: self::message('tools/list', [], self::MODERN));
 
             return $this->client->getResponse()->getStatusCode();
         };
 
         foreach (['https://evil.example', 'http://localhost.evil.example', 'http://localhost:8080', 'null'] as $origin) {
             self::assertSame(Response::HTTP_FORBIDDEN, $send($origin), $origin);
+            // Regression (3.10.1): the same address, encoded, escaped the check.
+            self::assertSame(Response::HTTP_FORBIDDEN, $send($origin, '/%6Dcp'), "$origin, adresse encodée");
             $problem = json_decode($this->body(), true, flags: JSON_THROW_ON_ERROR);
             self::assertIsArray($problem);
             self::assertSame('Origine non autorisée', $problem['title'] ?? null);
@@ -62,8 +64,13 @@ final class McpTest extends ApiTestCase
         $token = $this->resourceToken(self::apiResource());
 
         $this->rpc($token, 'server/discover', [], self::MODERN);
-
         self::assertResponseStatusCodeSame(Response::HTTP_UNAUTHORIZED);
+
+        // Regression (3.10.1): the encoded address of MCP was taken for one of the API, and the token accepted.
+        $this->client->request('POST', '/%6Dcp', server: self::headers($token, 'tools/list', self::MODERN), content: self::message('tools/list', [], self::MODERN));
+        self::assertResponseStatusCodeSame(Response::HTTP_UNAUTHORIZED);
+        $challenge = (string) $this->client->getResponse()->headers->get('WWW-Authenticate');
+        self::assertStringContainsString('resource_metadata="http://localhost/.well-known/oauth-protected-resource/mcp"', $challenge);
     }
 
     public function testModernDiscoveryAndToolList(): void

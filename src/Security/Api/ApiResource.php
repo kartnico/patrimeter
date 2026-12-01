@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Patrimeter\Security\Api;
 
+use Patrimeter\Http\ApiService;
 use Patrimeter\Http\PublicUrl;
 
 /**
@@ -32,9 +33,14 @@ final class ApiResource
         return $this->urls->base() . '/api';
     }
 
-    public function forPath(string $path): string
+    /** Resource a token must be meant for to reach this service; null for anything else, which no token opens. */
+    public function forService(?ApiService $service): ?string
     {
-        return str_starts_with($path, '/mcp') ? $this->mcp() : $this->api();
+        return match ($service) {
+            ApiService::Api => $this->api(),
+            ApiService::Mcp => $this->mcp(),
+            ApiService::Shared, null => null,
+        };
     }
 
     /** Requested resource, normalised; null if this server does not know it. Missing: the API. */
