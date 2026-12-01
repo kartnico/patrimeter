@@ -1741,7 +1741,7 @@ Authentication flows: <a href="https://docs.patrimeter.fr/fr/exploitation/auth-f
 </tr>
 <tr>
 <td>Stolen or reused API token</td>
-<td>256-bit token of which only the hash is stored; audience checked (RFC 8707); read scope by default; one-hour access, single-use refresh, and a replay revokes the whole authorization; invalidated with the sessions; revocation from My account; alert email; fixed <code>patrimeter_</code> prefix and fixed length, so that a secret detector spots a token published by mistake (<code>patrimeter-api-token</code> rule of <code>.gitleaks.toml</code>)</td>
+<td>256-bit token of which only the hash is stored; audience checked (RFC 8707) from the resolved route, however the address is written; read scope by default; one-hour access, single-use refresh, and a replay revokes the whole authorization; invalidated with the sessions; revocation from My account; alert email; fixed <code>patrimeter_</code> prefix and fixed length, so that a secret detector spots a token published by mistake (<code>patrimeter-api-token</code> rule of <code>.gitleaks.toml</code>)</td>
 <td><code>ApiTokens</code>, <code>ApiTokenHandler</code>, <code>.gitleaks.toml</code></td>
 </tr>
 <tr>

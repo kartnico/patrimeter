@@ -1743,7 +1743,7 @@ Parcours d'authentification : <a href="../exploitation/auth-flows/">docs/auth-fl
 </tr>
 <tr>
 <td>Jeton d'API volé ou réutilisé</td>
-<td>Jeton de 256 bits dont seule l'empreinte est stockée ; destinataire vérifié (RFC 8707) ; portée de lecture par défaut ; accès d'une heure, rafraîchissement à usage unique et rejeu qui retire toute l'autorisation ; invalidé avec les sessions ; retrait depuis Mon compte ; e-mail d'alerte ; préfixe fixe <code>patrimeter_</code> et longueur fixe, pour qu'un détecteur de secrets repère un jeton publié par erreur (règle <code>patrimeter-api-token</code> de <code>.gitleaks.toml</code>)</td>
+<td>Jeton de 256 bits dont seule l'empreinte est stockée ; destinataire vérifié (RFC 8707) d'après la route résolue, quelle que soit l'écriture de l'adresse ; portée de lecture par défaut ; accès d'une heure, rafraîchissement à usage unique et rejeu qui retire toute l'autorisation ; invalidé avec les sessions ; retrait depuis Mon compte ; e-mail d'alerte ; préfixe fixe <code>patrimeter_</code> et longueur fixe, pour qu'un détecteur de secrets repère un jeton publié par erreur (règle <code>patrimeter-api-token</code> de <code>.gitleaks.toml</code>)</td>
 <td><code>ApiTokens</code>, <code>ApiTokenHandler</code>, <code>.gitleaks.toml</code></td>
 </tr>
 <tr>
