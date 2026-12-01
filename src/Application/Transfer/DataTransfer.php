@@ -118,6 +118,17 @@ final class DataTransfer
         if ($this->portfolio->accountList($owner) !== []) {
             throw new ValidationFailed(['file' => 'L\'import se fait dans un compte encore vide : celui-ci contient déjà des comptes.']);
         }
+        // A file without accounts passes the check above as often as it is imported: each kind of data it brings is
+        // checked too, so that an import never adds to what is there, beyond the limits a later export must respect.
+        foreach ([
+            [$data['goals'], $this->goals->count($owner), 'L\'import se fait dans un compte encore vide : celui-ci a déjà des objectifs d\'épargne.'],
+            [$data['indicators'], $this->indicators->count($owner), 'L\'import se fait dans un compte encore vide : celui-ci a déjà des indicateurs personnalisés.'],
+            [$data['scenarios'], $this->scenarios->count($owner), 'L\'import se fait dans un compte encore vide : celui-ci a déjà des scénarios de simulation.'],
+        ] as [$imported, $existing, $refusal]) {
+            if ($imported !== [] && $existing > 0) {
+                throw new ValidationFailed(['file' => $refusal]);
+            }
+        }
         $types = array_column($this->portfolio->accountTypes(), 'id', 'code');
         $accounts = $data['accounts'];
         $budget = $data['budget'];

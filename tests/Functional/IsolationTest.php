@@ -250,6 +250,9 @@ final class IsolationTest extends FunctionalTestCase
             self::assertResponseStatusCodeSame(Response::HTTP_NOT_FOUND, $label);
         } elseif (in_array($name, ['app_budget_line_create', 'app_goal_create', 'app_indicator_create'], true)) {
             self::assertResponseStatusCodeSame(Response::HTTP_UNPROCESSABLE_ENTITY, $label);
+        } elseif (in_array($name, ['app_simulation_compute', 'app_simulation_results'], true)) {
+            // Computed by POST (no amount in the address) on the intruder's own budget: a page, and nothing stored.
+            self::assertResponseIsSuccessful($label);
         } elseif ($method === 'POST') {
             self::assertResponseRedirects(null, Response::HTTP_SEE_OTHER, $label);
             $this->client->followRedirect();

@@ -4,6 +4,41 @@ All notable changes to Patrimeter are recorded here (English translation of `CHA
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); numbering:
 [semantic versioning](https://semver.org/).
 
+## [3.10.1] - 2026-12-01
+
+### Fixed
+
+- **Simulation**, following a review of 3.10.0:
+    - the amounts stay exact: the income sliders went by steps of €50 and rounded the amounts (60% of an income of
+      €4,143, that is €2,486, became €2,500 as soon as a setting moved or on saving). They now go by the euro, and the
+      ready-made scenarios are rounded to the euro: a scenario saved with nothing but a name keeps its amounts and its
+      36 months;
+    - the plan and the summary follow the table: the guaranteed funds appear in the month of their first withdrawal,
+      "without running out" only when they do not run out, rebuilding only with a surplus, a property other than the
+      main residence only when paper real estate is not enough, and a household without any property no longer reads
+      that one would have to be let out or sold;
+    - choosing the other adult also updates the bounds of the sliders and their first name in the settings;
+    - **Lowest household income** is the lowest of the 36 months projected, never today's income when a scenario raises
+      it;
+    - without JavaScript, **Save** keeps the settings of the sliders, even without clicking **Simulate**;
+    - in English, the cut of the wants keeps its % sign ("cut by 30%").
+- **Import**: a file without accounts no longer adds to the scenarios, goals or indicators already there, whose total
+  could go beyond what an export accepts; the "still empty account" refusals are translated into English.
+- **Updating under PHP 8.5** (Debian 13): no more `preg_match(): Compilation failed` warning when the cache is warmed
+  up.
+
+### Changed
+
+- **Simulation**: the plan describes what the projection shows, in the conditional, without choosing for you; it names
+  a property only when it is the only one of its kind. Indicative benchmarks, to be adapted to your situation: this is
+  not investment advice.
+
+### Security
+
+- **Simulation**: your amounts no longer go through the address of the page, so neither through the server's access
+  logs nor through the browser's history; the calculation is sent by POST. A bookmark opens a ready-made or saved
+  scenario again ([simulation](https://docs.patrimeter.fr/en/utilisation/simulation/)).
+
 ## [3.10.0] - 2026-12-01
 
 ### Installation
@@ -1650,6 +1685,7 @@ First version: native PHP, SQLite, single user.
 - Authentication with a single password (Argon2id), limited attempts, hardened sessions, CSRF token, security
   headers including a strict CSP.
 
+[3.10.1]: https://github.com/kartnico/patrimeter/compare/v3.10.0...v3.10.1
 [3.10.0]: https://github.com/kartnico/patrimeter/compare/v3.9.2...v3.10.0
 [3.9.2]: https://github.com/kartnico/patrimeter/compare/v3.9.1...v3.9.2
 [3.9.1]: https://github.com/kartnico/patrimeter/compare/v3.9.0...v3.9.1

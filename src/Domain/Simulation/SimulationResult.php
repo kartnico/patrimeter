@@ -43,18 +43,18 @@ final class SimulationResult
         return max(0, ...array_map(static fn(ProjectionMonth $month): int => $month->gap(), $this->months));
     }
 
-    /** Lowest monthly incomes of the household over the horizon. */
+    /**
+     * Lowest monthly incomes of the household over the projected months: an amount the table shows, never today's
+     * incomes when the scenario raises them.
+     */
     public function lowestIncome(): int
     {
-        $lowest = $this->situation->totalIncome();
-        foreach ($this->months as $month) {
-            $lowest = min($lowest, $month->income);
-        }
+        $incomes = array_map(static fn(ProjectionMonth $month): int => $month->income, $this->months);
 
-        return $lowest;
+        return $incomes === [] ? 0 : min($incomes);
     }
 
-    /** Fall of the household's incomes in the worst month, from 0 to 1; null without incomes today. */
+    /** Fall of the household's incomes in the worst month against today's, from 0 to 1; null without incomes today. */
     public function incomeDrop(): ?float
     {
         $today = $this->situation->totalIncome();

@@ -9,10 +9,11 @@ use Patrimeter\Domain\Simulation\IncomeLossScenario;
 use Patrimeter\Domain\Simulation\IncomePeriod;
 
 /**
- * Settings of a scenario as the form carries them: in the address of the page (GET, a scenario can be reloaded or
- * shared) or in the body of a save (POST). Amounts in whole euros, as the sliders move them. A value out of range is
- * brought back within it rather than refused: the form only offers values within range, and a hand-written address
- * still gets a result. Only the name of a scenario to save is checked, and its error shown.
+ * Settings of a scenario as the form carries them, always in the body of a POST (simulate or save): amounts derived
+ * from the incomes never appear in an address, so neither in the access logs nor in the browser's history. Amounts
+ * in whole euros, the step of the sliders: what they show is exactly what is computed and saved. A value out of range
+ * is brought back within it rather than refused: the form only offers values within range. Only the name of a
+ * scenario to save is checked, and its error shown.
  *
  * Fields: adulte (1 or 2), revenu and duree (first period), revenu2 and duree2 (second period, none at 0 months),
  * ensuite (income after the periods), epargne (1: savings paused), envies (cut of the wants, in percent), nom.
@@ -76,7 +77,8 @@ final class ScenarioForm
     }
 
     /**
-     * Fields of the form for a scenario: those of a link to it, and the hidden fields of a save.
+     * Fields of the form for a scenario, amounts in whole euros (those of the ready-made and saved scenarios already
+     * are; an imported amount with cents is rounded).
      *
      * @return array<string, string>
      */
@@ -86,11 +88,11 @@ final class ScenarioForm
 
         return [
             'adulte' => (string) $scenario->adult,
-            'revenu' => (string) intdiv($scenario->firstPeriod()->monthlyCents, 100),
+            'revenu' => self::euros($scenario->firstPeriod()->monthlyCents),
             'duree' => (string) $scenario->firstPeriod()->months,
-            'revenu2' => (string) intdiv($second->monthlyCents ?? 0, 100),
+            'revenu2' => self::euros($second->monthlyCents ?? 0),
             'duree2' => (string) ($second->months ?? 0),
-            'ensuite' => (string) intdiv($scenario->afterCents, 100),
+            'ensuite' => self::euros($scenario->afterCents),
             'epargne' => $scenario->pauseSavings ? '1' : '0',
             'envies' => (string) $scenario->wantsCutPercent,
         ];
@@ -110,6 +112,12 @@ final class ScenarioForm
         }
 
         return min($max, self::MAX_EUROS);
+    }
+
+    /** Amount in cents, as whole euros rounded to the nearest. */
+    private static function euros(int $cents): string
+    {
+        return (string) intdiv($cents + 50, 100);
     }
 
     /** @param array<mixed> $input */

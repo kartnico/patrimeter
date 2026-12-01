@@ -196,6 +196,27 @@ final class DataTransferTest extends FunctionalTestCase
         self::assertSame(0, self::queryInt('SELECT COUNT(*) FROM simulation_scenarios'));
     }
 
+    /**
+     * Regression (3.10.0): a file without accounts passed the "empty account" check as often as it was imported, and
+     * its scenarios added up beyond the ten an export may hold. Scenarios already there now refuse it.
+     */
+    public function testAFileWithoutAccountsCannotAddToScenariosAlreadyThere(): void
+    {
+        $this->logIn();
+        $scenarios = array_map(
+            static fn(int $number): array => ['name' => "Scénario $number", 'adult' => 1, 'periods' => [['monthly_cents' => 0, 'months' => 6]], 'after_cents' => 0, 'pause_savings' => true, 'wants_cut_percent' => 0],
+            range(1, 6),
+        );
+        $file = json_encode(['format' => 'patrimeter', 'version' => 5, 'accounts' => [], 'budget' => null, 'goals' => [], 'indicators' => [], 'scenarios' => $scenarios], JSON_THROW_ON_ERROR);
+
+        $this->import($file);
+        self::assertSame(6, self::queryInt('SELECT COUNT(*) FROM simulation_scenarios'));
+        $this->import($file);
+        $this->client->followRedirect();
+        self::assertStringContainsString('L\'import se fait dans un compte encore vide : celui-ci a déjà des scénarios de simulation.', $this->flashes());
+        self::assertSame(6, self::queryInt('SELECT COUNT(*) FROM simulation_scenarios'), 'the second import adds nothing');
+    }
+
     public function testAFaultyGoalImportsNothing(): void
     {
         TestUsers::create(static::getContainer(), self::NEWCOMER);

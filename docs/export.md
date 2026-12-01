@@ -114,7 +114,8 @@ jetons d'API), qui se recrée sur l'autre instance.
 
 ## Import
 
-- Dans un compte **encore vide** : l'import ne fusionne pas avec des comptes existants, ni avec un budget existant.
+- Dans un compte **encore vide** : l'import ne fusionne pas avec des comptes existants, ni avec un budget, des
+  objectifs, des indicateurs ou des scénarios de simulation déjà présents.
 - Un fichier de la version 1 (Patrimeter 2.7 et avant, sans budget), 2 (Patrimeter 2.17 et avant, sans objectifs),
   3 (Patrimeter 3.3 et avant, sans indicateurs) ou 4 (Patrimeter 3.9 et avant, sans scénarios) s'importe toujours.
 - **Tout ou rien** : au moindre refus (type inconnu, mois hors de la période d'ouverture…), rien n'est

@@ -44,9 +44,11 @@ pour un mois que rien ne couvre) et le mois où les réserves s'épuisent. Un cl
 | **Ensuite** | Son revenu une fois les périodes passées : 0 s'il ne revient pas. |
 | **Réactions du foyer** | Suspendre l'épargne mensuelle, et réduire les envies de 0 à 100 %. |
 
-Les réglages se font avec des curseurs : les résultats suivent à mesure. Sans JavaScript, **Simuler** les recalcule.
-L'adresse de la page garde les réglages : un favori la rouvre à l'identique. Sur un ordinateur, les réglages restent à
-gauche des résultats ; sur un téléphone, **Modifier les paramètres** les ouvre.
+Les réglages se font avec des curseurs, à l'euro près : les résultats suivent à mesure. Sans JavaScript, **Simuler** les
+recalcule. Choisir l'autre adulte recharge la page, avec ses bornes et son prénom. Vos montants ne passent jamais par
+l'adresse de la page (ni journaux du serveur, ni historique du navigateur) : un favori rouvre un scénario prêt ou
+enregistré, pas des réglages en cours. Sur un ordinateur, les réglages restent à gauche des résultats ; sur un
+téléphone, **Modifier les paramètres** les ouvre.
 
 Pour garder un scénario, donnez-lui un nom (**Nom du scénario**), puis **Enregistrer ce scénario**. Un scénario
 enregistré se modifie (**Enregistrer les modifications**), se copie (**Enregistrer comme nouveau scénario**) ou se
@@ -56,8 +58,8 @@ supprime (**Supprimer ce scénario**, après confirmation).
 
 - **Statut** : **Situation couverte** quand l'épargne de précaution suffit, **Situation tendue** quand il faut aussi
   entamer le fonds euros, **Situation critique** quand il faudrait vendre des placements ou un bien.
-- **Revenus du foyer au plus bas**, **Manque au pire mois** et **Tenir sans rien vendre** : le nombre de mois que
-  l'épargne de précaution et le fonds euros couvrent.
+- **Revenus du foyer au plus bas** (sur les 36 mois), **Manque au pire mois** et **Tenir sans rien vendre** : le nombre
+  de mois que l'épargne de précaution et le fonds euros couvrent.
 - **Épargne disponible, mois par mois** : l'épargne de précaution, le fonds euros, puis les actions et placements
   exotiques, empilés ; un repère rouge sous l'axe marque chaque mois que plus aucune réserve financière ne couvre.
   **Voir les chiffres mois par mois** ouvre le tableau des 36 mois.
@@ -69,12 +71,14 @@ reconstitue l'épargne de précaution. Ni intérêts, ni inflation, ni impôts :
 
 ## Plan proposé et pistes
 
-**Plan proposé** : ce que le foyer ferait, mois par mois, avec le mois du calendrier. Suspendre l'épargne et réduire
-les envies, puiser dans l'épargne de précaution, faire des rachats partiels sur le fonds euros, vendre une partie des
-placements ; et, quand les réserves financières ne suffisent plus, mettre en location ou en vente un bien autre que la
-résidence principale, six mois avant d'en avoir besoin, car la démarche prend plusieurs mois. La résidence principale
-ne vient qu'en dernier recours. Quand le revenu revient, le plan rappelle de reconstituer d'abord l'épargne de
-précaution.
+**Plan proposé** : ce que montre la projection, mois par mois, avec le mois du calendrier, au conditionnel : l'épargne
+suspendue et les envies réduites, l'épargne de précaution, les rachats partiels sur le fonds euros (au premier mois où
+il est entamé), la vente d'une partie des placements. Quand les réserves financières ne suffisent plus, l'immobilier
+vient dans cet ordre, chaque étape seulement si les précédentes ne suffisent pas : la revente de parts d'immobilier
+papier, la location ou la vente d'un bien hors résidence principale (six mois avant d'en avoir besoin, car la démarche
+prend plusieurs mois), puis la résidence principale, en dernier recours. Un bien n'est nommé que s'il est le seul de son
+espèce : le plan ne choisit pas entre plusieurs. Quand le revenu revient au-dessus des dépenses, le plan indique que
+l'excédent reconstituerait d'abord l'épargne de précaution.
 
 **Pistes tirées de votre patrimoine** : vos propres réserves et biens, de la plus disponible à la plus engageante, avec
 le nombre de mois que chacun couvrirait au manque du pire mois : le budget (épargne suspendue, envies réduites, et ce

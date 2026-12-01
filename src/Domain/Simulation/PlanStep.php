@@ -16,7 +16,7 @@ final class PlanStep
         public readonly int $month,
         /** Amount the step is about (monthly draw, shortfall left…), in cents; 0 when none. */
         public readonly int $amount = 0,
-        /** Name of the property concerned (user data); empty otherwise. */
+        /** Name of the property concerned (user data); empty for the other steps, or when several properties are. */
         public readonly string $name = '',
     ) {}
 }

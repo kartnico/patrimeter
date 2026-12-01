@@ -143,6 +143,80 @@ final class IncomeLossSimulatorTest extends TestCase
         self::assertSame([], $household->otherProperties(), 'shares are not a property to let out');
     }
 
+    /** Regression (3.10.0): another property came into the plan even when the shares of paper real estate sufficed. */
+    public function testAPropertyComesIntoThePlanOnlyWhenTheSharesDoNotSuffice(): void
+    {
+        // €25,100 left uncovered: €30,000 of shares suffice, neither the studio nor the house comes into the plan.
+        $household = self::household(properties: [new PropertyAsset('SCPI', false, 30_000_00, true), new PropertyAsset('Studio', false, 10_000_00), new PropertyAsset('Maison', true, 180_000_00)]);
+        $result = IncomeLossSimulator::simulate($household, ScenarioPreset::NoIncome->scenario($household));
+        self::assertSame([[PlanStepKind::SellRealEstateShares, 24]], array_slice(self::steps($result->plan), 4));
+
+        // €20,000 of shares: the shortfall goes beyond them in the 35th month; the studio comes in six months before.
+        $household = self::household(properties: [new PropertyAsset('SCPI', false, 20_000_00, true), new PropertyAsset('Studio', false, 10_000_00), new PropertyAsset('Maison', true, 180_000_00)]);
+        $result = IncomeLossSimulator::simulate($household, ScenarioPreset::NoIncome->scenario($household));
+        self::assertSame([[PlanStepKind::SellRealEstateShares, 24], [PlanStepKind::Property, 29]], array_slice(self::steps($result->plan), 4));
+    }
+
+    public function testAStepNamesAPropertyOnlyWhenItIsTheOnlyOneOfItsKind(): void
+    {
+        $household = self::household(properties: [new PropertyAsset('Studio', false, 10_000_00), new PropertyAsset('Garage', false, 5_000_00), new PropertyAsset('Maison', true, 180_000_00)]);
+        $result = IncomeLossSimulator::simulate($household, ScenarioPreset::NoIncome->scenario($household));
+
+        self::assertSame([PlanStepKind::Property, 21, ''], [$result->plan[4]->kind, $result->plan[4]->month, $result->plan[4]->name], 'the plan does not choose between two properties');
+        self::assertSame([PlanStepKind::MainResidence, 'Maison'], [$result->plan[5]->kind, $result->plan[5]->name]);
+    }
+
+    /**
+     * Regression (3.10.0): the plan dated the euro funds from the month the emergency savings reached zero, even when
+     * that month's shortfall took them exactly and nothing from the euro funds. Table, summary and plan now agree.
+     */
+    public function testTheEuroFundsComeIntoThePlanInTheMonthOfTheirFirstWithdrawal(): void
+    {
+        // €100 of emergency savings, €100 of euro funds, €100 missing for two months, then incomes equal to the spending.
+        $result = IncomeLossSimulator::simulate(self::smallHousehold(), new IncomeLossScenario(0, '', self::CAMILLE, [new IncomePeriod(900_00, 2)], 1_000_00, false, 0));
+
+        self::assertSame([0, 100_00], [$result->months[0]->precaution, $result->months[0]->fondsEuros], 'month 1: the emergency savings alone');
+        self::assertSame([0, 0], [$result->months[1]->precaution, $result->months[1]->fondsEuros], 'month 2: the euro funds');
+        self::assertSame(1, $result->precautionEmptyMonth);
+        self::assertSame(2, $result->fondsEurosEmptyMonth, 'the summary says the euro funds run out');
+        self::assertSame(Outlook::Tight, $result->outlook);
+        // Incomes just equal to the spending afterwards: nothing left over, so no rebuilding announced.
+        self::assertSame([[PlanStepKind::DrawPrecaution, 1], [PlanStepKind::DrawFondsEuros, 2]], self::steps($result->plan));
+    }
+
+    /** Regression (3.10.0): rebuilding was announced with incomes that only equalled the spending. */
+    public function testRebuildingIsAnnouncedOnlyWithASurplus(): void
+    {
+        $result = IncomeLossSimulator::simulate(self::smallHousehold(), new IncomeLossScenario(0, '', self::CAMILLE, [new IncomePeriod(900_00, 2)], 1_050_00, false, 0));
+
+        self::assertSame([PlanStepKind::Rebuild, 3], [$result->plan[2]->kind, $result->plan[2]->month]);
+        self::assertSame(50_00, $result->months[2]->precaution, 'the €50 left over in the third month');
+    }
+
+    /** Regression (3.10.0): the lowest incomes started from today's, an amount no month showed when a scenario raised them. */
+    public function testTheLowestIncomesAreThoseOfAProjectedMonth(): void
+    {
+        $result = IncomeLossSimulator::simulate(self::household(), new IncomeLossScenario(0, '', self::SAM, [new IncomePeriod(2_000_00, 36)], 0, false, 0));
+
+        self::assertSame(4_200_00 + 2_000_00, $result->lowestIncome());
+        self::assertSame(0.0, $result->incomeDrop());
+    }
+
+    /** Regression (3.10.0): the ready-made amounts had cents, which the form (whole euros) could not carry back. */
+    public function testTheReadyMadeScenariosAreInWholeEuros(): void
+    {
+        // €4,143.37 a month: 60 % rounded to the euro (€2,486), the income itself too (€4,143).
+        $household = self::household(incomes: [self::CAMILLE => 4_143_37, self::SAM => 1_600_00]);
+        foreach (ScenarioPreset::cases() as $preset) {
+            $scenario = $preset->scenario($household);
+            foreach ([$scenario->afterCents, ...array_map(static fn(IncomePeriod $period): int => $period->monthlyCents, $scenario->periods)] as $cents) {
+                self::assertSame(0, $cents % 100, $preset->value);
+            }
+        }
+        $reduced = ScenarioPreset::ReducedYear->scenario($household);
+        self::assertSame([2_486_00, 4_143_00], [$reduced->incomeInMonth(1), $reduced->afterCents]);
+    }
+
     public function testIncomesThatCoverTheWholeBudgetLeaveNothingToDecide(): void
     {
         // Sam's €1,900 cut to €1,600 for six months: €5,800 still cover the whole €5,800 budget, savings included.
@@ -268,6 +342,12 @@ final class IncomeLossSimulatorTest extends TestCase
             true,
             $fixedFirstShare,
         );
+    }
+
+    /** Camille alone: €1,000 of incomes for €1,000 of needs; €100 of emergency savings and €100 of euro funds. */
+    private static function smallHousehold(): HouseholdSituation
+    {
+        return new HouseholdSituation(Month::fromString('2026-11'), [self::CAMILLE => 'Camille'], [self::CAMILLE => 1_000_00], 0, 1_000_00, 0, 0, 100_00, 100_00, 0, 0);
     }
 
     /**

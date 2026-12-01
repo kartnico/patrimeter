@@ -123,8 +123,8 @@ final class IncomeLossSimulator
         if ($situation->precaution > 0) {
             $steps[] = new PlanStep(PlanStepKind::DrawPrecaution, $drawdown->firstShortfall, $drawdown->worstGap);
         }
-        if ($drawdown->fromFondsEuros > 0) {
-            $steps[] = new PlanStep(PlanStepKind::DrawFondsEuros, $drawdown->precautionEmpty ?? $drawdown->firstShortfall);
+        if ($drawdown->firstFondsEurosDraw !== null) {
+            $steps[] = new PlanStep(PlanStepKind::DrawFondsEuros, $drawdown->firstFondsEurosDraw);
         }
         if ($drawdown->firstSale !== null) {
             $steps[] = new PlanStep(PlanStepKind::SellInvestments, $drawdown->firstSale);
@@ -132,9 +132,10 @@ final class IncomeLossSimulator
         if ($drawdown->firstUncovered !== null) {
             array_push($steps, ...self::propertySteps($situation, $drawdown, $drawdown->firstUncovered, $otherEquity));
         }
-        // Back to an income that covers the spending before the end of the horizon: rebuild the reserves used.
+        // Back, before the end of the horizon, to an income above the spending: the surplus rebuilds the reserves used.
+        // An income just equal to the spending leaves nothing to rebuild them with.
         $recovery = $scenario->periodMonths() + 1;
-        if ($recovery <= IncomeLossScenario::HORIZON_MONTHS && $scenario->afterCents >= $neededFromAdult) {
+        if ($recovery <= IncomeLossScenario::HORIZON_MONTHS && $scenario->afterCents > $neededFromAdult) {
             $steps[] = new PlanStep(PlanStepKind::Rebuild, $recovery);
         }
         usort($steps, static fn(PlanStep $a, PlanStep $b): int => $a->month <=> $b->month);
@@ -143,8 +144,10 @@ final class IncomeLossSimulator
     }
 
     /**
-     * Steps once the financial reserves no longer cover the shortfall: sell back shares of paper real estate, let out
-     * or sell another property, the main residence only when the others do not suffice, then what stays uncovered.
+     * Steps once the financial reserves no longer cover the shortfall, each one only when the previous ones do not
+     * suffice: sell back shares of paper real estate, let out or sell another property, the main residence last, then
+     * what stays uncovered. A step names its property only when it is the only one of its kind: the plan does not
+     * choose between several.
      *
      * @return list<PlanStep>
      */
@@ -153,17 +156,18 @@ final class IncomeLossSimulator
         $steps = [];
         $shares = $situation->realEstateShares();
         if ($shares !== []) {
-            $steps[] = new PlanStep(PlanStepKind::SellRealEstateShares, max(1, $firstUncovered - self::SHARES_LEAD_MONTHS), 0, $shares[0]->name);
+            $steps[] = new PlanStep(PlanStepKind::SellRealEstateShares, max(1, $firstUncovered - self::SHARES_LEAD_MONTHS), 0, self::onlyName($shares));
         }
         $others = $situation->otherProperties();
-        if ($others !== []) {
-            $steps[] = new PlanStep(PlanStepKind::Property, max(1, $firstUncovered - self::PROPERTY_LEAD_MONTHS), 0, $others[0]->name);
+        $beyondShares = self::firstMonthAbove($drawdown->uncoveredByMonth, self::equity($shares));
+        if ($others !== [] && $beyondShares !== null) {
+            $steps[] = new PlanStep(PlanStepKind::Property, max(1, $beyondShares - self::PROPERTY_LEAD_MONTHS), 0, self::onlyName($others));
         }
         $mains = $situation->mainResidences();
         $mainEquity = self::equity($mains);
         $beyondOthers = self::firstMonthAbove($drawdown->uncoveredByMonth, $otherEquity);
         if ($mains !== [] && $beyondOthers !== null) {
-            $steps[] = new PlanStep(PlanStepKind::MainResidence, max(1, $beyondOthers - self::PROPERTY_LEAD_MONTHS), 0, $mains[0]->name);
+            $steps[] = new PlanStep(PlanStepKind::MainResidence, max(1, $beyondOthers - self::PROPERTY_LEAD_MONTHS), 0, self::onlyName($mains));
         }
         $beyondAll = self::firstMonthAbove($drawdown->uncoveredByMonth, $otherEquity + $mainEquity);
         if ($beyondAll !== null) {
@@ -171,6 +175,16 @@ final class IncomeLossSimulator
         }
 
         return $steps;
+    }
+
+    /**
+     * Name of the property when it is the only one of its kind; empty when there are several.
+     *
+     * @param list<PropertyAsset> $properties
+     */
+    private static function onlyName(array $properties): string
+    {
+        return count($properties) === 1 ? $properties[0]->name : '';
     }
 
     /** @param array<int, int> $cumulative month => amount */

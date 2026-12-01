@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace Patrimeter\Tests\Functional;
 
+use Patrimeter\Application\Simulation\IncomeSimulation;
 use Patrimeter\Domain\Budget\BudgetGroup;
 use Patrimeter\Domain\Budget\Household;
 use Patrimeter\Domain\Budget\MonthlyBudget;
 use Patrimeter\Domain\Month;
 use Patrimeter\Domain\Simulation\IncomeLossScenario;
 use Patrimeter\Domain\Simulation\IncomePeriod;
+use Patrimeter\Domain\Simulation\ScenarioPreset;
 use Patrimeter\Domain\UserId;
 use Patrimeter\Infrastructure\Persistence\BudgetRepository;
 use Patrimeter\Infrastructure\Persistence\SimulationScenarioRepository;
@@ -63,7 +65,54 @@ final class SimulationTest extends FunctionalTestCase
         self::assertSelectorExists('svg.sim-chart[role="img"][aria-label]');
         self::assertSelectorExists('.sim-table table tbody tr:nth-child(36)', 'the figures of the chart, month by month');
         self::assertSelectorTextContains('.notice', 'ce n\'est pas un conseil en investissement');
-        self::assertSelectorExists('form[data-simulation-form][method="get"] input[type="range"][name="revenu"][aria-valuetext]');
+        // One form, sent by POST, for simulating and saving: the amounts never travel in an address.
+        self::assertSelectorExists('form[data-simulation-form][method="post"][action="/simulation"] input[name="_csrf"]');
+        self::assertSelectorExists('form[data-simulation-form] input[type="range"][name="revenu"][aria-valuetext]');
+        self::assertSelectorExists('form[data-simulation-form] button[data-simulation-save][formaction="/simulation/scenarios"]');
+        self::assertSelectorNotExists('input[form]', 'no second set of fields for the save');
+    }
+
+    /**
+     * Regression (3.10.0): the income sliders went by steps of €50, and a slider rounds its value to its step. The
+     * ready-made amounts (60 % of an income) became others as soon as a setting moved or the scenario was saved.
+     */
+    public function testTheSlidersKeepAnyAmountInWholeEuros(): void
+    {
+        self::household(self::owner());
+        $crawler = $this->client->request('GET', '/simulation');
+
+        $amounts = $crawler->filter('input[type="range"]')->each(static fn($slider): array => [$slider->attr('name'), $slider->attr('step')]);
+        self::assertSame([['revenu', '1'], ['duree', '1'], ['duree2', '1'], ['revenu2', '1'], ['ensuite', '1'], ['envies', '1']], $amounts);
+    }
+
+    /**
+     * Regression (3.10.0): the preset's amounts, rounded by the form and its sliders, were not those saved. A ready-made
+     * scenario saved with nothing but a name keeps every amount, so every month of its projection.
+     */
+    public function testAReadyMadeScenarioSavedWithANameKeepsItsAmountsAndItsProjection(): void
+    {
+        $owner = self::owner();
+        // €4,143.37: 60 % is €2,486.02, an amount no step of €50 nor a truncation to the euro keeps.
+        self::household($owner, camille: 4_143_37);
+        $crawler = $this->client->request('GET', '/simulation?scenario=baisse-un-an');
+        $fields = $crawler->filter('form[data-simulation-form]')->form()->getValues();
+        $before = $crawler->filter('.sim-table tbody')->text();
+        self::assertSame(['2486', '4143'], [$fields['revenu'] ?? null, $fields['ensuite'] ?? null]);
+
+        $this->client->request('POST', '/simulation/scenarios', ['nom' => 'Baisse de Camille'] + $fields);
+        $id = self::queryInt('SELECT MAX(id) FROM simulation_scenarios WHERE user_id = ?', [$owner->value]);
+        self::assertResponseRedirects('/simulation?scenario=' . $id, Response::HTTP_SEE_OTHER);
+        $reopened = $this->client->followRedirect();
+
+        self::assertSame($before, $reopened->filter('.sim-table tbody')->text(), 'the 36 months of the projection');
+        TestUsers::unlock(static::getContainer(), $owner);
+        $saved = self::service(SimulationScenarioRepository::class)->find($owner, $id);
+        self::assertNotNull($saved);
+        self::assertSame([2_486_00, 12, 4_143_00], [$saved->firstPeriod()->monthlyCents, $saved->firstPeriod()->months, $saved->afterCents]);
+        // To the cent: the table shows whole euros, the preset and the saved scenario are the same.
+        $situation = self::service(IncomeSimulation::class)->situation($owner);
+        self::assertNotNull($situation);
+        self::assertTrue(ScenarioPreset::ReducedYear->scenario($situation)->sameSettingsAs($saved));
     }
 
     public function testWithoutAnyIncomeTheMainResidenceComesLast(): void
@@ -78,33 +127,87 @@ final class SimulationTest extends FunctionalTestCase
         self::assertStringContainsString('« Appartement à Biarritz »', $levers[4]);
         self::assertStringContainsString('« Maison »', $levers[5]);
         self::assertStringContainsString('Non retenue', $levers[5]);
-        self::assertSelectorTextContains('.sim-plan', 'mettre en location ou en vente « Appartement à Biarritz »');
+        self::assertSelectorTextContains('.sim-plan', 'la location ou la vente de « Appartement à Biarritz »');
+        self::assertSelectorTextContains('.sim-outlook', 'le plan montre ce que l\'immobilier permettrait');
         self::assertSelectorTextContains('.sim-results', "la part de Sam passerait de 27,6\u{00A0}% à 100,0\u{00A0}%");
     }
 
-    public function testTheResultsAloneFollowTheSettingsInTheAddress(): void
+    /** Regression (3.10.0): the summary said a property would have to be let out or sold, to a household without any. */
+    public function testAHouseholdWithoutPropertyIsNotToldToSellOne(): void
+    {
+        self::household(self::owner(), properties: false);
+        $this->client->request('GET', '/simulation?scenario=plus-de-revenu');
+
+        self::assertSelectorTextContains('#sim-outlook-title', 'Situation critique');
+        self::assertSelectorTextContains('.sim-outlook', 'le plan chiffre ce qui resterait à trouver');
+        self::assertSelectorTextNotContains('.sim-outlook', 'immobilier');
+        self::assertSelectorTextContains('.sim-plan', 'Même ainsi, il manquerait');
+    }
+
+    public function testTheResultsAloneFollowTheSettingsSent(): void
     {
         self::household(self::owner());
-        $this->client->request('GET', '/simulation/resultat?scenario=baisse-un-an&' . http_build_query(self::NO_INCOME));
+        $this->submit('/simulation/resultat', ['scenario' => 'baisse-un-an'] + self::NO_INCOME, '/simulation');
 
         self::assertResponseIsSuccessful();
         $body = $this->body();
         self::assertStringNotContainsString('<html', $body, 'the results only, for simulation.js');
         self::assertSelectorTextContains('#sim-outlook-title', 'Situation critique');
-        self::assertSelectorExists('input[type="hidden"][form="scenario-save"][name="revenu"][value="0"]');
-        self::assertSelectorExists('input[type="hidden"][form="scenario-save"][name="duree"][value="36"]');
+        self::assertSelectorNotExists('input', 'the fields stay those of the page');
+    }
+
+    /** Regression (3.10.0): the settings, amounts derived from the incomes, travelled in the address (access logs, history). */
+    public function testNoAmountTravelsInAnAddress(): void
+    {
+        self::household(self::owner());
+        $this->client->request('GET', '/simulation/resultat?' . http_build_query(self::NO_INCOME));
+        self::assertResponseStatusCodeSame(Response::HTTP_METHOD_NOT_ALLOWED, 'the results only by POST');
+
+        // An address of 3.10.0 with settings opens the scenario it names, as it is saved.
+        $crawler = $this->client->request('GET', '/simulation?scenario=baisse-un-an&' . http_build_query(self::NO_INCOME));
+        self::assertResponseIsSuccessful();
+        self::assertSelectorTextContains('#sim-outlook-title', 'Situation couverte');
+        self::assertSame('2520', $crawler->filter('input[name="revenu"]')->attr('value'));
+    }
+
+    /** Without JavaScript, Simulate sends the form by POST: the page computed for its settings, the name kept. */
+    public function testSimulatingWithoutJavaScriptKeepsTheSettingsAndTheName(): void
+    {
+        self::household(self::owner());
+        $this->submit('/simulation', ['scenario' => 'baisse-un-an', 'nom' => 'Mon essai'] + self::NO_INCOME, '/simulation');
+
+        self::assertResponseIsSuccessful();
+        self::assertSelectorTextContains('#sim-outlook-title', 'Situation critique');
+        self::assertSelectorExists('input[name="scenario"][value="baisse-un-an"]');
+        self::assertSelectorExists('input#sim-nom[value="Mon essai"]');
+        self::assertSelectorNotExists('#err-nom', 'no error before a save');
     }
 
     public function testValuesOutOfRangeAreBroughtBackWithinRange(): void
     {
         self::household(self::owner());
-        $this->client->request('GET', '/simulation/resultat?' . http_build_query(['duree' => '99', 'duree2' => '12', 'envies' => '300', 'adulte' => '7'] + self::NO_INCOME));
+        $this->submit('/simulation', ['duree' => '99', 'duree2' => '12', 'envies' => '300', 'adulte' => '7'] + self::NO_INCOME, '/simulation');
 
         self::assertResponseIsSuccessful();
-        self::assertSelectorExists('input[form="scenario-save"][name="duree"][value="36"]');
-        self::assertSelectorExists('input[form="scenario-save"][name="duree2"][value="0"]', 'nothing left for a second period');
-        self::assertSelectorExists('input[form="scenario-save"][name="envies"][value="100"]');
-        self::assertSelectorExists('input[form="scenario-save"][name="adulte"][value="1"]');
+        self::assertSelectorExists('input[name="duree"][value="36"]');
+        self::assertSelectorExists('input[name="duree2"][value="0"]', 'nothing left for a second period');
+        self::assertSelectorExists('input[name="envies"][value="100"]');
+        self::assertSelectorExists('input[name="adulte"][value="1"][checked]');
+    }
+
+    /**
+     * Regression (3.10.0): another adult chosen, the results changed but not the bounds of the sliders nor the first
+     * name of the settings. The page is now computed again for that adult, with the amounts already chosen.
+     */
+    public function testAnotherAdultGetsTheBoundsAndTheNameOfTheSettings(): void
+    {
+        self::household(self::owner());
+        $this->submit('/simulation', ['adulte' => '2', 'revenu' => '4000', 'duree' => '12', 'ensuite' => '1600', 'epargne' => '1', 'envies' => '0'], '/simulation');
+
+        self::assertResponseIsSuccessful();
+        self::assertSelectorExists('input[name="adulte"][value="2"][checked]');
+        self::assertSelectorExists('input[name="revenu"][value="4000"][max="4000"]', 'Sam earns €1,600: the bound follows the amount chosen');
+        self::assertSelectorTextContains('.sim-form', 'Le revenu de Sam après ces périodes');
     }
 
     public function testASavedScenarioIsEncryptedListedAndChangedThenDeleted(): void
@@ -185,8 +288,8 @@ final class SimulationTest extends FunctionalTestCase
         self::assertSame(1, self::queryInt('SELECT COUNT(*) FROM simulation_scenarios WHERE user_id = ?', [$neighbour->value]));
     }
 
-    /** Budget of November 2026 for a couple, and the wealth of the documentation. */
-    private static function household(UserId $owner): void
+    /** Budget of November 2026 for a couple, and the wealth of the documentation (its properties, unless told not to). */
+    private static function household(UserId $owner, int $camille = 4_200_00, bool $properties = true): void
     {
         TestUsers::unlock(static::getContainer(), $owner);
         $budgets = self::service(BudgetRepository::class);
@@ -195,16 +298,14 @@ final class SimulationTest extends FunctionalTestCase
         foreach ([['Logement', BudgetGroup::Needs, 3_100_00], ['Loisirs', BudgetGroup::Wants, 1_100_00], ['Épargne', BudgetGroup::Savings, 1_600_00]] as [$name, $group, $cents]) {
             $lines[$budgets->createLine($owner, $budgets->createCategory($owner, $name, $group, null), $name)] = $cents;
         }
-        $budgets->saveBudget($owner, new MonthlyBudget(Month::fromString('2026-11'), [Household::FIRST_ADULT => 4_200_00, Household::SECOND_ADULT => 1_600_00], $lines));
+        $budgets->saveBudget($owner, new MonthlyBudget(Month::fromString('2026-11'), [Household::FIRST_ADULT => $camille, Household::SECOND_ADULT => 1_600_00], $lines));
 
         $statements = self::service(StatementRepository::class);
-        foreach ([
-            ['Livret A', 'livret_a', 13_500_00],
-            ['Assurance-vie', 'fonds_euros', 24_000_00],
-            ['PEA', 'pea', 31_000_00],
-            ['Appartement à Biarritz', 'location_nue', 150_000_00],
-            ['Maison', 'residence_principale', 180_000_00],
-        ] as [$name, $type, $cents]) {
+        $accounts = [['Livret A', 'livret_a', 13_500_00], ['Assurance-vie', 'fonds_euros', 24_000_00], ['PEA', 'pea', 31_000_00]];
+        if ($properties) {
+            array_push($accounts, ['Appartement à Biarritz', 'location_nue', 150_000_00], ['Maison', 'residence_principale', 180_000_00]);
+        }
+        foreach ($accounts as [$name, $type, $cents]) {
             $statements->save($owner, self::createAccount($name, $type, '2025-01-01', $owner), Month::fromString('2026-11'), $cents);
         }
     }

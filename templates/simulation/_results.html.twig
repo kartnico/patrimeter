@@ -1,9 +1,10 @@
 {#-
     Results of a scenario on the Simulation page, also sent alone while the sliders move (SimulationController::results,
     simulation.js): how serious it is, three figures, the chart of the reserves and its table, the plan, the levers taken
-    from the household's own wealth, the joint account and the loans, the reminder. Ends with the hidden fields of the
-    save form (form attribute): what is saved is always what is shown.
-    Variables: result, fields.
+    from the household's own wealth, the joint account and the loans, the reminder. The texts describe what the
+    projection shows, in the conditional; they choose nothing for the household (no advice), and name a property only
+    when it is the only one of its kind.
+    Variables: result.
 -#}
 {%- set sim_situation = result.situation -%}
 {%- set sim_scenario = result.scenario -%}
@@ -23,14 +24,24 @@
         {{ 'Les revenus du foyer couvrent ses dépenses chaque mois.'|trans }}
         {%- elseif sim_outlook == 'covered' -%}
         {{ 'L\'épargne de précaution couvre le manque sur toute la période.'|trans }}
-        {%- elseif sim_outlook == 'tight' -%}
+        {%- elseif sim_outlook == 'tight' and result.fondsEurosEmptyMonth is null -%}
         {{ 'L\'épargne de précaution serait épuisée au mois %number% (%month%) ; le fonds euros prendrait le relais, sans s\'épuiser.'|trans({'%number%': result.precautionEmptyMonth, '%month%': sim_start.addMonths(result.precautionEmptyMonth - 1)|month_label}) }}
+        {%- elseif sim_outlook == 'tight' -%}
+        {#- Tight, the euro funds at zero: they covered the last shortfall exactly, nothing had to be sold. -#}
+        {{ 'L\'épargne de précaution serait épuisée au mois %number% (%month%) ; le fonds euros prendrait le relais, jusqu\'à s\'épuiser au mois %last% (%last_month%), sans vente de placements.'|trans({'%number%': result.precautionEmptyMonth, '%month%': sim_start.addMonths(result.precautionEmptyMonth - 1)|month_label, '%last%': result.fondsEurosEmptyMonth, '%last_month%': sim_start.addMonths(result.fondsEurosEmptyMonth - 1)|month_label}) }}
         {%- elseif result.firstSaleMonth is not null -%}
-        {{ 'Épargne de précaution et fonds euros épuisés au mois %number% (%month%) : il faudrait ensuite vendre des placements.'|trans({'%number%': result.firstSaleMonth, '%month%': sim_start.addMonths(result.firstSaleMonth - 1)|month_label}) }}
-        {%- else -%}
-        {{ 'Les réserves financières seraient épuisées au mois %number% (%month%).'|trans({'%number%': result.firstUncoveredMonth, '%month%': sim_start.addMonths(result.firstUncoveredMonth - 1)|month_label}) }}
+        {{ 'Épargne de précaution et fonds euros épuisés au mois %number% (%month%) : la suite reposerait sur la vente de placements.'|trans({'%number%': result.firstSaleMonth, '%month%': sim_start.addMonths(result.firstSaleMonth - 1)|month_label}) }}
         {%- endif -%}
-        {%- if result.firstUncoveredMonth is not null %} {{ 'À partir du mois %number%, plus aucune réserve financière : il faudrait louer ou vendre un bien.'|trans({'%number%': result.firstUncoveredMonth}) }}{% endif -%}
+        {#- No financial reserve left: what follows depends on the properties the household has, if any. -#}
+        {%- if result.firstUncoveredMonth is not null -%}
+        {%- set sim_uncovered = {'%number%': result.firstUncoveredMonth, '%month%': sim_start.addMonths(result.firstUncoveredMonth - 1)|month_label} -%}
+        {{ result.firstSaleMonth is not null ? ' ' }}
+        {%- if sim_situation.properties is not empty -%}
+        {{ 'Au mois %number% (%month%), plus aucune réserve financière ne couvrirait le manque : le plan montre ce que l\'immobilier permettrait.'|trans(sim_uncovered) }}
+        {%- else -%}
+        {{ 'Au mois %number% (%month%), plus aucune réserve financière ne couvrirait le manque : le plan chiffre ce qui resterait à trouver.'|trans(sim_uncovered) }}
+        {%- endif -%}
+        {%- endif -%}
     </p>
 </section>
 
@@ -99,32 +110,39 @@
         <li>
             <span class="sim-when">{{ 'Mois %number%'|trans({'%number%': sim_step.month}) }} <span class="muted small">{{ sim_start.addMonths(sim_step.month - 1)|month_short }}</span></span>
             <span>
-            {%- if sim_step.kind.value == 'adjust' -%}
+            {%- set sim_step_kind = sim_step.kind.value -%}
+            {%- if sim_step_kind == 'adjust' -%}
                 {%- if sim_scenario.pauseSavings and sim_scenario.wantsCutPercent > 0 -%}
-                {{ 'Suspendre l\'épargne mensuelle et réduire les envies de %percent% % : %amount% de moins à dépenser chaque mois.'|trans({'%percent%': sim_scenario.wantsCutPercent, '%amount%': sim_step.amount|money_rounded}) }}
+                {{ 'Épargne mensuelle suspendue et envies réduites de %percent% % : %amount% de moins à dépenser chaque mois.'|trans({'%percent%': sim_scenario.wantsCutPercent, '%amount%': sim_step.amount|money_rounded}) }}
                 {%- elseif sim_scenario.pauseSavings -%}
-                {{ 'Suspendre l\'épargne mensuelle : %amount% de moins à dépenser chaque mois.'|trans({'%amount%': sim_step.amount|money_rounded}) }}
+                {{ 'Épargne mensuelle suspendue : %amount% de moins à dépenser chaque mois.'|trans({'%amount%': sim_step.amount|money_rounded}) }}
                 {%- else -%}
-                {{ 'Réduire les envies de %percent% % : %amount% de moins à dépenser chaque mois.'|trans({'%percent%': sim_scenario.wantsCutPercent, '%amount%': sim_step.amount|money_rounded}) }}
+                {{ 'Envies réduites de %percent% % : %amount% de moins à dépenser chaque mois.'|trans({'%percent%': sim_scenario.wantsCutPercent, '%amount%': sim_step.amount|money_rounded}) }}
                 {%- endif -%}
-            {%- elseif sim_step.kind.value == 'no_shortfall' -%}
+            {%- elseif sim_step_kind == 'no_shortfall' -%}
                 {{ 'Aucun manque à combler : les revenus du foyer couvrent ses dépenses chaque mois.'|trans }}
-            {%- elseif sim_step.kind.value == 'draw_precaution' -%}
-                {{ 'Puiser dans l\'épargne de précaution, jusqu\'à %amount% par mois.'|trans({'%amount%': sim_step.amount|money_rounded}) }}
-            {%- elseif sim_step.kind.value == 'draw_fonds_euros' -%}
-                {{ 'Épargne de précaution épuisée : rachats partiels sur le fonds euros.'|trans }}
-            {%- elseif sim_step.kind.value == 'sell_investments' -%}
-                {{ 'Fonds euros épuisé : vendre une partie des placements, au fil des besoins.'|trans }}
-            {%- elseif sim_step.kind.value == 'sell_real_estate_shares' -%}
-                {{ 'Revendre des parts d\'immobilier papier, à commencer par « %name% » : la revente prend de quelques semaines à quelques mois, à un prix qui varie.'|trans({'%name%': sim_step.name}) }}
-            {%- elseif sim_step.kind.value == 'property' -%}
-                {{ 'Sans reprise d\'ici là, mettre en location ou en vente « %name% » : la démarche prend plusieurs mois, à engager avant que les réserves financières soient épuisées.'|trans({'%name%': sim_step.name}) }}
-            {%- elseif sim_step.kind.value == 'main_residence' -%}
-                {{ 'Si rien d\'autre ne suffit, envisager la résidence principale « %name% », en dernier recours.'|trans({'%name%': sim_step.name}) }}
-            {%- elseif sim_step.kind.value == 'uncovered' -%}
+            {%- elseif sim_step_kind == 'draw_precaution' -%}
+                {{ 'L\'épargne de précaution couvrirait le manque, jusqu\'à %amount% par mois.'|trans({'%amount%': sim_step.amount|money_rounded}) }}
+            {%- elseif sim_step_kind == 'draw_fonds_euros' -%}
+                {{ 'Épargne de précaution épuisée : des rachats partiels sur le fonds euros prendraient le relais.'|trans }}
+            {%- elseif sim_step_kind == 'sell_investments' -%}
+                {{ 'Fonds euros épuisé : la vente d\'une partie des placements prendrait le relais, au fil des besoins.'|trans }}
+            {%- elseif sim_step_kind == 'sell_real_estate_shares' and sim_step.name is not empty -%}
+                {{ 'La revente des parts d\'immobilier papier « %name% » pourrait couvrir la suite : elle prend de quelques semaines à quelques mois, à un prix qui varie.'|trans({'%name%': sim_step.name}) }}
+            {%- elseif sim_step_kind == 'sell_real_estate_shares' -%}
+                {{ 'La revente de parts d\'immobilier papier pourrait couvrir la suite : elle prend de quelques semaines à quelques mois, à un prix qui varie.'|trans }}
+            {%- elseif sim_step_kind == 'property' and sim_step.name is not empty -%}
+                {{ 'Sans reprise d\'ici là, la location ou la vente de « %name% » pourrait prendre le relais : la démarche prend plusieurs mois, d\'où ce mois, avant l\'épuisement des réserves financières.'|trans({'%name%': sim_step.name}) }}
+            {%- elseif sim_step_kind == 'property' -%}
+                {{ 'Sans reprise d\'ici là, la location ou la vente d\'un bien hors résidence principale pourrait prendre le relais : la démarche prend plusieurs mois, d\'où ce mois, avant l\'épuisement des réserves financières.'|trans }}
+            {%- elseif sim_step_kind == 'main_residence' and sim_step.name is not empty -%}
+                {{ 'Si rien d\'autre ne suffisait, il resterait la résidence principale « %name% », en dernier recours.'|trans({'%name%': sim_step.name}) }}
+            {%- elseif sim_step_kind == 'main_residence' -%}
+                {{ 'Si rien d\'autre ne suffisait, il resterait la résidence principale, en dernier recours.'|trans }}
+            {%- elseif sim_step_kind == 'uncovered' -%}
                 {{ 'Même ainsi, il manquerait %amount% sur la période : à revoir avec votre banque.'|trans({'%amount%': sim_step.amount|money_rounded}) }}
             {%- else -%}
-                {{ 'Le revenu revient : reconstituer d\'abord l\'épargne de précaution, puis reprendre l\'épargne mensuelle.'|trans }}
+                {{ 'Le revenu revient : chaque mois dégagerait un excédent, qui reconstituerait d\'abord l\'épargne de précaution.'|trans }}
             {%- endif -%}
             </span>
         </li>
@@ -205,8 +223,3 @@
 {% endif %}
 
 <p class="notice">{{ 'Repères indicatifs, à adapter à votre situation : ce n\'est pas un conseil en investissement. Avant une vente ou un rachat, rapprochez-vous de votre notaire, de votre banque ou d\'un conseiller agréé. Montants estimés par vous : Patrimeter ne calcule ni vos droits (chômage, arrêt maladie, invalidité) ni les impôts.'|trans }}</p>
-
-{#- Settings of the scenario shown, for the save form of the page (outside this fragment). -#}
-{%- for sim_field, sim_value in fields %}
-<input type="hidden" form="scenario-save" name="{{ sim_field }}" value="{{ sim_value }}">
-{%- endfor %}

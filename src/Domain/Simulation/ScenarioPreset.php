@@ -31,8 +31,10 @@ enum ScenarioPreset: string
     public function scenario(HouseholdSituation $situation): IncomeLossScenario
     {
         $adult = $situation->mainEarner();
-        $income = min($situation->income($adult), IncomeLossScenario::MAX_MONTHLY_CENTS);
-        $reduced = intdiv($income * 60 + 50, 100);
+        // In whole euros, rounded, as the form carries them: what the sliders show is exactly what is computed and saved.
+        $euros = intdiv(min($situation->income($adult), IncomeLossScenario::MAX_MONTHLY_CENTS) + 50, 100);
+        $income = $euros * 100;
+        $reduced = intdiv($euros * 60 + 50, 100) * 100;
         [$periods, $after] = match ($this) {
             self::ReducedYear => [[new IncomePeriod($reduced, 12)], $income],
             self::JobLoss => [[new IncomePeriod($reduced, 18), new IncomePeriod(0, 6)], $income],

@@ -21,6 +21,11 @@ final class ReserveDrawdown
     public ?int $firstShortfall = null;
     /** First month that leaves the emergency savings at zero; null if none. */
     public ?int $precautionEmpty = null;
+    /**
+     * First month that draws on the euro funds; null if none. It can come after $precautionEmpty: a month whose
+     * shortfall the emergency savings cover exactly leaves them at zero without touching the euro funds.
+     */
+    public ?int $firstFondsEurosDraw = null;
     /** First month that leaves the euro funds at zero; null if none. */
     public ?int $fondsEurosEmpty = null;
     /** First month that sells shares or exotic assets; null if none. */
@@ -97,7 +102,10 @@ final class ReserveDrawdown
             return 0;
         }
         $left = self::draw($this->fondsEuros, $gap);
-        $this->fromFondsEuros += $gap - $left;
+        if ($left < $gap) {
+            $this->firstFondsEurosDraw ??= $number;
+            $this->fromFondsEuros += $gap - $left;
+        }
         if ($this->fondsEuros === 0) {
             $this->fondsEurosEmpty ??= $number;
         }

@@ -114,8 +114,8 @@ created again on the other instance.
 
 ## Import
 
-- Into an account that is **still empty**: the import does not merge with existing accounts, nor with an existing
-  budget.
+- Into an account that is **still empty**: the import does not merge with existing accounts, nor with a budget,
+  goals, indicators or simulation scenarios already there.
 - A version 1 file (Patrimeter 2.7 and earlier, without a budget), 2 (Patrimeter 2.17 and earlier, without goals), 3
   (Patrimeter 3.3 and earlier, without indicators) or 4 (Patrimeter 3.9 and earlier, without scenarios) can still be
   imported.

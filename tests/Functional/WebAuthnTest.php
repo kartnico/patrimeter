@@ -208,6 +208,18 @@ final class WebAuthnTest extends FunctionalTestCase
         self::assertSame(1, self::queryInt('SELECT COUNT(*) FROM webauthn_credentials'));
     }
 
+    /** The route bounds a credential identifier from below only (RouteRequirementsTest): the controller bounds it above. */
+    public function testAnIdentifierLongerThanAnyCredentialIsNotFound(): void
+    {
+        $this->logIn();
+        $this->confirmIdentity();
+
+        $this->submit('/securite/passkeys/' . str_repeat('A', 1401) . '/renommer', ['label' => 'Trop long'], '/securite');
+        self::assertResponseStatusCodeSame(Response::HTTP_NOT_FOUND);
+        $this->submit('/securite/passkeys/' . str_repeat('A', 1401) . '/supprimer', [], '/securite');
+        self::assertResponseStatusCodeSame(Response::HTTP_NOT_FOUND);
+    }
+
     public function testInvalidRegistrationResponseIsRefused(): void
     {
         $this->logIn();

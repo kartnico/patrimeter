@@ -41,9 +41,11 @@ month nothing covers) and the month the reserves run out. A click shows the scen
 | **Afterwards** | Their income once the periods are over: 0 if it does not come back. |
 | **How the household reacts** | Pause the monthly savings, and cut the wants by 0 to 100%. |
 
-The settings use sliders: the results follow as you move them. Without JavaScript, **Simulate** works them out again.
-The address of the page keeps the settings: a bookmark opens it again as it was. On a computer, the settings stay on
-the left of the results; on a phone, **Change the settings** opens them.
+The settings use sliders, to the euro: the results follow as you move them. Without JavaScript, **Simulate** works them
+out again. Choosing the other adult reloads the page, with their bounds and first name. Your amounts never go through
+the address of the page (neither the server's logs nor the browser's history): a bookmark opens a ready-made or saved
+scenario again, not settings in progress. On a computer, the settings stay on the left of the results; on a phone,
+**Change the settings** opens them.
 
 To keep a scenario, give it a name (**Name of the scenario**), then **Save this scenario**. A saved scenario can be
 changed (**Save the changes**), copied (**Save as a new scenario**) or deleted (**Delete this scenario**, after
@@ -53,8 +55,8 @@ confirmation).
 
 - **Status**: **Covered situation** when the emergency savings are enough, **Tight situation** when the guaranteed
   funds must be drawn on too, **Critical situation** when investments or a property would have to be sold.
-- **Lowest household income**, **Shortfall in the worst month** and **Holding without selling anything**: the number
-  of months the emergency savings and the guaranteed funds cover.
+- **Lowest household income** (over the 36 months), **Shortfall in the worst month** and **Holding without selling
+  anything**: the number of months the emergency savings and the guaranteed funds cover.
 - **Savings available, month by month**: the emergency savings, the guaranteed funds, then the equities and
   alternative assets, stacked; a red mark below the axis shows each month that no financial reserve covers any more.
   **See the figures month by month** opens the table of the 36 months.
@@ -66,11 +68,14 @@ the emergency savings. No interest, no inflation, no tax: orders of magnitude.
 
 ## Suggested plan and options
 
-**Suggested plan**: what the household would do, month by month, with the calendar month. Pause the savings and cut
-the wants, draw on the emergency savings, make partial withdrawals from the guaranteed funds, sell part of the
-investments; and, when the financial reserves are no longer enough, let out or sell a property other than the main
-residence, six months before the money is needed, because it takes several months. The main residence only comes as a
-last resort. When the income comes back, the plan reminds you to rebuild the emergency savings first.
+**Suggested plan**: what the projection shows, month by month, with the calendar month, in the conditional: the savings
+paused and the wants cut, the emergency savings, partial withdrawals from the guaranteed funds (in the first month they
+are drawn on), selling part of the investments. When the financial reserves are no longer enough, real estate comes in
+this order, each step only when the previous ones are not enough: selling back shares of paper real estate, letting out
+or selling a property other than the main residence (six months before the money is needed, because it takes several
+months), then the main residence, as a last resort. A property is named only when it is the only one of its kind: the
+plan does not choose between several. When the income comes back above the spending, the plan says the surplus would
+rebuild the emergency savings first.
 
 **Options drawn from your wealth**: your own reserves and properties, from the most available to the most binding,
 with the number of months each one would cover at the shortfall of the worst month: the budget (savings paused, wants

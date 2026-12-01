@@ -165,6 +165,16 @@ CI. Details in the [CHANGELOG](CHANGELOG.en.md).
 - [x] MCP hardening against the OWASP MCP Top 10 (batch scope check, tool call log, tool metadata test).
 - [x] OpenAPI quality rules checked by a test; key rotation covering every encrypted table.
 
+## 3.10.1 — Simulation fidelity and privacy
+
+- [x] Amounts kept exact: income sliders by the euro, ready-made scenarios rounded to the euro; a scenario saved with
+  nothing but a name keeps its 36 months (functional and end-to-end tests).
+- [x] Amounts out of the addresses: the simulation computed by POST, one form for simulating and saving.
+- [x] Plan and summary consistent with the table (first withdrawal from the guaranteed funds, rebuilding only with a
+  surplus, a property only when the shares are not enough, nothing to sell for a household without property), in
+  the conditional; the other adult's bounds and name; lowest income over the projected months.
+- [x] Import refused when scenarios, goals or indicators are already there; PCRE2 warning of the passkey routes gone.
+
 ## 4.0.0 — Framework, PHP and screens
 
 - [ ] **Symfony 8.4 LTS** (November 2027) with PHP 8.4 minimum; Rector (new development dependency, to be approved)
@@ -174,6 +184,11 @@ CI. Details in the [CHANGELOG](CHANGELOG.en.md).
 - [ ] **New look** of the entry, accounts, properties and budget screens (after the wizard has set the patterns).
 - [ ] **Symfony Form component**, screen by screen (W3C-valid HTML and strict CSP kept).
 - [ ] **OpenAPI generated from the code** (attributes on the API controllers), then a locally served Swagger UI.
+- [ ] **Simulation on a phone, step by step**: who loses an income, then the income periods, then how the household
+  reacts, one step per screen (mockup A of 3.10.0), the steps already filled kept when going back; skipped for a
+  single adult; mockups first. The comparison cards and the monthly table stay as they are on a computer.
+- [ ] **Letting hypothesis in the simulation**: an estimated net rent and a start date for a property let out, counted
+  as an income, apart from its sale (the plan only counts the net value of a sale today).
 
 ## Not tied to a version
 
@@ -191,7 +206,8 @@ CI. Details in the [CHANGELOG](CHANGELOG.en.md).
   (`Domain/WorldWealthDistribution`) at each UBS Global Wealth Report (June or July), with the ECB rate of
   December 31; allocation benchmark (`Domain/RecommendedAllocation`) if Avenue des Investisseurs revises it.
 - **Symfony Routing PCRE2 warning** on Debian 13 ("branch too long in variable-length lookbehind assertion" when
-  warming up the cache, no effect on routing): to report upstream, and to check again after each update.
+  warming up the cache, no effect on routing): avoided since 3.10.1 (no route requirement bounded above 255,
+  `RouteRequirementsTest`); `StaticPrefixCollection::handleError` still to report upstream.
 - **Renovate's held updates**: Buildah 1.46 (adapt the `container-image` job to its fuse-overlayfs mount), Python
   3.15 (wait for the wheels Semgrep needs), OpenSSF Scorecard 5.7 (404 on the self-hosted GitLab): lift each hold
   once its blocker is gone.

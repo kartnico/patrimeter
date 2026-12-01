@@ -38,6 +38,11 @@ final class SimulationController extends AbstractController
         private readonly CurrentUser $currentUser,
     ) {}
 
+    /**
+     * The page of a scenario: the address only chooses it (?scenario=…), its settings come from the scenario itself.
+     * Settings written in the address, as the 3.10.0 page did, are not read: amounts derived from the incomes never
+     * travel in an address (access logs, history).
+     */
     #[Route('/simulation', name: 'app_simulation', methods: ['GET'])]
     public function index(Request $request): Response
     {
@@ -45,27 +50,38 @@ final class SimulationController extends AbstractController
         if ($situation === null) {
             return $this->render('simulation/empty.html.twig');
         }
-        [$key, $base] = $this->selected($request, $situation);
+        [$key, $base] = $this->selected($request->query->getString('scenario'), $situation);
 
-        return $this->renderPage($situation, $key, $base, ScenarioForm::read($request->query->all(), $situation, $base));
+        return $this->renderPage($situation, $key, $base, ScenarioForm::read([], $situation, $base));
+    }
+
+    /** The page computed for the settings of the form, sent without JavaScript (Simulate) or on a change of adult. */
+    #[Route('/simulation', name: 'app_simulation_compute', methods: ['POST'])]
+    public function compute(Request $request): Response
+    {
+        $situation = $this->simulation->situation($this->currentUser->id());
+        if ($situation === null) {
+            return $this->redirectToRoute('app_simulation', status: Response::HTTP_SEE_OTHER);
+        }
+        [$key, $base] = $this->selected($request->request->getString('scenario'), $situation);
+
+        return $this->renderPage($situation, $key, $base, ScenarioForm::read($request->request->all(), $situation, $base));
     }
 
     /** The results alone, for the sliders (simulation.js): same settings as the page, without the layout. */
-    #[Route('/simulation/resultat', name: 'app_simulation_results', methods: ['GET'])]
+    #[Route('/simulation/resultat', name: 'app_simulation_results', methods: ['POST'])]
     public function results(Request $request): Response
     {
         $situation = $this->simulation->situation($this->currentUser->id());
         if ($situation === null) {
             // The budget is gone meanwhile: the page says where to start (simulation.js follows the redirection).
-            return $this->redirectToRoute('app_simulation');
+            return $this->redirectToRoute('app_simulation', status: Response::HTTP_SEE_OTHER);
         }
-        [$key, $base] = $this->selected($request, $situation);
-        $form = ScenarioForm::read($request->query->all(), $situation, $base);
+        [, $base] = $this->selected($request->request->getString('scenario'), $situation);
+        $form = ScenarioForm::read($request->request->all(), $situation, $base);
 
         return $this->render('simulation/_results.html.twig', [
             'result' => IncomeLossSimulator::simulate($situation, $form->scenario),
-            'fields' => ScenarioForm::fields($form->scenario),
-            'selected_key' => $key,
         ]);
     }
 
@@ -123,14 +139,13 @@ final class SimulationController extends AbstractController
     }
 
     /**
-     * Scenario asked for by the address: a ready-made one (default: the first), one of the user's (404 if unknown),
-     * or a new one.
+     * Scenario asked for by its key (address or form): a ready-made one (default: the first), one of the user's (404
+     * if unknown), or a new one.
      *
      * @return array{string, IncomeLossScenario} its key and its saved settings
      */
-    private function selected(Request $request, HouseholdSituation $situation): array
+    private function selected(string $key, HouseholdSituation $situation): array
     {
-        $key = $request->query->getString('scenario');
         $preset = ScenarioPreset::tryFrom($key);
         if ($preset !== null) {
             return [$key, $preset->scenario($situation)];

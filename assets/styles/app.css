@@ -1750,7 +1750,8 @@ a.wealth-tile-value { color: var(--text); }
 .sim-range-head { display: flex; justify-content: space-between; align-items: baseline; gap: .5rem; }
 .sim-range output { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .sim-range input[type="range"] { width: 100%; min-height: var(--control-height); margin: 0; accent-color: var(--primary); }
-.sim-save { margin-top: 1rem; padding-top: .75rem; border-top: 1px solid var(--border); }
+/* Saving belongs to the settings form (one set of fields): a block of it, as far from the settings as before. */
+.sim-save { display: grid; gap: .5rem; margin-top: .5rem; padding-top: .75rem; border-top: 1px solid var(--border); }
 .sim-save-title { margin: 0; font-size: 1rem; }
 .sim-save-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
 .sim-delete { margin-top: .75rem; }

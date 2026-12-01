@@ -45,12 +45,14 @@ const secondPeriodMax = (firstMonths) => Math.max(0, 36 - Number(firstMonths));
             return;
         }
         const status = document.querySelector('[data-simulation-status]');
-        const save = document.getElementById('scenario-save');
+        const simulate = form.querySelector('[data-simulation-submit]');
+        const save = form.querySelector('[data-simulation-save]');
+        const name = form.elements.namedItem('nom');
         const lang = document.documentElement.lang || 'fr';
         const labels = { months: form.dataset.monthsLabel, none: form.dataset.noneLabel };
 
-        // The results follow the settings: the button that sends them is only needed without JavaScript.
-        form.querySelector('[data-simulation-submit]').hidden = true;
+        // The results follow the settings: the button that computes them is only needed without JavaScript.
+        simulate.hidden = true;
         // On a computer, the settings stay open beside the results.
         const editor = form.closest('[data-simulation-editor]');
         if (editor && window.matchMedia('(min-width: 1024px)').matches) {
@@ -67,30 +69,45 @@ const secondPeriodMax = (firstMonths) => Math.max(0, 36 - Number(firstMonths));
         };
 
         let pending = null;
+        // Once the form is on its way (a save, another adult), the results must neither be fetched any more nor send
+        // the form a second time, which would replace the page it is going to.
+        let leaving = false;
+        const leave = () => {
+            leaving = true;
+            pending?.abort();
+        };
         const refresh = async () => {
-            const query = new URLSearchParams(new FormData(form)).toString();
+            if (leaving) {
+                return;
+            }
+            // The settings travel in the body of a POST, never in an address (access logs, history).
+            const body = new URLSearchParams(new FormData(form));
             pending?.abort();
             pending = new AbortController();
             results.setAttribute('aria-busy', 'true');
             try {
-                const response = await fetch(`${form.dataset.resultsUrl}?${query}`, {
+                const response = await fetch(form.dataset.resultsUrl, {
+                    method: 'POST',
+                    body,
                     headers: { Accept: 'text/html' },
                     credentials: 'same-origin',
                     signal: pending.signal,
                 });
-                // Session ended or data locked: the server sent its sign-in or unlock page; go there.
+                // Session ended or data locked: the server answered with its sign-in or unlock page. Sending the
+                // form itself leads there (the firewall runs before the CSRF check).
                 if (response.redirected || !response.ok) {
-                    window.location.assign(`${form.getAttribute('action')}?${query}`);
+                    leave();
+                    form.submit();
                     return;
                 }
                 results.innerHTML = await response.text();
-                window.history.replaceState(null, '', `${form.getAttribute('action')}?${query}`);
                 const title = results.querySelector('#sim-outlook-title');
                 if (status && title) {
                     status.textContent = title.textContent.trim();
                 }
             } catch (error) {
-                if (error.name !== 'AbortError') {
+                if (error.name !== 'AbortError' && !leaving) {
+                    leave();
                     form.submit();
                 }
             } finally {
@@ -101,6 +118,17 @@ const secondPeriodMax = (firstMonths) => Math.max(0, 36 - Number(firstMonths));
 
         form.addEventListener('input', (event) => {
             const input = event.target;
+            // Another adult: other bounds for the sliders and another first name in the texts; the whole page is
+            // computed again, with the amounts already chosen.
+            if (input.name === 'adulte') {
+                leave();
+                form.submit();
+                return;
+            }
+            // The name of the scenario changes nothing in the results.
+            if (input === name) {
+                return;
+            }
             if (input.type === 'range') {
                 showValue(input);
             }
@@ -111,21 +139,21 @@ const secondPeriodMax = (firstMonths) => Math.max(0, 36 - Number(firstMonths));
             }
             refreshSoon();
         });
-        // Enter in the form: the results now, without leaving the page.
         form.addEventListener('submit', (event) => {
+            // A save button sends the form to its own address: what is saved is what the sliders show.
+            if (event.submitter && event.submitter !== simulate) {
+                leave();
+                return;
+            }
             event.preventDefault();
-            // refresh() handles its own failures (it falls back to sending the form): nothing to wait for.
+            // Enter in the name of the scenario saves it, as its button would.
+            if (save && document.activeElement === name) {
+                form.requestSubmit(save);
+                return;
+            }
+            // Enter elsewhere: the results now, without leaving the page. refresh() handles its own failures (it
+            // falls back to sending the form): nothing to wait for.
             void refresh();
-        });
-        // What is saved is what the sliders show, even if the last results are still on their way.
-        save?.addEventListener('submit', () => {
-            const data = new FormData(form);
-            document.querySelectorAll('input[type="hidden"][form="scenario-save"]').forEach((hidden) => {
-                const values = data.getAll(hidden.name);
-                if (values.length > 0) {
-                    hidden.value = values[values.length - 1];
-                }
-            });
         });
     });
 }

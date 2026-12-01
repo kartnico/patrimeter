@@ -30,7 +30,14 @@ use function Symfony\Component\Translation\t;
  */
 final class WebAuthnController extends AbstractController
 {
-    private const string CREDENTIAL = '[A-Za-z0-9_-]{16,1400}';
+    /**
+     * Credential identifier in an address (base64url). The route only bounds its length from below: Symfony tests the
+     * requirements in a lookbehind when it compiles the routes, and PCRE2 10.43+ refuses a bounded one longer than 255
+     * with a message Symfony does not expect ("branch too long…": a PHP warning on every cache warm-up). The upper
+     * bound, CREDENTIAL_MAX, is checked by findOr404().
+     */
+    private const string CREDENTIAL = '[A-Za-z0-9_-]{16,}';
+    private const int CREDENTIAL_MAX = 1400;
     private const int LABEL_MAX = 60;
 
     public function __construct(
@@ -139,6 +146,10 @@ final class WebAuthnController extends AbstractController
     /** @return array{credential_id: string, user_id: \Patrimeter\Domain\UserId, usage: string, label: string, record: string, created_at: string, last_used_at: ?string} */
     private function findOr404(User $user, string $id): array
     {
+        if (strlen($id) > self::CREDENTIAL_MAX) {
+            throw $this->createNotFoundException('Appareil introuvable.');
+        }
+
         return $this->credentials->find($user->id, $id) ?? throw $this->createNotFoundException('Appareil introuvable.');
     }
 
