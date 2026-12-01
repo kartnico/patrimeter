@@ -208,6 +208,12 @@ Le script ne tourne qu'en CI (`CI=true`) : il modifie le système. Il n'a pas de
 ou Critical. Un rapport absent ou illisible bloque aussi : un outil en panne ne vaut pas un résultat
 propre.
 
+`security-gate` s'ordonne par stage, sans `needs` (`needs: null` retire celui hérité de `.php`) : il attend tous les
+jobs des stages précédents, `k6` compris, et ne télécharge que les rapports (`dependencies`). Avec des `needs`, GitLab
+lance un job `when: always` dès qu'un seul d'entre eux est sauté : l'échec de `container-image` sautait
+`trivy-image`, et la barrière partait avant la fin de ZAP et de Nuclei, puis bloquait faute de leurs rapports
+(pipelines 1187 et 1194). Vérifié par `SecurityGatePipelineTest`.
+
 Une exclusion se versionne dans [`security/exclusions.json`](../security/exclusions.json), avec
 `tool`, `id`, `path` facultatif, `reason` et `expires` (AAAA-MM-JJ). Sans motif ou passée sa date,
 elle ne s'applique pas.
@@ -295,11 +301,12 @@ elles, sont suivies chaque jour par [Renovate](#renovate)) :
    `main` ([ci-dessous](#openssf-scorecard)).
 2. **Image republiée** : `container-image` reconstruit la **dernière version publiée** (la plus récente étiquette
    `vX.Y.Z`, pas `main`) avec les paquets Debian et PHP du jour ; `container-smoke` la démarre, `trivy-image`
-   l'analyse et la barrière de sécurité tranche. Si tout passe, `container-publish` la republie sous `vX.Y.Z` et
-   `latest`, et sous `vX.Y.Z-AAAAMMJJ-p<ID>` (identifiant du pipeline). Un échec des contrôles conserve
-   l’image publique précédente. Le job lit la version dans les métadonnées de l’image testée, sans télécharger
-   l’archive de livraison. Sous le verrou de publication, il compare les identifiants des reconstructions déjà
-   publiées pour cette version : une relance ancienne ne peut pas écraser une image plus récente.
+   l'analyse et la barrière de sécurité tranche. Si tout passe, `container-publish` la publie sous
+   `vX.Y.Z-AAAAMMJJ-p<ID>` (identifiant du pipeline), puis y fait pointer `vX.Y.Z` et `latest`
+   ([étiquettes de l'image](#etiquettes-de-limage)). Un échec des contrôles conserve l’image publique précédente.
+   Le job lit la version dans les métadonnées de l’image testée, sans télécharger l’archive de livraison. Sous le
+   verrou de publication, il compare les identifiants des reconstructions déjà publiées pour cette version : une
+   relance ancienne ne peut pas écraser une image plus récente.
 
 ## Activer les publications publiques
 
@@ -343,6 +350,22 @@ Un dépôt Docker Hub neuf ou renommé, sans aucun tag, répond `NAME_UNKNOWN` e
 En novembre 2026, un job manuel temporaire y a copié par empreinte l'image contrôlée de la 3.9.0, puis
 `container-publish` relancé a écrit `v3.9.0` et `latest` ; ce job a été retiré en 3.9.1. Dans ce cas, refaire de même
 pour la seule version concernée, puis retirer le job.
+
+### Étiquettes de l'image
+
+| Étiquette | Image |
+| --- | --- |
+| `vX.Y.Z-AAAAMMJJ-p<ID>` | une construction contrôlée, jamais réécrite |
+| `vX.Y.Z` | la dernière construction de cette version : celle de l'étiquette git, puis chaque reconstruction du jour |
+| `latest` | la dernière construction de la version la plus récente |
+
+Réglage du dépôt Docker Hub (*Settings > Immutable tags*) : une seule règle,
+`^v[0-9]+\.[0-9]+\.[0-9]+-[0-9]{8}-p[0-9]+$`, qui fige les étiquettes datées. Docker Hub refuse de réécrire une
+étiquette figée, même avec la même image (relances de la 3.9.0). [`ci/publish-image.sh`](../ci/publish-image.sh) en
+tient compte : une relance réutilise l'étiquette datée de son pipeline et ne pousse que les étiquettes qui ne
+pointent pas encore sur son image ; une autre image sous une étiquette figée arrête la publication. Si une règle fige
+aussi `vX.Y.Z`, la reconstruction du jour ne publie que l'étiquette datée et `latest`. Vérifié par
+[`tests/deployment/promote-image.sh`](../tests/deployment/promote-image.sh) dans `container-image`.
 
 Créer `stable` sur ce tag, **sans commits de développement**. Une fusion de dépendances déclenche le pipeline complet.
 Le job `stable-patch` compare les audits Composer de production du dernier tag et du candidat. Il ne prépare une

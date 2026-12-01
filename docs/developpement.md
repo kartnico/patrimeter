@@ -104,9 +104,9 @@ curl --request POST --header "PRIVATE-TOKEN: <jeton>" \
 
 4. **Pipeline de l'étiquette** (réduit par les règles de la CI, lancé par le push : rien à annuler à la main) : il
    construit l'archive (job `release`) et l'image ;
-   `container-publish` la publie sous `vX.Y.Z`, `vX.Y.Z-AAAAMMJJ-p<ID>` et `latest` une fois le smoke test et la barrière
-   de sécurité passés. La barrière part parfois avant la fin des analyses et échoue faute de rapport : la relancer
-   (*Retry*) quand elles sont finies ; `container-publish` suit.
+   `container-publish` la publie sous `vX.Y.Z-AAAAMMJJ-p<ID>`, `vX.Y.Z` et `latest` une fois le smoke test et la
+   barrière de sécurité passés ([étiquettes de l'image](ci.md#etiquettes-de-limage)). Un job en échec pour une
+   cause passagère (réseau) se relance (*Retry*) : la publication reprend là où elle s'était arrêtée.
 5. **Release GitLab** : *Deploy > Releases > New release*, étiquette `vX.Y.Z`, titre `Patrimeter X.Y.Z`, notes =
    la section du CHANGELOG en français puis celle de `CHANGELOG.en.md`, et les quatre fichiers que citent les pages
    d'installation, en liens directs : l'archive `patrimeter-vX.Y.Z.tar.gz` et son empreinte `.sha256` (fichiers du job
@@ -142,8 +142,9 @@ La planification *Build > Pipeline schedules* (6 h chaque jour, `SECURITY_SCAN=1
 
 - **Analyses de sécurité** : un échec arrive par e-mail ; une alerte High ou Critical se corrige, ou s'exclut avec
   une justification datée dans `security/exclusions.json`.
-- **Image republiée** : la dernière version est reconstruite avec les paquets du jour et republiée sous `vX.Y.Z` et
-  `latest`. Rien à faire si le pipeline est vert ; sinon l'image précédente reste publiée.
+- **Image republiée** : la dernière version est reconstruite avec les paquets du jour, publiée sous une nouvelle
+  étiquette datée, puis `vX.Y.Z` et `latest` y pointent. Rien à faire si le pipeline est vert ; sinon l'image
+  précédente reste publiée.
 - **OpenSSF Scorecard** : la note du projet, comme dans chaque pipeline de `main` ; un recul de la note se lit dans
   `scorecard/scorecard.txt` (artefact du job `scorecard`).
 - **MR de Renovate** (`renovate/…`, chaque jour si une version est disponible) : la relire (paquets, notes de

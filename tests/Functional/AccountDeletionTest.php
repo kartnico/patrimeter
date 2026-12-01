@@ -110,6 +110,26 @@ final class AccountDeletionTest extends FunctionalTestCase
         self::assertSelectorTextContains('main', 'Nouveau livret');
     }
 
+    public function testAResetWhoseJournalEntryFailsKeepsThePortfolio(): void
+    {
+        $owner = self::owner();
+        self::createAccount('Livret A', 'livret_a');
+        self::createFamilyMember($owner, 'Alex', 'Livret d\'Alex', 100_000);
+        // The journal refuses this event only: the identity confirmation before it is still recorded.
+        self::service(Connection::class)->executeStatement(
+            "CREATE TEMP TRIGGER journal_down BEFORE INSERT ON auth_events WHEN NEW.type = 'portfolio_reset'
+             BEGIN SELECT RAISE(ABORT, 'journal unavailable'); END",
+        );
+
+        $this->submit('/securite/reinitialiser-les-donnees', ['password' => self::PASSWORD, 'confirm' => '1'], '/securite');
+
+        self::assertResponseStatusCodeSame(Response::HTTP_INTERNAL_SERVER_ERROR);
+        self::assertEmailCount(0);
+        self::assertSame(1, self::queryInt('SELECT COUNT(*) FROM accounts WHERE user_id = ?', [$owner->value]));
+        self::assertSame(1, self::queryInt('SELECT COUNT(*) FROM family_members WHERE user_id = ?', [$owner->value]));
+        self::assertSame(0, self::queryInt("SELECT COUNT(*) FROM auth_events WHERE user_id = ? AND type = 'portfolio_reset'", [$owner->value]));
+    }
+
     public function testTheFormAppearsOnlyAfterTheIdentityIsConfirmed(): void
     {
         $this->client->request('GET', '/securite');

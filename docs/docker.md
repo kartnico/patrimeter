@@ -92,6 +92,10 @@ docker compose up -d
 `docker compose pull && docker compose up -d --wait` depuis le dossier d’installation. Surveillez les échecs. Cela suit
 le tag choisi et conserve les volumes nommés ; ne faites jamais `down -v`. Une empreinte reste figée.
 
+**Étiquettes de l'image** : `latest` suit la version la plus récente ; `vX.Y.Z` reste sur cette version. Chaque jour,
+l'image de la dernière version est reconstruite avec les correctifs de sécurité de Debian et de PHP, puis `vX.Y.Z` et
+`latest` y pointent ; `vX.Y.Z-AAAAMMJJ-p<ID>` désigne une construction précise, qui ne change jamais.
+
 **Revenir en arrière** : redémarrez sur l'image de la version précédente, puis restaurez la sauvegarde faite avant la
 mise à jour.
 

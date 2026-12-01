@@ -49,13 +49,13 @@ variables:
   RECOMMENDED_PHP_VERSION: "8.5"
   # Node 24 (LTS) on Debian 13: PHP is also installed on it from the Surý repository.
   NODE_IMAGE: "public.ecr.aws/docker/library/node:24-trixie-slim@sha256:4d00acb4bcc42c454c4eb801526f7ad7f772ea3bd4fd168c5cc2e384abcbb9d4"
-  PYTHON_IMAGE: "public.ecr.aws/docker/library/python:3.14-slim-trixie@sha256:22eafb370920ad8b429e0aec3fff433e0669968519f5d60469d83729c138b28b"
-  VNU_IMAGE: "ghcr.io/validator/validator@sha256:f10441aee7dcea043d2153b0a8bbce13dafeafc8a3680b69b88b83ba5b9880f5"
+  PYTHON_IMAGE: "public.ecr.aws/docker/library/python:3.14-slim-trixie@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604"
+  VNU_IMAGE: "ghcr.io/validator/validator@sha256:2dd4135ca29ec0ebf40d8cc34041214f43a516396384283ea92c98e67a3cd5e2"
   GITLEAKS_IMAGE: "ghcr.io/gitleaks/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f"
-  MAILPIT_IMAGE: "ghcr.io/axllent/mailpit:v1.34.0@sha256:23a2ef85bc50853ab3093645d1d64679afd8887e89da5e48a88940c172591a4e"
+  MAILPIT_IMAGE: "ghcr.io/axllent/mailpit:v1.34.1@sha256:1c0beb8db617aa61841cfcbb166529a6c246f606059038e3b0bf08d609fbfb3d"
   # Trivy: never the compromised versions 0.69.4 to 0.69.6.
   TRIVY_IMAGE: "ghcr.io/aquasecurity/trivy:0.76.2@sha256:8f6bb947dbc528902e11f2f5be52f7b519f6a39d5d148f41166f2040499768fb"
-  ZAP_IMAGE: "ghcr.io/zaproxy/zaproxy:2.17.0@sha256:9624669db72f54d86c4b46a7064518bd9bf79d8c61a4c31befa9923489f328af"
+  ZAP_IMAGE: "ghcr.io/zaproxy/zaproxy:2.17.1@sha256:d0fa70b1d435b883ed66ab97f8b50a5406dc75e9fbaeef80a8884293c8f9437c"
   # Analyse of docker/Dockerfile (job « hadolint ») and validation of docker/compose.yaml (job « compose-config »).
   HADOLINT_IMAGE: "ghcr.io/hadolint/hadolint:v2.15.1-debian@sha256:9a3944b7fddcb947d1ffd90829ac1a6e5c30479223358f249d8b96c7d0019e27"
   # renovate: datasource=docker depName=docker/compose-bin
@@ -78,7 +78,7 @@ variables:
   # Deployed instance scanned by Nuclei on the security schedule and on demand (job "nuclei-production", docs/ci.md); empty: no scan.
   PRODUCTION_URL: "https://patrimeter.example.org"
   # Renovate (job "renovate", daily schedule with RENOVATE=1, renovate.json): pinned image.
-  RENOVATE_IMAGE: "ghcr.io/renovatebot/renovate:44.263.5-full@sha256:ad5c80f4ca3a2d3c7260764b20d0d09ae57ddd071081816ff915745abe27020a"
+  RENOVATE_IMAGE: "ghcr.io/renovatebot/renovate:44.264.1-full@sha256:65aafc5b9bd6e6c5671fe1c90bc51bf5abd9d81ee438b69e36e41119bf2e5671"
   # Generator of the user documentation (documentation/, published by GitHub Pages).
   # renovate: datasource=pypi depName=zensical
   ZENSICAL_VERSION: "0.1.1"
@@ -984,24 +984,16 @@ k6:
 # ---------------------------------------------------------------- report
 
 # Blocks on any High or Critical vulnerability not excluded (security/exclusions.json).
+# Ordered by stage, without needs: GitLab starts a "when: always" job as soon as one of its needs is skipped (a failed
+# container-image skips trivy-image), while the other scanners still run; the gate then lacked the ZAP and Nuclei
+# reports (pipelines 1187 and 1194). Here it waits for every job of the previous stages, k6 included (no disk use
+# during the measurement), and downloads only the reports.
 security-gate:
   stage: report
   extends: .php
   rules: !reference [.full-pipeline-always, rules]
-  needs:
-    - job: npm-audit
-    - job: semgrep
-    - job: trivy
-    - job: zap
-    - job: nuclei
-    - job: semgrep-sast
-    - job: secret_detection
-    - job: trivy-image
-      optional: true
-    # After k6, so as not to use the disk during the measurement.
-    - job: k6
-      artifacts: false
-      optional: true
+  needs: null
+  dependencies: [npm-audit, semgrep, trivy, zap, nuclei, semgrep-sast, secret_detection, trivy-image]
   script:
     - mkdir -p reports
     - >-
@@ -1174,7 +1166,7 @@ container-publish:
     BUILDAH_FORMAT: docker
   script:
     - command -v git >/dev/null || dnf install -y -q git-core
-    - command -v skopeo >/dev/null && command -v jq >/dev/null || dnf install -y -q skopeo jq
+    - command -v skopeo >/dev/null && command -v jq >/dev/null && command -v curl >/dev/null || dnf install -y -q skopeo jq curl
     - sh ci/publish-image.sh
 
 github-publish:

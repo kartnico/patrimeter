@@ -11,9 +11,15 @@ final class PortfolioReset
 {
     public function __construct(private readonly Connection $connection) {}
 
-    public function erase(UserId $owner): void
+    /**
+     * Erases the portfolio data of the owner; $alongside (the journal entry) runs in the same transaction, so that a
+     * failure of either keeps everything as it was.
+     *
+     * @param \Closure(): void $alongside
+     */
+    public function erase(UserId $owner, \Closure $alongside): void
     {
-        $this->connection->transactional(function () use ($owner): void {
+        $this->connection->transactional(function () use ($owner, $alongside): void {
             // Statements and ownership shares cascade from accounts; budget lines cascade from categories.
             $this->connection->executeStatement('DELETE FROM approximate_statements WHERE user_id = ?', [$owner->value]);
             $this->connection->executeStatement('DELETE FROM accounts WHERE user_id = ?', [$owner->value]);
@@ -27,6 +33,7 @@ final class PortfolioReset
             $this->connection->executeStatement('DELETE FROM game_stars WHERE user_id = ?', [$owner->value]);
             $this->connection->executeStatement('DELETE FROM game_settings WHERE user_id = ?', [$owner->value]);
             $this->connection->executeStatement('DELETE FROM savings_goals WHERE user_id = ?', [$owner->value]);
+            $alongside();
         });
     }
 }

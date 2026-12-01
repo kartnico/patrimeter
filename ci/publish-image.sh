@@ -24,10 +24,10 @@ if [ "$latest" != "$IMAGE_VERSION" ]; then
     exit 1
 fi
 printf '%s' "$DOCKERHUB_TOKEN" | buildah login --username "$DOCKERHUB_USERNAME" --password-stdin docker.io
-# The immutable build tag is pushed first, so it also guards retries after a partial promotion.
 # Read the registry under the GitLab resource-group lock and do not treat lookup failures as an empty list.
 case "$CI_PIPELINE_ID" in ''|*[!0-9]*) exit 1;; esac
-listed=$(skopeo list-tags "docker://docker.io/$DOCKERHUB_REPOSITORY")
+hub="docker://docker.io/$DOCKERHUB_REPOSITORY"
+listed=$(skopeo list-tags "$hub")
 if [ "${SECURITY_SCAN:-0}" = 1 ]; then
     # A scheduled rebuild cannot introduce a release that never passed tag publication.
     printf '%s' "$listed" | jq -e --arg v "$IMAGE_VERSION" '.Tags | index($v) != null' >/dev/null
@@ -38,6 +38,36 @@ if [ "$CI_PIPELINE_ID" -lt "$newest" ]; then
     echo 'Superseded rebuild: refusing to replace newer public images.' >&2
     exit 1
 fi
-for tag in "$IMAGE_VERSION-$(date -u +%Y%m%d)-p$CI_PIPELINE_ID" "$IMAGE_VERSION" latest; do
-    buildah push "$CI_IMAGE" "docker://docker.io/$DOCKERHUB_REPOSITORY:$tag"
+# Docker Hub refuses to rewrite a tag matched by an immutability rule, even with the same image (3.9.0 retries). The
+# dated build tag is unique to the pipeline: a retry reuses it. vX.Y.Z and latest then point to its image, unless a
+# rule freezes vX.Y.Z: a rebuild then leaves it on the image of the release.
+rules=$(curl -fsS "https://hub.docker.com/v2/repositories/$DOCKERHUB_REPOSITORY/" |
+    jq -c '[.immutable_tags_settings // {} | select(.enabled == true) | .rules[]?]')
+test -n "$rules"
+immutable() { printf '%s' "$rules" | jq -e --arg t "$1" 'any(.[]; . as $r | $t | test($r))' >/dev/null; }
+exists() { printf '%s' "$listed" | jq -e --arg t "$1" '.Tags | index($t) != null' >/dev/null; }
+digest() { skopeo inspect --format '{{.Digest}}' "$hub:$1"; }
+build=$(printf '%s' "$listed" | jq -r --arg v "$IMAGE_VERSION-" --arg p "-p$CI_PIPELINE_ID" \
+    'first(.Tags[] | select(startswith($v) and endswith($p))) // empty')
+if [ -z "$build" ]; then
+    build="$IMAGE_VERSION-$(date -u +%Y%m%d)-p$CI_PIPELINE_ID"
+    buildah push "$CI_IMAGE" "$hub:$build"
+fi
+image=$(digest "$build")
+for tag in "$IMAGE_VERSION" latest; do
+    if exists "$tag"; then
+        if [ "$(digest "$tag")" = "$image" ]; then
+            echo "$tag already points to $build."
+            continue
+        fi
+        if immutable "$tag"; then
+            if [ "${SECURITY_SCAN:-0}" = 1 ] && [ "$tag" = "$IMAGE_VERSION" ]; then
+                echo "$tag is immutable on Docker Hub: the rebuild is published as $build and latest only."
+                continue
+            fi
+            echo "Another image is published under the immutable tag $tag: refusing to publish." >&2
+            exit 1
+        fi
+    fi
+    buildah push "$CI_IMAGE" "$hub:$tag"
 done

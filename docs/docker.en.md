@@ -93,6 +93,10 @@ On every new version, the database is backed up before any change, in the data v
 `docker compose pull && docker compose up -d --wait` from the installation directory. Monitor failures. This follows
 the selected tag and preserves named volumes; never use `down -v`. A digest stays pinned.
 
+**Image tags**: `latest` follows the newest version; `vX.Y.Z` stays on that version. Every day, the image of the
+newest version is rebuilt with the security fixes of Debian and PHP, then `vX.Y.Z` and `latest` point to it;
+`vX.Y.Z-YYYYMMDD-p<ID>` names one exact build, which never changes.
+
 **Rolling back**: restart on the image of the previous version, then restore the backup made before the update.
 
 ```sh

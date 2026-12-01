@@ -4,6 +4,25 @@ All notable changes to Patrimeter are recorded here (English translation of `CHA
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); numbering:
 [semantic versioning](https://semver.org/).
 
+## [3.9.2] - 2026-12-01
+
+### Installation
+
+- **Docker image tags**: `vX.Y.Z` now follows the latest rebuild of its version (security fixes of Debian and PHP,
+  every day for the newest version), like `latest`; `vX.Y.Z-YYYYMMDD-p<ID>` names one exact build, which never
+  changes. Nothing to do to follow the fixes; to pin an image, use the dated tag or a digest
+  ([container](https://docs.patrimeter.fr/en/exploitation/docker/)).
+
+### Fixed
+
+- **Portfolio data reset**: the erasure and its record in the sign-in log happen in one transaction; a failed write of
+  the log can no longer erase your data without a trace.
+- **Image publication**: a retry after an interrupted publication no longer stumbles on a tag already pushed (Docker
+  Hub refuses to rewrite a frozen tag, even with the same image), and the daily rebuild does publish the image of the
+  day.
+- CI: the security gate waits for every scan to end before deciding; it started too early as soon as a job had failed,
+  then blocked for lack of reports.
+
 ## [3.9.1] - 2026-11-30
 
 ### Installation
@@ -1588,6 +1607,7 @@ First version: native PHP, SQLite, single user.
 - Authentication with a single password (Argon2id), limited attempts, hardened sessions, CSRF token, security
   headers including a strict CSP.
 
+[3.9.2]: https://github.com/kartnico/patrimeter/compare/v3.9.1...v3.9.2
 [3.9.1]: https://github.com/kartnico/patrimeter/compare/v3.9.0...v3.9.1
 [3.9.0]: https://github.com/kartnico/patrimeter/compare/v3.8.0...v3.9.0
 [3.8.0]: https://github.com/kartnico/patrimeter/compare/v3.7.1...v3.8.0

@@ -153,6 +153,11 @@ CI. Details in the [CHANGELOG](CHANGELOG.en.md).
 - [x] Record the portfolio reset in the sign-in log and confirm it by email.
 - [x] Document the Setup step, the reset and the Family entry point; remove the one-off Docker Hub job.
 
+## 3.9.2 — Release robustness
+
+- [x] Keep the image promotion retryable under Docker Hub immutable tags; `vX.Y.Z` follows the daily rebuild.
+- [x] Erase the portfolio and record the reset in one transaction; order the security gate after every scan.
+
 ## 4.0.0 — Framework, PHP and screens
 
 - [ ] **Symfony 8.4 LTS** (November 2027) with PHP 8.4 minimum; Rector (new development dependency, to be approved)

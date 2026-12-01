@@ -4,6 +4,26 @@ Toutes les évolutions notables de Patrimeter sont consignées ici. Format :
 [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ; numérotation :
 [versionnage sémantique](https://semver.org/lang/fr/).
 
+## [3.9.2] - 2026-12-01
+
+### Installation
+
+- **Étiquettes de l'image Docker** : `vX.Y.Z` suit désormais la dernière reconstruction de sa version (correctifs de
+  sécurité de Debian et de PHP, chaque jour pour la version la plus récente), comme `latest` ;
+  `vX.Y.Z-AAAAMMJJ-p<ID>` désigne une construction précise, qui ne change jamais. Rien à faire pour suivre les
+  correctifs ; pour figer une image, utilisez l'étiquette datée ou une empreinte
+  ([conteneur](https://docs.patrimeter.fr/fr/exploitation/docker/)).
+
+### Corrigé
+
+- **Réinitialisation des données patrimoniales** : l'effacement et son inscription au journal des connexions se font
+  dans une même transaction ; une écriture du journal qui échoue ne peut plus effacer vos données sans trace.
+- **Publication de l'image** : une relance après une publication interrompue ne bute plus sur une étiquette déjà
+  poussée (Docker Hub refuse de réécrire une étiquette figée, même avec la même image), et la reconstruction quotidienne
+  publie bien l'image du jour.
+- CI : la barrière de sécurité attend la fin de toutes les analyses avant de trancher ; elle partait trop tôt dès qu'un
+  job avait échoué, puis bloquait faute de rapports.
+
 ## [3.9.1] - 2026-11-30
 
 ### Installation
@@ -1640,6 +1660,7 @@ Première version : PHP natif, SQLite, mono-utilisateur.
 - Authentification par mot de passe unique (Argon2id), limitation des tentatives, sessions
   durcies, jeton CSRF, en-têtes de sécurité dont une CSP stricte.
 
+[3.9.2]: https://github.com/kartnico/patrimeter/compare/v3.9.1...v3.9.2
 [3.9.1]: https://github.com/kartnico/patrimeter/compare/v3.9.0...v3.9.1
 [3.9.0]: https://github.com/kartnico/patrimeter/compare/v3.8.0...v3.9.0
 [3.8.0]: https://github.com/kartnico/patrimeter/compare/v3.7.1...v3.8.0

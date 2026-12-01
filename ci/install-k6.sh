@@ -3,8 +3,8 @@
 # Usage: sh ci/install-k6.sh
 set -eu
 
-version=2.3.0
-sha256=39c3117b6af817592dcd0ce4242105c0a7af10948c2a425306f0be8f7a8a8ab1
+version=2.4.0
+sha256=5a5ecf23529ccf93135bc7e5b0c1cd5126ecf5f2672e22eed1556a0ab74abb87
 archive="/tmp/k6-v$version-linux-amd64.tar.gz"
 
 php -r '

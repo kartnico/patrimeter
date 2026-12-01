@@ -46,8 +46,8 @@ final class AccountDeletionController extends AbstractController
 
             return $this->redirectToRoute('app_security', status: Response::HTTP_SEE_OTHER);
         }
-        $reset->erase($user->id);
-        $this->journal->record($user->id, AuthJournal::PORTFOLIO_RESET, $request);
+        // Erased and recorded together: never data lost without a trace; the e-mail only once both are committed.
+        $reset->erase($user->id, fn() => $this->journal->record($user->id, AuthJournal::PORTFOLIO_RESET, $request));
         $this->logger->notice('Portfolio data reset.', ['user' => $user->id->value]);
         if ($user->email !== null) {
             $this->mailer->send($user->email, t('Patrimeter : données patrimoniales réinitialisées'), 'security_notice', [
