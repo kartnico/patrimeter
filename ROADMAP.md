@@ -158,6 +158,13 @@ CI. Details in the [CHANGELOG](CHANGELOG.en.md).
 - [x] Keep the image promotion retryable under Docker Hub immutable tags; `vX.Y.Z` follows the daily rebuild.
 - [x] Erase the portfolio and record the reset in one transaction; order the security gate after every scan.
 
+## 3.10.0 — Income loss simulation
+
+- [x] Simulation page: ready-made and saved scenarios, sliders, 36-month projection, covered/tight/critical status.
+- [x] Suggested plan and options drawn from the user's wealth, main residence last; joint account; export version 5.
+- [x] MCP hardening against the OWASP MCP Top 10 (batch scope check, tool call log, tool metadata test).
+- [x] OpenAPI quality rules checked by a test; key rotation covering every encrypted table.
+
 ## 4.0.0 — Framework, PHP and screens
 
 - [ ] **Symfony 8.4 LTS** (November 2027) with PHP 8.4 minimum; Rector (new development dependency, to be approved)
@@ -169,6 +176,9 @@ CI. Details in the [CHANGELOG](CHANGELOG.en.md).
 - [ ] **OpenAPI generated from the code** (attributes on the API controllers), then a locally served Swagger UI.
 
 ## Not tied to a version
+
+- **Next**: stylelint 18 together with stylelint-config-standard 41, as one change reviewed by hand (new rules, CSS
+  fixes): each one alone fails `npm ci` (Renovate MRs !155 and !165, closed).
 
 - **Later**: single-file backup and restore of the instance from the interface (database and `.env.local` encrypted with
   a passphrase): it needs an administrator role first (who may download the whole database from a browser); meanwhile

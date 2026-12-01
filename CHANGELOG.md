@@ -4,6 +4,51 @@ Toutes les évolutions notables de Patrimeter sont consignées ici. Format :
 [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ; numérotation :
 [versionnage sémantique](https://semver.org/lang/fr/).
 
+## [3.10.0] - 2026-12-01
+
+### Installation
+
+- **nginx** : `/simulation` rejoint la liste des adresses de l'application dans `docs/nginx/patrimeter-app.conf`.
+  Reprenez le fichier (`cp /srv/patrimeter/docs/nginx/patrimeter-app.conf /etc/nginx/snippets/patrimeter-app.conf`,
+  puis `nginx -t && systemctl reload nginx`) ; sans cela, la page Simulation répond `404`. L'image du conteneur
+  l'inclut déjà.
+- Une migration crée la table chiffrée des scénarios de simulation ; elle s'applique à la mise à jour.
+
+### Ajouté
+
+- **Simulation** (menu principal, après Défis ; **Simuler** sur un téléphone) : et si un revenu du foyer baissait ?
+  À partir du budget et du patrimoine du mois, Patrimeter projette 36 mois : combien de temps le foyer tiendrait, dans
+  quel ordre puiser dans les réserves, et ce qu'il pourrait décider.
+    - Trois scénarios prêts sur l'adulte qui gagne le plus (revenu réduit de 40 % pendant un an, perte d'emploi, plus
+      aucun revenu), et jusqu'à dix scénarios à vous, chiffrés et repris dans l'export.
+    - Des curseurs dont les résultats suivent ; un statut couvert, tendu ou critique ; le graphique et le tableau des
+      réserves mois par mois.
+    - Un **plan proposé** mois par mois et des **pistes tirées de votre patrimoine**, de la plus disponible à la plus
+      engageante : budget, épargne de précaution, fonds euros, actions, placements exotiques, immobilier papier, biens
+      hors résidence principale, puis la résidence principale en dernier recours ; la part de chacun au compte joint.
+    - Repères indicatifs, à adapter à votre situation : ce n'est pas un conseil en investissement
+      ([simulation](https://docs.patrimeter.fr/fr/utilisation/simulation/)).
+- **Export** : format version 5, avec les scénarios ; les fichiers des versions 1 à 4 s'importent toujours.
+
+### Modifié
+
+- La réinitialisation des données patrimoniales efface aussi les scénarios de simulation.
+- Intégration continue : quand la barrière de qualité SonarQube échoue, le journal du job en donne les raisons
+  (conditions non remplies et problèmes du nouveau code).
+
+### Sécurité
+
+- **MCP**, revu face à l'OWASP MCP Top 10 et à la spécification MCP du 28 juillet 2026 : un outil d'écriture glissé
+  dans un lot JSON-RPC reçoit le même refus `403` qu'un appel seul ; chaque appel d'outil est journalisé (outil,
+  utilisateur, résultat, jamais les arguments) ; les instructions du serveur rappellent aux agents que les noms saisis
+  sont des données, jamais des consignes. Un test vérifie les descriptions des outils (sans caractère caché, adresse
+  ni consigne adressée à l'agent).
+- Tests : règles de qualité de la description OpenAPI de l'API, et rotation de la clé de données couvrant toutes les
+  tables chiffrées.
+- **Outils de développement** : `cross-spawn` passe en 7.1.2 (avis GHSA-ghv9-86vm-4v8m, critique : injection de
+  commande sous Windows) ; l'avis picomatch, retiré le 18 novembre, ne demande plus d'exclusion. Ces outils servent
+  aux tests et à la documentation, jamais en production.
+
 ## [3.9.2] - 2026-12-01
 
 ### Installation
@@ -1660,6 +1705,7 @@ Première version : PHP natif, SQLite, mono-utilisateur.
 - Authentification par mot de passe unique (Argon2id), limitation des tentatives, sessions
   durcies, jeton CSRF, en-têtes de sécurité dont une CSP stricte.
 
+[3.10.0]: https://github.com/kartnico/patrimeter/compare/v3.9.2...v3.10.0
 [3.9.2]: https://github.com/kartnico/patrimeter/compare/v3.9.1...v3.9.2
 [3.9.1]: https://github.com/kartnico/patrimeter/compare/v3.9.0...v3.9.1
 [3.9.0]: https://github.com/kartnico/patrimeter/compare/v3.8.0...v3.9.0

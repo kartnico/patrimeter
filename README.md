@@ -28,6 +28,8 @@ Nouveautés : [CHANGELOG.md](CHANGELOG.md) ; feuille de route : [ROADMAP.md](ROA
   quelques questions simples.
 - **Budget du foyer** : compte commun, règle 50/30/20, épargne de précaution ; objectifs d'épargne et tendances.
 - **Défis et étoiles** pour les bonnes habitudes, désactivables.
+- **Simulation d'une perte de revenu** : combien de temps le foyer tiendrait, un plan et des pistes tirées de votre
+  patrimoine (repères indicatifs, pas un conseil en investissement).
 - **Vie privée et sécurité** : plusieurs utilisateurs cloisonnés, données chiffrées pour chacun, double
   authentification et passkeys.
 - **Et aussi** : compte famille, lien avec [Carbure](https://github.com/ltoinel/Carbure), API REST et service MCP,

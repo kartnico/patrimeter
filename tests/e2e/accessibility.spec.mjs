@@ -29,6 +29,8 @@ const APP_PAGES = [
     '/donnees',
     '/famille',
     '/defis',
+    '/simulation',
+    '/simulation?scenario=nouveau',
     '/bienvenue/pyramide',
     '/bienvenue/express',
     '/bienvenue/questions',

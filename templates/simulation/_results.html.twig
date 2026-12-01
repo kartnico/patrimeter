@@ -1,0 +1,212 @@
+{#-
+    Results of a scenario on the Simulation page, also sent alone while the sliders move (SimulationController::results,
+    simulation.js): how serious it is, three figures, the chart of the reserves and its table, the plan, the levers taken
+    from the household's own wealth, the joint account and the loans, the reminder. Ends with the hidden fields of the
+    save form (form attribute): what is saved is always what is shown.
+    Variables: result, fields.
+-#}
+{%- set sim_situation = result.situation -%}
+{%- set sim_scenario = result.scenario -%}
+{%- set sim_who = sim_situation.name(sim_scenario.adult) -%}
+{%- set sim_outlook = result.outlook.value -%}
+{%- set sim_severity = result.outlook.severity.value -%}
+{%- set sim_start = sim_situation.month -%}
+
+<section class="advice is-{{ sim_severity }} sim-outlook" aria-labelledby="sim-outlook-title">
+    <h2 id="sim-outlook-title" class="sim-outlook-title">
+        {%- if sim_outlook == 'critical' %}{{ icon('alert') }}{{ 'Situation critique'|trans }}
+        {%- elseif sim_outlook == 'tight' %}{{ icon('warning') }}{{ 'Situation tendue'|trans }}
+        {%- else %}{{ icon('good') }}{{ 'Situation couverte'|trans }}{% endif -%}
+    </h2>
+    <p>
+        {%- if not result.hasShortfall -%}
+        {{ 'Les revenus du foyer couvrent ses dépenses chaque mois.'|trans }}
+        {%- elseif sim_outlook == 'covered' -%}
+        {{ 'L\'épargne de précaution couvre le manque sur toute la période.'|trans }}
+        {%- elseif sim_outlook == 'tight' -%}
+        {{ 'L\'épargne de précaution serait épuisée au mois %number% (%month%) ; le fonds euros prendrait le relais, sans s\'épuiser.'|trans({'%number%': result.precautionEmptyMonth, '%month%': sim_start.addMonths(result.precautionEmptyMonth - 1)|month_label}) }}
+        {%- elseif result.firstSaleMonth is not null -%}
+        {{ 'Épargne de précaution et fonds euros épuisés au mois %number% (%month%) : il faudrait ensuite vendre des placements.'|trans({'%number%': result.firstSaleMonth, '%month%': sim_start.addMonths(result.firstSaleMonth - 1)|month_label}) }}
+        {%- else -%}
+        {{ 'Les réserves financières seraient épuisées au mois %number% (%month%).'|trans({'%number%': result.firstUncoveredMonth, '%month%': sim_start.addMonths(result.firstUncoveredMonth - 1)|month_label}) }}
+        {%- endif -%}
+        {%- if result.firstUncoveredMonth is not null %} {{ 'À partir du mois %number%, plus aucune réserve financière : il faudrait louer ou vendre un bien.'|trans({'%number%': result.firstUncoveredMonth}) }}{% endif -%}
+    </p>
+</section>
+
+<dl class="summary-figures sim-figures">
+    <div>
+        <dt>{{ 'Revenus du foyer au plus bas'|trans }}</dt>
+        <dd>{{ result.lowestIncome|money_rounded }}{% if result.incomeDrop is not null and result.incomeDrop > 0 %} <span class="muted">(−{{ (result.incomeDrop * 100)|percent(0) }})</span>{% endif %}</dd>
+    </div>
+    <div>
+        <dt>{{ 'Manque au pire mois'|trans }}</dt>
+        <dd>{{ result.hasShortfall ? '%amount% par mois'|trans({'%amount%': result.worstGap|money_rounded}) : 'aucun'|trans }}</dd>
+    </div>
+    <div>
+        <dt>{{ 'Tenir sans rien vendre'|trans }}</dt>
+        <dd>{{ result.autonomyMonths is null ? '36 mois et plus'|trans : result.autonomyMonths|months_count }}</dd>
+    </div>
+</dl>
+
+<section class="card sim-chart-card" aria-labelledby="sim-chart-title">
+    <h2 id="sim-chart-title">{{ 'Épargne disponible, mois par mois'|trans }}</h2>
+    {{ simulation_chart(result) }}
+    <ul class="sim-legend">
+        <li><span class="sim-key is-precaution" aria-hidden="true"></span>{{ 'Épargne de précaution'|trans }}</li>
+        <li><span class="sim-key is-fonds-euros" aria-hidden="true"></span>{{ 'Fonds euros'|trans({}, 'levels') }}</li>
+        <li><span class="sim-key is-investments" aria-hidden="true"></span>{{ 'Actions et placements exotiques'|trans }}</li>
+        <li><span class="sim-key is-uncovered" aria-hidden="true"></span>{{ 'Mois non couvert (repère sous l\'axe)'|trans }}</li>
+    </ul>
+    <details class="sim-table">
+        <summary>{{ 'Voir les chiffres mois par mois'|trans }}</summary>
+        <div class="table-scroll">
+            <table class="table">
+                <caption class="visually-hidden">{{ 'Revenus, dépenses et réserves restantes à la fin de chaque mois'|trans }}</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">{{ 'Mois'|trans }}</th>
+                        <th scope="col" class="num">{{ 'Revenus du foyer'|trans }}</th>
+                        <th scope="col" class="num">{{ 'Dépenses'|trans }}</th>
+                        <th scope="col" class="num">{{ 'Épargne de précaution'|trans }}</th>
+                        <th scope="col" class="num">{{ 'Fonds euros'|trans({}, 'levels') }}</th>
+                        <th scope="col" class="num">{{ 'Placements'|trans }}</th>
+                        <th scope="col" class="num">{{ 'Non couvert'|trans }}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {%- for sim_month in result.months %}
+                    <tr>
+                        <th scope="row">{{ sim_month.number }} <span class="muted small">{{ sim_start.addMonths(sim_month.number - 1)|month_short }}</span></th>
+                        <td class="num">{{ sim_month.income|money_rounded }}</td>
+                        <td class="num">{{ sim_month.spending|money_rounded }}</td>
+                        <td class="num">{{ sim_month.precaution|money_rounded }}</td>
+                        <td class="num">{{ sim_month.fondsEuros|money_rounded }}</td>
+                        <td class="num">{{ sim_month.investments|money_rounded }}</td>
+                        <td class="num">{{ sim_month.uncovered > 0 ? sim_month.uncovered|money_rounded : '—' }}</td>
+                    </tr>
+                {%- endfor %}
+                </tbody>
+            </table>
+        </div>
+    </details>
+</section>
+
+<section class="card" aria-labelledby="sim-plan-title">
+    <h2 id="sim-plan-title">{{ 'Plan proposé'|trans }}</h2>
+    <ol class="sim-plan">
+    {%- for sim_step in result.plan %}
+        <li>
+            <span class="sim-when">{{ 'Mois %number%'|trans({'%number%': sim_step.month}) }} <span class="muted small">{{ sim_start.addMonths(sim_step.month - 1)|month_short }}</span></span>
+            <span>
+            {%- if sim_step.kind.value == 'adjust' -%}
+                {%- if sim_scenario.pauseSavings and sim_scenario.wantsCutPercent > 0 -%}
+                {{ 'Suspendre l\'épargne mensuelle et réduire les envies de %percent% % : %amount% de moins à dépenser chaque mois.'|trans({'%percent%': sim_scenario.wantsCutPercent, '%amount%': sim_step.amount|money_rounded}) }}
+                {%- elseif sim_scenario.pauseSavings -%}
+                {{ 'Suspendre l\'épargne mensuelle : %amount% de moins à dépenser chaque mois.'|trans({'%amount%': sim_step.amount|money_rounded}) }}
+                {%- else -%}
+                {{ 'Réduire les envies de %percent% % : %amount% de moins à dépenser chaque mois.'|trans({'%percent%': sim_scenario.wantsCutPercent, '%amount%': sim_step.amount|money_rounded}) }}
+                {%- endif -%}
+            {%- elseif sim_step.kind.value == 'no_shortfall' -%}
+                {{ 'Aucun manque à combler : les revenus du foyer couvrent ses dépenses chaque mois.'|trans }}
+            {%- elseif sim_step.kind.value == 'draw_precaution' -%}
+                {{ 'Puiser dans l\'épargne de précaution, jusqu\'à %amount% par mois.'|trans({'%amount%': sim_step.amount|money_rounded}) }}
+            {%- elseif sim_step.kind.value == 'draw_fonds_euros' -%}
+                {{ 'Épargne de précaution épuisée : rachats partiels sur le fonds euros.'|trans }}
+            {%- elseif sim_step.kind.value == 'sell_investments' -%}
+                {{ 'Fonds euros épuisé : vendre une partie des placements, au fil des besoins.'|trans }}
+            {%- elseif sim_step.kind.value == 'sell_real_estate_shares' -%}
+                {{ 'Revendre des parts d\'immobilier papier, à commencer par « %name% » : la revente prend de quelques semaines à quelques mois, à un prix qui varie.'|trans({'%name%': sim_step.name}) }}
+            {%- elseif sim_step.kind.value == 'property' -%}
+                {{ 'Sans reprise d\'ici là, mettre en location ou en vente « %name% » : la démarche prend plusieurs mois, à engager avant que les réserves financières soient épuisées.'|trans({'%name%': sim_step.name}) }}
+            {%- elseif sim_step.kind.value == 'main_residence' -%}
+                {{ 'Si rien d\'autre ne suffit, envisager la résidence principale « %name% », en dernier recours.'|trans({'%name%': sim_step.name}) }}
+            {%- elseif sim_step.kind.value == 'uncovered' -%}
+                {{ 'Même ainsi, il manquerait %amount% sur la période : à revoir avec votre banque.'|trans({'%amount%': sim_step.amount|money_rounded}) }}
+            {%- else -%}
+                {{ 'Le revenu revient : reconstituer d\'abord l\'épargne de précaution, puis reprendre l\'épargne mensuelle.'|trans }}
+            {%- endif -%}
+            </span>
+        </li>
+    {%- endfor %}
+    </ol>
+</section>
+
+{% if result.levers is not empty %}
+<section class="card" aria-labelledby="sim-levers-title">
+    <h2 id="sim-levers-title">{{ 'Pistes tirées de votre patrimoine'|trans }}</h2>
+    <p class="muted small">{{ 'De la plus disponible à la plus engageante, votre résidence principale en dernier. Durées comptées sur le manque du pire mois : %amount% par mois.'|trans({'%amount%': result.worstGap|money_rounded}) }}</p>
+    <ol class="sim-levers">
+    {%- for sim_lever in result.levers %}
+        {%- set sim_kind = sim_lever.kind.value -%}
+        <li class="sim-lever{{ sim_lever.isSpared ? ' is-spared' }}">
+            <span class="sim-lever-head">
+                <strong>
+                {%- if sim_kind == 'budget' %}{{ 'Budget : épargne et envies'|trans }}
+                {%- elseif sim_kind == 'precaution' %}{{ 'Épargne de précaution'|trans }}
+                {%- elseif sim_kind == 'fonds_euros' %}{{ 'Fonds euros'|trans({}, 'levels') }}
+                {%- elseif sim_kind == 'actions' %}{{ 'Actions'|trans({}, 'levels') }}
+                {%- elseif sim_kind == 'exotique' %}{{ 'Placements exotiques'|trans }}
+                {%- elseif sim_kind == 'real_estate_shares' %}« {{ sim_lever.name }} » <span class="muted">{{ 'immobilier papier'|trans }}</span>
+                {%- elseif sim_kind == 'property' %}« {{ sim_lever.name }} » <span class="muted">{{ 'hors résidence principale'|trans }}</span>
+                {%- else %}« {{ sim_lever.name }} » <span class="muted">{{ 'résidence principale'|trans }}</span>{% endif -%}
+                </strong>
+                <span class="sim-badge">
+                {%- if sim_kind == 'budget' %}{{ sim_lever.amount > 0 ? '−%amount% par mois'|trans({'%amount%': sim_lever.amount|money_rounded}) : 'à décider'|trans }}
+                {%- elseif sim_lever.isSpared %}{{ 'en dernier'|trans }}
+                {%- else %}{{ sim_lever.months|months_count }}{% endif -%}
+                </span>
+            </span>
+            <span class="muted">
+            {%- if sim_kind == 'budget' -%}
+                {{ sim_lever.amount > 0 ? 'Déjà dans ce scénario.'|trans : 'Rien de prévu dans ce scénario.'|trans }}{% if sim_lever.possible > 0 %} {{ 'Encore possible : %amount% de moins par mois, en suspendant l\'épargne ou en réduisant les envies jusqu\'à 30 %.'|trans({'%amount%': sim_lever.possible|money_rounded}) }}{% endif %}
+            {%- elseif sim_kind == 'precaution' -%}
+                {{ '%amount%, disponibles tout de suite : c\'est leur rôle.'|trans({'%amount%': sim_lever.amount|money_rounded}) }}
+            {%- elseif sim_kind == 'fonds_euros' -%}
+                {{ '%amount%, rachat partiel en quelques jours ; fiscalité du contrat à vérifier.'|trans({'%amount%': sim_lever.amount|money_rounded}) }}
+            {%- elseif sim_kind == 'actions' -%}
+                {{ '%amount%, vendues en quelques jours à une valeur qui varie : vendre en période de baisse rend la perte définitive.'|trans({'%amount%': sim_lever.amount|money_rounded}) }}
+            {%- elseif sim_kind == 'exotique' -%}
+                {{ '%amount%, valeur et délai de vente variables.'|trans({'%amount%': sim_lever.amount|money_rounded}) }}
+            {%- elseif sim_kind == 'real_estate_shares' -%}
+                {{ '%amount% de parts, revendues en quelques semaines à quelques mois, à un prix qui varie.'|trans({'%amount%': sim_lever.amount|money_rounded}) }}
+            {%- elseif sim_kind == 'property' -%}
+                {{ '%amount% net des crédits, avant frais et impôts. Le louer apporte un revenu sans vendre ; le vendre prend plusieurs mois.'|trans({'%amount%': sim_lever.amount|money_rounded}) }}
+            {%- elseif sim_lever.isSpared -%}
+                {{ 'Non retenue : les pistes précédentes couvrent la période.'|trans }}
+            {%- else -%}
+                {{ '%amount% net des crédits. En dernier recours : les autres pistes ne suffiraient pas.'|trans({'%amount%': sim_lever.amount|money_rounded}) }}
+            {%- endif -%}
+            </span>
+        </li>
+    {%- endfor %}
+    </ol>
+</section>
+{% endif %}
+
+{% if result.jointAccount or sim_situation.hasLoans %}
+<section class="card" aria-labelledby="sim-household-title">
+    <h2 id="sim-household-title">{{ sim_situation.isCouple ? 'Dans le couple'|trans : 'Crédits'|trans }}</h2>
+    {%- if result.jointAccount %}
+    {%- set sim_partner = sim_situation.name(result.jointAccount.partner) -%}
+    <p>
+        {%- if result.jointAccount.fixed -%}
+        {{ 'Compte joint : la répartition est fixe, %share% pour %name% ; elle ne suivra pas la baisse de revenu.'|trans({'%share%': (result.jointAccount.shareBefore / 10000)|percent(1), '%name%': sim_partner}) }}
+        {%- else -%}
+        {{ 'Compte joint : réparti selon les revenus, la part de %name% passerait de %before% à %after%.'|trans({'%name%': sim_partner, '%before%': (result.jointAccount.shareBefore / 10000)|percent(1), '%after%': (result.jointAccount.shareAtWorst / 10000)|percent(1)}) }}
+        {%- endif %}
+        <a href="{{ path('app_budget_entry') }}">{{ 'Revoir la répartition'|trans }}</a>
+    </p>
+    {%- endif %}
+    {%- if sim_situation.hasLoans %}
+    <p>{{ 'Crédits : une pause ou une baisse des échéances est parfois prévue au contrat, et l\'assurance emprunteur peut couvrir une perte d\'emploi. À vérifier avec votre banque.'|trans }}</p>
+    {%- endif %}
+</section>
+{% endif %}
+
+<p class="notice">{{ 'Repères indicatifs, à adapter à votre situation : ce n\'est pas un conseil en investissement. Avant une vente ou un rachat, rapprochez-vous de votre notaire, de votre banque ou d\'un conseiller agréé. Montants estimés par vous : Patrimeter ne calcule ni vos droits (chômage, arrêt maladie, invalidité) ni les impôts.'|trans }}</p>
+
+{#- Settings of the scenario shown, for the save form of the page (outside this fragment). -#}
+{%- for sim_field, sim_value in fields %}
+<input type="hidden" form="scenario-save" name="{{ sim_field }}" value="{{ sim_value }}">
+{%- endfor %}

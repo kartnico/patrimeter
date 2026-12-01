@@ -50,13 +50,14 @@ final class DemoGuard implements EventSubscriberInterface
         'app_data', 'app_data_export',
         'app_goals', 'app_goal_entry', 'app_goal_new', 'app_goal_create', 'app_goal_edit', 'app_goal_update', 'app_goal_delete',
         'app_challenges', 'app_challenges_style', 'app_challenges_settings',
+        'app_simulation', 'app_simulation_results', 'app_simulation_scenario_create', 'app_simulation_scenario_update', 'app_simulation_scenario_delete',
     ];
 
     /** Writes that store nothing more: allowed even when the quota is reached, and not counted. */
     private const array FREE_ROUTES = [
         'app_logout', 'app_theme', 'app_locale', 'app_data_export', 'app_demo_tour',
         'app_account_archive', 'app_account_delete', 'app_statement_delete', 'app_share_delete',
-        'app_budget_month_delete', 'app_budget_category_delete', 'app_budget_line_delete', 'app_goal_delete',
+        'app_budget_month_delete', 'app_budget_category_delete', 'app_budget_line_delete', 'app_goal_delete', 'app_simulation_scenario_delete',
         'app_budget_category_move', 'app_budget_line_move',
     ];
 

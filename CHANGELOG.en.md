@@ -4,6 +4,49 @@ All notable changes to Patrimeter are recorded here (English translation of `CHA
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); numbering:
 [semantic versioning](https://semver.org/).
 
+## [3.10.0] - 2026-12-01
+
+### Installation
+
+- **nginx**: `/simulation` joins the list of the application's addresses in `docs/nginx/patrimeter-app.conf`. Take
+  the file again (`cp /srv/patrimeter/docs/nginx/patrimeter-app.conf /etc/nginx/snippets/patrimeter-app.conf`, then
+  `nginx -t && systemctl reload nginx`); without it, the Simulation page answers `404`. The container image already
+  includes it.
+- A migration creates the encrypted table of the simulation scenarios; it runs with the update.
+
+### Added
+
+- **Simulation** (main menu, after Challenges; **Simulate** on a phone): what if one of the household's incomes fell?
+  From the budget and the wealth of the month, Patrimeter projects 36 months: how long the household would hold, in
+  which order to draw on the reserves, and what it could decide.
+    - Three ready-made scenarios about the adult who earns the most (income cut by 40% for a year, job loss, no income
+      at all), and up to ten scenarios of your own, encrypted and included in the export.
+    - Sliders whose results follow; a covered, tight or critical status; the chart and the table of the reserves month
+      by month.
+    - A **suggested plan** month by month and **options drawn from your wealth**, from the most available to the most
+      binding: budget, emergency savings, guaranteed funds, equities, alternative assets, paper real estate, properties
+      other than the main residence, then the main residence as a last resort; each one's share of the joint account.
+    - Indicative landmarks, to adapt to your situation: this is not investment advice
+      ([simulation](https://docs.patrimeter.fr/en/utilisation/simulation/)).
+- **Export**: format version 5, with the scenarios; files of versions 1 to 4 can still be imported.
+
+### Changed
+
+- The portfolio data reset also erases the simulation scenarios.
+- Continuous integration: when the SonarQube quality gate fails, the job log gives the reasons (unmet conditions
+  and issues of the new code).
+
+### Security
+
+- **MCP**, reviewed against the OWASP MCP Top 10 and the MCP specification of 28 July 2026: a write tool slipped into
+  a JSON-RPC batch gets the same `403` refusal as a single call; each tool call is logged (tool, user, outcome, never
+  the arguments); the server instructions remind agents that typed names are data, never instructions. A test checks
+  the tool descriptions (no hidden character, address or instruction aimed at the agent).
+- Tests: quality rules of the OpenAPI description of the API, and a data key rotation covering every encrypted table.
+- **Development tools**: `cross-spawn` moves to 7.1.2 (advisory GHSA-ghv9-86vm-4v8m, critical: command injection on
+  Windows); the picomatch advisory, withdrawn on 18 November, no longer needs an exclusion. These tools serve the
+  tests and the documentation, never production.
+
 ## [3.9.2] - 2026-12-01
 
 ### Installation
@@ -1607,6 +1650,7 @@ First version: native PHP, SQLite, single user.
 - Authentication with a single password (Argon2id), limited attempts, hardened sessions, CSRF token, security
   headers including a strict CSP.
 
+[3.10.0]: https://github.com/kartnico/patrimeter/compare/v3.9.2...v3.10.0
 [3.9.2]: https://github.com/kartnico/patrimeter/compare/v3.9.1...v3.9.2
 [3.9.1]: https://github.com/kartnico/patrimeter/compare/v3.9.0...v3.9.1
 [3.9.0]: https://github.com/kartnico/patrimeter/compare/v3.8.0...v3.9.0

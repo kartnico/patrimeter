@@ -14,6 +14,7 @@ use Patrimeter\Infrastructure\Persistence\FamilyMemberRepository;
 use Patrimeter\Infrastructure\Persistence\KeyEnvelopeRepository;
 use Patrimeter\Infrastructure\Persistence\OwnershipShareRepository;
 use Patrimeter\Infrastructure\Persistence\SavingsGoalRepository;
+use Patrimeter\Infrastructure\Persistence\SimulationScenarioRepository;
 use Patrimeter\Infrastructure\Persistence\StatementRepository;
 use Patrimeter\Infrastructure\Persistence\UserRepository;
 use Patrimeter\Security\UserSessions;
@@ -48,6 +49,7 @@ final class UserRotateKeyCommand extends Command
         private readonly FamilyMemberRepository $familyMembers,
         private readonly CarbureLinkRepository $carbureLinks,
         private readonly SavingsGoalRepository $goals,
+        private readonly SimulationScenarioRepository $scenarios,
         private readonly CustomIndicatorRepository $indicators,
         private readonly Connection $connection,
     ) {
@@ -85,6 +87,7 @@ final class UserRotateKeyCommand extends Command
             $this->familyMembers->reencryptAll($id, $new);
             $this->carbureLinks->reencryptAll($id, $new);
             $this->goals->reencryptAll($id, $new);
+            $this->scenarios->reencryptAll($id, $new);
             $this->indicators->reencryptAll($id, $new);
             // Only the given secret can wrap the new key: any other envelope (passkey, recovery…) would open the
             // old key, which no longer decrypts anything.

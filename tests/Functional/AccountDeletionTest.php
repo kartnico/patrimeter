@@ -64,7 +64,7 @@ final class AccountDeletionTest extends FunctionalTestCase
             $connection->insert('ownership_shares', ['user_id' => $user->value, 'account_id' => $account, 'effective_month' => '2026-01', 'ciphertext' => 'sealed']);
             self::createBudget($user, 'Flo', 'Logement', 'Loyer', 80_000);
             self::createFamilyMember($user, 'Alex', 'Livret d\'Alex', 100_000);
-            foreach (['savings_goals', 'custom_indicators', 'carbure_links'] as $table) {
+            foreach (['savings_goals', 'custom_indicators', 'carbure_links', 'simulation_scenarios'] as $table) {
                 $connection->insert($table, ['user_id' => $user->value, 'ciphertext' => 'sealed']);
             }
             $connection->insert('entry_reminders', ['user_id' => $user->value, 'day' => 5, 'locale' => 'fr']);

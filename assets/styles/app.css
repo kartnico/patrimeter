@@ -1693,6 +1693,110 @@ a.wealth-tile-value { color: var(--text); }
     .dial { width: 10.5rem; }
 }
 
+/* ---------- Simulation ---------- */
+
+/* Cards of the scenarios: status (icon and word), figures, a strip of the 36 months, and when the reserves run out. */
+.sim-scenarios { margin: var(--block-gap) 0; }
+.sim-scenarios-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; margin-bottom: .6rem; }
+.sim-scenarios-head h2 { margin: 0; }
+.sim-cards {
+    list-style: none; margin: 0; padding: 0;
+    display: grid; gap: .75rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+}
+.sim-card {
+    display: grid; gap: .45rem; align-content: start; height: 100%; box-sizing: border-box; padding: .85rem 1rem;
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow);
+    color: var(--text); text-decoration: none;
+}
+.sim-card:hover { border-color: var(--field-border); }
+.sim-card.is-selected { border: 2px solid var(--primary); padding: calc(.85rem - 1px) calc(1rem - 1px); }
+.sim-card-title { font-weight: 700; line-height: 1.3; }
+.sim-card-figures { font-size: .9rem; }
+.sim-chip {
+    justify-self: start; display: inline-flex; align-items: center; gap: .3rem;
+    padding: .1rem .55rem; border-radius: 999px; font-size: .8rem; font-weight: 700;
+}
+.sim-chip .icon { width: 14px; height: 14px; }
+.sim-chip.is-ok { background: var(--primary-soft); color: var(--primary); }
+.sim-chip.is-warning { background: var(--carried-soft); color: var(--carried); }
+.sim-chip.is-alert { background: var(--danger-soft); color: var(--danger); }
+.sim-strip { display: block; width: 100%; height: 10px; }
+.sim-cell.is-none { fill: var(--surface-2); }
+.sim-cell.is-precaution { fill: var(--lvl-precaution); }
+.sim-cell.is-fonds-euros { fill: var(--lvl-fonds_euros); }
+.sim-cell.is-investments { fill: var(--lvl-actions); }
+.sim-cell.is-uncovered { fill: var(--danger); }
+
+/* Settings beside the results on a computer (sticky while the results scroll), above them otherwise. */
+.sim-layout { display: grid; gap: var(--block-gap); align-items: start; }
+@media (min-width: 1024px) {
+    .sim-layout { grid-template-columns: minmax(18rem, 22rem) minmax(0, 1fr); }
+    .sim-editor { position: sticky; top: 1rem; max-height: calc(100vh - 2rem); overflow-y: auto; }
+}
+.sim-editor > summary {
+    display: flex; align-items: center; min-height: var(--control-height);
+    font-weight: 700; cursor: pointer;
+}
+.sim-editor[open] > summary { margin-bottom: .25rem; }
+.sim-fieldset { display: grid; gap: .25rem; margin: 0; padding: .6rem 0 0; border: 0; border-top: 1px solid var(--border); }
+.sim-fieldset legend { padding: 0; font-weight: 700; }
+.sim-who { display: grid; gap: .4rem; }
+.sim-person {
+    display: flex; align-items: center; gap: .6rem; min-height: var(--control-height); padding: .3rem .65rem;
+    border: 1px solid var(--field-border); border-radius: 8px; cursor: pointer;
+}
+.form .sim-person { font-weight: 600; }
+.sim-person:has(input:checked) { border-color: var(--primary); box-shadow: inset 0 0 0 1px var(--primary); background: var(--primary-soft); }
+.sim-range-head { display: flex; justify-content: space-between; align-items: baseline; gap: .5rem; }
+.sim-range output { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.sim-range input[type="range"] { width: 100%; min-height: var(--control-height); margin: 0; accent-color: var(--primary); }
+.sim-save { margin-top: 1rem; padding-top: .75rem; border-top: 1px solid var(--border); }
+.sim-save-title { margin: 0; font-size: 1rem; }
+.sim-save-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+.sim-delete { margin-top: .75rem; }
+
+/* Results: outlook, figures, chart and table, plan, levers. Faded while new results are on their way. */
+.sim-results { display: grid; gap: var(--block-gap); min-width: 0; }
+.sim-results[aria-busy="true"] { opacity: .6; }
+.sim-outlook { margin: 0; }
+.sim-outlook p { margin: 0; }
+.sim-outlook-title { display: flex; align-items: center; gap: .4rem; margin: 0 0 .25rem; font-size: 1.15rem; }
+.sim-outlook.is-alert .sim-outlook-title { color: var(--danger); }
+.sim-outlook.is-warning .sim-outlook-title { color: var(--carried); }
+.sim-outlook.is-ok .sim-outlook-title { color: var(--primary); }
+.summary-figures.sim-figures { grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); }
+.summary-figures.sim-figures div:last-child { grid-column: auto; }
+.sim-figures dd { font-size: 1.15rem; }
+.sim-chart-card h2, .sim-results .card h2 { margin-top: 0; }
+.sim-chart { display: block; width: 100%; height: auto; }
+.sim-area.sim-precaution { fill: var(--lvl-precaution); }
+.sim-area.sim-fonds-euros { fill: var(--lvl-fonds_euros); }
+.sim-area.sim-investments { fill: var(--lvl-actions); }
+.sim-uncovered { fill: var(--danger); }
+.sim-axis { stroke: var(--field-border); stroke-width: 1; }
+.sim-grid { stroke: var(--border); stroke-dasharray: 4 4; }
+.sim-label { fill: var(--muted); font-size: 12px; text-anchor: middle; }
+.sim-label.is-start { text-anchor: start; }
+.sim-label.is-end { text-anchor: end; }
+.sim-legend { list-style: none; margin: .5rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: .35rem 1rem; font-size: .85rem; }
+.sim-legend li { display: inline-flex; align-items: center; gap: .35rem; }
+.sim-key { width: .9rem; height: .9rem; border-radius: 3px; }
+.sim-key.is-precaution { background: var(--lvl-precaution); }
+.sim-key.is-fonds-euros { background: var(--lvl-fonds_euros); }
+.sim-key.is-investments { background: var(--lvl-actions); }
+.sim-key.is-uncovered { background: var(--danger); }
+.sim-table { margin-top: .75rem; }
+.sim-table summary { cursor: pointer; font-weight: 600; }
+.sim-plan, .sim-levers { list-style: none; margin: 0; padding: 0; display: grid; gap: .65rem; }
+.sim-plan li { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); gap: .75rem; }
+.sim-when { display: grid; align-content: start; font-weight: 700; color: var(--primary); }
+.sim-when .muted { font-weight: 400; }
+.sim-lever { display: grid; gap: .2rem; padding: .6rem .75rem; border: 1px solid var(--border); border-radius: 8px; }
+.sim-lever.is-spared { background: var(--surface-2); }
+.sim-lever-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: .5rem; }
+.sim-badge { padding: .05rem .5rem; border-radius: 999px; background: var(--surface-2); font-size: .85rem; font-weight: 700; white-space: nowrap; }
+.sim-lever.is-spared .sim-badge { background: var(--surface); }
+
 /* ---------- Motion ---------- */
 
 /*
@@ -1706,6 +1810,8 @@ a.wealth-tile-value { color: var(--text); }
     .locale-form button, .segmented a, .scope-tabs a, .mp-step, .mp-year, .mp-cell, .accent-choice, input, select, textarea {
         transition: background-color .15s ease, border-color .15s ease, color .15s ease, box-shadow .15s ease;
     }
+    /* New results of the Simulation page fade in as the old ones fade out. */
+    .sim-results { transition: opacity .15s ease; }
     /* A button pressed sinks slightly. */
     .btn:active:not(:disabled) { transform: translateY(1px); }
     /* The menus of the header unfold from their button; a message appears the same way. */

@@ -29,7 +29,8 @@ use Symfony\Component\Validator\Exception\ValidationFailedException;
  *   concerned;
  * - the MCP bundle's route is declared stateless, like the API's;
  * - rate limited per token (api_token limiter, config/packages/rate_limiter.yaml): 429 beyond;
- * - a write MCP tool called without the scope gets the 403 that the specification asks for;
+ * - a write MCP tool called without the scope, alone or within a JSON-RPC batch, gets the 403 that the specification
+ *   asks for;
  * - any API error becomes a JSON answer (RFC 9457), without technical details.
  */
 final class ApiSubscriber implements EventSubscriberInterface
@@ -146,14 +147,22 @@ final class ApiSubscriber implements EventSubscriberInterface
             return;
         }
         try {
-            $message = $request->toArray();
+            $body = $request->toArray();
         } catch (JsonException) {
             return;
         }
-        if (($message['method'] ?? null) === 'tools/call' && isset($message['params']) && is_array($message['params'])
-            && in_array($message['params']['name'] ?? null, PortfolioTools::WRITE_TOOLS, true) && !$this->security->isGranted(ApiScope::WRITE_ROLE)) {
+        // One message, or a JSON-RPC batch of several (accepted by the SDK): each one is checked.
+        $messages = array_is_list($body) ? $body : [$body];
+        if (array_filter($messages, self::callsWriteTool(...)) !== [] && !$this->security->isGranted(ApiScope::WRITE_ROLE)) {
             $event->setResponse($this->responses->insufficientScope($request));
         }
+    }
+
+    /** The JSON-RPC message calls a tool that writes. */
+    private static function callsWriteTool(mixed $message): bool
+    {
+        return is_array($message) && ($message['method'] ?? null) === 'tools/call' && isset($message['params']) && is_array($message['params'])
+            && in_array($message['params']['name'] ?? null, PortfolioTools::WRITE_TOOLS, true);
     }
 
     public function renderProblem(ExceptionEvent $event): void

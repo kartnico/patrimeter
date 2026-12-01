@@ -47,7 +47,10 @@ flowchart LR
   ou ce compte, portefeuille et budget réunis), `Goals/` les objectifs d'épargne (`SavingsGoals` : création,
   suivi, cible en mois de dépenses, épargne prévue au budget), `Demo/` le mode démonstration (`DemoAccounts`,
   `DemoPortfolio` : données d'exemple), `Reminder/` le rappel mensuel par e-mail (`EntryReminders`), `Supervision/`
-  l'état servi à la supervision.
+  l'état servi à la supervision, `Simulation/` la page Simulation (`IncomeSimulation` : situation du foyer tirée du
+  budget et du patrimoine du mois, scénarios prêts et enregistrés ; `ScenarioForm` : réglages lus dans l'adresse ou un
+  formulaire). Le calcul, pur, est dans `Domain/Simulation/` : `IncomeLossSimulator` projette 36 mois, puise dans les
+  réserves par ordre de disponibilité et en tire le statut, les pistes et le plan.
 - **`src/Infrastructure/Persistence/`** : seul endroit où l'on écrit du SQL (règle PHPStan
   `NoSqlOutsidePersistenceRule`), toujours en requêtes préparées. `Row` convertit les valeurs
   SQLite en types PHP stricts. Les dépôts de données patrimoniales exigent le propriétaire à

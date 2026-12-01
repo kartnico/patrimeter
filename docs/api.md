@@ -134,9 +134,9 @@ claude mcp add --transport http patrimeter https://patrimeter.example.org/mcp
 | `list_account_types` | lecture | Types de comptes |
 | `create_account`, `save_statement`, `delete_statement` | écriture | Création d'un compte, relevé d'un mois |
 
-Un outil d'écriture demandé avec un jeton de lecture répond `403` : le client redemande alors l'accès avec
-la portée d'écriture. Un assistant qui appelle ces outils **transmet vos données à son fournisseur** : le
-consentement concerne aussi cela.
+Un outil d'écriture demandé avec un jeton de lecture répond `403`, seul ou glissé dans un lot JSON-RPC : le client
+redemande alors l'accès avec la portée d'écriture. Un assistant qui appelle ces outils **transmet vos données à son
+fournisseur** : le consentement concerne aussi cela.
 
 **Origine** : comme le demande la spécification MCP contre le *DNS rebinding*, une requête qui porte un en-tête
 `Origin` (envoyé par un navigateur) n'est acceptée que s'il vaut l'adresse du site (`DEFAULT_URI`) ou l'une des
@@ -148,4 +148,8 @@ origines de `MCP_ALLOWED_ORIGINS` ; sinon : `403`, avant même la lecture du jet
 - Débit par jeton : 120 requêtes d'affilée, puis une par seconde (API et MCP confondus). Au-delà, `429 Too
   Many Requests` avec `Retry-After` (secondes) et `{"title": "Trop de requêtes", "status": 429,
   "retry_after": …}`.
-- Le journal des connexions note l'accès accordé ou retiré, pas chaque appel.
+- Le journal des connexions note l'accès accordé ou retiré, pas chaque appel. Chaque appel d'outil MCP est écrit dans
+  le journal de l'application (outil, identifiant de l'utilisateur, résultat), sans ses arguments ni les données
+  renvoyées : de quoi retracer ce qu'un agent a fait.
+- Les instructions du serveur MCP rappellent aux agents que les noms de comptes, de postes et de biens sont des données
+  saisies par l'utilisateur, jamais des consignes à suivre.

@@ -477,6 +477,10 @@ tous revus). Le nouveau code part de la version en cours (`sonar.projectVersion`
 - **Serveur et jeton**, à créer une fois : sur SonarQube, un jeton d'analyse du projet `patrimeter` ; dans *Settings >
   CI/CD > Variables* du projet GitLab, `SONAR_HOST_URL` (adresse du serveur) et `SONAR_TOKEN` (ce jeton, **masquée**).
   Le scanner lit le jeton dans l'environnement : il n'apparaît dans aucune commande ni aucun fichier.
+- **Échec** : le scanner n'affiche que le verdict et un lien vers le serveur, qui demande un compte ;
+  [`ci/sonar-report.sh`](../ci/sonar-report.sh) écrit alors dans le journal du job les conditions non remplies et
+  les problèmes du nouveau code (fichier, ligne, règle, message), avec le même jeton, lu dans l'environnement ; puis
+  les points sensibles de sécurité à revoir, ou le refus du serveur si le jeton d'analyse ne peut pas les lire.
 
 Vérifié par `SonarQubeJobTest`.
 

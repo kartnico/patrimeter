@@ -51,7 +51,7 @@ final class AccountDeletionController extends AbstractController
         $this->logger->notice('Portfolio data reset.', ['user' => $user->id->value]);
         if ($user->email !== null) {
             $this->mailer->send($user->email, t('Patrimeter : données patrimoniales réinitialisées'), 'security_notice', [
-                'event' => t('Vos comptes, relevés, biens, budgets, objectifs, indicateurs et défis ont été effacés. Votre compte et vos moyens de connexion sont conservés.'),
+                'event' => t('Vos comptes, relevés, biens, budgets, objectifs, indicateurs, défis et scénarios ont été effacés. Votre compte et vos moyens de connexion sont conservés.'),
             ]);
         }
         $this->addFlash('success', t('Vos données patrimoniales ont été réinitialisées.'));

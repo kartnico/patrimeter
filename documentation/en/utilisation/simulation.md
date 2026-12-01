@@ -1,0 +1,85 @@
+# Simulation
+
+**Simulation** menu of the main bar: what if one of the household's incomes fell? From your budget and your wealth of
+the month, Patrimeter projects the next 36 months: how long the household would hold, in which order to draw on your
+reserves, and what you could decide. Nothing in your data is changed.
+
+> **Not investment advice.** Indicative landmarks, to adapt to your situation: this is not investment advice. Before
+> a sale or a withdrawal, talk to your notary, your bank or a licensed adviser. The amounts are yours: Patrimeter
+> calculates neither your rights (unemployment, sick leave, disability) nor taxes.
+
+![Simulation](../captures/simulation-ordinateur.png)
+
+## What the simulation needs
+
+- The [household budget](budget.md) in force this month: each adult's net income and the three groups of the
+  50/30/20 rule (needs, wants, savings). Without a tax household or a budget, the page asks you to set them up.
+- The wealth of the month: emergency savings, guaranteed funds, equities, alternative assets and
+  [properties](biens.md), counted for your share and net of their loans. The main residence is always kept apart.
+
+## The scenarios
+
+At the top of the page, one card per scenario:
+
+- three **ready-made scenarios**, about the adult who earns the most: income cut by 40% for a year (sick leave,
+  part-time); job loss, 60% of the income for 18 months then nothing for 6 months; no income at all. The monthly
+  savings are paused and the wants stay whole;
+- your **saved scenarios**, ten at most, encrypted like the rest of your data and included in the
+  [export](donnees.md).
+
+Each card gives the status (**Covered**, **Tight** or **Critical**, with an icon and the word), the lowest household
+income, the monthly shortfall, a strip of the 36 months (the colour of the pyramid level drawn on that month, red for a
+month nothing covers) and the month the reserves run out. A click shows the scenario; **+ New scenario** creates one.
+
+## Setting a scenario
+
+| Setting | Role |
+|---|---|
+| **Who loses income?** | The adult concerned, for a couple. |
+| **Period 1** | Their net income a month during the period, and the number of months. |
+| **Period 2** (optional) | A second period (end of benefits, part-time…): 0 months for none. |
+| **Afterwards** | Their income once the periods are over: 0 if it does not come back. |
+| **How the household reacts** | Pause the monthly savings, and cut the wants by 0 to 100%. |
+
+The settings use sliders: the results follow as you move them. Without JavaScript, **Simulate** works them out again.
+The address of the page keeps the settings: a bookmark opens it again as it was. On a computer, the settings stay on
+the left of the results; on a phone, **Change the settings** opens them.
+
+To keep a scenario, give it a name (**Name of the scenario**), then **Save this scenario**. A saved scenario can be
+changed (**Save the changes**), copied (**Save as a new scenario**) or deleted (**Delete this scenario**, after
+confirmation).
+
+## Reading the results
+
+- **Status**: **Covered situation** when the emergency savings are enough, **Tight situation** when the guaranteed
+  funds must be drawn on too, **Critical situation** when investments or a property would have to be sold.
+- **Lowest household income**, **Shortfall in the worst month** and **Holding without selling anything**: the number
+  of months the emergency savings and the guaranteed funds cover.
+- **Savings available, month by month**: the emergency savings, the guaranteed funds, then the equities and
+  alternative assets, stacked; a red mark below the axis shows each month that no financial reserve covers any more.
+  **See the figures month by month** opens the table of the 36 months.
+
+The calculation, every month: the incomes of the budget, the one of the adult concerned replaced by the scenario's,
+against the spending (needs, wants after the cut, savings unless paused). The shortfall is drawn in order: emergency
+savings, guaranteed funds, equities, then alternative assets; a month in which the incomes exceed the spending rebuilds
+the emergency savings. No interest, no inflation, no tax: orders of magnitude.
+
+## Suggested plan and options
+
+**Suggested plan**: what the household would do, month by month, with the calendar month. Pause the savings and cut
+the wants, draw on the emergency savings, make partial withdrawals from the guaranteed funds, sell part of the
+investments; and, when the financial reserves are no longer enough, let out or sell a property other than the main
+residence, six months before the money is needed, because it takes several months. The main residence only comes as a
+last resort. When the income comes back, the plan reminds you to rebuild the emergency savings first.
+
+**Options drawn from your wealth**: your own reserves and properties, from the most available to the most binding,
+with the number of months each one would cover at the shortfall of the worst month: the budget (savings paused, wants
+cut, and what is still possible), the emergency savings, the guaranteed funds, the equities, the alternative assets,
+paper real estate (SCPI, OPCI, SIIC, SCI: shares sold back within a few weeks to a few months), the properties other
+than the main residence, then the main residence, **Not needed** while the other options are enough.
+
+**In the couple**: each one's share of the joint account (split by income or fixed, on the
+[budget entry](budget.md) page) and, if you have loans, the points to check with your bank (pause or lower repayments,
+borrower's insurance).
+
+![Critical scenario on a phone](../captures/simulation-critique-mobile.png)

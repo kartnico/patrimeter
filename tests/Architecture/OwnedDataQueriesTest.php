@@ -19,6 +19,7 @@ final class OwnedDataQueriesTest extends TestCase
         __DIR__ . '/../../src/Infrastructure/Persistence/OwnershipShareRepository.php',
         __DIR__ . '/../../src/Infrastructure/Persistence/BudgetRepository.php',
         __DIR__ . '/../../src/Infrastructure/Persistence/SavingsGoalRepository.php',
+        __DIR__ . '/../../src/Infrastructure/Persistence/SimulationScenarioRepository.php',
         __DIR__ . '/../../src/Infrastructure/Persistence/CustomIndicatorRepository.php',
         __DIR__ . '/../../src/Infrastructure/Persistence/GameRepository.php',
         __DIR__ . '/../../src/Infrastructure/Persistence/PortfolioReset.php',

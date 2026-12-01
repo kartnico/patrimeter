@@ -1,5 +1,5 @@
 {#- Shared layout: header, navigation, messages and content. No inline script or style (CSP). -#}
-{#- Main navigation: wealth, budget, savings goals, challenges (if on), then the monthly entry, last and always put
+{#- Main navigation: wealth, budget, savings goals, challenges (if on), simulation, then the monthly entry, last and always put
     forward. Accounts and properties open from the wealth page, the tax household from the budget page; the other
     settings live in My account (NavigationExtension). -#}
 {%- set nav = [
@@ -11,6 +11,10 @@
 {#- Challenges and stars, when the instance and the user keep them on (GameExtension). -#}
 {%- if account_ready() and game_enabled() -%}
 {%- set nav = nav|merge([{section: 'challenges', href: path('app_challenges'), label: 'Défis'|trans, short: 'Défis'|trans, icon: 'star'}]) -%}
+{%- endif -%}
+{#- Simulation of an income loss, once the account is ready. -#}
+{%- if account_ready() -%}
+{%- set nav = nav|merge([{section: 'simulation', href: path('app_simulation'), label: 'Simulation'|trans, short: 'Simuler'|trans, icon: 'simulation'}]) -%}
 {%- endif -%}
 {%- set current_path = app.request.pathInfo -%}
 {%- set current_section = nav_section(current_path) -%}

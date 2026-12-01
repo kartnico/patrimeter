@@ -8,8 +8,9 @@ copie de vos données.
 ## Exporter
 
 **Télécharger mes données**, après avoir confirmé votre identité : un fichier JSON contient vos comptes et
-crédits, leurs relevés, les parts de vos biens, les liens entre biens et crédits, et le [budget du foyer](budget.md)
-(foyer, catégories, postes et montants de chaque mois).
+crédits, leurs relevés, les parts de vos biens, les liens entre biens et crédits, le [budget du foyer](budget.md)
+(foyer, catégories, postes et montants de chaque mois), vos [objectifs](objectifs.md), vos
+[indicateurs](indicateurs.md) et vos [scénarios de simulation](simulation.md).
 
 **Le fichier n'est pas chiffré** : gardez-le en lieu sûr et supprimez-le après usage.
 
@@ -43,6 +44,6 @@ Format détaillé du fichier : [export et import](../exploitation/export.md).
 Dans **Mon compte → Profil**, sous le cadre **Vos données**, ouvrez **Réinitialiser mes données patrimoniales** pour
 repartir de **Premiers comptes**. Exportez d'abord ce que vous souhaitez conserver. Saisissez votre mot de passe, cochez
 la case, puis **Effacer et revenir à Premiers comptes** : vos comptes, relevés, biens, budgets, objectifs, indicateurs,
-défis, rappel mensuel, lien Carbure et membres de la famille sont effacés définitivement. Votre compte, vos moyens de
-connexion, vos sessions et vos jetons d'API sont conservés. La réinitialisation apparaît dans le
+défis, scénarios de simulation, rappel mensuel, lien Carbure et membres de la famille sont effacés définitivement. Votre
+compte, vos moyens de connexion, vos sessions et vos jetons d'API sont conservés. La réinitialisation apparaît dans le
 [journal des connexions](securite.md) et un e-mail la confirme.

@@ -17,6 +17,7 @@ use Patrimeter\Domain\OwnershipShares;
 use Patrimeter\Infrastructure\Persistence\AccountTypeRepository;
 use Patrimeter\Infrastructure\Persistence\CustomIndicatorRepository;
 use Patrimeter\Infrastructure\Persistence\SavingsGoalRepository;
+use Patrimeter\Infrastructure\Persistence\SimulationScenarioRepository;
 
 /**
  * In-memory reading of an export file ("patrimeter" format, versions 1 to 3, docs/export.md), without saving
@@ -38,7 +39,7 @@ final class ExportReader
     /**
      * Decoded file, format and version checked.
      *
-     * @return array{accounts: list<mixed>, budget: array<mixed>|null, goals: list<mixed>, indicators: list<mixed>, exported_on: ?string}
+     * @return array{accounts: list<mixed>, budget: array<mixed>|null, goals: list<mixed>, indicators: list<mixed>, scenarios: list<mixed>, exported_on: ?string}
      *
      * @throws ValidationFailed
      */
@@ -70,11 +71,16 @@ final class ExportReader
         if (!is_array($indicators) || !array_is_list($indicators) || count($indicators) > CustomIndicatorRepository::MAX_INDICATORS) {
             throw new ValidationFailed(['file' => 'Indicateurs illisibles ou trop nombreux.']);
         }
+        $scenarios = $data['scenarios'] ?? [];
+        if (!is_array($scenarios) || !array_is_list($scenarios) || count($scenarios) > SimulationScenarioRepository::MAX_SCENARIOS) {
+            throw new ValidationFailed(['file' => 'Scénarios de simulation illisibles ou trop nombreux.']);
+        }
         return [
             'accounts' => $data['accounts'],
             'budget' => $data['budget'] ?? null,
             'goals' => $goals,
             'indicators' => $indicators,
+            'scenarios' => $scenarios,
             'exported_on' => isset($data['exported_on']) && is_string($data['exported_on']) && DateInput::isValid($data['exported_on']) ? $data['exported_on'] : null,
         ];
     }

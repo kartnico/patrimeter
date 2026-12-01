@@ -19,24 +19,30 @@ use Patrimeter\Domain\Indicator\CustomIndicator;
 use Patrimeter\Domain\Level;
 use Patrimeter\Domain\Money;
 use Patrimeter\Domain\Month;
+use Patrimeter\Domain\Simulation\IncomeLossScenario;
 use Patrimeter\Domain\UserId;
 use Patrimeter\Infrastructure\Persistence\CustomIndicatorRepository;
 use Patrimeter\Infrastructure\Persistence\SavingsGoalRepository;
+use Patrimeter\Infrastructure\Persistence\SimulationScenarioRepository;
 
 /**
  * Export and import of a user's data, from one Patrimeter instance to another: accounts, statements, shares and links
- * between properties and loans, the household budget (BudgetTransfer), the savings goals and the custom indicators, in
- * clear in a versioned JSON file
+ * between properties and loans, the household budget (BudgetTransfer), the savings goals, the custom indicators and the
+ * simulation scenarios, in clear in a versioned JSON file
  * ("patrimeter" format, docs/export.md). The import goes through PortfolioService, like the API: same validations,
  * data encrypted with the key of the importing user. All or nothing, into a still empty account.
- * A file of version 1 (without budget), 2 (without savings goals) or 3 (without indicators) can still be imported.
+ * A file of version 1 (without budget), 2 (without savings goals), 3 (without indicators) or 4 (without scenarios) can
+ * still be imported.
  */
 final class DataTransfer
 {
     public const string FORMAT = 'patrimeter';
-    public const int VERSION = 4;
-    /** Readable versions: 1 is 2 without budget, 2 is 3 without savings goals, 3 is 4 without custom indicators. */
-    public const array READABLE_VERSIONS = [1, 2, 3, 4];
+    public const int VERSION = 5;
+    /**
+     * Readable versions: 1 is 2 without budget, 2 is 3 without savings goals, 3 is 4 without custom indicators, 4 is 5
+     * without simulation scenarios.
+     */
+    public const array READABLE_VERSIONS = [1, 2, 3, 4, 5];
     public const int MAX_BYTES = 2 * 1024 * 1024;
     public const int MAX_ACCOUNTS = 500;
     public const int MAX_ROWS_PER_ACCOUNT = 1200;
@@ -48,6 +54,7 @@ final class DataTransfer
         private readonly BudgetTransfer $budget,
         private readonly SavingsGoalRepository $goals,
         private readonly CustomIndicatorRepository $indicators,
+        private readonly SimulationScenarioRepository $scenarios,
     ) {}
 
     /** @return array<string, mixed> */
@@ -96,6 +103,7 @@ final class DataTransfer
                 'account_refs' => $indicator->accountIds,
                 'share_of_net_worth' => $indicator->shareOfNetWorth,
             ], $this->indicators->all($owner)),
+            'scenarios' => array_map(SimulationScenarioRepository::payload(...), $this->scenarios->all($owner)),
         ];
     }
 
@@ -115,8 +123,9 @@ final class DataTransfer
         $budget = $data['budget'];
         $goals = $data['goals'];
         $indicators = $data['indicators'];
+        $scenarios = $data['scenarios'];
 
-        return $this->connection->transactional(function () use ($owner, $accounts, $types, $budget, $goals, $indicators): int {
+        return $this->connection->transactional(function () use ($owner, $accounts, $types, $budget, $goals, $indicators, $scenarios): int {
             $ids = [];
             foreach (array_keys($accounts) as $index) {
                 $account = self::record($accounts[$index], $index);
@@ -161,6 +170,9 @@ final class DataTransfer
             }
             foreach (array_keys($indicators) as $index) {
                 $this->indicators->create($owner, self::indicator($indicators[$index], $index, $ids));
+            }
+            foreach (array_keys($scenarios) as $index) {
+                $this->scenarios->create($owner, self::scenario($scenarios[$index], $index));
             }
 
             return count($accounts);
@@ -252,6 +264,25 @@ final class DataTransfer
         }
 
         return new SavingsGoal(0, $name, $target, $targetMonth, $scope, $scope === GoalScope::Level ? $level : null, $scope === GoalScope::Accounts ? $accounts : [], $startMonth, $start, is_int($spending) ? $spending : null);
+    }
+
+    /**
+     * Simulation scenario of the file: the same checks as the form, its name required.
+     *
+     * @throws ValidationFailed
+     */
+    private static function scenario(mixed $scenario, int $index): IncomeLossScenario
+    {
+        try {
+            $read = SimulationScenarioRepository::fromPayload(0, is_array($scenario) ? $scenario : []);
+        } catch (\InvalidArgumentException|\UnexpectedValueException) {
+            $read = null;
+        }
+        if ($read === null || $read->name === '') {
+            throw new ValidationFailed(['file' => sprintf('Scénario %d : réglages illisibles ou invalides.', $index + 1)]);
+        }
+
+        return $read;
     }
 
     /**

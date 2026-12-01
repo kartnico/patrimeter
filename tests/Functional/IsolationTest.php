@@ -6,16 +6,20 @@ namespace Patrimeter\Tests\Functional;
 
 use Doctrine\DBAL\Connection;
 use Patrimeter\Application\Carbure\CarbureLink;
+use Patrimeter\Domain\Budget\Household;
 use Patrimeter\Domain\Goal\GoalScope;
 use Patrimeter\Domain\Goal\SavingsGoal;
 use Patrimeter\Domain\Indicator\CustomIndicator;
 use Patrimeter\Domain\Level;
 use Patrimeter\Domain\Month;
+use Patrimeter\Domain\Simulation\IncomeLossScenario;
+use Patrimeter\Domain\Simulation\IncomePeriod;
 use Patrimeter\Domain\UserId;
 use Patrimeter\Infrastructure\Persistence\AccountRepository;
 use Patrimeter\Infrastructure\Persistence\CarbureLinkRepository;
 use Patrimeter\Infrastructure\Persistence\CustomIndicatorRepository;
 use Patrimeter\Infrastructure\Persistence\SavingsGoalRepository;
+use Patrimeter\Infrastructure\Persistence\SimulationScenarioRepository;
 use Patrimeter\Infrastructure\Persistence\StatementRepository;
 use Patrimeter\Tests\Support\FakeCarbure;
 use Patrimeter\Tests\Support\FunctionalTestCase;
@@ -35,7 +39,7 @@ final class IsolationTest extends FunctionalTestCase
     private const array VICTIM_NAMES = [
         'Livret-Victime-7f3a', 'Pret-Victime-9c1e', 'Ancien-Victime-4b2d',
         'Adulte-Victime-6b1e', 'Categorie-Victime-3d5f', 'Poste-Victime-8a2c',
-        'Membre-Victime-2e7b', 'Livret-Membre-Victime-5c9d', 'carbure-victime-6d1a', 'Objectif-Victime-1f4c', 'Indicateur-Victime-3a8e',
+        'Membre-Victime-2e7b', 'Livret-Membre-Victime-5c9d', 'carbure-victime-6d1a', 'Objectif-Victime-1f4c', 'Indicateur-Victime-3a8e', 'Scenario-Victime-5e2b',
     ];
     private const int VICTIM_AMOUNT_CENTS = 7_654_321;
     private const string VICTIM_AMOUNT_TEXT = '76 543,21';
@@ -49,6 +53,7 @@ final class IsolationTest extends FunctionalTestCase
     private int $victimGoal;
 
     private int $victimIndicator;
+    private int $victimScenario;
 
     /** Production error pages: the debug page would show the tests' source code. */
     #[\Override]
@@ -87,6 +92,7 @@ final class IsolationTest extends FunctionalTestCase
             self::VICTIM_AMOUNT_CENTS - 100,
         ));
         $this->victimIndicator = self::service(CustomIndicatorRepository::class)->create($owner, new CustomIndicator(null, self::VICTIM_NAMES[10], [Level::Precaution], [$this->victim['livret']], true));
+        $this->victimScenario = self::service(SimulationScenarioRepository::class)->create($owner, new IncomeLossScenario(0, self::VICTIM_NAMES[11], Household::FIRST_ADULT, [new IncomePeriod(0, 6)], 0, true, 0));
 
         $intruder = TestUsers::create(static::getContainer(), TestUsers::OTHER_EMAIL);
         $this->intruderAccount = self::createAccount('Compte de l\'intrus', 'compte_courant', '2025-01-01', $intruder);
@@ -111,6 +117,7 @@ final class IsolationTest extends FunctionalTestCase
                 str_starts_with($name, 'app_family_member_') => $this->victimMember,
                 str_starts_with($name, 'app_goal_') => $this->victimGoal,
                 str_starts_with($name, 'app_indicator_') => $this->victimIndicator,
+                str_starts_with($name, 'app_simulation_scenario_') => $this->victimScenario,
                 default => $this->victim['archived'],
             };
             $path = RouteCatalog::path($route, ['id' => (string) $id, 'month' => '2025-06']);
@@ -229,6 +236,8 @@ final class IsolationTest extends FunctionalTestCase
             'app_indicator_create', 'app_indicator_update' => ['name' => 'Piraté', 'accounts' => [(string) $this->victim['livret']]],
             'app_goal_create', 'app_goal_update' => ['name' => 'Piraté', 'target' => '1000', 'target_month' => '2028-01', 'scope' => 'accounts', 'level' => '', 'accounts' => [(string) $this->victim['livret']]],
             'app_budget_carbure_save' => ['url' => FakeCarbure::URL, 'token' => FakeCarbure::TOKEN],
+            // A scenario of their own for the intruder; the victim's one is not found (404).
+            'app_simulation_scenario_create', 'app_simulation_scenario_update' => ['nom' => 'Piraté', 'revenu' => '0', 'duree' => '12', 'epargne' => '1'],
             'app_budget_carbure_mapping' => ['mapping' => [1 => (string) $this->victimBudget['category']]],
             default => [],
         };
@@ -272,6 +281,7 @@ final class IsolationTest extends FunctionalTestCase
             'carbure_links' => $connection->fetchAllAssociative('SELECT * FROM carbure_links WHERE user_id = ?', [self::owner()->value]),
             'savings_goals' => $connection->fetchAllAssociative('SELECT * FROM savings_goals WHERE user_id = ? ORDER BY id', [self::owner()->value]),
             'custom_indicators' => $connection->fetchAllAssociative('SELECT * FROM custom_indicators WHERE user_id = ? ORDER BY id', [self::owner()->value]),
+            'simulation_scenarios' => $connection->fetchAllAssociative('SELECT * FROM simulation_scenarios WHERE user_id = ? ORDER BY id', [self::owner()->value]),
         ];
     }
 

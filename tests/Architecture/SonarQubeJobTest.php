@@ -11,7 +11,8 @@ use Symfony\Component\Yaml\Yaml;
 /**
  * SonarQube: the analysis blocks on the quality gate, reads the PHP coverage of the "coverage" job, runs on main and in
  * the full pipelines (Community keeps a single branch, never fed by a merge request), with a scanner pinned by its
- * version and its SHA-256, whose server and token come from the CI variables only.
+ * version and its SHA-256, whose server and token come from the CI variables only. A failed gate is explained in the
+ * job log, the token staying in the environment.
  */
 final class SonarQubeJobTest extends TestCase
 {
@@ -34,9 +35,12 @@ final class SonarQubeJobTest extends TestCase
         );
         self::assertSame([['job' => 'coverage']], $job['needs'] ?? null, 'the clover report of the coverage job');
         self::assertSame(
-            ['sh ci/install-sonar-scanner.sh', 'sonar-scanner -Dsonar.host.url="$SONAR_HOST_URL" -Dsonar.projectVersion="$(cat VERSION)"'],
+            [
+                'sh ci/install-sonar-scanner.sh',
+                'sonar-scanner -Dsonar.host.url="$SONAR_HOST_URL" -Dsonar.projectVersion="$(cat VERSION)" || { sh ci/sonar-report.sh; exit 1; }',
+            ],
             $job['script'] ?? null,
-            'the token is read by the scanner from SONAR_TOKEN, never written in a command',
+            'the token is read by the scanner from SONAR_TOKEN, never written in a command; a failed gate is explained',
         );
 
         $properties = (string) file_get_contents(__DIR__ . '/../../sonar-project.properties');
@@ -44,6 +48,17 @@ final class SonarQubeJobTest extends TestCase
         self::assertStringContainsString("\nsonar.php.coverage.reportPaths=var/coverage/clover.xml\n", $properties);
         self::assertStringNotContainsString('sonar.token', $properties);
         self::assertStringNotContainsString('sonar.host.url', $properties);
+    }
+
+    public function testAFailedGateIsExplainedWithoutExposingTheToken(): void
+    {
+        $script = (string) file_get_contents(__DIR__ . '/../../ci/sonar-report.sh');
+        self::assertStringContainsString('getenv("SONAR_TOKEN")', $script, 'read by PHP from the environment');
+        self::assertStringNotContainsString('$SONAR_TOKEN', $script, 'never on a command line');
+        foreach (['/api/qualitygates/project_status?', '/api/issues/search?', '/api/hotspots/search?'] as $endpoint) {
+            self::assertStringContainsString($endpoint, $script);
+        }
+        self::assertSame(2, substr_count($script, 'inNewCodePeriod=true'), 'the new code, which the gate judges');
     }
 
     public function testTheScannerIsPinnedByVersionAndChecksum(): void

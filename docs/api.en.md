@@ -132,8 +132,9 @@ claude mcp add --transport http patrimeter https://patrimeter.example.org/mcp
 | `list_account_types` | read | Account types |
 | `create_account`, `save_statement`, `delete_statement` | write | Creating an account, statement of a month |
 
-A write tool called with a read token answers `403`: the client then asks for access again with the write
-scope. An assistant that calls these tools **sends your data to its provider**: the consent covers this too.
+A write tool called with a read token answers `403`, alone or slipped into a JSON-RPC batch: the client then asks for
+access again with the write scope. An assistant that calls these tools **sends your data to its provider**: the consent
+covers this too.
 
 **Origin**: as the MCP specification asks against *DNS rebinding*, a request carrying an `Origin` header (sent by a
 browser) is only accepted if it is the site's address (`DEFAULT_URI`) or one of the origins of `MCP_ALLOWED_ORIGINS`;
@@ -145,4 +146,8 @@ header and is not concerned.
 - Rate per token: 120 requests in a row, then one per second (API and MCP together). Beyond that, `429 Too Many
   Requests` with `Retry-After` (seconds) and `{"title": "Trop de requêtes", "status": 429, "retry_after": …}`
   (error titles are in French).
-- The sign-in log records access granted or revoked, not each call.
+- The sign-in log records access granted or revoked, not each call. Each MCP tool call is written to the application
+  log (tool, user identifier, outcome), without its arguments nor the data returned: enough to trace what an agent
+  did.
+- The instructions of the MCP server remind the agents that the names of accounts, items and properties are data
+  typed by the user, never instructions to follow.

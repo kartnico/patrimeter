@@ -79,6 +79,7 @@ final class RouteCatalog
         'app_goals', 'app_goal_entry', 'app_goal_new', 'app_goal_create', 'app_goal_edit', 'app_goal_update', 'app_goal_delete',
         'app_welcome_pyramid', 'app_welcome_level', 'app_welcome_express', 'app_welcome_accounts', 'app_welcome_questions',
         'app_welcome_questions_save', 'app_challenges',
+        'app_simulation', 'app_simulation_results', 'app_simulation_scenario_create', 'app_simulation_scenario_update', 'app_simulation_scenario_delete',
     ];
 
     private const array SAMPLE_PARAMETERS = [

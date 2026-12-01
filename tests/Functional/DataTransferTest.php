@@ -19,9 +19,12 @@ use Patrimeter\Domain\Goal\SavingsGoal;
 use Patrimeter\Domain\Indicator\CustomIndicator;
 use Patrimeter\Domain\Level;
 use Patrimeter\Domain\Month;
+use Patrimeter\Domain\Simulation\IncomeLossScenario;
+use Patrimeter\Domain\Simulation\IncomePeriod;
 use Patrimeter\Infrastructure\Persistence\BudgetRepository;
 use Patrimeter\Infrastructure\Persistence\CustomIndicatorRepository;
 use Patrimeter\Infrastructure\Persistence\SavingsGoalRepository;
+use Patrimeter\Infrastructure\Persistence\SimulationScenarioRepository;
 use Patrimeter\Tests\Support\FunctionalTestCase;
 use Patrimeter\Tests\Support\TestUsers;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
@@ -81,7 +84,7 @@ final class DataTransferTest extends FunctionalTestCase
 
         $this->logIn();
         $export = $this->export();
-        self::assertSame(4, $export['version']);
+        self::assertSame(5, $export['version']);
         self::assertIsArray($export['budget']);
         self::assertSame(['Flo', 'Nico'], $export['budget']['adults']);
         self::assertSame([1985, 1983], $export['budget']['adult_birth_years']);
@@ -154,6 +157,43 @@ final class DataTransferTest extends FunctionalTestCase
         self::assertIsArray($copy['indicators'][0]);
         self::assertSame(['Retraite', ['actions'], true], [$copy['indicators'][0]['name'], $copy['indicators'][0]['levels'], $copy['indicators'][0]['share_of_net_worth']]);
         self::assertCount(1, (array) $copy['indicators'][0]['account_refs'], 'its account, under its new identifier');
+    }
+
+    public function testTheSimulationScenariosTravelWithTheExport(): void
+    {
+        $owner = self::owner();
+        self::createAccount('Livret A', 'livret_a', '2024-01-01');
+        TestUsers::unlock(static::getContainer(), $owner);
+        self::service(SimulationScenarioRepository::class)->create($owner, new IncomeLossScenario(0, 'Arrêt de Camille', 1, [new IncomePeriod(2_520_00, 12), new IncomePeriod(0, 6)], 4_200_00, true, 30));
+
+        $this->logIn();
+        $export = $this->export();
+        $expected = [[
+            'name' => 'Arrêt de Camille', 'adult' => 1,
+            'periods' => [['monthly_cents' => 2_520_00, 'months' => 12], ['monthly_cents' => 0, 'months' => 6]],
+            'after_cents' => 4_200_00, 'pause_savings' => true, 'wants_cut_percent' => 30,
+        ]];
+        self::assertSame($expected, $export['scenarios']);
+
+        TestUsers::create(static::getContainer(), self::NEWCOMER);
+        $this->restoreSession([]);
+        $this->logIn(self::NEWCOMER);
+        $this->import(json_encode($export, JSON_THROW_ON_ERROR));
+        self::assertResponseRedirects('/comptes', Response::HTTP_SEE_OTHER);
+        self::assertSame($expected, $this->export()['scenarios']);
+    }
+
+    public function testAFaultyScenarioImportsNothing(): void
+    {
+        $this->logIn();
+        $accounts = [['ref' => 1, 'name' => 'Livret A', 'type' => 'livret_a', 'level' => 'precaution', 'nature' => 'asset', 'opened_on' => '2025-01-01', 'statements' => [], 'shares' => []]];
+        $scenarios = [['name' => 'Trop long', 'adult' => 1, 'periods' => [['monthly_cents' => 0, 'months' => 40]], 'after_cents' => 0, 'pause_savings' => true, 'wants_cut_percent' => 0]];
+        $this->import(json_encode(['format' => 'patrimeter', 'version' => 5, 'accounts' => $accounts, 'budget' => null, 'goals' => [], 'indicators' => [], 'scenarios' => $scenarios], JSON_THROW_ON_ERROR));
+
+        $this->client->followRedirect();
+        self::assertStringContainsString('Scénario 1 : réglages illisibles ou invalides.', $this->flashes());
+        self::assertSame(0, self::queryInt('SELECT COUNT(*) FROM accounts'), 'all or nothing');
+        self::assertSame(0, self::queryInt('SELECT COUNT(*) FROM simulation_scenarios'));
     }
 
     public function testAFaultyGoalImportsNothing(): void

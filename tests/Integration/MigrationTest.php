@@ -92,6 +92,9 @@ final class MigrationTest extends TestCase
         $latest = $runner->normalizedSchema();
         self::assertArrayNotHasKey('settings', $latest, 'table de la v1 retirée');
 
+        self::assertArrayHasKey('simulation_scenarios', $latest);
+        $runner->migrateDown('DoctrineMigrations\\Version20261201010000');
+        self::assertArrayNotHasKey('simulation_scenarios', $runner->normalizedSchema());
         $runner->migrateDown('DoctrineMigrations\\Version20261128120000');
         self::assertCount(38, $runner->rows('account_types'), 'the types of 3.8.0 removed');
         $runner->migrateDown('DoctrineMigrations\\Version20261127220000');

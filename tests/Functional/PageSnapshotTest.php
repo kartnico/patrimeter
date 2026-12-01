@@ -178,6 +178,29 @@ final class PageSnapshotTest extends FunctionalTestCase
         $this->saveSnapshot('rappel-desabonnement');
     }
 
+    /** Simulation page: without a budget, then the ready-made scenarios, a critical one, a new one and a refused save. */
+    public function testSimulationPagesRender(): void
+    {
+        $this->logIn();
+        $this->client->request('GET', '/simulation');
+        self::assertSelectorExists('.empty-state');
+        $this->saveSnapshot('simulation-vide');
+
+        $owner = self::owner();
+        self::createBudget($owner, 'Camille', 'Logement', 'Loyer', 1_500_00, '2026-11');
+        self::service(StatementRepository::class)->save($owner, self::createAccount('Livret A', 'livret_a'), Month::fromString('2026-11'), 4_000_00);
+        self::service(StatementRepository::class)->save($owner, self::createAccount('Appartement', 'location_nue'), Month::fromString('2026-11'), 90_000_00);
+        foreach (['simulation' => '/simulation', 'simulation-critique' => '/simulation?scenario=plus-de-revenu', 'simulation-nouveau' => '/simulation?scenario=nouveau'] as $name => $path) {
+            $this->client->request('GET', $path);
+            self::assertResponseIsSuccessful($name);
+            self::assertSelectorExists('svg.sim-chart');
+            $this->saveSnapshot($name);
+        }
+        $this->submit('/simulation/scenarios', ['nom' => '', 'revenu' => '0', 'duree' => '12', 'epargne' => '1'], '/simulation');
+        self::assertResponseStatusCodeSame(422);
+        $this->saveSnapshot('simulation-erreurs');
+    }
+
     /** Demonstration account: banner and card of the guided tour, then the banner offering to resume it. */
     public function testDemoPagesRender(): void
     {

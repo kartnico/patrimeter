@@ -11,7 +11,7 @@ safe and delete it after use. The export requires a recent confirmation of ident
 ```json
 {
   "format": "patrimeter",
-  "version": 4,
+  "version": 5,
   "exported_on": "2026-11-13",
   "accounts": [
     {
@@ -71,6 +71,16 @@ safe and delete it after use. The export requires a recent confirmation of ident
       "account_refs": [14],
       "share_of_net_worth": true
     }
+  ],
+  "scenarios": [
+    {
+      "name": "Arrêt de Camille",
+      "adult": 1,
+      "periods": [{ "monthly_cents": 252000, "months": 12 }],
+      "after_cents": 420000,
+      "pause_savings": true,
+      "wants_cut_percent": 30
+    }
   ]
 }
 ```
@@ -93,6 +103,9 @@ safe and delete it after use. The export requires a recent confirmation of ident
 - `indicators` (since Patrimeter 3.4): the
   [custom indicators](https://docs.patrimeter.fr/en/utilisation/indicateurs/), their levels
   (`levels`) and their accounts of the file (`account_refs`).
+- `scenarios` (since Patrimeter 3.10): the [simulation scenarios](https://docs.patrimeter.fr/en/utilisation/simulation/),
+  ten at most; `adult` is the number of the adult of the budget, `periods` one or two periods (36 months in all at
+  most), `after_cents` the income afterwards, `wants_cut_percent` the cut of the wants (0 to 100).
 - `<`, `>`, `&`, `'` and `"` are written `\u003C`, `\u003E`…: entered text can never be taken for HTML; the file
   reads back identically.
 
@@ -103,8 +116,9 @@ created again on the other instance.
 
 - Into an account that is **still empty**: the import does not merge with existing accounts, nor with an existing
   budget.
-- A version 1 file (Patrimeter 2.7 and earlier, without a budget), 2 (Patrimeter 2.17 and earlier, without goals) or 3
-  (Patrimeter 3.3 and earlier, without indicators) can still be imported.
+- A version 1 file (Patrimeter 2.7 and earlier, without a budget), 2 (Patrimeter 2.17 and earlier, without goals), 3
+  (Patrimeter 3.3 and earlier, without indicators) or 4 (Patrimeter 3.9 and earlier, without scenarios) can still be
+  imported.
 - **All or nothing**: at the slightest rejection (unknown type, month outside the opening period…), nothing is
   imported and the account at fault is named.
 - Same checks as the API: the data is encrypted again with the key of the importing user.

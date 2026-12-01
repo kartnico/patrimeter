@@ -27,8 +27,8 @@ final class NavigationTest extends FunctionalTestCase
         $crawler = $this->client->request('GET', '/');
 
         $links = $crawler->filter('nav.nav > a');
-        self::assertSame(['/', '/budget', '/objectifs', '/defis', '/saisie'], $links->each(static fn($link): ?string => $link->attr('href')));
-        self::assertSame(['Patrimoine', 'Budget', 'Objectifs', 'Défis', 'Saisie du mois'], $links->filter('.nav-long')->each(static fn($label): string => $label->text()));
+        self::assertSame(['/', '/budget', '/objectifs', '/defis', '/simulation', '/saisie'], $links->each(static fn($link): ?string => $link->attr('href')));
+        self::assertSame(['Patrimoine', 'Budget', 'Objectifs', 'Défis', 'Simulation', 'Saisie du mois'], $links->filter('.nav-long')->each(static fn($label): string => $label->text()));
         self::assertSame('a', $crawler->filter('nav.nav > *')->last()->nodeName(), 'on the right of every menu, "My assets" included');
         self::assertStringContainsString('nav-entry', (string) $links->last()->attr('class'), 'put forward, entered or not');
         self::assertSame('page', $links->eq(0)->attr('aria-current'));

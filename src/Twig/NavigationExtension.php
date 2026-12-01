@@ -18,6 +18,7 @@ final class NavigationExtension extends AbstractExtension
     public const string BUDGET = 'budget';
     public const string GOALS = 'goals';
     public const string CHALLENGES = 'challenges';
+    public const string SIMULATION = 'simulation';
     public const string ENTRY = 'entry';
     public const string ACCOUNT = 'account';
 
@@ -71,6 +72,9 @@ final class NavigationExtension extends AbstractExtension
         }
         if (self::under($path, '/defis')) {
             return self::CHALLENGES;
+        }
+        if (self::under($path, '/simulation')) {
+            return self::SIMULATION;
         }
         if ($path === '/' || self::under($path, '/bienvenue') || self::under($path, '/historique') || self::under($path, '/rapport')) {
             return self::WEALTH;

@@ -498,7 +498,8 @@ sonarqube:
     paths: [.sonar/cache]
   script:
     - sh ci/install-sonar-scanner.sh
-    - sonar-scanner -Dsonar.host.url="$SONAR_HOST_URL" -Dsonar.projectVersion="$(cat VERSION)"
+    # A failed gate: its conditions, issues and hotspots in the log (ci/sonar-report.sh), then the job fails.
+    - sonar-scanner -Dsonar.host.url="$SONAR_HOST_URL" -Dsonar.projectVersion="$(cat VERSION)" || { sh ci/sonar-report.sh; exit 1; }
 
 # Browser JavaScript: Vitest unit tests in a simulated DOM (tests/js, vitest.config.mjs).
 vitest:

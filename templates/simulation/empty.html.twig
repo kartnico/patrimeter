@@ -1,0 +1,15 @@
+{#- Simulation page without a budget: the simulation starts from the household's incomes and spending. -#}
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'Simulation'|trans }}{% endblock %}
+
+{% block body %}
+<div class="page-head">
+    <h1>{{ 'Simulation'|trans }}</h1>
+</div>
+
+<div class="card empty-state">
+    <p>{{ 'Et si un revenu du foyer baissait ? La simulation part de votre budget : les revenus de chaque adulte, les besoins, les envies et l\'épargne. Renseignez d\'abord votre foyer fiscal et le budget du mois.'|trans }}</p>
+    <a class="btn btn-primary" href="{{ path('app_budget') }}">{{ 'Ouvrir le budget'|trans }}</a>
+</div>
+{% endblock %}

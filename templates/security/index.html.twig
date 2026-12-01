@@ -167,7 +167,7 @@
 {% if demo_allows('app_data_reset') %}
 <div class="card danger-zone">
     <details><summary>{{ 'Réinitialiser mes données patrimoniales'|trans }}</summary>
-        <p>{{ 'Cette action efface vos comptes, relevés, biens, budgets, objectifs, indicateurs, défis, rappels, lien Carbure et imports Famille. Votre accès et vos moyens de connexion sont conservés. Exportez au préalable les données à conserver.'|trans }}</p>
+        <p>{{ 'Cette action efface vos comptes, relevés, biens, budgets, objectifs, indicateurs, défis, scénarios de simulation, rappels, lien Carbure et imports Famille. Votre accès et vos moyens de connexion sont conservés. Exportez au préalable les données à conserver.'|trans }}</p>
         <form method="post" action="{{ path('app_data_reset') }}" class="form">
             <input type="hidden" name="_csrf" value="{{ csrf_token('patrimeter') }}">
             <label for="reset-password">{{ 'Mot de passe actuel'|trans }}</label>

@@ -12,7 +12,7 @@ l'identité (mot de passe, 5 minutes).
 ```json
 {
   "format": "patrimeter",
-  "version": 4,
+  "version": 5,
   "exported_on": "2026-11-13",
   "accounts": [
     {
@@ -72,6 +72,16 @@ l'identité (mot de passe, 5 minutes).
       "account_refs": [14],
       "share_of_net_worth": true
     }
+  ],
+  "scenarios": [
+    {
+      "name": "Arrêt de Camille",
+      "adult": 1,
+      "periods": [{ "monthly_cents": 252000, "months": 12 }],
+      "after_cents": 420000,
+      "pause_savings": true,
+      "wants_cut_percent": 30
+    }
   ]
 }
 ```
@@ -93,6 +103,9 @@ l'identité (mot de passe, 5 minutes).
 - `indicators` (depuis Patrimeter 3.4) : les
   [indicateurs personnalisés](https://docs.patrimeter.fr/fr/utilisation/indicateurs/), leurs
   niveaux (`levels`) et leurs comptes du fichier (`account_refs`).
+- `scenarios` (depuis Patrimeter 3.10) : les [scénarios de simulation](https://docs.patrimeter.fr/fr/utilisation/simulation/),
+  dix au plus ; `adult` est le numéro de l'adulte du budget, `periods` une ou deux périodes (36 mois en tout au plus),
+  `after_cents` le revenu ensuite, `wants_cut_percent` la réduction des envies (0 à 100).
 - `<`, `>`, `&`, `'` et `"` sont écrits `\u003C`, `\u003E`… : du texte saisi ne peut jamais être pris pour du
   HTML ; le fichier se relit à l'identique.
 
@@ -102,8 +115,8 @@ jetons d'API), qui se recrée sur l'autre instance.
 ## Import
 
 - Dans un compte **encore vide** : l'import ne fusionne pas avec des comptes existants, ni avec un budget existant.
-- Un fichier de la version 1 (Patrimeter 2.7 et avant, sans budget), 2 (Patrimeter 2.17 et avant, sans objectifs) ou
-  3 (Patrimeter 3.3 et avant, sans indicateurs) s'importe toujours.
+- Un fichier de la version 1 (Patrimeter 2.7 et avant, sans budget), 2 (Patrimeter 2.17 et avant, sans objectifs),
+  3 (Patrimeter 3.3 et avant, sans indicateurs) ou 4 (Patrimeter 3.9 et avant, sans scénarios) s'importe toujours.
 - **Tout ou rien** : au moindre refus (type inconnu, mois hors de la période d'ouverture…), rien n'est
   importé et le compte en cause est cité.
 - Mêmes contrôles que l'API : les données sont rechiffrées avec la clé de l'utilisateur qui importe.

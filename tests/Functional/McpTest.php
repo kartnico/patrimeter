@@ -137,6 +137,24 @@ final class McpTest extends ApiTestCase
         self::assertSame(0, self::queryInt('SELECT COUNT(*) FROM statements'));
     }
 
+    /**
+     * A write tool slipped into a JSON-RPC batch gets the same 403 as alone: the scope check of ApiSubscriber read only
+     * a single message (3.10.0), and the tool's own refusal was then the only barrier.
+     */
+    public function testAWriteToolInABatchGetsTheSameScopeChallenge(): void
+    {
+        $account = self::createAccount('Compte', 'livret_a');
+        $token = $this->personalToken();
+        $batch = '[' . self::message('tools/list', [], self::MODERN) . ','
+            . self::message('tools/call', ['name' => 'save_statement', 'arguments' => ['account_id' => $account, 'month' => '2026-11', 'amount_cents' => 1]], self::MODERN) . ']';
+
+        $this->client->request('POST', '/mcp', server: self::headers($token, 'tools/list', self::MODERN), content: $batch);
+
+        self::assertResponseStatusCodeSame(Response::HTTP_FORBIDDEN);
+        self::assertStringContainsString('error="insufficient_scope"', (string) $this->client->getResponse()->headers->get('WWW-Authenticate'));
+        self::assertSame(0, self::queryInt('SELECT COUNT(*) FROM statements'));
+    }
+
     public function testWriteToolsWithAWriteToken(): void
     {
         $token = $this->personalToken(write: true);

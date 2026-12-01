@@ -1,0 +1,89 @@
+# Simulation
+
+Menu **Simulation** de la barre principale : et si un revenu du foyer baissait ? À partir de votre budget et de votre
+patrimoine du mois, Patrimeter projette les 36 mois suivants : combien de temps le foyer tiendrait, dans quel ordre
+puiser dans vos réserves, et ce que vous pourriez décider. Rien n'est modifié dans vos données.
+
+> **Pas un conseil en investissement.** Repères indicatifs, à adapter à votre situation : ce n'est pas un conseil en
+> investissement. Avant une vente ou un rachat, rapprochez-vous de votre notaire, de votre banque ou d'un conseiller
+> agréé. Les montants sont les vôtres : Patrimeter ne calcule ni vos droits (chômage, arrêt maladie, invalidité) ni
+> les impôts.
+
+![Simulation](../captures/simulation-ordinateur.png)
+
+## Ce dont la simulation a besoin
+
+- Le [budget du foyer](budget.md) en vigueur ce mois-ci : le revenu net de chaque adulte et les trois groupes de la
+  règle 50/30/20 (besoins, envies, épargne). Sans foyer fiscal ni budget, la page invite à les renseigner.
+- Le patrimoine du mois : l'épargne de précaution, le fonds euros, les actions, les placements exotiques et les
+  [biens immobiliers](biens.md), comptés pour votre part et nets de leurs crédits. La résidence principale est
+  toujours mise à part.
+
+## Les scénarios
+
+En haut de la page, une carte par scénario :
+
+- trois **scénarios prêts**, sur l'adulte qui gagne le plus : revenu réduit de 40 % pendant un an (arrêt maladie,
+  temps partiel) ; perte d'emploi, 60 % du revenu pendant 18 mois puis rien pendant 6 mois ; plus aucun revenu.
+  L'épargne mensuelle y est suspendue et les envies restent entières ;
+- vos **scénarios enregistrés**, dix au plus, chiffrés comme le reste de vos données et repris dans
+  l'[export](donnees.md).
+
+Chaque carte donne le statut (**Couverte**, **Tendue** ou **Critique**, avec une icône et le mot), les revenus du foyer
+au plus bas, le manque mensuel, une bande des 36 mois (la couleur du niveau de la pyramide entamé ce mois-là, rouge
+pour un mois que rien ne couvre) et le mois où les réserves s'épuisent. Un clic affiche le scénario ;
+**+ Nouveau scénario** en crée un.
+
+## Régler un scénario
+
+| Réglage | Rôle |
+|---|---|
+| **Qui perd des revenus ?** | L'adulte concerné, pour un couple. |
+| **Période 1** | Son revenu net par mois pendant la période, et le nombre de mois. |
+| **Période 2** (facultative) | Une seconde période (fin des indemnités, temps partiel…) : 0 mois pour aucune. |
+| **Ensuite** | Son revenu une fois les périodes passées : 0 s'il ne revient pas. |
+| **Réactions du foyer** | Suspendre l'épargne mensuelle, et réduire les envies de 0 à 100 %. |
+
+Les réglages se font avec des curseurs : les résultats suivent à mesure. Sans JavaScript, **Simuler** les recalcule.
+L'adresse de la page garde les réglages : un favori la rouvre à l'identique. Sur un ordinateur, les réglages restent à
+gauche des résultats ; sur un téléphone, **Modifier les paramètres** les ouvre.
+
+Pour garder un scénario, donnez-lui un nom (**Nom du scénario**), puis **Enregistrer ce scénario**. Un scénario
+enregistré se modifie (**Enregistrer les modifications**), se copie (**Enregistrer comme nouveau scénario**) ou se
+supprime (**Supprimer ce scénario**, après confirmation).
+
+## Lire les résultats
+
+- **Statut** : **Situation couverte** quand l'épargne de précaution suffit, **Situation tendue** quand il faut aussi
+  entamer le fonds euros, **Situation critique** quand il faudrait vendre des placements ou un bien.
+- **Revenus du foyer au plus bas**, **Manque au pire mois** et **Tenir sans rien vendre** : le nombre de mois que
+  l'épargne de précaution et le fonds euros couvrent.
+- **Épargne disponible, mois par mois** : l'épargne de précaution, le fonds euros, puis les actions et placements
+  exotiques, empilés ; un repère rouge sous l'axe marque chaque mois que plus aucune réserve financière ne couvre.
+  **Voir les chiffres mois par mois** ouvre le tableau des 36 mois.
+
+Le calcul, chaque mois : les revenus du budget, celui de l'adulte concerné remplacé par celui du scénario, face aux
+dépenses (besoins, envies après réduction, épargne sauf si elle est suspendue). Le manque est pris dans l'ordre :
+épargne de précaution, fonds euros, actions, puis placements exotiques ; un mois où les revenus dépassent les dépenses
+reconstitue l'épargne de précaution. Ni intérêts, ni inflation, ni impôts : des ordres de grandeur.
+
+## Plan proposé et pistes
+
+**Plan proposé** : ce que le foyer ferait, mois par mois, avec le mois du calendrier. Suspendre l'épargne et réduire
+les envies, puiser dans l'épargne de précaution, faire des rachats partiels sur le fonds euros, vendre une partie des
+placements ; et, quand les réserves financières ne suffisent plus, mettre en location ou en vente un bien autre que la
+résidence principale, six mois avant d'en avoir besoin, car la démarche prend plusieurs mois. La résidence principale
+ne vient qu'en dernier recours. Quand le revenu revient, le plan rappelle de reconstituer d'abord l'épargne de
+précaution.
+
+**Pistes tirées de votre patrimoine** : vos propres réserves et biens, de la plus disponible à la plus engageante, avec
+le nombre de mois que chacun couvrirait au manque du pire mois : le budget (épargne suspendue, envies réduites, et ce
+qui reste possible), l'épargne de précaution, le fonds euros, les actions, les placements exotiques, l'immobilier papier
+(SCPI, OPCI, SIIC, SCI : des parts revendues en quelques semaines à quelques mois), les biens hors résidence
+principale, puis la résidence principale, **Non retenue** tant que les autres pistes suffisent.
+
+**Dans le couple** : la part de chacun au compte joint (répartition selon les revenus ou fixe, page
+[saisie du budget](budget.md)) et, si vous avez des crédits, les points à vérifier avec votre banque (pause ou baisse
+des échéances, assurance emprunteur).
+
+![Scénario critique sur un téléphone](../captures/simulation-critique-mobile.png)

@@ -20,6 +20,8 @@ final class NavigationExtensionTest extends TestCase
         yield 'budget' => ['/budget', 'budget', null];
         yield 'monthly entry' => ['/saisie', 'entry', null];
         yield 'budget entry' => ['/budget/saisie', 'entry', null];
+        yield 'simulation' => ['/simulation', 'simulation', null];
+        yield 'one scenario' => ['/simulation/scenarios/3', 'simulation', null];
         yield 'profile' => ['/securite', 'account', 'profile'];
         yield 'data' => ['/donnees', 'account', 'profile'];
         yield 'sign-in' => ['/securite/connexion', 'account', 'sign_in'];
