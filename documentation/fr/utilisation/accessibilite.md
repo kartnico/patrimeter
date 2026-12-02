@@ -10,7 +10,8 @@ l'administrateur de votre instance.
   les éléments graphiques, dans le thème clair comme dans le thème sombre, et pour chacune des quatre couleurs
   d'accent.
 - **Daltonisme** : les six couleurs de la pyramide restent distinctes deux à deux en simulation de
-  protanopie, deutéranopie et tritanopie. Surtout, **aucune information ne repose sur la couleur seule** :
+  protanopie, deutéranopie et tritanopie ; les réserves de la [simulation](simulation.md) sont trois intensités d'un
+  même bleu, qui se distinguent à leur clarté. Surtout, **aucune information ne repose sur la couleur seule** :
     - chaque étage de la pyramide porte son nom, son montant et sa part ;
     - dans le graphique de l'historique, chaque niveau a aussi son **motif** (hachures, points, lignes…), et le
       tableau des valeurs mensuelles donne les mêmes chiffres ;

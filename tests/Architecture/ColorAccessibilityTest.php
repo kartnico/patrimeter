@@ -12,8 +12,9 @@ use PHPUnit\Framework\TestCase;
  * Colour accessibility, checked on app.css in both themes and for each accent colour (user documentation,
  * Accessibility page):
  * - WCAG 2.2 contrasts: 4.5:1 for text (1.4.3), 3:1 for field borders, focus and graphical elements (1.4.11);
- * - pyramid levels, and budget groups (50/30/20 rule), distinct two by two for normal vision and for the three
- *   colour blindnesses (simulation by Machado, Oliveira and Fernandes, 2009), gap measured in CIE76 ΔE.
+ * - pyramid levels, budget groups (50/30/20 rule) and the reserves of the Simulation page, distinct two by two for
+ *   normal vision and for the three colour blindnesses (simulation by Machado, Oliveira and Fernandes, 2009), gap
+ *   measured in CIE76 ΔE.
  */
 final class ColorAccessibilityTest extends TestCase
 {
@@ -23,6 +24,12 @@ final class ColorAccessibilityTest extends TestCase
 
     /** Budget groups and remaining money (flow chart, 50/30/20 rule). */
     private const array GROUPS = ['needs', 'wants', 'savings', 'available'];
+
+    /**
+     * Reserves of the Simulation page (chart and strips of the scenarios): shades of one blue, with the months not
+     * covered (danger) and the months that draw on nothing (surface-2) beside them on the strips.
+     */
+    private const array SIMULATION = ['sim-precaution', 'sim-fonds-euros', 'sim-investments', 'danger', 'surface-2'];
 
     /** Minimal gap between two levels, for each simulated vision. */
     private const float MIN_DELTA_E = 12.0;
@@ -123,6 +130,11 @@ final class ColorAccessibilityTest extends TestCase
         foreach (self::GROUPS as $group) {
             self::assertGreaterThanOrEqual(3.0, self::contrast($colors["grp-$group"], $colors['surface']), "flux --grp-$group du budget sur --surface");
         }
+        foreach (array_slice(self::SIMULATION, 0, 3) as $reserve) {
+            foreach (['surface', 'surface-2'] as $background) {
+                self::assertGreaterThanOrEqual(3.0, self::contrast($colors[$reserve], $colors[$background]), "réserve --$reserve de la simulation sur --$background");
+            }
+        }
     }
 
     /** @param array<string, string> $colors */
@@ -140,6 +152,18 @@ final class ColorAccessibilityTest extends TestCase
     }
 
     /**
+     * The three reserves of the simulation, told apart by their lightness alone (one blue, "ton sur ton"), and from the
+     * months not covered and the months without a draw.
+     *
+     * @param array<string, string> $colors
+     */
+    #[DataProvider('themes')]
+    public function testSimulationReservesStayDistinctForColourBlindPeople(array $colors): void
+    {
+        self::assertDistinct($colors, '', self::SIMULATION);
+    }
+
+    /**
      * @param array<string, string> $colors
      * @param list<string>          $names
      */
@@ -148,7 +172,7 @@ final class ColorAccessibilityTest extends TestCase
         foreach (self::VISIONS as $vision => $matrix) {
             foreach ($names as $i => $a) {
                 foreach (array_slice($names, $i + 1) as $b) {
-                    $delta = self::deltaE(self::simulate($colors["$prefix-$a"], $matrix), self::simulate($colors["$prefix-$b"], $matrix));
+                    $delta = self::deltaE(self::simulate($colors[ltrim("$prefix-$a", '-')], $matrix), self::simulate($colors[ltrim("$prefix-$b", '-')], $matrix));
                     self::assertGreaterThanOrEqual(self::MIN_DELTA_E, $delta, "$a et $b trop proches ($vision)");
                 }
             }

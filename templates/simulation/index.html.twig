@@ -1,29 +1,13 @@
 {#-
-    Simulation page: the scenarios (ready-made ones on the main earner, then the user's own) as cards, the settings of
-    the scenario shown, and its results. The settings form is a GET form (the address keeps the scenario); without
-    JavaScript, "Simuler" sends it; with it, simulation.js updates the results as the sliders move. Saving is a POST form
-    of its own, fed by the hidden fields at the end of the results.
+    Simulation page: the scenarios (ready-made ones on the main earner, then the user's own) as cards, then the results
+    of the one chosen, on the whole width. The page only reads: "Gérer les scénarios" leads to the monthly entry, where
+    the user's scenarios are added, changed and deleted.
 -#}
 {% extends 'base.html.twig' %}
 
-{%- macro range(name, label, value, min, max, step, display) -%}
-<div class="field sim-range">
-    {#- The output beside the label, not inside it: a label holds no other labelable element than its control. -#}
-    <div class="sim-range-head"><label for="sim-{{ name }}">{{ label }}</label> <output for="sim-{{ name }}" id="sim-{{ name }}-value">{{ display }}</output></div>
-    <input type="range" id="sim-{{ name }}" name="{{ name }}" min="{{ min }}" max="{{ max }}" step="{{ step }}" value="{{ value }}" aria-valuetext="{{ display }}" data-sim-output="sim-{{ name }}-value">
-</div>
-{%- endmacro -%}
-
 {% block title %}{{ 'Simulation'|trans }}{% endblock %}
 
-{% block scripts %}
-<script src="{{ asset('js/simulation.js') }}" defer></script>
-{% endblock %}
-
 {% block body %}
-{% import _self as sim %}
-{%- set sim_scenario = form.scenario -%}
-{%- set sim_who = situation.name(sim_scenario.adult) -%}
 <div class="page-head">
     <h1>{{ 'Simulation'|trans }}</h1>
 </div>
@@ -32,14 +16,14 @@
 <section class="sim-scenarios" aria-labelledby="sim-scenarios-title">
     <div class="sim-scenarios-head">
         <h2 id="sim-scenarios-title">{{ 'Scénarios'|trans }}</h2>
-        <a class="btn btn-small" href="{{ path('app_simulation', {scenario: 'nouveau'}) }}"{% if is_new %} aria-current="true"{% endif %}>+ {{ 'Nouveau scénario'|trans }}</a>
+        <a class="btn btn-small" href="{{ path('app_simulation_scenarios') }}">{{ 'Gérer les scénarios'|trans }}</a>
     </div>
     <ul class="sim-cards">
     {%- for card in cards %}
-        {%- set card_result = card.result -%}
         <li>
             <a class="sim-card{{ card.key == selected_key ? ' is-selected' }}" href="{{ path('app_simulation', {scenario: card.key}) }}"{% if card.key == selected_key %} aria-current="true"{% endif %}>
                 <span class="sim-card-title">{{ card.preset ? card.label|trans : card.label }}</span>
+                {%- set card_result = card.result -%}
                 {%- if card_result %}
                 {%- set card_outlook = card_result.outlook.value %}
                 <span class="sim-chip is-{{ card_result.outlook.severity.value }}">{{ icon(card_outlook == 'critical' ? 'alert' : (card_outlook == 'tight' ? 'warning' : 'good')) }}{{ card_result.outlook.label|trans }}</span>
@@ -61,96 +45,10 @@
     </ul>
 </section>
 
-<div class="sim-layout">
-    <details class="sheet sim-editor" data-simulation-editor{% if is_new or modified or form.errors is not empty %} open{% endif %}>
-        <summary class="sim-editor-summary">{{ is_new ? 'Paramètres du nouveau scénario'|trans : 'Modifier les paramètres'|trans }}</summary>
-
-        {#- One form for simulating and saving, sent by POST: the amounts never travel in an address (access logs,
-            history), and what is saved is always what the sliders show. -#}
-        <form method="post" action="{{ path('app_simulation_compute') }}" class="form sim-form" id="sim-form" novalidate data-simulation-form
-              data-results-url="{{ path('app_simulation_results') }}"
-              data-months-label="{{ '%months% mois|%months% mois'|trans }}" data-none-label="{{ 'aucune'|trans }}">
-            <input type="hidden" name="_csrf" value="{{ csrf_token('patrimeter') }}">
-            <input type="hidden" name="scenario" value="{{ selected_key }}">
-
-            {%- if situation.isCouple %}
-            <fieldset class="sim-fieldset">
-                <legend>{{ 'Qui perd des revenus ?'|trans }}</legend>
-                <div class="sim-who">
-                {%- for sim_adult, sim_name in situation.adults %}
-                    <label class="sim-person"><input type="radio" name="adulte" value="{{ sim_adult }}"{% if sim_adult == sim_scenario.adult %} checked{% endif %}> <span>{{ sim_name }} <span class="muted small">{{ '%amount% par mois'|trans({'%amount%': situation.income(sim_adult)|money_rounded}) }}</span></span></label>
-                {%- endfor %}
-                </div>
-            </fieldset>
-            {%- else %}
-            <input type="hidden" name="adulte" value="{{ sim_scenario.adult }}">
-            {%- endif %}
-
-            <fieldset class="sim-fieldset">
-                <legend>{{ 'Période 1'|trans }}</legend>
-                {#- Step of 1: a slider rounds its value to its step; any amount in whole euros stays as it is. -#}
-                {{ sim.range('revenu', 'Revenu net par mois'|trans, fields.revenu, 0, slider_max, 1, (fields.revenu * 100)|money_rounded) }}
-                {{ sim.range('duree', 'Nombre de mois'|trans, fields.duree, 1, 36, 1, '%months% mois|%months% mois'|trans({'%count%': fields.duree, '%months%': fields.duree})) }}
-            </fieldset>
-
-            <fieldset class="sim-fieldset">
-                <legend>{{ 'Période 2'|trans }} <span class="muted small">{{ '(facultative)'|trans }}</span></legend>
-                {{ sim.range('duree2', 'Nombre de mois'|trans, fields.duree2, 0, 36 - fields.duree, 1, fields.duree2 == '0' ? 'aucune'|trans : '%months% mois|%months% mois'|trans({'%count%': fields.duree2, '%months%': fields.duree2})) }}
-                {{ sim.range('revenu2', 'Revenu net par mois'|trans, fields.revenu2, 0, slider_max, 1, (fields.revenu2 * 100)|money_rounded) }}
-            </fieldset>
-
-            <fieldset class="sim-fieldset">
-                <legend>{{ 'Ensuite'|trans }}</legend>
-                {{ sim.range('ensuite', 'Revenu net par mois'|trans, fields.ensuite, 0, slider_max, 1, (fields.ensuite * 100)|money_rounded) }}
-                <p class="hint">{{ 'Le revenu de %name% après ces périodes : 0 s\'il ne revient pas.'|trans({'%name%': sim_who}) }}</p>
-            </fieldset>
-
-            <fieldset class="sim-fieldset">
-                <legend>{{ 'Réactions du foyer'|trans }}</legend>
-                <input type="hidden" name="epargne" value="0">
-                <div class="field checkbox-field">
-                    <input type="checkbox" id="sim-epargne" name="epargne" value="1"{% if sim_scenario.pauseSavings %} checked{% endif %}>
-                    <label for="sim-epargne">{{ 'Suspendre l\'épargne mensuelle (%amount% par mois)'|trans({'%amount%': situation.savings|money_rounded}) }}</label>
-                </div>
-                {{ sim.range('envies', 'Réduire les envies (%amount% par mois)'|trans({'%amount%': situation.wants|money_rounded}), fields.envies, 0, 100, 1, (fields.envies * 1.0)|percent(0)) }}
-            </fieldset>
-
-            <p class="hint">{{ 'Montants estimés par vous : indemnités, salaire à temps partiel, nouveau poste. Les besoins du budget (%amount% par mois) ne changent pas.'|trans({'%amount%': situation.needs|money_rounded}) }}</p>
-            <button type="submit" class="btn btn-primary" data-simulation-submit>{{ 'Simuler'|trans }}</button>
-
-            <div class="sim-save">
-                <h2 class="sim-save-title">{{ saved ? 'Votre scénario'|trans : 'Garder ce scénario'|trans }}</h2>
-                {%- if saved and modified %}<p class="hint">{{ 'Paramètres modifiés depuis le dernier enregistrement.'|trans }}</p>{% endif %}
-                {%- if not saved and full %}
-                <p class="hint">{{ 'Vous avez déjà %count% scénarios : supprimez-en un pour en ajouter.'|trans({'%count%': max_scenarios}) }}</p>
-                {%- else %}
-                <div class="field">
-                    <label for="sim-nom">{{ 'Nom du scénario'|trans }}</label>
-                    <input type="text" id="sim-nom" name="nom" maxlength="60" required value="{{ form.name is not empty ? form.name : (saved ? saved.name : '') }}"
-                           placeholder="{{ 'ex. Arrêt maladie de %name%'|trans({'%name%': sim_who}) }}"{% if form.errors.nom is defined %} aria-invalid="true" aria-describedby="err-nom"{% endif %}>
-                    {%- if form.errors.nom is defined %}<p class="field-error" id="err-nom">{{ form.errors.nom|trans }}</p>{% endif %}
-                </div>
-                <div class="sim-save-actions">
-                    <button type="submit" class="btn btn-primary" formaction="{{ saved ? path('app_simulation_scenario_update', {id: saved.id}) : path('app_simulation_scenario_create') }}" data-simulation-save>{{ saved ? 'Enregistrer les modifications'|trans : 'Enregistrer ce scénario'|trans }}</button>
-                    {%- if saved and not full %}
-                    <button type="submit" class="btn" formaction="{{ path('app_simulation_scenario_create') }}">{{ 'Enregistrer comme nouveau scénario'|trans }}</button>
-                    {%- endif %}
-                </div>
-                {%- endif %}
-            </div>
-        </form>
-        {%- if saved %}
-        <form method="post" action="{{ path('app_simulation_scenario_delete', {id: saved.id}) }}" class="sim-delete" data-confirm="{{ 'Supprimer le scénario « %name% » ?'|trans({'%name%': saved.name}) }}">
-            <input type="hidden" name="_csrf" value="{{ csrf_token('patrimeter') }}">
-            <button type="submit" class="btn btn-small btn-danger">{{ 'Supprimer ce scénario'|trans }}</button>
-        </form>
-        {%- endif %}
-    </details>
-
-    {#- Short summary said by screen readers after each update of the results (simulation.js). -#}
-    <p class="visually-hidden" aria-live="polite" data-simulation-status></p>
-    <div class="sim-results" id="resultats" data-simulation-results>
-        {{ include('simulation/_results.html.twig', {result: result}, with_context = false) }}
-    </div>
+{%- for sim_selected in cards|filter(sim_card => sim_card.key == selected_key) %}
+<h2 class="sim-selected-title">{{ sim_selected.preset ? sim_selected.label|trans : sim_selected.label }}</h2>
+{%- endfor %}
+<div class="sim-results" id="resultats">
+    {{ include('simulation/_results.html.twig', {result: result}, with_context = false) }}
 </div>
 {% endblock %}

@@ -50,8 +50,9 @@ final class DemoGuard implements EventSubscriberInterface
         'app_data', 'app_data_export',
         'app_goals', 'app_goal_entry', 'app_goal_new', 'app_goal_create', 'app_goal_edit', 'app_goal_update', 'app_goal_delete',
         'app_challenges', 'app_challenges_style', 'app_challenges_settings',
-        'app_simulation', 'app_simulation_compute', 'app_simulation_results',
-        'app_simulation_scenario_create', 'app_simulation_scenario_update', 'app_simulation_scenario_delete',
+        'app_simulation', 'app_simulation_scenarios', 'app_simulation_compute', 'app_simulation_results',
+        'app_simulation_scenario_new', 'app_simulation_scenario_create', 'app_simulation_scenario_edit',
+        'app_simulation_scenario_update', 'app_simulation_scenario_delete',
     ];
 
     /**

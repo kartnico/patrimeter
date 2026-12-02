@@ -35,22 +35,21 @@ flowchart LR
   `Goal/` : objectifs d'épargne (`SavingsGoal`, `GoalProgress` : effort nécessaire, rythme des six derniers mois,
   statut, mois projeté). `Trend` : tendances sur 3, 6 et 12 mois. `PyramidAdvice` tire les recommandations du tableau
   de bord de la pyramide du mois.
-- **`src/Application/`** : services applicatifs. `Calendar` fournit la date du jour, le mois
-  courant et les horodatages UTC, à partir de l'horloge injectée (figée dans les tests).
-  `Registration` gère l'inscription et la confirmation de l'adresse e-mail, `PasswordReset` le mot de
-  passe oublié, `PropertyPortfolio` les biens et leur valeur nette, `PortfolioService` les lectures et
-  écritures communes à l'API et au MCP (`Mcp/` : outils MCP), `Budget/` le budget du foyer lu avec le patrimoine du
-  même mois (`HouseholdBudget`), `Transfer/` l'export et l'import des données (`ExportReader` lit un fichier en
-  mémoire, sans base), `Carbure/` les dépenses réelles lues dans Carbure (`CarbureBudget`, client MCP
-  `Infrastructure\Carbure\CarbureClient`), `Family/` le compte famille (`FamilyPortfolio` : membres importés, périmètres
-  famille, membre
-  ou ce compte, portefeuille et budget réunis), `Goals/` les objectifs d'épargne (`SavingsGoals` : création,
-  suivi, cible en mois de dépenses, épargne prévue au budget), `Demo/` le mode démonstration (`DemoAccounts`,
-  `DemoPortfolio` : données d'exemple), `Reminder/` le rappel mensuel par e-mail (`EntryReminders`), `Supervision/`
-  l'état servi à la supervision, `Simulation/` la page Simulation (`IncomeSimulation` : situation du foyer tirée du
-  budget et du patrimoine du mois, scénarios prêts et enregistrés ; `ScenarioForm` : réglages lus dans l'adresse ou un
-  formulaire). Le calcul, pur, est dans `Domain/Simulation/` : `IncomeLossSimulator` projette 36 mois, puise dans les
-  réserves par ordre de disponibilité et en tire le statut, les pistes et le plan.
+- **`src/Application/`** : services applicatifs. `Calendar` fournit la date du jour, le mois courant et les horodatages
+  UTC, à partir de l'horloge injectée (figée dans les tests). `Registration` gère l'inscription et la confirmation de
+  l'adresse e-mail, `PasswordReset` le mot de passe oublié, `PropertyPortfolio` les biens et leur valeur nette,
+  `PortfolioService` les lectures et écritures communes à l'API et au MCP (`Mcp/` : outils MCP), `Budget/` le budget du
+  foyer lu avec le patrimoine du même mois (`HouseholdBudget`), `Transfer/` l'export et l'import des données
+  (`ExportReader` lit un fichier en mémoire, sans base), `Carbure/` les dépenses réelles lues dans Carbure
+  (`CarbureBudget`, client MCP `Infrastructure\Carbure\CarbureClient`), `Family/` le compte famille (`FamilyPortfolio` :
+  membres importés, périmètres famille, membre ou ce compte, portefeuille et budget réunis), `Goals/` les objectifs
+  d'épargne (`SavingsGoals` : création, suivi, cible en mois de dépenses, épargne prévue au budget), `Demo/` le mode
+  démonstration (`DemoAccounts`, `DemoPortfolio` : données d'exemple), `Reminder/` le rappel mensuel par e-mail
+  (`EntryReminders`), `Supervision/` l'état servi à la supervision, `Simulation/` la page Simulation et la saisie des
+  scénarios (`IncomeSimulation` : situation du foyer tirée du budget et du patrimoine du mois, scénarios prêts et
+  enregistrés ; `ScenarioForm` : réglages lus dans le corps d'un formulaire POST, jamais dans l'adresse). Le calcul,
+  pur, est dans `Domain/Simulation/` : `IncomeLossSimulator` projette 36 mois, puise dans les réserves par ordre de
+  disponibilité et en tire le statut, les pistes et le plan.
 - **`src/Infrastructure/Persistence/`** : seul endroit où l'on écrit du SQL (règle PHPStan
   `NoSqlOutsidePersistenceRule`), toujours en requêtes préparées. `Row` convertit les valeurs
   SQLite en types PHP stricts. Les dépôts de données patrimoniales exigent le propriétaire à

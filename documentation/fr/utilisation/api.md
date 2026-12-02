@@ -20,8 +20,9 @@ activé, l'onglet « Agents IA » n'apparaît pas dans Mon compte, ni dans le me
 
 ## Connecter un agent IA au service MCP
 
-L'onglet « Agents IA » donne ces exemples avec l'adresse exacte du service MCP de votre instance, et un bouton
-**Copier** pour chacun. Ci-dessous, `https://patrimeter.example.org/mcp` est à remplacer par cette adresse.
+L'onglet « Agents IA » donne ces exemples avec l'adresse exacte du service MCP de votre instance ; l'icône de copie, en
+haut à droite de chaque bloc de code, le met dans le presse-papiers (une coche confirme la copie). Ci-dessous,
+`https://patrimeter.example.org/mcp` est à remplacer par cette adresse.
 
 L'**accord dans le navigateur** (OAuth) est le plus simple : aucun jeton à copier, l'agent ouvre la page
 d'autorisation de Patrimeter, puis son accès apparaît dans l'onglet, d'où vous le retirez. Sinon, créez un

@@ -1,8 +1,9 @@
 # Simulation
 
-Menu **Simulation** de la barre principale : et si un revenu du foyer baissait ? À partir de votre budget et de votre
-patrimoine du mois, Patrimeter projette les 36 mois suivants : combien de temps le foyer tiendrait, dans quel ordre
-puiser dans vos réserves, et ce que vous pourriez décider. Rien n'est modifié dans vos données.
+Menu **Scénarios** de la barre principale, entre Objectifs et Défis : et si un revenu du foyer baissait ? À partir de
+votre budget et de votre patrimoine du mois, Patrimeter projette les 36 mois suivants : combien de temps le foyer
+tiendrait, dans quel ordre puiser dans vos réserves, et ce que vous pourriez décider. Rien n'est modifié dans vos
+données.
 
 > **Pas un conseil en investissement.** Repères indicatifs, à adapter à votre situation : ce n'est pas un conseil en
 > investissement. Avant une vente ou un rachat, rapprochez-vous de votre notaire, de votre banque ou d'un conseiller
@@ -21,7 +22,7 @@ puiser dans vos réserves, et ce que vous pourriez décider. Rien n'est modifié
 
 ## Les scénarios
 
-En haut de la page, une carte par scénario :
+En haut de la page **Simulation**, une carte par scénario :
 
 - trois **scénarios prêts**, sur l'adulte qui gagne le plus : revenu réduit de 40 % pendant un an (arrêt maladie,
   temps partiel) ; perte d'emploi, 60 % du revenu pendant 18 mois puis rien pendant 6 mois ; plus aucun revenu.
@@ -30,11 +31,20 @@ En haut de la page, une carte par scénario :
   l'[export](donnees.md).
 
 Chaque carte donne le statut (**Couverte**, **Tendue** ou **Critique**, avec une icône et le mot), les revenus du foyer
-au plus bas, le manque mensuel, une bande des 36 mois (la couleur du niveau de la pyramide entamé ce mois-là, rouge
-pour un mois que rien ne couvre) et le mois où les réserves s'épuisent. Un clic affiche le scénario ;
-**+ Nouveau scénario** en crée un.
+au plus bas, le manque mensuel, une bande des 36 mois et le mois où les réserves s'épuisent. Sur la bande, chaque mois
+prend la teinte de la réserve entamée, d'un même bleu, de plus en plus foncé (plus clair en thème sombre) de l'épargne
+de précaution aux placements : on les distingue à leur intensité, quelle que soit la vision des couleurs. Un mois que
+rien ne couvre est rouge, un mois sans rien à puiser reste gris. Un clic sur une carte affiche ses résultats, sur toute
+la largeur, sous les cartes. **Gérer les scénarios** mène à la saisie de vos scénarios.
 
-## Régler un scénario
+## Créer et régler un scénario
+
+Vos scénarios se créent et se modifient dans **Saisie du mois**, onglet **Scénarios**, comme les
+[objectifs](objectifs.md) : la liste de vos scénarios, avec le statut de chacun ; le nom d'un scénario ouvre ses
+réglages. **+ Nouveau scénario** en crée un à partir du premier scénario prêt ; **Partir d'un scénario prêt à
+l'emploi** propose les trois comme point de départ.
+
+![Saisie des scénarios](../captures/saisie-scenarios-ordinateur.png)
 
 | Réglage | Rôle |
 |---|---|
@@ -48,11 +58,12 @@ Les réglages se font avec des curseurs, à l'euro près : les résultats suiven
 recalcule. Choisir l'autre adulte recharge la page, avec ses bornes et son prénom. Vos montants ne passent jamais par
 l'adresse de la page (ni journaux du serveur, ni historique du navigateur) : un favori rouvre un scénario prêt ou
 enregistré, pas des réglages en cours. Sur un ordinateur, les réglages restent à gauche des résultats ; sur un
-téléphone, **Modifier les paramètres** les ouvre.
+téléphone, les résultats suivent les réglages.
 
 Pour garder un scénario, donnez-lui un nom (**Nom du scénario**), puis **Enregistrer ce scénario**. Un scénario
 enregistré se modifie (**Enregistrer les modifications**), se copie (**Enregistrer comme nouveau scénario**) ou se
-supprime (**Supprimer ce scénario**, après confirmation).
+supprime (**Supprimer ce scénario**, après confirmation). Après l'enregistrement, la liste de vos scénarios s'affiche ;
+la page Simulation le montre parmi les autres.
 
 ## Lire les résultats
 
@@ -61,8 +72,9 @@ supprime (**Supprimer ce scénario**, après confirmation).
 - **Revenus du foyer au plus bas** (sur les 36 mois), **Manque au pire mois** et **Tenir sans rien vendre** : le nombre
   de mois que l'épargne de précaution et le fonds euros couvrent.
 - **Épargne disponible, mois par mois** : l'épargne de précaution, le fonds euros, puis les actions et placements
-  exotiques, empilés ; un repère rouge sous l'axe marque chaque mois que plus aucune réserve financière ne couvre.
-  **Voir les chiffres mois par mois** ouvre le tableau des 36 mois.
+  exotiques, empilés, dans les trois intensités de bleu de la bande des cartes ; un repère rouge sous l'axe marque
+  chaque mois que plus aucune réserve financière ne couvre. **Voir les chiffres mois par mois** ouvre le tableau des 36
+  mois.
 
 Le calcul, chaque mois : les revenus du budget, celui de l'adulte concerné remplacé par celui du scénario, face aux
 dépenses (besoins, envies après réduction, épargne sauf si elle est suspendue). Le manque est pris dans l'ordre :

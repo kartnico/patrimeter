@@ -20,8 +20,9 @@ the "AI agents" tab does not appear in My account, nor in the account menu.
 
 ## Connecting an AI agent to the MCP service
 
-The "AI agents" tab gives these examples with the exact address of the MCP service of your instance, and a **Copy**
-button for each. Below, replace `https://patrimeter.example.org/mcp` with that address.
+The "AI agents" tab gives these examples with the exact address of the MCP service of your instance; the copy icon, in
+the top right corner of each block of code, puts it in the clipboard (a tick confirms the copy). Below, replace
+`https://patrimeter.example.org/mcp` with that address.
 
 **Approval in the browser** (OAuth) is the simplest: no token to copy, the agent opens Patrimeter's authorization
 page, then its access appears in the tab, where you revoke it. Otherwise, create a **personal token** and keep it in

@@ -1,4 +1,4 @@
-/* Patrimeter — Simulation page: the results follow the sliders (progressive enhancement, no dependency). */
+/* Patrimeter — scenario editor: the results follow the sliders (progressive enhancement, no dependency). */
 'use strict';
 
 /**
@@ -53,11 +53,6 @@ const secondPeriodMax = (firstMonths) => Math.max(0, 36 - Number(firstMonths));
 
         // The results follow the settings: the button that computes them is only needed without JavaScript.
         simulate.hidden = true;
-        // On a computer, the settings stay open beside the results.
-        const editor = form.closest('[data-simulation-editor]');
-        if (editor && window.matchMedia('(min-width: 1024px)').matches) {
-            editor.open = true;
-        }
 
         const showValue = (input) => {
             const text = formatValue(input.name, input.value, labels, lang);

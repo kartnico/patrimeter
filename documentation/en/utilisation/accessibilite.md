@@ -9,7 +9,8 @@ the administrator of your instance.
 - **Contrast**: at least 4.5:1 for all text, 3:1 for field borders, the focus outline and graphical elements,
   in the light theme as in the dark theme, and for each of the four accent colours.
 - **Colour blindness**: the six colours of the pyramid remain distinct from one another when simulating
-  protanopia, deuteranopia and tritanopia. Above all, **no information relies on colour alone**:
+  protanopia, deuteranopia and tritanopia; the reserves of the [simulation](simulation.md) are three intensities of one
+  blue, told apart by their lightness. Above all, **no information relies on colour alone**:
     - each level of the pyramid shows its name, its amount and its share;
     - in the history chart, each level also has its own **pattern** (hatching, dots, lines…), and the table of
       monthly values gives the same figures;

@@ -24,8 +24,9 @@ use Symfony\Component\Translation\TranslatableMessage;
 use function Symfony\Component\Translation\t;
 
 /**
- * Simulation page: the household's situation this month (budget in force and wealth), the ready-made scenarios and
- * those the user saved, each with its outcome. Nothing here changes the user's data but their own scenarios.
+ * Simulation page and monthly entry of the scenarios: the household's situation this month (budget in force and
+ * wealth), the ready-made scenarios and those the user saved, each with its outcome. Nothing here changes the user's
+ * data but their own scenarios.
  *
  * @phpstan-type Card array{key: string, preset: bool, label: string|TranslatableMessage, scenario: IncomeLossScenario, result: ?SimulationResult}
  */
@@ -90,12 +91,21 @@ final class IncomeSimulation
     }
 
     /**
-     * Cards of the page: the ready-made scenarios, then the user's own. A saved scenario about an adult who left the
-     * household gets no result.
+     * Cards of the Simulation page: the ready-made scenarios, then the user's own.
      *
      * @return list<Card>
      */
     public function cards(UserId $owner, HouseholdSituation $situation): array
+    {
+        return [...$this->presetCards($situation), ...$this->savedCards($owner, $situation)];
+    }
+
+    /**
+     * The ready-made scenarios, on the main earner.
+     *
+     * @return list<Card>
+     */
+    public function presetCards(HouseholdSituation $situation): array
     {
         $cards = [];
         foreach (ScenarioPreset::cases() as $preset) {
@@ -108,6 +118,18 @@ final class IncomeSimulation
                 'result' => IncomeLossSimulator::simulate($situation, $scenario),
             ];
         }
+
+        return $cards;
+    }
+
+    /**
+     * The user's own scenarios. One about an adult who left the household gets no result.
+     *
+     * @return list<Card>
+     */
+    public function savedCards(UserId $owner, HouseholdSituation $situation): array
+    {
+        $cards = [];
         foreach ($this->scenarios->all($owner) as $scenario) {
             $cards[] = [
                 'key' => (string) $scenario->id,
@@ -130,6 +152,20 @@ final class IncomeSimulation
     public function find(UserId $owner, int $id): ?IncomeLossScenario
     {
         return $this->scenarios->find($owner, $id);
+    }
+
+    /**
+     * A saved scenario as it is shown and changed: one about an adult who left the household is shown on the main
+     * earner, until saved again. Null if the user has no such scenario.
+     */
+    public function saved(UserId $owner, int $id, HouseholdSituation $situation): ?IncomeLossScenario
+    {
+        $saved = $this->scenarios->find($owner, $id);
+        if ($saved === null || $situation->hasAdult($saved->adult)) {
+            return $saved;
+        }
+
+        return new IncomeLossScenario($saved->id, $saved->name, $situation->mainEarner(), $saved->periods, $saved->afterCents, $saved->pauseSavings, $saved->wantsCutPercent);
     }
 
     public function isFull(UserId $owner): bool

@@ -1,6 +1,6 @@
 # Objectifs d'épargne
 
-Menu **Objectifs** de la barre principale, entre Budget et Saisie du mois : un montant à atteindre à une date, et
+Menu **Objectifs** de la barre principale, entre Budget et Scénarios : un montant à atteindre à une date, et
 chaque mois, Patrimeter vous dit si vous êtes sur la bonne voie. Rien de plus à saisir : le suivi se calcule à partir de
 vos soldes mensuels.
 

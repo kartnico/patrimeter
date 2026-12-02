@@ -1,8 +1,8 @@
 # Simulation
 
-**Simulation** menu of the main bar: what if one of the household's incomes fell? From your budget and your wealth of
-the month, Patrimeter projects the next 36 months: how long the household would hold, in which order to draw on your
-reserves, and what you could decide. Nothing in your data is changed.
+**Scenarios** menu of the main bar, between Goals and Challenges: what if one of the household's incomes fell? From your
+budget and your wealth of the month, Patrimeter projects the next 36 months: how long the household would hold, in which
+order to draw on your reserves, and what you could decide. Nothing in your data is changed.
 
 > **Not investment advice.** Indicative landmarks, to adapt to your situation: this is not investment advice. Before
 > a sale or a withdrawal, talk to your notary, your bank or a licensed adviser. The amounts are yours: Patrimeter
@@ -19,7 +19,7 @@ reserves, and what you could decide. Nothing in your data is changed.
 
 ## The scenarios
 
-At the top of the page, one card per scenario:
+At the top of the **Simulation** page, one card per scenario:
 
 - three **ready-made scenarios**, about the adult who earns the most: income cut by 40% for a year (sick leave,
   part-time); job loss, 60% of the income for 18 months then nothing for 6 months; no income at all. The monthly
@@ -28,10 +28,19 @@ At the top of the page, one card per scenario:
   [export](donnees.md).
 
 Each card gives the status (**Covered**, **Tight** or **Critical**, with an icon and the word), the lowest household
-income, the monthly shortfall, a strip of the 36 months (the colour of the pyramid level drawn on that month, red for a
-month nothing covers) and the month the reserves run out. A click shows the scenario; **+ New scenario** creates one.
+income, the monthly shortfall, a strip of the 36 months and the month the reserves run out. On the strip, each month
+takes the shade of the reserve drawn on, in one blue, darker and darker (lighter in the dark theme) from the emergency
+savings to the investments: they are told apart by their intensity, whatever your colour vision. A month nothing covers
+is red, a month with nothing to draw on stays grey. A click on a card shows its results, on the whole width, under the
+cards. **Manage the scenarios** leads to the entry of your scenarios.
 
-## Setting a scenario
+## Creating and setting a scenario
+
+Your scenarios are created and changed in **Monthly update**, **Scenarios** tab, like the [goals](objectifs.md): the
+list of your scenarios, with the status of each; the name of a scenario opens its settings. **+ New scenario** creates
+one from the first ready-made scenario; **Start from a ready-made scenario** offers the three as a starting point.
+
+![Scenarios entry](../captures/saisie-scenarios-ordinateur.png)
 
 | Setting | Role |
 |---|---|
@@ -44,12 +53,12 @@ month nothing covers) and the month the reserves run out. A click shows the scen
 The settings use sliders, to the euro: the results follow as you move them. Without JavaScript, **Simulate** works them
 out again. Choosing the other adult reloads the page, with their bounds and first name. Your amounts never go through
 the address of the page (neither the server's logs nor the browser's history): a bookmark opens a ready-made or saved
-scenario again, not settings in progress. On a computer, the settings stay on the left of the results; on a phone,
-**Change the settings** opens them.
+scenario again, not settings in progress. On a computer, the settings stay on the left of the results; on a phone, the
+results follow the settings.
 
 To keep a scenario, give it a name (**Name of the scenario**), then **Save this scenario**. A saved scenario can be
 changed (**Save the changes**), copied (**Save as a new scenario**) or deleted (**Delete this scenario**, after
-confirmation).
+confirmation). Once saved, the list of your scenarios is shown; the Simulation page shows it among the others.
 
 ## Reading the results
 
@@ -57,9 +66,9 @@ confirmation).
   funds must be drawn on too, **Critical situation** when investments or a property would have to be sold.
 - **Lowest household income** (over the 36 months), **Shortfall in the worst month** and **Holding without selling
   anything**: the number of months the emergency savings and the guaranteed funds cover.
-- **Savings available, month by month**: the emergency savings, the guaranteed funds, then the equities and
-  alternative assets, stacked; a red mark below the axis shows each month that no financial reserve covers any more.
-  **See the figures month by month** opens the table of the 36 months.
+- **Savings available, month by month**: the emergency savings, the guaranteed funds, then the equities and alternative
+  assets, stacked, in the three shades of blue of the cards' strip; a red mark below the axis shows each month that no
+  financial reserve covers any more. **See the figures month by month** opens the table of the 36 months.
 
 The calculation, every month: the incomes of the budget, the one of the adult concerned replaced by the scenario's,
 against the spending (needs, wants after the cut, savings unless paused). The shortfall is drawn in order: emergency

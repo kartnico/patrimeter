@@ -1,20 +1,20 @@
 {#- Shared layout: header, navigation, messages and content. No inline script or style (CSP). -#}
-{#- Main navigation: wealth, budget, savings goals, challenges (if on), simulation, then the monthly entry, last and always put
-    forward. Accounts and properties open from the wealth page, the tax household from the budget page; the other
-    settings live in My account (NavigationExtension). -#}
+{#- Main navigation: wealth, budget, savings goals, scenarios (simulation), challenges (if on), then the monthly entry,
+    last and always put forward. Accounts and properties open from the wealth page, the tax household from the budget
+    page; the other settings live in My account (NavigationExtension). -#}
 {%- set nav = [
     {section: 'wealth', href: path('app_dashboard'), label: 'Patrimoine'|trans, short: 'Patrimoine'|trans, icon: 'home'},
     {section: 'budget', href: path('app_budget'), label: 'Budget'|trans, short: 'Budget'|trans, icon: 'budget'},
     {section: 'goals', href: path('app_goals'), label: 'Objectifs'|trans, short: 'Objectifs'|trans, icon: 'goal'},
     {section: 'entry', href: path('app_entry'), label: 'Saisie du mois'|trans, short: 'Saisie'|trans, icon: 'entry'},
 ] -%}
+{#- Simulation of an income loss, once the account is ready. -#}
+{%- if account_ready() -%}
+{%- set nav = nav|merge([{section: 'simulation', href: path('app_simulation'), label: 'Scénarios'|trans, short: 'Scénarios'|trans, icon: 'simulation'}]) -%}
+{%- endif -%}
 {#- Challenges and stars, when the instance and the user keep them on (GameExtension). -#}
 {%- if account_ready() and game_enabled() -%}
 {%- set nav = nav|merge([{section: 'challenges', href: path('app_challenges'), label: 'Défis'|trans, short: 'Défis'|trans, icon: 'star'}]) -%}
-{%- endif -%}
-{#- Simulation of an income loss, once the account is ready. -#}
-{%- if account_ready() -%}
-{%- set nav = nav|merge([{section: 'simulation', href: path('app_simulation'), label: 'Simulation'|trans, short: 'Simuler'|trans, icon: 'simulation'}]) -%}
 {%- endif -%}
 {%- set current_path = app.request.pathInfo -%}
 {%- set current_section = nav_section(current_path) -%}

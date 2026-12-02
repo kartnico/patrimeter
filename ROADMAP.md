@@ -184,6 +184,14 @@ CI. Details in the [CHANGELOG](CHANGELOG.en.md).
 - [x] Configuration examples of Claude, Codex, GitHub Copilot and Hermes Agent in the AI agents tab and the user guide;
   the guide link follows `DOCUMENTATION_URL`.
 
+## 3.12.0 — Scenarios in the monthly entry
+
+- [x] The Simulation page only shows the scenario cards and the results of the one chosen, on the whole width;
+  "Manage the scenarios" leads to a new Scenarios tab of the monthly entry, beside the goals, where the user's
+  scenarios are created and set. The menu, renamed Scenarios, sits between Goals and Challenges.
+- [x] Reserves of the simulation in one blue, three intensities, told apart by lightness (`ColorAccessibilityTest`).
+- [x] Copy icon in the corner of each block of code of the AI agent examples.
+
 ## 4.0.0 — Framework, PHP and screens
 
 - [ ] **Symfony 8.4 LTS** (November 2027) with PHP 8.4 minimum; Rector (new development dependency, to be approved)

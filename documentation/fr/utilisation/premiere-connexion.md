@@ -92,8 +92,8 @@ saisie du mois et le budget, sinon sur la page Patrimoine. Seul, un mois s'écri
 ## Menus
 
 Dans une barre latérale à gauche sur un ordinateur (à partir de 1 024 pixels de large), en haut sur une tablette, en bas
-sur un téléphone : **Patrimoine**, **Budget**, **Objectifs**, **Défis** ([défis et étoiles](defis.md), si vous ne les
-avez pas désactivés), **Simulation** ([perte de revenu](simulation.md) ; **Simuler** sur un téléphone), puis, toujours
+sur un téléphone : **Patrimoine**, **Budget**, **Objectifs**, **Scénarios** ([simulation d'une perte de
+revenu](simulation.md)), **Défis** ([défis et étoiles](defis.md), si vous ne les avez pas désactivés), puis, toujours
 mis en avant en dernier, **Saisie du mois**. Vos **Comptes** et vos **Biens immobiliers** s'ouvrent depuis la page
 Patrimoine (boutons en haut), votre **Foyer fiscal et catégories** depuis la page Budget. **Mon compte**, en bas de la
 barre latérale (à droite de la barre du haut), réunit le profil, la sécurité et les agents IA ; dans la barre latérale,

@@ -37,10 +37,11 @@
             });
         }
 
-        // Copy buttons (addresses of the AI agents tab, backup codes, recovery key): shown only if the browser lets the
-        // page write to the clipboard; the text of the element named by data-copy is copied (a list: one item per
-        // line), the button says so for two seconds, and the status region announces its data-copied-message (or the
-        // region's own message).
+        // Copy buttons (addresses of the AI agents tab, backup codes, recovery key, blocks of code): shown only if the
+        // browser lets the page write to the clipboard; the text of the element named by data-copy is copied (a list:
+        // one item per line), the button says so for two seconds, and the status region announces its
+        // data-copied-message (or the region's own message). An icon button (corner of a block of code) keeps its
+        // icons: its tooltip says so, and its is-copied class shows the tick.
         const copyStatus = document.querySelector('[data-copy-status]');
         if (navigator.clipboard && window.isSecureContext) {
             document.querySelectorAll('[data-copy]').forEach((button) => {
@@ -48,7 +49,15 @@
                 if (!source) {
                     return;
                 }
-                const label = button.textContent;
+                const iconOnly = button.querySelector('svg') !== null;
+                const label = iconOnly ? button.title : button.textContent;
+                const say = (text) => {
+                    if (iconOnly) {
+                        button.title = text;
+                    } else {
+                        button.textContent = text;
+                    }
+                };
                 button.hidden = false;
                 button.addEventListener('click', async () => {
                     try {
@@ -57,13 +66,13 @@
                     } catch {
                         return;
                     }
-                    button.textContent = button.dataset.copied;
+                    say(button.dataset.copied);
                     button.classList.add('is-copied');
                     if (copyStatus) {
                         copyStatus.textContent = button.dataset.copiedMessage ?? copyStatus.dataset.copiedMessage;
                     }
                     window.setTimeout(() => {
-                        button.textContent = label;
+                        say(label);
                         button.classList.remove('is-copied');
                     }, 2000);
                 });

@@ -373,6 +373,30 @@ describe('boutons de copie des adresses (onglet Agents IA)', () => {
         expect(copied).toEqual(['AAAAA-BBBBB\nCCCCC-DDDDD']);
     });
 
+    test("l'icône d'un bloc de code copie le code et garde ses icônes", async () => {
+        const copied = [];
+        Object.defineProperty(window, 'isSecureContext', { value: true, configurable: true });
+        Object.defineProperty(navigator, 'clipboard', {
+            value: { writeText: async (text) => copied.push(text) },
+            configurable: true,
+        });
+        start(`<div class="code-block"><pre><code id="example">[mcp_servers.patrimeter]
+url = "https://patrimeter.example/mcp"</code></pre>
+            <button type="button" class="code-copy" data-copy="example" data-copied="Copié"
+                aria-label="Copier la configuration" title="Copier" hidden><svg class="icon"></svg><svg class="icon"></svg></button></div>
+            <p role="status" data-copy-status></p>`);
+        const button = document.querySelector('[data-copy]');
+        expect(button.hidden).toBe(false);
+
+        button.click();
+        await new Promise((resolve) => setTimeout(resolve, 0));
+
+        expect(copied).toEqual(['[mcp_servers.patrimeter]\nurl = "https://patrimeter.example/mcp"']);
+        expect(button.querySelectorAll('svg')).toHaveLength(2);
+        expect(button.title).toBe('Copié');
+        expect(button.classList.contains('is-copied')).toBe(true);
+    });
+
     test('sans presse-papiers accessible, le bouton reste masqué', () => {
         Object.defineProperty(navigator, 'clipboard', { value: undefined, configurable: true });
         page();

@@ -1,8 +1,9 @@
 # Monthly update
 
-**Monthly update** menu (**Update** on a phone), in three tabs: **Net worth** (the balances of the accounts, described
+**Monthly update** menu (**Update** on a phone), in four tabs: **Net worth** (the balances of the accounts, described
 here) and **Budget** (the amounts of the [household budget](budget.md#entering-the-months-amounts)) for the same month,
-and **Goals** (creating and changing your [savings goals](objectifs.md)). This menu, the last one on the right, is always
+**Goals** (creating and changing your [savings goals](objectifs.md)) and **Scenarios** (creating and setting your
+[simulation scenarios](simulation.md#creating-and-setting-a-scenario)). This menu, the last one on the right, is always
 put forward; as long as no balance of the current month is entered, it turns red, with a dot, to remind you.
 The Net worth part shows all the accounts open that month, on a single screen, one table per level of the
 pyramid. Enter the balances (English format: `12,345.67`), then save the month's balances (**Save

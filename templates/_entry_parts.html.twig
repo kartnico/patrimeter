@@ -1,11 +1,12 @@
 {#-
-    The parts of the monthly entry: wealth (balances of the accounts) and budget, for the same month, and the savings
-    goals. Variable: month (Month).
+    The parts of the monthly entry: wealth (balances of the accounts) and budget, for the same month, the savings
+    goals and scenarios. Variable: month (Month).
 -#}
 {%- set entry_part_items = [
     {route: 'app_entry', label: 'Patrimoine'|trans, icon: 'home', month: true},
     {route: 'app_budget_entry', label: 'Budget'|trans, icon: 'budget', month: true},
     {route: 'app_goal_entry', label: 'Objectifs'|trans, icon: 'goal', month: false},
+    {route: 'app_simulation_scenarios', label: 'Scénarios'|trans, icon: 'simulation', month: false},
 ] -%}
 <nav class="account-tabs entry-parts" aria-label="{{ 'Parties de la saisie du mois'|trans }}">
     {% for entry_part_item in entry_part_items %}

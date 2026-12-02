@@ -88,11 +88,11 @@ the budget, otherwise on the Net worth page. On its own, a month is written with
 ## Menus
 
 In a sidebar on the left on a computer (from 1,024 pixels wide), at the top on a tablet, at the bottom on a phone: **Net
-worth**, **Budget**, **Goals**, **Challenges** ([challenges and stars](defis.md), unless you turned them off),
-**Simulation** ([income loss](simulation.md); **Simulate** on a phone), then, always put forward last, **Monthly
-update**. Your **Accounts** and your **Real estate** open from the Net worth page (buttons at the top), your **Tax
-household and categories** from the Budget page. **My account**, at the bottom of the sidebar (on the right of the top
-bar), gathers the profile, the security and the AI agents; in the sidebar, its menu and the language one open upwards.
+worth**, **Budget**, **Goals**, **Scenarios** ([simulation of an income loss](simulation.md)), **Challenges**
+([challenges and stars](defis.md), unless you turned them off), then, always put forward last, **Monthly update**. Your
+**Accounts** and your **Real estate** open from the Net worth page (buttons at the top), your **Tax household and
+categories** from the Budget page. **My account**, at the bottom of the sidebar (on the right of the top bar), gathers
+the profile, the security and the AI agents; in the sidebar, its menu and the language one open upwards.
 
 ## First accounts
 

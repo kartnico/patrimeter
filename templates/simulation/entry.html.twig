@@ -1,0 +1,72 @@
+{#-
+    Monthly entry > Scenarios: the user's own scenarios of the Simulation page, each opening its settings, the button
+    to add one and the ready-made scenarios to start from. Without a budget, nothing to simulate: where to start.
+-#}
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'Saisie des scénarios'|trans }}{% endblock %}
+
+{% block body %}
+<div class="page-head">
+    <h1>{{ 'Saisie'|trans }} <span class="muted">{{ month|month_label|capitalize }}</span></h1>
+    {% if situation is not null and not full %}<a class="btn btn-small btn-primary" href="{{ path('app_simulation_scenario_new') }}">+ {{ 'Nouveau scénario'|trans }}</a>{% endif %}
+</div>
+{{ include('_entry_parts.html.twig') }}
+
+{% if situation is null %}
+<div class="card empty-state">
+    <p>{{ 'Un scénario part de votre budget : les revenus de chaque adulte, les besoins, les envies et l\'épargne. Renseignez d\'abord votre foyer fiscal et le budget du mois.'|trans }}</p>
+    <a class="btn btn-primary" href="{{ path('app_budget') }}">{{ 'Ouvrir le budget'|trans }}</a>
+</div>
+{% else %}
+{% if cards is empty %}
+<div class="card empty-state">
+    <p>{{ 'Aucun scénario à vous pour l\'instant. Composez le vôtre : qui perd des revenus, combien et combien de temps, ce que le foyer ajusterait. La page Simulation le compare aux scénarios prêts à l\'emploi.'|trans }}</p>
+</div>
+{% else %}
+<p class="sheet-lead">{{ 'Le nom d\'un scénario ouvre ses paramètres. Ce que donne chacun, mois par mois : page Simulation.'|trans }}</p>
+<section class="sheet" aria-labelledby="scenario-list-title">
+    <h2 id="scenario-list-title" class="visually-hidden">{{ 'Vos scénarios'|trans }}</h2>
+    <table class="ledger scenario-list">
+        <thead>
+            <tr>
+                <th scope="col">{{ 'Scénario'|trans }}</th>
+                <th scope="col" class="num">{{ 'Situation'|trans }}</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for card in cards %}
+            {%- set card_result = card.result %}
+            <tr>
+                <th scope="row">
+                    <a class="ledger-name" href="{{ path('app_simulation_scenario_edit', {id: card.key}) }}">{{ card.label }}</a>
+                    <span class="ledger-sub">
+                        {%- if card_result %}{{ 'Revenus du foyer %amount%'|trans({'%amount%': card_result.lowestIncome|money_rounded}) }}{% if card_result.hasShortfall %} · {{ 'manque %amount% par mois'|trans({'%amount%': card_result.worstGap|money_rounded}) }}{% endif %}
+                        {%- else %}{{ 'Cet adulte ne fait plus partie du foyer : choisissez-en un autre.'|trans }}{% endif -%}
+                    </span>
+                </th>
+                <td class="num">
+                    {%- if card_result %}
+                    {%- set card_outlook = card_result.outlook.value %}
+                    <span class="sim-chip is-{{ card_result.outlook.severity.value }}">{{ icon(card_outlook == 'critical' ? 'alert' : (card_outlook == 'tight' ? 'warning' : 'good')) }}{{ card_result.outlook.label|trans }}</span>
+                    {%- endif -%}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</section>
+{% endif %}
+{% if not full %}
+<section class="card scenario-models" aria-labelledby="scenario-models-title">
+    <h2 id="scenario-models-title">{{ 'Partir d\'un scénario prêt à l\'emploi'|trans }}</h2>
+    <ul class="scenario-model-list">
+    {%- for preset in presets %}
+        <li><a href="{{ path('app_simulation_scenario_new', {modele: preset.key}) }}">{{ preset.label|trans }}</a></li>
+    {%- endfor %}
+    </ul>
+</section>
+{% endif %}
+{% endif %}
+{% if full %}<p class="flash">{{ 'Vous avez atteint le maximum de %count% scénarios.'|trans({'%count%': max}) }}</p>{% endif %}
+{% endblock %}

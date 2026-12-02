@@ -144,8 +144,18 @@ final class ApiAvailabilityTest extends FunctionalTestCase
         foreach ($examples as $example) {
             self::assertTrue(str_contains($example, 'http://localhost/mcp') || str_contains($example, 'PATRIMETER_TOKEN'), $example);
         }
-        // Every example has its copy button, and no token of any kind is ever written in the page.
-        self::assertCount(8, $crawler->filter('.agent-examples button[data-copy]'));
+        // Every example has its copy button, an icon in the corner of its block of code named for screen readers, and
+        // no token of any kind is ever written in the page.
+        $buttons = $crawler->filter('.agent-examples .code-block > pre + button.code-copy[data-copy][hidden]');
+        self::assertCount(8, $buttons);
+        self::assertCount(8, $crawler->filter('.agent-examples button[data-copy]'), 'no other copy button');
+        foreach ($buttons as $button) {
+            self::assertInstanceOf(\DOMElement::class, $button);
+            self::assertStringStartsWith('Copier ', $button->getAttribute('aria-label'));
+            self::assertSame('Copier', $button->getAttribute('title'));
+            self::assertSame('', trim($button->textContent), 'an icon, no text');
+        }
+        self::assertCount(16, $crawler->filter('.code-copy svg.icon[aria-hidden="true"]'), 'copy and tick icons');
         self::assertDoesNotMatchRegularExpression('/' . \Patrimeter\Security\Api\ApiTokens::PATTERN . '/', $this->body());
         self::assertSelectorExists('a[rel="help"][href="https://docs.patrimeter.fr/fr/utilisation/api/"]');
     }

@@ -38,6 +38,8 @@ const screens = [
     ['saisie-express', '/bienvenue/express'],
     ['bienvenue-questions', '/bienvenue/questions'],
     ['saisie-objectifs', '/saisie/objectifs'],
+    ['saisie-scenarios', '/saisie/scenarios'],
+    ['saisie-scenario-nouveau', '/saisie/scenarios/nouveau'],
     ['budget', '/budget'],
     ['budget-saisie', '/budget/saisie'],
     ['budget-foyer', '/budget/foyer'],

@@ -4,6 +4,23 @@ Toutes les évolutions notables de Patrimeter sont consignées ici. Format :
 [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ; numérotation :
 [versionnage sémantique](https://semver.org/lang/fr/).
 
+## [3.12.0] - 2026-12-02
+
+### Modifié
+
+- **Simulation** :
+    - la page ne fait plus que consulter : les cartes des scénarios restent en haut, et les résultats de celui choisi
+      s'affichent dessous, sur toute la largeur. **+ Nouveau scénario** devient **Gérer les scénarios** ;
+    - vos scénarios se créent et se règlent dans **Saisie du mois**, nouvel onglet **Scénarios**, à côté des objectifs :
+      la liste de vos scénarios avec leur statut, **+ Nouveau scénario**, et les scénarios prêts comme point de départ.
+      Le nom d'un scénario ouvre ses réglages, avec ses résultats à côté (l'ancien volet « Modifier les paramètres ») ;
+    - le menu, renommé **Scénarios**, se place entre Objectifs et Défis ;
+    - le graphique « Épargne disponible, mois par mois » et la bande des cartes passent à un seul bleu en trois
+      intensités, de l'épargne de précaution aux placements : les réserves se distinguent à leur clarté, quelle que
+      soit la vision des couleurs ([Simulation](https://docs.patrimeter.fr/fr/utilisation/simulation/)).
+- **Agents IA** : chaque exemple de configuration se copie par une icône en haut à droite de son bloc de code, comme
+  le veut l'usage ; une coche confirme la copie.
+
 ## [3.11.0] - 2026-12-01
 
 ### Ajouté
@@ -1771,6 +1788,7 @@ Première version : PHP natif, SQLite, mono-utilisateur.
 - Authentification par mot de passe unique (Argon2id), limitation des tentatives, sessions
   durcies, jeton CSRF, en-têtes de sécurité dont une CSP stricte.
 
+[3.12.0]: https://github.com/kartnico/patrimeter/compare/v3.11.0...v3.12.0
 [3.11.0]: https://github.com/kartnico/patrimeter/compare/v3.10.1...v3.11.0
 [3.10.1]: https://github.com/kartnico/patrimeter/compare/v3.10.0...v3.10.1
 [3.10.0]: https://github.com/kartnico/patrimeter/compare/v3.9.2...v3.10.0

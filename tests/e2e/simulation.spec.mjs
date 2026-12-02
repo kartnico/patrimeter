@@ -1,5 +1,5 @@
-// Simulation, regressions of 3.10.0: what the sliders show is exactly what is computed and saved, no amount travels
-// in an address, and choosing the other adult computes the page again for them.
+// Simulation and its scenarios (monthly entry), regressions of 3.10.0: what the sliders show is exactly what is
+// computed and saved, no amount travels in an address, and choosing the other adult computes the page again for them.
 // Demonstration user no. 15 (tests/e2e/seed.php): Julien earns €4,143 a month, Camille €1,860; budget of this month.
 import { expect, logIn, seededUser, test } from './support/helpers.mjs';
 
@@ -13,21 +13,25 @@ test('simulation : un scénario prêt, enregistré avec seulement un nom, garde 
     page.on('request', (request) => addresses.push(request.url()));
     await logIn(page, seededUser(15));
     await page.goto('/simulation?scenario=baisse-un-an');
-    // On a phone, the settings open on demand.
-    await page.getByText('Modifier les paramètres').click();
+    const months = page.locator('.sim-table tbody tr');
+    await expect(months).toHaveCount(36);
+    const before = await months.allTextContents();
+
+    // Monthly entry > Scenarios: the ready-made scenario as the model of a new one.
+    await page.goto('/saisie/scenarios');
+    await page.getByRole('link', { name: /Revenu de Julien réduit de 40/ }).click();
     const income = page.locator('input[name="revenu"]');
     const after = page.locator('input[name="ensuite"]');
     // 60 % of €4,143 rounded to the euro, then the income itself: sliders by steps of €50 made them €2,500 and €4,150.
     await expect(income).toHaveValue('2486');
     await expect(after).toHaveValue('4143');
-    const months = page.locator('.sim-table tbody tr');
     await expect(months).toHaveCount(36);
-    const before = await months.allTextContents();
+    expect(await months.allTextContents()).toEqual(before);
 
     // A setting moved, then back: the results are computed again, by POST, for the same amounts.
     const cut = page.locator('input[name="envies"]');
     const computed = page.waitForResponse(
-        (response) => response.url().endsWith('/simulation/resultat') && response.request().method() === 'POST',
+        (response) => response.url().endsWith('/saisie/scenarios/resultat') && response.request().method() === 'POST',
     );
     await cut.focus();
     await cut.press('ArrowRight');
@@ -38,8 +42,9 @@ test('simulation : un scénario prêt, enregistré avec seulement un nom, garde 
 
     await page.getByLabel('Nom du scénario').fill('Baisse de revenu de Julien');
     await page.getByRole('button', { name: 'Enregistrer ce scénario' }).click();
-    await expect(page).toHaveURL(/\/simulation\?scenario=\d+$/);
+    await expect(page).toHaveURL(/\/saisie\/scenarios$/);
     await expect(page.locator('.flash-success')).toContainText('Baisse de revenu de Julien');
+    await page.getByRole('link', { name: 'Baisse de revenu de Julien' }).click();
     await expect(income).toHaveValue('2486');
     await expect(after).toHaveValue('4143');
     await expect(months).toHaveCount(36);
@@ -49,8 +54,7 @@ test('simulation : un scénario prêt, enregistré avec seulement un nom, garde 
 
 test("simulation : choisir l'autre adulte recalcule la page pour lui", async ({ page }) => {
     await logIn(page, seededUser(15));
-    await page.goto('/simulation?scenario=baisse-un-an');
-    await page.getByText('Modifier les paramètres').click();
+    await page.goto('/saisie/scenarios/nouveau');
     const settings = page.locator('.sim-form');
     await expect(settings).toContainText('Le revenu de Julien après ces périodes');
 
@@ -58,5 +62,5 @@ test("simulation : choisir l'autre adulte recalcule la page pour lui", async ({ 
     await page.getByRole('radio', { name: /Camille/ }).click();
     await expect(page.locator('input[name="adulte"][value="1"]')).toBeChecked();
     await expect(settings).toContainText('Le revenu de Camille après ces périodes');
-    await expect(page).toHaveURL(/\/simulation$/);
+    await expect(page).toHaveURL(/\/saisie\/scenarios\/apercu$/);
 });
