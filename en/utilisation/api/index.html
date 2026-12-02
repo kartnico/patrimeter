@@ -1699,8 +1699,9 @@ provider: the consent covers this too.</p>
 <code>API_ENABLED</code> and <code>MCP_ENABLED</code> variables (<a href="../../exploitation/api/">API and MCP</a>). As long as neither is enabled,
 the "AI agents" tab does not appear in My account, nor in the account menu.</p>
 <h2 id="connecting-an-ai-agent-to-the-mcp-service">Connecting an AI agent to the MCP service<a class="headerlink" href="#connecting-an-ai-agent-to-the-mcp-service" title="Permanent link">&para;</a></h2>
-<p>The "AI agents" tab gives these examples with the exact address of the MCP service of your instance, and a <strong>Copy</strong>
-button for each. Below, replace <code>https://patrimeter.example.org/mcp</code> with that address.</p>
+<p>The "AI agents" tab gives these examples with the exact address of the MCP service of your instance; the copy icon, in
+the top right corner of each block of code, puts it in the clipboard (a tick confirms the copy). Below, replace
+<code>https://patrimeter.example.org/mcp</code> with that address.</p>
 <p><strong>Approval in the browser</strong> (OAuth) is the simplest: no token to copy, the agent opens Patrimeter's authorization
 page, then its access appears in the tab, where you revoke it. Otherwise, create a <strong>personal token</strong> and keep it in
 the <code>PATRIMETER_TOKEN</code> environment variable, never in a shared file or in a Git repository: whoever holds it reads
