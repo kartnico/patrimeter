@@ -710,6 +710,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#financial-independence" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Financial independence
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#on-track-or-off-track" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -1532,6 +1543,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#financial-independence" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Financial independence
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#on-track-or-off-track" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -1637,14 +1659,17 @@ it.</p>
 <p><strong>New goal</strong>:</p>
 <ul>
 <li><strong>Name</strong>: "Down payment for the house", "Emergency fund"…;</li>
-<li><strong>Target</strong> (list): <strong>an amount</strong>, or <strong>months of budget spending</strong> (for instance 6 months for an emergency fund):
-  the amount then follows each month the spending (needs and wants) of the <a href="../budget/">budget</a>. The next field
-  depends on this choice: <strong>Amount to reach</strong>, or <strong>Number of months of spending</strong>;</li>
+<li><strong>Target</strong> (list): <strong>an amount</strong>, <strong>months of budget spending</strong> (for instance 6 months for an emergency fund) or
+  <strong>financial independence</strong> (<a href="#financial-independence">see below</a>): in the last two cases, the amount follows each
+  month the spending (needs and wants) of the <a href="../budget/">budget</a>. The next fields depend on this choice: <strong>Amount
+  to reach</strong>, <strong>Number of months of spending</strong>, or <strong>Yearly withdrawal rate</strong> and <strong>Assumed real return</strong>;</li>
 <li><strong>Start month</strong>: this month by default, or a past month for a goal already under way (for instance savings begun
   in January);</li>
 <li><strong>To reach by</strong>: a month after the start month, and to come;</li>
 <li><strong>What the goal measures</strong> (list):<ul>
 <li>the whole <strong>net worth</strong>;</li>
+<li>the <strong>net worth without the main residence</strong>: the main residence houses you, it produces no income to draw
+  from;</li>
 <li><strong>one level of the pyramid</strong> (for instance emergency savings): the <strong>Pyramid level</strong> list appears;</li>
 <li><strong>chosen accounts</strong> (for instance the Livret A and the LDDS): the list of <strong>Accounts</strong> to tick appears. A loan
   ticked counts negatively.</li>
@@ -1656,6 +1681,25 @@ is for.</p>
 <p>The <strong>starting point</strong> is the value measured in the start month: it fixes the trajectory. It does not change if you
 then change the target or the date; it is computed again if you change the start month or what the goal measures.
 Twenty goals at most.</p>
+<h2 id="financial-independence">Financial independence<a class="headerlink" href="#financial-independence" title="Permanent link">&para;</a></h2>
+<p>The <strong>Financial independence</strong> target is the capital whose withdrawals would cover your spending:</p>
+<blockquote>
+<p>target = spending of the month (needs and wants of the budget) × 12 ÷ withdrawal rate</p>
+</blockquote>
+<p>With a <strong>withdrawal rate</strong> of 4%, it is 25 times a year of spending; the rate is chosen from 3% (33 times) to 5%
+(20 times). The target is worked out again each month with the budget in force, like a target in months of spending.
+It is measured by default on the <strong>net worth without the main residence</strong>; a rental property counts net of its loans
+and according to your share.</p>
+<p>The <strong>assumed real return</strong> (optional, in % a year, after inflation) is your assumption, empty by default. It adds a
+second projection to the chart, in dashes and dots: each month, the measured net worth grows at the equivalent monthly
+rate, (1 + return)^(1/12) − 1, then your current pace is added. The effort needed is then also given with this return:</p>
+<blockquote>
+<p>effort = (target − value × (1 + monthly rate)^n) × monthly rate ÷ ((1 + monthly rate)^n − 1), over the n months
+left</p>
+</blockquote>
+<p>Indicative benchmarks, to adapt to your situation: this is not investment advice. The 4% rule is a convention of
+calculation, not a guarantee; past returns are no guide to future returns. Amounts before tax and social
+contributions.</p>
 <h2 id="on-track-or-off-track">On track or off track?<a class="headerlink" href="#on-track-or-off-track" title="Permanent link">&para;</a></h2>
 <p>Every month, for each goal:</p>
 <ul>

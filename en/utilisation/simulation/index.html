@@ -834,6 +834,34 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#in-the-long-term" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        In the long term
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="In the long term">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#method-of-calculation" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Method of calculation
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -1597,6 +1625,34 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#in-the-long-term" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        In the long term
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="In the long term">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#method-of-calculation" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Method of calculation
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -1704,8 +1760,10 @@ is red, a month with nothing to draw on stays grey. A click on a card shows its 
 cards. <strong>Manage the scenarios</strong> leads to the entry of your scenarios.</p>
 <h2 id="creating-and-setting-a-scenario">Creating and setting a scenario<a class="headerlink" href="#creating-and-setting-a-scenario" title="Permanent link">&para;</a></h2>
 <p>Your scenarios are created and changed in <strong>Monthly update</strong>, <strong>Scenarios</strong> tab, like the <a href="../objectifs/">goals</a>: the
-list of your scenarios, with the status of each; the name of a scenario opens its settings. <strong>+ New scenario</strong> creates
-one from the first ready-made scenario; <strong>Start from a ready-made scenario</strong> offers the three as a starting point.</p>
+list of your scenarios, with the status of each; the name of a scenario opens its settings. <strong>+ New scenario</strong> first
+asks for the kind: <strong>Hard knock</strong> creates one from the first ready-made scenario, <strong>Long term</strong> opens the
+<a href="#in-the-long-term">long-term assumptions</a>; <strong>Start from a ready-made scenario</strong> offers the three ready-made hard knocks
+as a starting point.</p>
 <p><img alt="Scenarios entry" src="../../captures/saisie-scenarios-ordinateur.png" /></p>
 <table>
 <thead>
@@ -1777,6 +1835,65 @@ than the main residence, then the main residence, <strong>Not needed</strong> wh
 <a href="../budget/">budget entry</a> page) and, if you have loans, the points to check with your bank (pause or lower repayments,
 borrower's insurance).</p>
 <p><img alt="Critical scenario on a phone" src="../../captures/simulation-critique-mobile.png" /></p>
+<h2 id="in-the-long-term">In the long term<a class="headerlink" href="#in-the-long-term" title="Permanent link">&para;</a></h2>
+<p>The <strong>Long term</strong> tab, next to <strong>Hard knock</strong>, projects your net worth without the main residence over 10 to 40 years,
+under <strong>your</strong> assumptions, in today's euros, and tells when it would cover your spending. As for the hard knocks, the
+tab only shows: at the top, <strong>cards</strong> sum up the sets of assumptions, <strong>Low assumptions</strong> (the returns of the set shown
+minus 1.5 point), the set shown (the <strong>Starting values</strong>, without return, or a saved scenario), <strong>High assumptions</strong>
+(plus 1.5 point), then your other long-term scenarios; below, on the same width, the results of the card chosen. The
+low and high ones shift your own returns: they are not forecasts.</p>
+<p><img alt="Long-term simulation" src="../../captures/simulation-long-terme-ordinateur.png" /></p>
+<p><strong>Manage the scenarios</strong> leads to <strong>Monthly update</strong>, <strong>Scenarios</strong> tab: <strong>+ New scenario</strong> asks whether it is a
+<strong>hard knock</strong> or a <strong>long term</strong> scenario; the <strong>Long-term scenarios</strong> list opens the settings of each one, and <strong>See
+the results</strong> its card. The assumptions are set on the left (below on a phone), with sliders; the results follow
+without reloading the page, and nothing is saved until you save it:</p>
+<ul>
+<li><strong>Horizon</strong> (10 to 40 years) and <strong>Monthly saving</strong>: that of the month's budget to begin with;</li>
+<li><strong>Assumed yearly return</strong> of each level, before inflation, from −2 to 10%: <strong>0% to begin with</strong>. Patrimeter
+  suggests no figure; as long as they are all 0, the page says so ("projection without return");</li>
+<li><strong>Inflation</strong> and <strong>Withdrawal rate</strong> (3 to 5%, 4% by default);</li>
+<li><strong>Retirement</strong>: for each adult, the age of departure and the net pension a month, your estimates in today's euros
+  (career statement, official simulator): Patrimeter does not compute your rights. The adult's year of birth, entered
+  with the tax household, is needed;</li>
+<li><strong>One-off events</strong>: an inheritance, a purchase, works… a year, an amount (negative for a spending) and the level
+  concerned, at the end of the year given. Ten at most.</li>
+</ul>
+<p><strong>Save this scenario</strong> keeps it under a name; <strong>Delete this scenario</strong>, in its settings, removes it. Ten long-term
+scenarios at most.</p>
+<p>The results: the year and age of financial independence, the net worth in 10, 20 and 30 years, the chart stacked by
+level with the target in dashes, the figures every five years, then the saving that would reach it at 55, the case
+with no new saving and that of one point of return less. <strong>Track as a goal</strong> prepares a
+<a href="../objectifs/#financial-independence">financial independence goal</a> with the same withdrawal rate.</p>
+<p>Then come:</p>
+<ul>
+<li><strong>Three sets of assumptions</strong>: the net worth under the low assumptions (dashes), yours (solid line) and the high ones
+  (dashes and dots), the target dotted, and a ring where each one reaches it;</li>
+<li><strong>Three living standards</strong>: the target and its year for the needs alone (frugal), the budget's needs and wants
+  (current), and 25% more (comfortable);</li>
+<li><strong>Milestones on the way</strong>, in the order of the years: when the income of the net worth would cover the needs alone;
+  with a pension, the "no need to save any more" threshold (the first year from which, saving nothing more, the target
+  would still be reached at the first departure in retirement); independence with the pensions, then without them.</li>
+</ul>
+<h3 id="method-of-calculation">Method of calculation<a class="headerlink" href="#method-of-calculation" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Starting point: the net value of each level this month, without the main residence; real estate counts net of its
+  loans and according to your shares, as on the Net worth page.</li>
+<li>Each year, each level grows by its real return, (1 + return) ÷ (1 + inflation) − 1, then receives its part of the
+  year's saving, counted from the middle of the year.</li>
+<li>The saving goes to the levels of the accounts that the budget's savings items feed; the rest follows the current
+  weight of the financial investments (emergency savings, euro funds, stocks, exotic; not real estate), or goes to
+  emergency savings if they are empty.</li>
+<li>Financial independence target: spending of the month (needs and wants) × 12 ÷ withdrawal rate; it is reached the
+  first year the projected net worth equals it.</li>
+<li>With pensions, the target of a year is (spending − pensions) × 12 ÷ withdrawal rate (0 if the pensions cover
+  everything), plus, for each year until the last departure, what the pensions already paid that year do not cover yet
+  beyond that remainder: 12 × (spending − pensions already paid − remainder). Only the spending counts: a larger pension
+  never raises the target. Once all the departures have come, only (spending − pensions) × 12 ÷ rate is left.</li>
+<li>A one-off event is added to the chosen level (or taken from it) at the end of its year.</li>
+<li>Everything is in today's euros, before tax and social contributions.</li>
+</ul>
+<p>Indicative benchmarks, to adapt to your situation: this is not investment advice. Past returns are no guide to future
+returns.</p>
 
 
 

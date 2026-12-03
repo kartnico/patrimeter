@@ -1694,7 +1694,8 @@ authentification que le site :</p>
 à l'agent IA (menu du compte, <strong>Agents IA</strong>), chacune avec un bouton <strong>Copier</strong> qui la met dans le presse-papiers. Un
 assistant qui appelle ces outils transmet vos données à
 son fournisseur : le consentement porte aussi sur cela.</p>
-<p>Le débit est limité par jeton : 120 requêtes d'affilée, puis une par seconde.</p>
+<p>Le débit est limité par jeton : 120 requêtes d'affilée, puis une par seconde. Chaque réponse indique ce qu'il en reste
+(en-tête <code>X-RateLimit-Remaining</code>).</p>
 <p>L'API et le service MCP sont <strong>désactivés par défaut</strong> : l'administrateur de l'instance les active, chacun, par
 les variables <code>API_ENABLED</code> et <code>MCP_ENABLED</code> (<a href="../../exploitation/api/">API et MCP</a>). Tant qu'aucun des deux n'est
 activé, l'onglet « Agents IA » n'apparaît pas dans Mon compte, ni dans le menu du compte.</p>

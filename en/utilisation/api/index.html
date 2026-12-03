@@ -1694,7 +1694,8 @@ authentication as the site:</p>
 to give to the AI agent (account menu, <strong>AI agents</strong>), each with a <strong>Copy</strong> button that puts it in the clipboard. An
 assistant that calls these tools sends your data to its
 provider: the consent covers this too.</p>
-<p>The rate is limited per token: 120 requests in a row, then one per second.</p>
+<p>The rate is limited per token: 120 requests in a row, then one per second. Each answer tells what is left of it
+(<code>X-RateLimit-Remaining</code> header).</p>
 <p>The API and the MCP service are <strong>disabled by default</strong>: the instance administrator enables each of them with the
 <code>API_ENABLED</code> and <code>MCP_ENABLED</code> variables (<a href="../../exploitation/api/">API and MCP</a>). As long as neither is enabled,
 the "AI agents" tab does not appear in My account, nor in the account menu.</p>
