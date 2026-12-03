@@ -25,7 +25,7 @@ final class UserCommandSupport
 
     public function find(string $typedEmail, SymfonyStyle $io): ?UserId
     {
-        $email = EmailAddress::normalize($typedEmail);
+        $email = EmailAddress::normalizeIdentifier($typedEmail);
         $row = $email === null ? null : $this->users->findByEmail($email);
         if ($row === null) {
             $io->error('Aucun utilisateur avec cette adresse.');

@@ -10,6 +10,7 @@
 {% block body %}
 <div class="page-head">
     <h1>{{ 'Simulation'|trans }}</h1>
+    {{ include('simulation/_tabs.html.twig', {current: 'hard'}, with_context = false) }}
 </div>
 <p class="page-intro">{{ 'Et si un revenu du foyer baissait ? À partir de votre budget et de votre patrimoine de %month%, voyez combien de temps le foyer tiendrait, dans quel ordre puiser dans vos réserves, et ce que vous pourriez décider. Rien n\'est modifié dans vos données.'|trans({'%month%': situation.month|month_label}) }}</p>
 

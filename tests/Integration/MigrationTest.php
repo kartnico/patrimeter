@@ -93,7 +93,13 @@ final class MigrationTest extends TestCase
         self::assertArrayNotHasKey('settings', $latest, 'table de la v1 retirée');
 
         self::assertArrayHasKey('simulation_scenarios', $latest);
+        self::assertArrayHasKey('projection_scenarios', $latest);
         self::assertStringContainsString('fingerprint', $latest['oauth_codes']);
+        self::assertStringContainsString('revision', $latest['projection_scenarios']);
+        $runner->migrateDown('DoctrineMigrations\\Version20261203090000');
+        self::assertStringNotContainsString('revision', $runner->normalizedSchema()['projection_scenarios']);
+        $runner->migrateDown('DoctrineMigrations\\Version20261202180000');
+        self::assertArrayNotHasKey('projection_scenarios', $runner->normalizedSchema());
         $runner->migrateDown('DoctrineMigrations\\Version20261201180000');
         self::assertStringNotContainsString('fingerprint', $runner->normalizedSchema()['oauth_codes']);
         $runner->migrateDown('DoctrineMigrations\\Version20261201010000');

@@ -10,7 +10,8 @@ use Patrimeter\Domain\Month;
  * Tax household of the budget: one adult, or two, and children, named by their first name, with the year of birth of
  * each one (unknown for a household saved before 2.26.0); emergency savings target, in months of spending. Adults are
  * numbered 1 and 2; a child keeps their number, never reused, even after being removed from the household. A child of
- * working age (16 in the year of the month) can have incomes of their own.
+ * working age (16 in the year of the month) can have incomes of their own. A couple pays its shared categories from a
+ * joint account (the default), or, without one, each adult pays their share of them directly (same split rule).
  */
 final class Household
 {
@@ -40,6 +41,7 @@ final class Household
         public readonly int $nextChildId = 1,
         public readonly array $adultBirthYears = [],
         public readonly array $childBirthYears = [],
+        public readonly bool $jointAccount = true,
     ) {
         $ids = array_keys($adults);
         if ($ids !== [self::FIRST_ADULT] && $ids !== [self::FIRST_ADULT, self::SECOND_ADULT]) {
@@ -68,6 +70,21 @@ final class Household
                 }
             }
         }
+    }
+
+    /**
+     * A couple without a joint account: each adult pays their share of each shared item directly, instead of a
+     * transfer to the joint account. Alone, an adult pays everything; the setting means nothing.
+     */
+    public function sharesDirectly(): bool
+    {
+        return $this->isCouple() && !$this->jointAccount;
+    }
+
+    /** Same household, with or without a joint account. */
+    public function withJointAccount(bool $jointAccount): self
+    {
+        return new self($this->adults, $this->children, $this->precautionMonths, $this->nextChildId, $this->adultBirthYears, $this->childBirthYears, $jointAccount);
     }
 
     public static function isValidBirthYear(int $year): bool

@@ -120,6 +120,22 @@ final class Registration
         }
     }
 
+    /**
+     * Account created with a login (instance without SMTP): ready at once, no link to confirm since none could be
+     * sent. False if the login is already taken.
+     */
+    public function registerLogin(string $login, #[\SensitiveParameter] string $password): bool
+    {
+        $hash = $this->hashers->getPasswordHasher(User::class)->hash($password);
+        if ($this->users->findByEmail($login) !== null) {
+            return false;
+        }
+        $now = $this->calendar->timestamp();
+        $this->users->create(UserId::fromString(Uuid::v7()->toRfc4122()), $login, $hash, $now, $now);
+
+        return true;
+    }
+
     /** Sends the confirmation link again (sign-in with an address not confirmed yet). */
     public function resendVerification(UserId $user): void
     {

@@ -20,6 +20,11 @@ Each level shows its **net value** (its assets minus the loans linked to it) and
 arrows and the selector change the month. As long as no account exists, the page stays on the current month, the one
 where you create your first accounts: no arrows and no selector (the same for the [monthly update](saisie.md)).
 
+For the current month, with a budget, the summary also gives **Financial independence**: the share of the target
+already reached by your net worth without the main residence, and the year it would reach it with your assumptions
+saved last in [Scenarios › Long term](simulation.md#in-the-long-term) (otherwise with the starting values, without
+return). The link opens these assumptions.
+
 From any other month, including next month, the selector lets you return directly to the current month.
 
 Hovering a level of the pyramid, or clicking it, **highlights its lines** in the other boxes (**Breakdown by level**,
@@ -169,3 +174,9 @@ At the very bottom of the **Net worth** page: how your net worth and each level 
 over the chosen period (12 months, 2 years, 5 years or all), up to the month shown, with the table of monthly values.
 The period and view buttons (**Net total** or **By level**) keep the chosen month and come back to the history.
 The former `/historique` address also leads there.
+
+The **And tomorrow?** period, for the current month, shows the last 12 months then the projection of the net worth with
+your assumptions saved last (dotted), and the area between the low and high assumptions (your returns minus and plus
+1.5 point), in today's euros, up to the chosen horizon. The main residence keeps its net value of today there. The
+table gives the values every five years. Indicative benchmarks, to adapt to your situation: this is not investment
+advice; before tax and social contributions.

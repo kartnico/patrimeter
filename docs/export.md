@@ -12,7 +12,7 @@ l'identité (mot de passe, 5 minutes).
 ```json
 {
   "format": "patrimeter",
-  "version": 5,
+  "version": 6,
   "exported_on": "2026-11-13",
   "accounts": [
     {
@@ -34,6 +34,7 @@ l'identité (mot de passe, 5 minutes).
     "adult_birth_years": [1985, 1983],
     "children": [{"ref": 1, "name": "Eva", "birth_year": 2009}],
     "precaution_months": 4,
+    "joint_account": true,
     "categories": [
       {
         "name": "Épargne du foyer",
@@ -82,6 +83,18 @@ l'identité (mot de passe, 5 minutes).
       "pause_savings": true,
       "wants_cut_percent": 30
     }
+  ],
+  "projections": [
+    {
+      "name": "Temps partiel à 50 ans",
+      "horizon_years": 30,
+      "monthly_saving_cents": 60000,
+      "returns_bps": { "precaution": 200, "fonds_euros": 250, "actions": 600, "immobilier": 300, "exotique": 0 },
+      "inflation_bps": 200,
+      "withdrawal_rate_bps": 400,
+      "pensions": [{ "adult": 1, "age": 64, "monthly_cents": 125000 }],
+      "events": [{ "name": "Héritage", "year": 2030, "amount_cents": 5000000, "level": "actions" }]
+    }
   ]
 }
 ```
@@ -97,15 +110,25 @@ l'identité (mot de passe, 5 minutes).
   Depuis Patrimeter 2.26 : `adult_birth_years` (dans l'ordre des adultes) et `birth_year` d'un enfant, années de
   naissance (`null` si inconnue) ; `child_incomes` d'un mois, revenus d'un enfant en âge de travailler (16 ans dans
   l'année), `child_ref` renvoyant à l'enfant. Absents d'un fichier plus ancien, qui s'importe tel quel.
+  Depuis Patrimeter 3.13 : `joint_account`, `false` pour un couple sans compte commun (chacun paie directement sa part
+  des dépenses communes) ; absent d'un fichier plus ancien : `true`.
 - `goals` : les [objectifs d'épargne](https://docs.patrimeter.fr/fr/utilisation/objectifs/) ;
   `scope` vaut `net` (patrimoine net), `level` (niveau `level`) ou `accounts` (comptes du fichier, `account_refs`) ;
-  le point de départ (`start_month`, `start_cents`) est gardé tel quel.
+  le point de départ (`start_month`, `start_cents`) est gardé tel quel. Depuis Patrimeter 3.13 : `scope` peut valoir
+  `net_excl_residence` (patrimoine net hors résidence principale) ; `withdrawal_rate_bps`, taux de retrait d'un
+  objectif d'indépendance financière (400 = 4 %), et `assumed_return_bps`, rendement réel supposé, en points de base,
+  ou `null`.
 - `indicators` (depuis Patrimeter 3.4) : les
   [indicateurs personnalisés](https://docs.patrimeter.fr/fr/utilisation/indicateurs/), leurs
   niveaux (`levels`) et leurs comptes du fichier (`account_refs`).
 - `scenarios` (depuis Patrimeter 3.10) : les [scénarios de simulation](https://docs.patrimeter.fr/fr/utilisation/simulation/),
   dix au plus ; `adult` est le numéro de l'adulte du budget, `periods` une ou deux périodes (36 mois en tout au plus),
   `after_cents` le revenu ensuite, `wants_cut_percent` la réduction des envies (0 à 100).
+- `projections` (depuis Patrimeter 3.13) : les hypothèses à long terme enregistrées
+  ([Simulation](https://docs.patrimeter.fr/fr/utilisation/simulation/)), dix au plus : horizon en années, épargne
+  mensuelle, rendement annuel de chaque niveau avant inflation, inflation et taux de retrait en points de base
+  (250 = 2,5 %), pensions de retraite (`adult` : numéro de l'adulte, `age` de départ, montant net par mois) et
+  événements ponctuels (année, montant signé, niveau).
 - `<`, `>`, `&`, `'` et `"` sont écrits `\u003C`, `\u003E`… : du texte saisi ne peut jamais être pris pour du
   HTML ; le fichier se relit à l'identique.
 
@@ -117,7 +140,8 @@ jetons d'API), qui se recrée sur l'autre instance.
 - Dans un compte **encore vide** : l'import ne fusionne pas avec des comptes existants, ni avec un budget, des
   objectifs, des indicateurs ou des scénarios de simulation déjà présents.
 - Un fichier de la version 1 (Patrimeter 2.7 et avant, sans budget), 2 (Patrimeter 2.17 et avant, sans objectifs),
-  3 (Patrimeter 3.3 et avant, sans indicateurs) ou 4 (Patrimeter 3.9 et avant, sans scénarios) s'importe toujours.
+  3 (Patrimeter 3.3 et avant, sans indicateurs), 4 (Patrimeter 3.9 et avant, sans scénarios) ou 5 (Patrimeter 3.12
+  et avant, sans hypothèses à long terme) s'importe toujours.
 - **Tout ou rien** : au moindre refus (type inconnu, mois hors de la période d'ouverture…), rien n'est
   importé et le compte en cause est cité.
 - Mêmes contrôles que l'API : les données sont rechiffrées avec la clé de l'utilisateur qui importe.

@@ -84,7 +84,7 @@ final class McpTest extends ApiTestCase
 
         $this->rpc($token, 'tools/list', [], self::MODERN);
         self::assertResponseIsSuccessful();
-        foreach (['get_net_worth', 'get_history', 'list_accounts', 'get_account', 'list_properties', 'list_account_types', 'list_goals', 'get_budget', 'get_challenges', ...PortfolioTools::WRITE_TOOLS] as $tool) {
+        foreach (['get_net_worth', 'get_history', 'list_accounts', 'get_account', 'list_properties', 'list_account_types', 'list_goals', 'get_budget', 'get_challenges', 'get_projection', ...PortfolioTools::WRITE_TOOLS] as $tool) {
             self::assertStringContainsString("\"$tool\"", $this->body());
         }
     }

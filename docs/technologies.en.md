@@ -67,6 +67,7 @@ is in
 | [Gitleaks](https://gitleaks.io/) | secrets in the repository | MIT |
 | [SonarQube](https://www.sonarsource.com/products/sonarqube/) and [SonarScanner](https://github.com/SonarSource/sonar-scanner-cli) | code quality and quality gate | LGPL-3.0 (Community Build) |
 | [ZAP](https://www.zaproxy.org/) and [Nuclei](https://projectdiscovery.io/nuclei) | security tests of the application | Apache-2.0, MIT |
+| [vacuum](https://quobix.com/vacuum/) | analysis of the API description (OpenAPI and OWASP rules) | MIT |
 | [k6](https://k6.io/) | load tests | AGPL-3.0 |
 | [OpenSSF Scorecard](https://scorecard.dev/) | score of the project's practices | Apache-2.0 |
 | [age](https://age-encryption.org/) | encryption of the backups copied off the server | BSD-3-Clause |

@@ -16,14 +16,18 @@ nom d'un objectif pour le modifier ou le supprimer.
 **Nouvel objectif** :
 
 - **Nom** : « Apport pour la maison », « Épargne de précaution »… ;
-- **Cible** (liste) : **un montant**, ou **des mois de dépenses du budget** (par exemple 6 mois pour une épargne de
-  précaution) : le montant suit alors chaque mois les dépenses (besoins et envies) du [budget](budget.md). Le champ
-  suivant dépend de ce choix : **Montant à atteindre**, ou **Nombre de mois de dépenses** ;
+- **Cible** (liste) : **un montant**, **des mois de dépenses du budget** (par exemple 6 mois pour une épargne de
+  précaution) ou **l'indépendance financière** ([voir plus bas](#lindependance-financiere)) : dans les deux derniers
+  cas, le montant suit chaque mois les dépenses (besoins et envies) du [budget](budget.md). Les champs suivants
+  dépendent de ce choix : **Montant à atteindre**, **Nombre de mois de dépenses**, ou **Taux de retrait annuel** et
+  **Rendement réel supposé** ;
 - **Mois de départ** : ce mois-ci par défaut, ou un mois passé pour un objectif déjà commencé (par exemple une épargne
   entamée en janvier) ;
 - **À atteindre en** : un mois après le mois de départ, et à venir ;
 - **Ce que l'objectif mesure** (liste) :
     - le **patrimoine net** tout entier ;
+    - le **patrimoine net hors résidence principale** : la résidence principale vous loge, elle ne produit pas de
+      revenu à retirer ;
     - **un niveau de la pyramide** (par exemple l'épargne de précaution) : la liste **Niveau de la pyramide** apparaît ;
     - **des comptes choisis** (par exemple le Livret A et le LDDS) : la liste des **Comptes** à cocher apparaît. Un
       crédit coché compte en moins.
@@ -34,6 +38,29 @@ sert.
 Le **point de départ** est la valeur mesurée le mois de départ : il fixe la trajectoire. Il ne change pas si vous
 modifiez ensuite la cible ou la date ; il est recalculé si vous changez le mois de départ ou ce que l'objectif mesure.
 Vingt objectifs au plus.
+
+## L'indépendance financière
+
+La cible **L'indépendance financière** est le capital dont les retraits couvriraient vos dépenses :
+
+> cible = dépenses du mois (besoins et envies du budget) × 12 ÷ taux de retrait
+
+Avec un **taux de retrait** de 4 %, c'est 25 fois une année de dépenses ; le taux se choisit de 3 % (33 fois) à 5 %
+(20 fois). La cible se recalcule chaque mois avec le budget en vigueur, comme une cible en mois de dépenses. Elle se
+mesure par défaut sur le **patrimoine net hors résidence principale** ; un bien locatif compte net de ses crédits et
+selon votre part.
+
+Le **rendement réel supposé** (facultatif, en % par an, après inflation) est votre hypothèse, vide par défaut. Il
+ajoute au graphique une seconde projection, en tirets et points : chaque mois, le patrimoine mesuré croît au taux
+mensuel équivalent, (1 + rendement)^(1/12) − 1, puis votre rythme constaté s'y ajoute. L'effort nécessaire est alors
+donné aussi avec ce rendement :
+
+> effort = (cible − valeur × (1 + taux mensuel)^n) × taux mensuel ÷ ((1 + taux mensuel)^n − 1), sur les n mois qui
+> restent
+
+Repères indicatifs, à adapter à votre situation : ce n'est pas un conseil en investissement. La règle des 4 % est une
+convention de calcul, pas une garantie ; les rendements passés ne préjugent pas des rendements futurs. Montants avant
+impôts et prélèvements sociaux.
 
 ## Bonne route ou fausse route ?
 

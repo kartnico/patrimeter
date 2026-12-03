@@ -2,8 +2,9 @@
 # Run by Renovate after it updated a version, in its branch, before its commit (postUpgradeTasks of renovate.json,
 # allowed by RENOVATE_ALLOWED_COMMANDS of the "renovate" job). Renovate updates the versions, not what depends on
 # them; this script does it:
-# - the SHA-256 checksums of the tools that the CI downloads (Composer, k6, Nuclei, SonarScanner, OpenSSF Scorecard,
-#   Docker Compose), only for a version that just changed: the new release is downloaded and its checksum written next to it;
+# - the SHA-256 checksums of the tools that the CI downloads (Composer, k6, Nuclei, vacuum, SonarScanner, OpenSSF
+#   Scorecard, Docker Compose), only for a version that just changed: the new release is downloaded and its checksum
+#   written next to it;
 # - the tag of the CI image (CI_PHP_IMAGE), the SHA-256 of what builds it (CiPhpImageTest);
 # - THIRD-PARTY-LICENSES.md, written again from composer.lock when it changed (ThirdPartyLicensesTest).
 # Usage: sh ci/renovate-post-upgrade.sh (from the root of the repository)
@@ -45,6 +46,12 @@ if changed 'version=' ci/install-k6.sh; then
     sum="$(checksum "https://github.com/grafana/k6/releases/download/v$version/k6-v$version-linux-amd64.tar.gz")"
     sed -i "s/^sha256=.*/sha256=$sum/" ci/install-k6.sh
     echo "k6 $version: $sum"
+fi
+if changed 'version=' ci/install-vacuum.sh; then
+    version="$(script_value version ci/install-vacuum.sh)"
+    sum="$(checksum "https://github.com/daveshanley/vacuum/releases/download/v$version/vacuum_${version}_linux_x86_64.tar.gz")"
+    sed -i "s/^sha256=.*/sha256=$sum/" ci/install-vacuum.sh
+    echo "vacuum $version: $sum"
 fi
 if changed 'version=' ci/install-nuclei.sh; then
     version="$(script_value version ci/install-nuclei.sh)"

@@ -1,0 +1,14 @@
+baseURL = 'https://example.org/'
+title = 'Patrimeter'
+defaultContentLanguage = 'fr'
+uglyURLs = true
+disableDefaultLanguageRedirect = true
+disableKinds = ['taxonomy', 'term', 'RSS', 'sitemap', 'robotsTXT', '404', 'section']
+[languages.fr]
+  contentDir = 'content/fr'
+  label = 'Français'
+  weight = 1
+[languages.en]
+  contentDir = 'content/en'
+  label = 'English'
+  weight = 2

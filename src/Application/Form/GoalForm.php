@@ -15,8 +15,9 @@ use Symfony\Contracts\Translation\TranslatableInterface;
 use function Symfony\Component\Translation\t;
 
 /**
- * Form of a savings goal: name, target amount, target month (after $earliest), perimeter (net worth, one level, or
- * accounts of the owner).
+ * Form of a savings goal: name, target (an amount, months of spending, or financial independence with its withdrawal
+ * rate and an optional assumed real return), target month (after $earliest), perimeter (net worth, with or without the
+ * main residence, one level, or accounts of the owner).
  */
 final class GoalForm
 {
@@ -32,6 +33,10 @@ final class GoalForm
     public ?int $spendingMonths = null;
     /** Start month of the goal: its value then is the starting point of the trajectory. */
     public ?Month $startMonthValue = null;
+    /** Withdrawal rate in basis points (kind "independence"), or null. */
+    public ?int $withdrawalRate = null;
+    /** Real return a year assumed, in basis points (kind "independence", optional), or null. */
+    public ?int $assumedReturn = null;
 
     /**
      * @param list<string>  $accounts    identifiers ticked
@@ -46,6 +51,8 @@ final class GoalForm
         public readonly string $kind,
         public readonly string $months,
         public readonly string $start,
+        public readonly string $rate,
+        public readonly string $return,
         array $accounts,
         array $ownAccounts,
         Month $earliest,
@@ -56,7 +63,20 @@ final class GoalForm
         if (!SavingsGoal::isValidName($name)) {
             $this->errors['name'] = t('Indiquez un nom de 1 à 60 caractères.');
         }
-        if ($kind === 'spending') {
+        if ($kind === 'independence') {
+            $this->withdrawalRate = self::basisPoints($rate, $locale);
+            if ($this->withdrawalRate === null || !in_array($this->withdrawalRate, SavingsGoal::WITHDRAWAL_RATES, true)) {
+                $this->errors['withdrawal_rate'] = t('Choisissez un taux de retrait de 3 à 5 %.');
+                $this->withdrawalRate = null;
+            }
+            if ($return !== '') {
+                $this->assumedReturn = self::basisPoints($return, $locale);
+                if ($this->assumedReturn === null || $this->assumedReturn < SavingsGoal::RETURN_MIN || $this->assumedReturn > SavingsGoal::RETURN_MAX) {
+                    $this->errors['assumed_return'] = t('Indiquez un rendement de -5 à 10 % par an, ou laissez vide.');
+                    $this->assumedReturn = null;
+                }
+            }
+        } elseif ($kind === 'spending') {
             $this->spendingMonths = ctype_digit($months) ? (int) $months : 0;
             if ($this->spendingMonths < 1 || $this->spendingMonths > SavingsGoal::SPENDING_MONTHS_MAX) {
                 $this->errors['spending_months'] = t('Indiquez un nombre de mois de 1 à %max%.', ['%max%' => SavingsGoal::SPENDING_MONTHS_MAX]);
@@ -107,8 +127,8 @@ final class GoalForm
     /**
      * Target month from $earliest (and after the start month); start month up to $latestStart, $defaultStart if empty.
      *
-     * @param array{name: string, target: string, target_month: string, scope: string, level: string, kind: string, spending_months: string, start_month: string, accounts: list<string>} $fields
-     * @param list<Account>                                                                                                                                                              $ownAccounts
+     * @param array{name: string, target: string, target_month: string, scope: string, level: string, kind: string, spending_months: string, start_month: string, accounts: list<string>, withdrawal_rate?: string, assumed_return?: string} $fields
+     * @param list<Account>                                                                                                                                                                                                         $ownAccounts
      */
     public static function validate(array $fields, array $ownAccounts, Month $earliest, Month $defaultStart, Month $latestStart, string $locale): self
     {
@@ -121,6 +141,8 @@ final class GoalForm
             trim($fields['kind']),
             trim($fields['spending_months']),
             trim($fields['start_month']),
+            trim($fields['withdrawal_rate'] ?? ''),
+            trim($fields['assumed_return'] ?? ''),
             $fields['accounts'],
             $ownAccounts,
             $earliest,
@@ -130,10 +152,10 @@ final class GoalForm
         );
     }
 
-    /** No household spending to compute a target in months of spending. */
+    /** No household spending to compute a target that follows the budget (months of spending, independence). */
     public function refuseSpending(): void
     {
-        $this->errors['spending_months'] = t('Saisissez d\'abord le budget du foyer : la cible suit ses dépenses.');
+        $this->errors[$this->withdrawalRate === null ? 'spending_months' : 'withdrawal_rate'] = t('Saisissez d\'abord le budget du foyer : la cible suit ses dépenses.');
     }
 
     public function isValid(): bool
@@ -147,11 +169,24 @@ final class GoalForm
      */
     public function goal(int $id, int $startCents, ?int $spendingTarget = null): SavingsGoal
     {
-        $target = $this->spendingMonths === null ? $this->targetCents : $spendingTarget;
+        $target = $this->spendingMonths === null && $this->withdrawalRate === null ? $this->targetCents : $spendingTarget;
         if (!$this->isValid() || $target === null || $this->targetMonthValue === null || $this->scopeValue === null || $this->startMonthValue === null) {
             throw new \LogicException('Objectif invalide.');
         }
 
-        return new SavingsGoal($id, $this->name, $target, $this->targetMonthValue, $this->scopeValue, $this->levelValue, $this->accountIds, $this->startMonthValue, $startCents, $this->spendingMonths);
+        return new SavingsGoal($id, $this->name, $target, $this->targetMonthValue, $this->scopeValue, $this->levelValue, $this->accountIds, $this->startMonthValue, $startCents, $this->spendingMonths, $this->withdrawalRate, $this->assumedReturn);
+    }
+
+    /** Percentage entered ("4", "3,5", "-1.5 %") in basis points, two decimals at most; null if invalid. */
+    public static function basisPoints(string $input, string $locale): ?int
+    {
+        $normalized = str_replace([' ', "\u{a0}", "\u{202f}", '%'], '', $input);
+        $normalized = $locale === 'en' ? $normalized : str_replace(',', '.', $normalized);
+        if (preg_match('/\A(-?)(\d{1,2})(?:\.(\d{1,2}))?\z/', $normalized, $parts) !== 1) {
+            return null;
+        }
+        $value = (int) $parts[2] * 100 + (int) str_pad($parts[3] ?? '', 2, '0');
+
+        return $parts[1] === '-' ? -$value : $value;
     }
 }

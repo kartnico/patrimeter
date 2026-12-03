@@ -13,10 +13,14 @@ info:
 
     Authentification : jeton porteur (`Authorization: Bearer patrimeter_…`), jeton personnel créé sur la page « Mon compte »
     ou jeton OAuth 2.1 (code d'autorisation avec PKCE). Portées : `patrimeter.read` (lecture) et `patrimeter.write`
-    (écriture, comprend la lecture). Débit : 120 requêtes d'affilée par jeton, puis une par seconde.
+    (écriture, comprend la lecture). Débit : 120 requêtes d'affilée par jeton, puis une par seconde ; chaque réponse
+    donne la limite et ce qu'il en reste (`X-RateLimit-Limit`, `X-RateLimit-Remaining`).
 
     Les corps de requête sont en JSON (`Content-Type: application/json`, sinon `415`). Un nombre décimal là où un
     entier est attendu est refusé, jamais tronqué. Erreurs au format `application/problem+json` (RFC 9457).
+  contact:
+    name: Patrimeter
+    url: https://github.com/kartnico/patrimeter
   license:
     name: MIT
     identifier: MIT
@@ -32,6 +36,7 @@ security:
   - oauth: [patrimeter.read]
 tags:
   - name: Utilisateur
+    description: Utilisateur du jeton et droit d'écriture.
   - name: Patrimoine
     description: Patrimoine net, par niveau de la pyramide, et biens immobiliers.
   - name: Objectifs
@@ -56,11 +61,16 @@ paths:
       responses:
         "200":
           description: Utilisateur et droit d'écriture du jeton.
+          headers:
+            X-RateLimit-Limit: { $ref: "#/components/headers/RateLimitLimit" }
+            X-RateLimit-Remaining: { $ref: "#/components/headers/RateLimitRemaining" }
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Me" }
+              example: {"id": "0193a8c4-6f1e-7b2a-9c3d-4e5f60718293", "email": "camille@example.org", "can_write": false}
         "401": { $ref: "#/components/responses/Unauthorized" }
         "429": { $ref: "#/components/responses/TooManyRequests" }
+        "500": { $ref: "#/components/responses/InternalError" }
 
   /account-types:
     get:
@@ -71,6 +81,9 @@ paths:
       responses:
         "200":
           description: Types de comptes.
+          headers:
+            X-RateLimit-Limit: { $ref: "#/components/headers/RateLimitLimit" }
+            X-RateLimit-Remaining: { $ref: "#/components/headers/RateLimitRemaining" }
           content:
             application/json:
               schema:
@@ -80,8 +93,10 @@ paths:
                   account_types:
                     type: array
                     items: { $ref: "#/components/schemas/AccountType" }
+              example: {"account_types": [{"id": 4, "code": "livret_a", "label": "Livret A", "default_level": "precaution", "nature": "asset"}, {"id": 21, "code": "credit_immo_rp", "label": "Crédit immobilier résidence principale", "default_level": "residence", "nature": "liability"}]}
         "401": { $ref: "#/components/responses/Unauthorized" }
         "429": { $ref: "#/components/responses/TooManyRequests" }
+        "500": { $ref: "#/components/responses/InternalError" }
 
   /net-worth:
     get:
@@ -90,19 +105,21 @@ paths:
       summary: Patrimoine net d'un mois
       description: Patrimoine net, actifs et passifs, au total et par niveau de la pyramide (part des biens appliquée).
       parameters:
-        - name: month
-          in: query
-          description: Mois voulu ; le mois courant par défaut.
-          schema: { $ref: "#/components/schemas/Month" }
+        - $ref: "#/components/parameters/MonthQuery"
       responses:
         "200":
           description: Patrimoine du mois.
+          headers:
+            X-RateLimit-Limit: { $ref: "#/components/headers/RateLimitLimit" }
+            X-RateLimit-Remaining: { $ref: "#/components/headers/RateLimitRemaining" }
           content:
             application/json:
               schema: { $ref: "#/components/schemas/NetWorth" }
+              example: {"month": "2026-11", "has_data": true, "net_cents": 13795000, "assets_cents": 13795000, "liabilities_cents": 0, "levels": [{"code": "residence", "label": "Résidence principale", "net_cents": 10000000, "assets_cents": 10000000, "liabilities_cents": 0}, {"code": "precaution", "label": "Épargne de précaution", "net_cents": 2295000, "assets_cents": 2295000, "liabilities_cents": 0}, {"code": "fonds_euros", "label": "Fonds euros", "net_cents": 0, "assets_cents": 0, "liabilities_cents": 0}, {"code": "actions", "label": "Actions", "net_cents": 1500000, "assets_cents": 1500000, "liabilities_cents": 0}, {"code": "immobilier", "label": "Immobilier", "net_cents": 0, "assets_cents": 0, "liabilities_cents": 0}, {"code": "exotique", "label": "Exotique", "net_cents": 0, "assets_cents": 0, "liabilities_cents": 0}]}
         "401": { $ref: "#/components/responses/Unauthorized" }
         "422": { $ref: "#/components/responses/Invalid" }
         "429": { $ref: "#/components/responses/TooManyRequests" }
+        "500": { $ref: "#/components/responses/InternalError" }
 
   /history:
     get:
@@ -121,6 +138,9 @@ paths:
       responses:
         "200":
           description: Un patrimoine par mois, du plus ancien au plus récent (liste vide sans relevé).
+          headers:
+            X-RateLimit-Limit: { $ref: "#/components/headers/RateLimitLimit" }
+            X-RateLimit-Remaining: { $ref: "#/components/headers/RateLimitRemaining" }
           content:
             application/json:
               schema:
@@ -130,9 +150,11 @@ paths:
                   months:
                     type: array
                     items: { $ref: "#/components/schemas/NetWorth" }
+              example: {"months": [{"month": "2026-11", "has_data": true, "net_cents": 13795000, "assets_cents": 13795000, "liabilities_cents": 0, "levels": [{"code": "residence", "label": "Résidence principale", "net_cents": 10000000, "assets_cents": 10000000, "liabilities_cents": 0}, {"code": "precaution", "label": "Épargne de précaution", "net_cents": 2295000, "assets_cents": 2295000, "liabilities_cents": 0}, {"code": "fonds_euros", "label": "Fonds euros", "net_cents": 0, "assets_cents": 0, "liabilities_cents": 0}, {"code": "actions", "label": "Actions", "net_cents": 1500000, "assets_cents": 1500000, "liabilities_cents": 0}, {"code": "immobilier", "label": "Immobilier", "net_cents": 0, "assets_cents": 0, "liabilities_cents": 0}, {"code": "exotique", "label": "Exotique", "net_cents": 0, "assets_cents": 0, "liabilities_cents": 0}]}]}
         "401": { $ref: "#/components/responses/Unauthorized" }
         "422": { $ref: "#/components/responses/Invalid" }
         "429": { $ref: "#/components/responses/TooManyRequests" }
+        "500": { $ref: "#/components/responses/InternalError" }
 
   /properties:
     get:
@@ -141,13 +163,13 @@ paths:
       summary: Biens immobiliers
       description: Valeur de chaque bien, part détenue, crédits rattachés et valeur nette retenue.
       parameters:
-        - name: month
-          in: query
-          description: Mois voulu ; le mois courant par défaut.
-          schema: { $ref: "#/components/schemas/Month" }
+        - $ref: "#/components/parameters/MonthQuery"
       responses:
         "200":
           description: Biens du mois.
+          headers:
+            X-RateLimit-Limit: { $ref: "#/components/headers/RateLimitLimit" }
+            X-RateLimit-Remaining: { $ref: "#/components/headers/RateLimitRemaining" }
           content:
             application/json:
               schema:
@@ -157,9 +179,11 @@ paths:
                   properties:
                     type: array
                     items: { $ref: "#/components/schemas/Property" }
+              example: {"properties": [{"account_id": 7, "name": "Appartement de Nantes", "total_cents": 32000000, "share_millionths": 500000, "retained_cents": 16000000, "owed_cents": 6000000, "net_cents": 10000000, "loans": [{"account_id": 8, "name": "Prêt immobilier", "total_cents": 12000000, "retained_cents": 6000000}]}]}
         "401": { $ref: "#/components/responses/Unauthorized" }
         "422": { $ref: "#/components/responses/Invalid" }
         "429": { $ref: "#/components/responses/TooManyRequests" }
+        "500": { $ref: "#/components/responses/InternalError" }
 
   /goals:
     get:
@@ -168,13 +192,13 @@ paths:
       summary: Objectifs d'épargne
       description: "Chaque objectif et où il en est pour le mois : valeur atteinte, effort encore nécessaire par mois, rythme des six derniers mois, statut et mois projeté."
       parameters:
-        - name: month
-          in: query
-          description: Mois voulu ; le mois courant par défaut.
-          schema: { $ref: "#/components/schemas/Month" }
+        - $ref: "#/components/parameters/MonthQuery"
       responses:
         "200":
           description: Objectifs du mois.
+          headers:
+            X-RateLimit-Limit: { $ref: "#/components/headers/RateLimitLimit" }
+            X-RateLimit-Remaining: { $ref: "#/components/headers/RateLimitRemaining" }
           content:
             application/json:
               schema:
@@ -184,9 +208,11 @@ paths:
                   goals:
                     type: array
                     items: { $ref: "#/components/schemas/Goal" }
+              example: {"goals": [{"id": 3, "name": "Apport maison", "target_cents": 4000000, "target_month": "2028-01", "spending_months": null, "withdrawal_rate_bps": null, "assumed_return_bps": null, "scope": "accounts", "level": null, "account_ids": [12], "start_month": "2026-01", "start_cents": 1000000, "month": "2026-11", "value_cents": 2295000, "status": "on_track", "required_cents": 121000, "pace_cents": 125000, "pace_months": 6, "projected_month": "2027-12", "required_with_return_cents": null, "projected_month_with_return": null, "planned_cents": 120000, "overdue": false}]}
         "401": { $ref: "#/components/responses/Unauthorized" }
         "422": { $ref: "#/components/responses/Invalid" }
         "429": { $ref: "#/components/responses/TooManyRequests" }
+        "500": { $ref: "#/components/responses/InternalError" }
 
   /challenges:
     get:
@@ -197,11 +223,43 @@ paths:
       responses:
         "200":
           description: Défis du mois.
+          headers:
+            X-RateLimit-Limit: { $ref: "#/components/headers/RateLimitLimit" }
+            X-RateLimit-Remaining: { $ref: "#/components/headers/RateLimitRemaining" }
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Challenges" }
+              example: {"enabled": true, "notice": "Repères indicatifs, à adapter à votre situation : ce n'est pas un conseil en investissement.", "month": "2026-11", "stars": 9, "max_stars": 28, "level": {"number": 3, "levels": 6, "next_at": 13}, "stage": "protected", "style": "ant", "streak": {"months": 7, "joker_available": true}, "challenges": [{"id": "streak", "stars": 2, "max_stars": 3, "value": 7, "thresholds": [3, 6, 12], "available": true}]}
         "401": { $ref: "#/components/responses/Unauthorized" }
         "429": { $ref: "#/components/responses/TooManyRequests" }
+        "500": { $ref: "#/components/responses/InternalError" }
+
+  /projection:
+    get:
+      tags: [Patrimoine]
+      operationId: getProjection
+      summary: Projection à long terme
+      description: "Le patrimoine hors résidence principale projeté année après année, en euros d'aujourd'hui, avec un jeu d'hypothèses enregistré ou les valeurs de départ (aucun rendement) : cible et année d'indépendance financière, variantes, puis chaque année jusqu'à l'horizon. Repères indicatifs, pas un conseil en investissement."
+      parameters:
+        - name: set
+          in: query
+          description: "Jeu d'hypothèses enregistré (voir `sets`) ; les valeurs de départ par défaut."
+          schema: { type: integer, format: int64, minimum: 1, maximum: 999999999 }
+      responses:
+        "200":
+          description: Projection et indépendance financière.
+          headers:
+            X-RateLimit-Limit: { $ref: "#/components/headers/RateLimitLimit" }
+            X-RateLimit-Remaining: { $ref: "#/components/headers/RateLimitRemaining" }
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Projection" }
+              example: {"notice": "Repères indicatifs, à adapter à votre situation : ce n'est pas un conseil en investissement. Projection en euros d'aujourd'hui, avant impôts et prélèvements sociaux ; les rendements passés ne préjugent pas des rendements futurs.", "sets": [{"id": 2, "name": "Prudent"}], "set": {"id": 2, "name": "Prudent"}, "assumptions": {"horizon_years": 30, "monthly_saving_cents": 140000, "returns_bps": {"precaution": 200, "fonds_euros": 250, "actions": 600, "immobilier": 300, "exotique": 0}, "inflation_bps": 200, "withdrawal_rate_bps": 400, "pensions": [{"adult": 1, "age": 64, "monthly_cents": 125000}], "events": [{"name": "Héritage", "year": 2030, "amount_cents": 5000000, "level": "actions"}]}, "no_return": false, "start_year": 2026, "residence_cents": 18500000, "target_cents": 87000000, "independence_year": 2051, "independence_age": 63, "percent_today": 26, "low_independence_year": 2061, "high_independence_year": 2046, "without_saving_year": null, "one_point_lower_year": 2055, "without_pensions_year": 2054, "years": [{"year": 2026, "total_cents": 22730000, "target_cents": 87000000, "levels": {"precaution": 2800000, "fonds_euros": 4150000, "actions": 9680000, "immobilier": 5200000, "exotique": 900000}}, {"year": 2027, "total_cents": 24600000, "target_cents": 86400000, "levels": {"precaution": 3050000, "fonds_euros": 4500000, "actions": 10700000, "immobilier": 5400000, "exotique": 950000}}]}
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "422": { $ref: "#/components/responses/Invalid" }
+        "429": { $ref: "#/components/responses/TooManyRequests" }
+        "500": { $ref: "#/components/responses/InternalError" }
 
   /budget:
     get:
@@ -210,19 +268,21 @@ paths:
       summary: Budget du foyer
       description: "Budget en vigueur pour le mois (celui du mois, sinon le dernier enregistré avant) : foyer, totaux, catégories et postes avec leur montant. `household` vaut `null` si le budget n'est pas encore créé."
       parameters:
-        - name: month
-          in: query
-          description: Mois voulu ; le mois courant par défaut.
-          schema: { $ref: "#/components/schemas/Month" }
+        - $ref: "#/components/parameters/MonthQuery"
       responses:
         "200":
           description: Budget du mois.
+          headers:
+            X-RateLimit-Limit: { $ref: "#/components/headers/RateLimitLimit" }
+            X-RateLimit-Remaining: { $ref: "#/components/headers/RateLimitRemaining" }
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Budget" }
+              example: {"month": "2026-11", "household": {"adults": ["Camille", "Dominique"], "children": ["Léa"], "precaution_months": 6, "joint_account": true}, "entered_month": "2026-10", "totals": {"income_cents": 520000, "needs_cents": 260000, "wants_cents": 140000, "savings_cents": 90000, "available_cents": 30000, "joint_cents": 210000}, "categories": [{"id": 2, "name": "Logement", "group": "needs", "adult": null, "total_cents": 120000, "lines": [{"id": 5, "name": "Loyer", "amount_cents": 120000, "account_id": null}]}]}
         "401": { $ref: "#/components/responses/Unauthorized" }
         "422": { $ref: "#/components/responses/Invalid" }
         "429": { $ref: "#/components/responses/TooManyRequests" }
+        "500": { $ref: "#/components/responses/InternalError" }
 
   /accounts:
     get:
@@ -233,6 +293,9 @@ paths:
       responses:
         "200":
           description: Comptes.
+          headers:
+            X-RateLimit-Limit: { $ref: "#/components/headers/RateLimitLimit" }
+            X-RateLimit-Remaining: { $ref: "#/components/headers/RateLimitRemaining" }
           content:
             application/json:
               schema:
@@ -242,8 +305,10 @@ paths:
                   accounts:
                     type: array
                     items: { $ref: "#/components/schemas/AccountListItem" }
+              example: {"accounts": [{"id": 12, "name": "Livret A", "type_id": 4, "type": "Livret A", "level": "precaution", "nature": "asset", "opened_on": "2020-01-01", "closed_on": null, "linked_asset_id": null, "loan_mode": null, "value": {"amount_cents": 2295000, "month": "2026-11", "carried": false}}]}
         "401": { $ref: "#/components/responses/Unauthorized" }
         "429": { $ref: "#/components/responses/TooManyRequests" }
+        "500": { $ref: "#/components/responses/InternalError" }
     post:
       tags: [Comptes]
       operationId: createAccount
@@ -255,6 +320,7 @@ paths:
         - personalToken: []
         - oauth: [patrimeter.write]
       requestBody:
+        description: Compte à créer.
         required: true
         content:
           application/json:
@@ -263,14 +329,20 @@ paths:
       responses:
         "201":
           description: Compte créé.
+          headers:
+            X-RateLimit-Limit: { $ref: "#/components/headers/RateLimitLimit" }
+            X-RateLimit-Remaining: { $ref: "#/components/headers/RateLimitRemaining" }
           content:
             application/json:
               schema: { $ref: "#/components/schemas/AccountDetail" }
+              example: {"id": 12, "name": "Livret A", "type_id": 4, "type": "Livret A", "level": "precaution", "nature": "asset", "opened_on": "2020-01-01", "closed_on": null, "linked_asset_id": null, "loan_mode": null, "statements": [{"month": "2026-11", "amount_cents": 2295000}], "shares": []}
+        "400": { $ref: "#/components/responses/BadRequest" }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "403": { $ref: "#/components/responses/Forbidden" }
         "415": { $ref: "#/components/responses/UnsupportedMediaType" }
         "422": { $ref: "#/components/responses/Invalid" }
         "429": { $ref: "#/components/responses/TooManyRequests" }
+        "500": { $ref: "#/components/responses/InternalError" }
 
   /accounts/{id}:
     parameters:
@@ -282,12 +354,17 @@ paths:
       responses:
         "200":
           description: Compte, avec ses relevés et ses parts.
+          headers:
+            X-RateLimit-Limit: { $ref: "#/components/headers/RateLimitLimit" }
+            X-RateLimit-Remaining: { $ref: "#/components/headers/RateLimitRemaining" }
           content:
             application/json:
               schema: { $ref: "#/components/schemas/AccountDetail" }
+              example: {"id": 12, "name": "Livret A", "type_id": 4, "type": "Livret A", "level": "precaution", "nature": "asset", "opened_on": "2020-01-01", "closed_on": null, "linked_asset_id": null, "loan_mode": null, "statements": [{"month": "2026-11", "amount_cents": 2295000}], "shares": []}
         "401": { $ref: "#/components/responses/Unauthorized" }
         "404": { $ref: "#/components/responses/NotFound" }
         "429": { $ref: "#/components/responses/TooManyRequests" }
+        "500": { $ref: "#/components/responses/InternalError" }
     put:
       tags: [Comptes]
       operationId: updateAccount
@@ -297,22 +374,30 @@ paths:
         - personalToken: []
         - oauth: [patrimeter.write]
       requestBody:
+        description: Nouvelles valeurs du compte.
         required: true
         content:
           application/json:
             schema: { $ref: "#/components/schemas/AccountInput" }
+            example: { name: Livret A de Camille, type_id: 4, opened_on: "2020-01-01" }
       responses:
         "200":
           description: Compte modifié.
+          headers:
+            X-RateLimit-Limit: { $ref: "#/components/headers/RateLimitLimit" }
+            X-RateLimit-Remaining: { $ref: "#/components/headers/RateLimitRemaining" }
           content:
             application/json:
               schema: { $ref: "#/components/schemas/AccountDetail" }
+              example: {"id": 12, "name": "Livret A", "type_id": 4, "type": "Livret A", "level": "precaution", "nature": "asset", "opened_on": "2020-01-01", "closed_on": null, "linked_asset_id": null, "loan_mode": null, "statements": [{"month": "2026-11", "amount_cents": 2295000}], "shares": []}
+        "400": { $ref: "#/components/responses/BadRequest" }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "403": { $ref: "#/components/responses/Forbidden" }
         "404": { $ref: "#/components/responses/NotFound" }
         "415": { $ref: "#/components/responses/UnsupportedMediaType" }
         "422": { $ref: "#/components/responses/Invalid" }
         "429": { $ref: "#/components/responses/TooManyRequests" }
+        "500": { $ref: "#/components/responses/InternalError" }
     delete:
       tags: [Comptes]
       operationId: deleteAccount
@@ -322,11 +407,16 @@ paths:
         - personalToken: []
         - oauth: [patrimeter.write]
       responses:
-        "204": { description: "Compte supprimé." }
+        "204":
+          description: "Compte supprimé."
+          headers:
+            X-RateLimit-Limit: { $ref: "#/components/headers/RateLimitLimit" }
+            X-RateLimit-Remaining: { $ref: "#/components/headers/RateLimitRemaining" }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "403": { $ref: "#/components/responses/Forbidden" }
         "404": { $ref: "#/components/responses/NotFound" }
         "429": { $ref: "#/components/responses/TooManyRequests" }
+        "500": { $ref: "#/components/responses/InternalError" }
 
   /accounts/{id}/archive:
     parameters:
@@ -340,22 +430,30 @@ paths:
         - personalToken: []
         - oauth: [patrimeter.write]
       requestBody:
+        description: Date de clôture.
         required: true
         content:
           application/json:
             schema: { $ref: "#/components/schemas/CloseInput" }
+            example: { closed_on: "2026-12-31" }
       responses:
         "200":
           description: Compte clôturé.
+          headers:
+            X-RateLimit-Limit: { $ref: "#/components/headers/RateLimitLimit" }
+            X-RateLimit-Remaining: { $ref: "#/components/headers/RateLimitRemaining" }
           content:
             application/json:
               schema: { $ref: "#/components/schemas/AccountDetail" }
+              example: {"id": 12, "name": "Livret A", "type_id": 4, "type": "Livret A", "level": "precaution", "nature": "asset", "opened_on": "2020-01-01", "closed_on": "2026-12-31", "linked_asset_id": null, "loan_mode": null, "statements": [{"month": "2026-11", "amount_cents": 2295000}], "shares": []}
+        "400": { $ref: "#/components/responses/BadRequest" }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "403": { $ref: "#/components/responses/Forbidden" }
         "404": { $ref: "#/components/responses/NotFound" }
         "415": { $ref: "#/components/responses/UnsupportedMediaType" }
         "422": { $ref: "#/components/responses/Invalid" }
         "429": { $ref: "#/components/responses/TooManyRequests" }
+        "500": { $ref: "#/components/responses/InternalError" }
 
   /accounts/{id}/unarchive:
     parameters:
@@ -370,13 +468,18 @@ paths:
       responses:
         "200":
           description: Compte réactivé.
+          headers:
+            X-RateLimit-Limit: { $ref: "#/components/headers/RateLimitLimit" }
+            X-RateLimit-Remaining: { $ref: "#/components/headers/RateLimitRemaining" }
           content:
             application/json:
               schema: { $ref: "#/components/schemas/AccountDetail" }
+              example: {"id": 12, "name": "Livret A", "type_id": 4, "type": "Livret A", "level": "precaution", "nature": "asset", "opened_on": "2020-01-01", "closed_on": null, "linked_asset_id": null, "loan_mode": null, "statements": [{"month": "2026-11", "amount_cents": 2295000}], "shares": []}
         "401": { $ref: "#/components/responses/Unauthorized" }
         "403": { $ref: "#/components/responses/Forbidden" }
         "404": { $ref: "#/components/responses/NotFound" }
         "429": { $ref: "#/components/responses/TooManyRequests" }
+        "500": { $ref: "#/components/responses/InternalError" }
 
   /accounts/{id}/loan-link:
     parameters:
@@ -390,19 +493,26 @@ paths:
         - personalToken: []
         - oauth: [patrimeter.write]
       requestBody:
+        description: Bien auquel rattacher le crédit.
         required: true
         content:
           application/json:
             schema: { $ref: "#/components/schemas/LoanLinkInput" }
             example: { asset_id: 7, loan_mode: prorata }
       responses:
-        "204": { description: "Rattachement enregistré." }
+        "204":
+          description: "Rattachement enregistré."
+          headers:
+            X-RateLimit-Limit: { $ref: "#/components/headers/RateLimitLimit" }
+            X-RateLimit-Remaining: { $ref: "#/components/headers/RateLimitRemaining" }
+        "400": { $ref: "#/components/responses/BadRequest" }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "403": { $ref: "#/components/responses/Forbidden" }
         "404": { $ref: "#/components/responses/NotFound" }
         "415": { $ref: "#/components/responses/UnsupportedMediaType" }
         "422": { $ref: "#/components/responses/Invalid" }
         "429": { $ref: "#/components/responses/TooManyRequests" }
+        "500": { $ref: "#/components/responses/InternalError" }
 
   /accounts/{id}/statements:
     parameters:
@@ -414,6 +524,9 @@ paths:
       responses:
         "200":
           description: Relevés, du plus ancien au plus récent.
+          headers:
+            X-RateLimit-Limit: { $ref: "#/components/headers/RateLimitLimit" }
+            X-RateLimit-Remaining: { $ref: "#/components/headers/RateLimitRemaining" }
           content:
             application/json:
               schema:
@@ -423,9 +536,11 @@ paths:
                   statements:
                     type: array
                     items: { $ref: "#/components/schemas/Statement" }
+              example: {"statements": [{"month": "2026-10", "amount_cents": 2250000}, {"month": "2026-11", "amount_cents": 2295000}]}
         "401": { $ref: "#/components/responses/Unauthorized" }
         "404": { $ref: "#/components/responses/NotFound" }
         "429": { $ref: "#/components/responses/TooManyRequests" }
+        "500": { $ref: "#/components/responses/InternalError" }
 
   /accounts/{id}/statements/{month}:
     parameters:
@@ -440,19 +555,26 @@ paths:
         - personalToken: []
         - oauth: [patrimeter.write]
       requestBody:
+        description: Montant du relevé du mois.
         required: true
         content:
           application/json:
             schema: { $ref: "#/components/schemas/StatementInput" }
             example: { amount_cents: 1234567 }
       responses:
-        "204": { description: "Relevé enregistré." }
+        "204":
+          description: "Relevé enregistré."
+          headers:
+            X-RateLimit-Limit: { $ref: "#/components/headers/RateLimitLimit" }
+            X-RateLimit-Remaining: { $ref: "#/components/headers/RateLimitRemaining" }
+        "400": { $ref: "#/components/responses/BadRequest" }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "403": { $ref: "#/components/responses/Forbidden" }
         "404": { $ref: "#/components/responses/NotFound" }
         "415": { $ref: "#/components/responses/UnsupportedMediaType" }
         "422": { $ref: "#/components/responses/Invalid" }
         "429": { $ref: "#/components/responses/TooManyRequests" }
+        "500": { $ref: "#/components/responses/InternalError" }
     delete:
       tags: [Relevés]
       operationId: deleteStatement
@@ -462,12 +584,17 @@ paths:
         - personalToken: []
         - oauth: [patrimeter.write]
       responses:
-        "204": { description: "Relevé supprimé." }
+        "204":
+          description: "Relevé supprimé."
+          headers:
+            X-RateLimit-Limit: { $ref: "#/components/headers/RateLimitLimit" }
+            X-RateLimit-Remaining: { $ref: "#/components/headers/RateLimitRemaining" }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "403": { $ref: "#/components/responses/Forbidden" }
         "404": { $ref: "#/components/responses/NotFound" }
         "422": { $ref: "#/components/responses/Invalid" }
         "429": { $ref: "#/components/responses/TooManyRequests" }
+        "500": { $ref: "#/components/responses/InternalError" }
 
   /accounts/{id}/shares:
     parameters:
@@ -480,6 +607,9 @@ paths:
       responses:
         "200":
           description: Parts, par mois d'effet.
+          headers:
+            X-RateLimit-Limit: { $ref: "#/components/headers/RateLimitLimit" }
+            X-RateLimit-Remaining: { $ref: "#/components/headers/RateLimitRemaining" }
           content:
             application/json:
               schema:
@@ -489,9 +619,11 @@ paths:
                   shares:
                     type: array
                     items: { $ref: "#/components/schemas/Share" }
+              example: {"shares": [{"month": "2025-01", "share_millionths": 500000}]}
         "401": { $ref: "#/components/responses/Unauthorized" }
         "404": { $ref: "#/components/responses/NotFound" }
         "429": { $ref: "#/components/responses/TooManyRequests" }
+        "500": { $ref: "#/components/responses/InternalError" }
 
   /accounts/{id}/shares/{month}:
     parameters:
@@ -506,19 +638,26 @@ paths:
         - personalToken: []
         - oauth: [patrimeter.write]
       requestBody:
+        description: Part détenue à partir du mois.
         required: true
         content:
           application/json:
             schema: { $ref: "#/components/schemas/ShareInput" }
             example: { share_millionths: 500000 }
       responses:
-        "204": { description: "Part enregistrée." }
+        "204":
+          description: "Part enregistrée."
+          headers:
+            X-RateLimit-Limit: { $ref: "#/components/headers/RateLimitLimit" }
+            X-RateLimit-Remaining: { $ref: "#/components/headers/RateLimitRemaining" }
+        "400": { $ref: "#/components/responses/BadRequest" }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "403": { $ref: "#/components/responses/Forbidden" }
         "404": { $ref: "#/components/responses/NotFound" }
         "415": { $ref: "#/components/responses/UnsupportedMediaType" }
         "422": { $ref: "#/components/responses/Invalid" }
         "429": { $ref: "#/components/responses/TooManyRequests" }
+        "500": { $ref: "#/components/responses/InternalError" }
     delete:
       tags: [Parts]
       operationId: deleteShare
@@ -527,12 +666,17 @@ paths:
         - personalToken: []
         - oauth: [patrimeter.write]
       responses:
-        "204": { description: "Part supprimée." }
+        "204":
+          description: "Part supprimée."
+          headers:
+            X-RateLimit-Limit: { $ref: "#/components/headers/RateLimitLimit" }
+            X-RateLimit-Remaining: { $ref: "#/components/headers/RateLimitRemaining" }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "403": { $ref: "#/components/responses/Forbidden" }
         "404": { $ref: "#/components/responses/NotFound" }
         "422": { $ref: "#/components/responses/Invalid" }
         "429": { $ref: "#/components/responses/TooManyRequests" }
+        "500": { $ref: "#/components/responses/InternalError" }
 
 components:
   securitySchemes:
@@ -563,44 +707,82 @@ components:
       in: path
       required: true
       description: Identifiant du compte.
-      schema: { type: integer, minimum: 1, maximum: 999999999 }
+      schema: { type: integer, format: int64, minimum: 1, maximum: 999999999 }
     MonthPath:
       name: month
       in: path
       required: true
-      description: Mois, au format AAAA-MM.
+      description: Mois du relevé ou de la part, au format AAAA-MM.
+      schema: { $ref: "#/components/schemas/Month" }
+    MonthQuery:
+      name: month
+      in: query
+      description: Mois voulu ; le mois courant par défaut.
       schema: { $ref: "#/components/schemas/Month" }
 
+  headers:
+    RateLimitLimit:
+      description: Requêtes permises d'affilée pour ce jeton.
+      schema: { type: integer, format: int32, minimum: 1, maximum: 1000000 }
+      example: 120
+    RateLimitRemaining:
+      description: Requêtes encore permises tout de suite ; il en revient une par seconde, jusqu'à la limite.
+      schema: { type: integer, format: int32, minimum: 0, maximum: 1000000 }
+      example: 119
+
   responses:
+    BadRequest:
+      description: Corps de requête illisible (JSON mal formé).
+      headers:
+        X-RateLimit-Limit: { $ref: "#/components/headers/RateLimitLimit" }
+        X-RateLimit-Remaining: { $ref: "#/components/headers/RateLimitRemaining" }
+      content:
+        application/problem+json:
+          schema: { $ref: "#/components/schemas/Problem" }
+          example: { title: Bad Request, status: 400 }
     Unauthorized:
       description: Jeton absent, invalide ou expiré. `WWW-Authenticate` indique où trouver le serveur d'autorisation.
       headers:
         WWW-Authenticate:
-          schema: { type: string }
+          schema: { $ref: "#/components/schemas/BearerChallenge" }
           example: Bearer resource_metadata="https://patrimeter.example.org/.well-known/oauth-protected-resource/api", scope="patrimeter.read"
       content:
         application/json:
           schema: { $ref: "#/components/schemas/OAuthError" }
+          example: { error: invalid_token, error_description: "Jeton d'accès absent, invalide ou expiré." }
     Forbidden:
       description: Jeton en lecture seule pour une opération d'écriture (`insufficient_scope`).
       headers:
         WWW-Authenticate:
-          schema: { type: string }
+          schema: { $ref: "#/components/schemas/BearerChallenge" }
+          example: Bearer error="insufficient_scope", scope="patrimeter.read patrimeter.write", resource_metadata="https://patrimeter.example.org/.well-known/oauth-protected-resource/api"
       content:
         application/json:
           schema: { $ref: "#/components/schemas/OAuthError" }
+          example: { error: insufficient_scope, error_description: "Ce jeton ne permet pas d'écrire." }
     NotFound:
-      description: Compte inexistant, ou appartenant à un autre utilisateur.
+      description: Compte ou jeu d'hypothèses inexistant, ou appartenant à un autre utilisateur.
+      headers:
+        X-RateLimit-Limit: { $ref: "#/components/headers/RateLimitLimit" }
+        X-RateLimit-Remaining: { $ref: "#/components/headers/RateLimitRemaining" }
       content:
         application/problem+json:
           schema: { $ref: "#/components/schemas/Problem" }
+          example: { title: Ressource introuvable, status: 404 }
     UnsupportedMediaType:
       description: Corps de requête qui n'est pas du JSON.
+      headers:
+        X-RateLimit-Limit: { $ref: "#/components/headers/RateLimitLimit" }
+        X-RateLimit-Remaining: { $ref: "#/components/headers/RateLimitRemaining" }
       content:
         application/problem+json:
           schema: { $ref: "#/components/schemas/Problem" }
+          example: { title: Unsupported Media Type, status: 415 }
     Invalid:
       description: Données refusées ; `errors` donne un message par champ.
+      headers:
+        X-RateLimit-Limit: { $ref: "#/components/headers/RateLimitLimit" }
+        X-RateLimit-Remaining: { $ref: "#/components/headers/RateLimitRemaining" }
       content:
         application/problem+json:
           schema: { $ref: "#/components/schemas/Problem" }
@@ -609,27 +791,57 @@ components:
       description: Débit dépassé ; réessayer après `Retry-After` secondes.
       headers:
         Retry-After:
-          schema: { type: integer }
+          schema: { type: integer, format: int32, minimum: 1, maximum: 86400 }
+          example: 1
+        X-RateLimit-Limit: { $ref: "#/components/headers/RateLimitLimit" }
+        X-RateLimit-Remaining: { $ref: "#/components/headers/RateLimitRemaining" }
       content:
         application/problem+json:
           schema: { $ref: "#/components/schemas/Problem" }
+          example: { title: Trop de requêtes, status: 429, retry_after: 1 }
+    InternalError:
+      description: Erreur inattendue du serveur, sans détail technique (consigné dans les journaux de l'instance).
+      content:
+        application/problem+json:
+          schema: { $ref: "#/components/schemas/Problem" }
+          example: { title: Erreur interne, status: 500 }
 
   schemas:
     Month:
       type: string
       pattern: '^\d{4}-(0[1-9]|1[0-2])$'
+      maxLength: 7
       description: Mois, au format AAAA-MM.
       examples: ["2026-11"]
     Date:
       type: string
       format: date
+      maxLength: 10
       description: Date, au format AAAA-MM-JJ.
       examples: ["2026-11-15"]
     Cents:
       type: integer
+      format: int64
       minimum: -999999999999999
       maximum: 999999999999999
       description: Montant en centimes d'euro.
+      examples: [2295000]
+    Id:
+      type: integer
+      format: int64
+      minimum: 1
+      maximum: 9223372036854775807
+      description: Identifiant attribué par Patrimeter.
+    Text:
+      type: string
+      pattern: '^[^\x00-\x1F\x7F]+$'
+      maxLength: 80
+      description: Texte sur une ligne, sans caractère de contrôle.
+    BearerChallenge:
+      type: string
+      pattern: '^Bearer '
+      maxLength: 1000
+      description: Défi d'authentification par jeton porteur (RFC 6750, RFC 9728).
     Level:
       type: string
       enum: [residence, precaution, fonds_euros, actions, immobilier, exotique]
@@ -645,34 +857,38 @@ components:
 
     Me:
       type: object
+      description: Utilisateur du jeton.
       required: [id, email, can_write]
       properties:
         id: { type: string, format: uuid }
-        email: { type: string, format: email }
+        email: { type: string, format: email, maxLength: 254 }
         can_write: { type: boolean, description: "Le jeton permet l'écriture." }
 
     AccountType:
       type: object
+      description: Type de compte, avec le niveau et la nature qu'il donne par défaut.
       required: [id, code, label, default_level, nature]
       properties:
-        id: { type: integer }
-        code: { type: string, examples: [livret_a] }
-        label: { type: string, examples: [Livret A] }
+        id: { $ref: "#/components/schemas/Id" }
+        code: { type: string, pattern: '^[a-z0-9_]+$', maxLength: 40, examples: [livret_a] }
+        label: { $ref: "#/components/schemas/Text", description: "Libellé du type, en français." }
         default_level: { $ref: "#/components/schemas/Level" }
         nature: { $ref: "#/components/schemas/Nature" }
 
     LevelTotal:
       type: object
+      description: Totaux d'un niveau de la pyramide.
       required: [code, label, net_cents, assets_cents, liabilities_cents]
       properties:
         code: { $ref: "#/components/schemas/Level" }
-        label: { type: string, description: "Nom du niveau, en français." }
+        label: { $ref: "#/components/schemas/Text", description: "Nom du niveau, en français." }
         net_cents: { $ref: "#/components/schemas/Cents" }
         assets_cents: { $ref: "#/components/schemas/Cents" }
         liabilities_cents: { $ref: "#/components/schemas/Cents" }
 
     NetWorth:
       type: object
+      description: Patrimoine net d'un mois, au total et par niveau.
       required: [month, has_data, net_cents, assets_cents, liabilities_cents, levels]
       properties:
         month: { $ref: "#/components/schemas/Month" }
@@ -687,12 +903,13 @@ components:
 
     Property:
       type: object
+      description: Bien immobilier d'un mois, avec sa part détenue et ses crédits rattachés.
       required: [account_id, name, total_cents, share_millionths, retained_cents, owed_cents, net_cents, loans]
       properties:
-        account_id: { type: integer }
-        name: { type: string }
+        account_id: { $ref: "#/components/schemas/Id" }
+        name: { $ref: "#/components/schemas/Text" }
         total_cents: { $ref: "#/components/schemas/Cents" }
-        share_millionths: { type: integer, minimum: 1, maximum: 1000000 }
+        share_millionths: { type: integer, format: int32, minimum: 1, maximum: 1000000 }
         retained_cents: { $ref: "#/components/schemas/Cents" }
         owed_cents: { $ref: "#/components/schemas/Cents" }
         net_cents: { $ref: "#/components/schemas/Cents" }
@@ -702,28 +919,29 @@ components:
             type: object
             required: [account_id, name, total_cents, retained_cents]
             properties:
-              account_id: { type: integer }
-              name: { type: string }
+              account_id: { $ref: "#/components/schemas/Id" }
+              name: { $ref: "#/components/schemas/Text" }
               total_cents: { $ref: "#/components/schemas/Cents" }
               retained_cents: { $ref: "#/components/schemas/Cents" }
 
     Challenges:
       type: object
+      description: Défis et étoiles du mois en cours.
       required: [enabled, notice]
       properties:
         enabled: { type: boolean, description: "Défis et étoiles proposés à l'utilisateur (instance et réglage de l'utilisateur)." }
-        notice: { type: string, description: "Rappel : repères indicatifs, pas un conseil en investissement." }
+        notice: { type: string, const: "Repères indicatifs, à adapter à votre situation : ce n'est pas un conseil en investissement.", description: "Rappel : repères indicatifs, pas un conseil en investissement." }
         month: { $ref: "#/components/schemas/Month", description: "Mois mesuré (le mois en cours)." }
-        stars: { type: integer, minimum: 0, description: "Total des meilleures étoiles de chaque défi." }
-        max_stars: { type: integer, minimum: 1, description: "Étoiles possibles en tout." }
+        stars: { type: integer, format: int32, minimum: 0, maximum: 100, description: "Total des meilleures étoiles de chaque défi." }
+        max_stars: { type: integer, format: int32, minimum: 1, maximum: 100, description: "Étoiles possibles en tout." }
         level:
           type: object
           description: "Niveau atteint (`number` sur `levels`) et étoiles du niveau suivant (`next_at`, `null` au dernier)."
           required: [number, levels, next_at]
           properties:
-            number: { type: integer, minimum: 1 }
-            levels: { type: integer, minimum: 1 }
-            next_at: { type: [integer, "null"] }
+            number: { type: integer, format: int32, minimum: 1, maximum: 20 }
+            levels: { type: integer, format: int32, minimum: 1, maximum: 20 }
+            next_at: { type: [integer, "null"], format: int32, minimum: 1, maximum: 100 }
         stage: { type: [string, "null"], enum: [discovery, organized, protected, serene, builder, null], description: "Stade du profil d'épargnant, `null` avant le premier mois saisi." }
         style: { type: [string, "null"], enum: [ant, project, home, horizon, null], description: "Style déclaré, `null` sans style." }
         streak:
@@ -731,7 +949,7 @@ components:
           description: "Mois de saisie de suite (un mois oublié par an pardonné) et joker de l'année encore disponible."
           required: [months, joker_available]
           properties:
-            months: { type: integer, minimum: 0 }
+            months: { type: integer, format: int32, minimum: 0, maximum: 13200 }
             joker_available: { type: boolean }
         challenges:
           type: array
@@ -741,57 +959,68 @@ components:
             required: [id, stars, max_stars, value, thresholds, available]
             properties:
               id: { type: string, enum: [first_steps, streak, up_to_date, precaution, no_consumer_credit, goal, budget, security, savings_rate], description: "Défi." }
-              stars: { type: integer, minimum: 0, description: "Meilleures étoiles atteintes (jamais baissées)." }
-              max_stars: { type: integer, minimum: 1 }
-              value: { type: integer, description: "Valeur mesurée ce mois-ci, dans l'unité des paliers." }
-              thresholds: { type: array, items: { type: integer }, description: "Valeur de chaque étoile, croissante." }
+              stars: { type: integer, format: int32, minimum: 0, maximum: 10, description: "Meilleures étoiles atteintes (jamais baissées)." }
+              max_stars: { type: integer, format: int32, minimum: 1, maximum: 10 }
+              value: { type: integer, format: int64, minimum: 0, maximum: 999999999999999, description: "Valeur mesurée ce mois-ci, dans l'unité des paliers." }
+              thresholds: { type: array, items: { type: integer, format: int32, minimum: 1, maximum: 100 }, description: "Valeur de chaque étoile, croissante." }
               available: { type: boolean, description: "`false` si une donnée manque (pas de budget, pas d'objectif)." }
     Goal:
       type: object
-      required: [id, name, target_cents, target_month, spending_months, scope, level, account_ids, start_month, start_cents, month, value_cents, status, required_cents, pace_cents, pace_months, projected_month, planned_cents, overdue]
+      description: Objectif d'épargne et où il en est pour un mois.
+      required: [id, name, target_cents, target_month, spending_months, withdrawal_rate_bps, assumed_return_bps, scope, level, account_ids, start_month, start_cents, month, value_cents, status, required_cents, pace_cents, pace_months, projected_month, required_with_return_cents, projected_month_with_return, planned_cents, overdue]
       properties:
-        id: { type: integer }
-        name: { type: string }
+        id: { $ref: "#/components/schemas/Id" }
+        name: { $ref: "#/components/schemas/Text" }
         target_cents:
           $ref: "#/components/schemas/Cents"
           description: "Montant à atteindre ; pour un objectif en mois de dépenses, celui du mois."
         target_month: { $ref: "#/components/schemas/Month" }
-        spending_months: { type: [integer, "null"], minimum: 1, maximum: 36, description: "Cible en mois de dépenses du budget, ou `null` pour un montant." }
-        scope: { type: string, enum: [net, level, accounts], description: "`net` : patrimoine net ; `level` : un niveau (`level`) ; `accounts` : des comptes (`account_ids`)." }
+        spending_months: { type: [integer, "null"], format: int32, minimum: 1, maximum: 36, description: "Cible en mois de dépenses du budget, ou `null` pour un montant." }
+        withdrawal_rate_bps: { type: [integer, "null"], format: int32, minimum: 300, maximum: 500, description: "Indépendance financière : taux de retrait en points de base (400 = 4 %, cible = dépenses × 12 ÷ taux), ou `null`." }
+        assumed_return_bps: { type: [integer, "null"], format: int32, minimum: -500, maximum: 1000, description: "Rendement réel supposé par an, en points de base (après inflation, hypothèse de l'utilisateur), ou `null`." }
+        scope: { type: string, enum: [net, net_excl_residence, level, accounts], description: "`net` : patrimoine net ; `net_excl_residence` : patrimoine net hors résidence principale ; `level` : un niveau (`level`) ; `accounts` : des comptes (`account_ids`)." }
         level:
           oneOf:
             - { $ref: "#/components/schemas/Level" }
             - { type: "null" }
-        account_ids: { type: array, items: { type: integer } }
+        account_ids: { type: array, items: { $ref: "#/components/schemas/Id" } }
         start_month: { $ref: "#/components/schemas/Month" }
         start_cents: { $ref: "#/components/schemas/Cents" }
         month: { $ref: "#/components/schemas/Month" }
         value_cents: { $ref: "#/components/schemas/Cents" }
         status: { type: string, enum: [reached, ahead, on_track, watch, late, too_early], description: "`reached` atteint, `ahead` en avance, `on_track` sur la bonne voie, `watch` à surveiller, `late` en retard, `too_early` trop tôt pour juger." }
-        required_cents: { type: [integer, "null"], description: "Effort encore nécessaire par mois, ou ce qui manque si l'échéance est passée ; `null` une fois atteint." }
-        pace_cents: { type: [integer, "null"], description: "Progression moyenne par mois sur `pace_months` mois ; `null` sans historique." }
-        pace_months: { type: integer, minimum: 0, maximum: 6 }
+        required_cents: { type: [integer, "null"], format: int64, minimum: -999999999999999, maximum: 999999999999999, description: "Effort encore nécessaire par mois, ou ce qui manque si l'échéance est passée ; `null` une fois atteint." }
+        pace_cents: { type: [integer, "null"], format: int64, minimum: -999999999999999, maximum: 999999999999999, description: "Progression moyenne par mois sur `pace_months` mois ; `null` sans historique." }
+        pace_months: { type: integer, format: int32, minimum: 0, maximum: 6 }
         projected_month:
           oneOf:
             - { $ref: "#/components/schemas/Month" }
             - { type: "null" }
           description: "Mois où l'objectif serait atteint au rythme actuel ; `null` s'il est atteint ou ne le serait jamais."
-        planned_cents: { type: [integer, "null"], description: "Épargne prévue par mois par les postes du budget rattachés aux comptes de l'objectif ; `null` sans tel poste." }
+        required_with_return_cents: { type: [integer, "null"], format: int64, minimum: 0, maximum: 999999999999999, description: "Effort nécessaire par mois avec le rendement supposé ; `null` sans lui, une fois atteint ou l'échéance passée." }
+        projected_month_with_return:
+          oneOf:
+            - { $ref: "#/components/schemas/Month" }
+            - { type: "null" }
+          description: "Mois où l'objectif serait atteint au rythme actuel avec le rendement supposé ; `null` sans lui ou jamais."
+        planned_cents: { type: [integer, "null"], format: int64, minimum: -999999999999999, maximum: 999999999999999, description: "Épargne prévue par mois par les postes du budget rattachés aux comptes de l'objectif ; `null` sans tel poste." }
         overdue: { type: boolean }
 
     Budget:
       type: object
+      description: Budget du foyer qui s'applique au mois demandé.
       required: [month, household, entered_month, totals, categories]
       properties:
         month: { $ref: "#/components/schemas/Month" }
         household:
           oneOf:
             - type: object
-              required: [adults, children, precaution_months]
+              required: [adults, children, precaution_months, joint_account]
               properties:
-                adults: { type: array, items: { type: string } }
-                children: { type: array, items: { type: string } }
-                precaution_months: { type: integer, minimum: 0 }
+                adults: { type: array, items: { $ref: "#/components/schemas/Text" } }
+                children: { type: array, items: { $ref: "#/components/schemas/Text" } }
+                precaution_months: { type: integer, format: int32, minimum: 0, maximum: 36 }
+                joint_account: { type: boolean, description: "Le couple a un compte commun ; sinon, chacun paie directement sa part des dépenses communes (`joint_cents`)." }
             - { type: "null" }
         entered_month:
           oneOf:
@@ -816,10 +1045,10 @@ components:
             type: object
             required: [id, name, group, adult, total_cents, lines]
             properties:
-              id: { type: integer }
-              name: { type: string }
+              id: { $ref: "#/components/schemas/Id" }
+              name: { $ref: "#/components/schemas/Text" }
               group: { type: string, enum: [needs, wants, savings], description: "`needs` besoins, `wants` envies, `savings` épargne (règle 50/30/20)." }
-              adult: { type: [integer, "null"], description: "`null` pour le budget commun, sinon le numéro de l'adulte (1 ou 2)." }
+              adult: { type: [integer, "null"], format: int32, minimum: 1, maximum: 2, description: "`null` pour le budget commun, sinon le numéro de l'adulte (1 ou 2)." }
               total_cents: { $ref: "#/components/schemas/Cents" }
               lines:
                 type: array
@@ -827,19 +1056,20 @@ components:
                   type: object
                   required: [id, name, amount_cents, account_id]
                   properties:
-                    id: { type: integer }
-                    name: { type: string }
+                    id: { $ref: "#/components/schemas/Id" }
+                    name: { $ref: "#/components/schemas/Text" }
                     amount_cents: { $ref: "#/components/schemas/Cents" }
-                    account_id: { type: [integer, "null"], description: "Compte vers lequel va ce poste d'épargne, ou `null`." }
+                    account_id: { type: [integer, "null"], format: int64, minimum: 1, maximum: 9223372036854775807, description: "Compte vers lequel va ce poste d'épargne, ou `null`." }
 
     Account:
       type: object
+      description: Compte (actif ou crédit).
       required: [id, name, type_id, type, level, nature, opened_on, closed_on, linked_asset_id, loan_mode]
       properties:
-        id: { type: integer }
-        name: { type: string }
-        type_id: { type: integer }
-        type: { type: string, description: "Libellé du type." }
+        id: { $ref: "#/components/schemas/Id" }
+        name: { $ref: "#/components/schemas/Text" }
+        type_id: { $ref: "#/components/schemas/Id" }
+        type: { $ref: "#/components/schemas/Text", description: "Libellé du type." }
         level: { $ref: "#/components/schemas/Level" }
         nature: { $ref: "#/components/schemas/Nature" }
         opened_on: { $ref: "#/components/schemas/Date" }
@@ -847,7 +1077,7 @@ components:
           oneOf:
             - { $ref: "#/components/schemas/Date" }
             - { type: "null" }
-        linked_asset_id: { type: [integer, "null"], description: "Bien auquel ce crédit est rattaché." }
+        linked_asset_id: { type: [integer, "null"], format: int64, minimum: 1, maximum: 9223372036854775807, description: "Bien auquel ce crédit est rattaché." }
         loan_mode:
           oneOf:
             - { $ref: "#/components/schemas/LoanMode" }
@@ -855,6 +1085,7 @@ components:
 
     AccountValue:
       type: object
+      description: Valeur d'un compte au mois courant.
       required: [amount_cents, month, carried]
       properties:
         amount_cents: { $ref: "#/components/schemas/Cents" }
@@ -862,6 +1093,7 @@ components:
         carried: { type: boolean, description: "Dernier relevé connu, reporté d'un mois antérieur." }
 
     AccountListItem:
+      description: Compte de la liste, avec sa valeur au mois courant (`null` sans relevé).
       allOf:
         - { $ref: "#/components/schemas/Account" }
         - type: object
@@ -873,6 +1105,7 @@ components:
                 - { type: "null" }
 
     AccountDetail:
+      description: Compte, avec tous ses relevés et ses parts.
       allOf:
         - { $ref: "#/components/schemas/Account" }
         - type: object
@@ -887,6 +1120,7 @@ components:
 
     Statement:
       type: object
+      description: Relevé d'un compte pour un mois.
       required: [month, amount_cents]
       properties:
         month: { $ref: "#/components/schemas/Month" }
@@ -894,17 +1128,19 @@ components:
 
     Share:
       type: object
+      description: Part détenue d'un bien à partir d'un mois.
       required: [month, share_millionths]
       properties:
         month: { $ref: "#/components/schemas/Month" }
-        share_millionths: { type: integer, minimum: 1, maximum: 1000000 }
+        share_millionths: { type: integer, format: int32, minimum: 1, maximum: 1000000 }
 
     AccountInput:
       type: object
+      description: Compte à créer ou à modifier.
       required: [name, type_id, opened_on]
       properties:
-        name: { type: string, minLength: 1, maxLength: 80 }
-        type_id: { type: integer, minimum: 1, description: "Voir `GET /account-types`." }
+        name: { $ref: "#/components/schemas/Text", examples: [Livret A] }
+        type_id: { type: integer, format: int64, minimum: 1, maximum: 9223372036854775807, description: "Voir `GET /account-types`." }
         level: { $ref: "#/components/schemas/Level" }
         nature: { $ref: "#/components/schemas/Nature" }
         opened_on: { $ref: "#/components/schemas/Date" }
@@ -912,44 +1148,146 @@ components:
 
     CloseInput:
       type: object
+      description: Date de clôture d'un compte.
       required: [closed_on]
       properties:
         closed_on: { $ref: "#/components/schemas/Date" }
 
     LoanLinkInput:
       type: object
+      description: Bien auquel rattacher un crédit, et façon de compter le crédit.
       properties:
-        asset_id: { type: [integer, "null"], minimum: 1, description: "Bien ; nul pour détacher le crédit." }
+        asset_id: { type: [integer, "null"], format: int64, minimum: 1, maximum: 9223372036854775807, description: "Bien ; nul pour détacher le crédit.", examples: [7] }
         loan_mode: { $ref: "#/components/schemas/LoanMode" }
 
     StatementInput:
       type: object
+      description: Montant du relevé.
       required: [amount_cents]
       properties:
         amount_cents: { $ref: "#/components/schemas/Cents" }
 
     ShareInput:
       type: object
+      description: Part détenue, en millionièmes.
       required: [share_millionths]
       properties:
-        share_millionths: { type: integer, minimum: 1, maximum: 1000000 }
+        share_millionths: { type: integer, format: int32, minimum: 1, maximum: 1000000, examples: [500000] }
+
+    ProjectionSetRef:
+      type: object
+      description: "Jeu d'hypothèses enregistré."
+      required: [id, name]
+      properties:
+        id: { $ref: "#/components/schemas/Id" }
+        name: { $ref: "#/components/schemas/Text" }
+
+    LevelValues:
+      type: object
+      description: "Valeur nette de chaque niveau, résidence principale exceptée."
+      required: [precaution, fonds_euros, actions, immobilier, exotique]
+      properties:
+        precaution: { $ref: "#/components/schemas/Cents" }
+        fonds_euros: { $ref: "#/components/schemas/Cents" }
+        actions: { $ref: "#/components/schemas/Cents" }
+        immobilier: { $ref: "#/components/schemas/Cents" }
+        exotique: { $ref: "#/components/schemas/Cents" }
+
+    ProjectionAssumptions:
+      type: object
+      description: "Hypothèses : rendements avant inflation, taux en points de base (250 = 2,5 %)."
+      required: [horizon_years, monthly_saving_cents, returns_bps, inflation_bps, withdrawal_rate_bps, pensions, events]
+      properties:
+        horizon_years: { type: integer, format: int32, minimum: 10, maximum: 40 }
+        monthly_saving_cents: { type: integer, format: int64, minimum: 0, maximum: 10000000 }
+        returns_bps:
+          type: object
+          description: "Rendement annuel de chaque niveau, avant inflation."
+          required: [precaution, fonds_euros, actions, immobilier, exotique]
+          properties:
+            precaution: { type: integer, format: int32, minimum: -350, maximum: 1150 }
+            fonds_euros: { type: integer, format: int32, minimum: -350, maximum: 1150 }
+            actions: { type: integer, format: int32, minimum: -350, maximum: 1150 }
+            immobilier: { type: integer, format: int32, minimum: -350, maximum: 1150 }
+            exotique: { type: integer, format: int32, minimum: -350, maximum: 1150 }
+        inflation_bps: { type: integer, format: int32, minimum: 0, maximum: 600 }
+        withdrawal_rate_bps: { type: integer, format: int32, minimum: 300, maximum: 500 }
+        pensions:
+          type: array
+          items:
+            type: object
+            description: "Pension de retraite estimée par l'utilisateur : adulte, âge de départ, montant net par mois."
+            required: [adult, age, monthly_cents]
+            properties:
+              adult: { type: integer, format: int32, minimum: 1, maximum: 2 }
+              age: { type: integer, format: int32, minimum: 50, maximum: 75 }
+              monthly_cents: { type: integer, format: int64, minimum: 0, maximum: 10000000 }
+        events:
+          type: array
+          items:
+            type: object
+            description: "Événement ponctuel : montant signé, à la fin de l'année, sur un niveau."
+            required: [name, year, amount_cents, level]
+            properties:
+              name: { $ref: "#/components/schemas/Text" }
+              year: { type: integer, format: int32, minimum: 1900, maximum: 2999 }
+              amount_cents: { $ref: "#/components/schemas/Cents" }
+              level: { type: string, enum: [precaution, fonds_euros, actions, immobilier, exotique] }
+
+    ProjectionYear:
+      type: object
+      description: "Une année de la projection."
+      required: [year, total_cents, target_cents, levels]
+      properties:
+        year: { type: integer, format: int32, minimum: 1900, maximum: 3100 }
+        total_cents: { $ref: "#/components/schemas/Cents" }
+        target_cents: { type: [integer, "null"], format: int64, minimum: 0, maximum: 999999999999999 }
+        levels: { $ref: "#/components/schemas/LevelValues" }
+
+    Projection:
+      type: object
+      description: "Projection à long terme du patrimoine hors résidence principale, en euros d'aujourd'hui."
+      required: [notice, sets, set, assumptions, no_return, start_year, residence_cents, target_cents, independence_year, independence_age, percent_today, low_independence_year, high_independence_year, without_saving_year, one_point_lower_year, without_pensions_year, years]
+      properties:
+        notice: { type: string, const: "Repères indicatifs, à adapter à votre situation : ce n'est pas un conseil en investissement. Projection en euros d'aujourd'hui, avant impôts et prélèvements sociaux ; les rendements passés ne préjugent pas des rendements futurs.", description: "Rappel : repères indicatifs, pas un conseil en investissement ; avant impôts ; les rendements passés ne préjugent pas des rendements futurs." }
+        sets: { type: array, items: { $ref: "#/components/schemas/ProjectionSetRef" }, description: "Jeux d'hypothèses enregistrés." }
+        set:
+          oneOf:
+            - { $ref: "#/components/schemas/ProjectionSetRef" }
+            - { type: "null" }
+          description: "Jeu utilisé, `null` pour les valeurs de départ."
+        assumptions: { $ref: "#/components/schemas/ProjectionAssumptions" }
+        no_return: { type: boolean, description: "Aucun rendement supposé : la projection n'additionne que l'épargne." }
+        start_year: { type: integer, format: int32, minimum: 1900, maximum: 2999 }
+        residence_cents: { $ref: "#/components/schemas/Cents", description: "Valeur nette de la résidence principale aujourd'hui, mise à part." }
+        target_cents: { type: [integer, "null"], format: int64, minimum: 0, maximum: 999999999999999, description: "Cible d'indépendance financière aujourd'hui, `null` sans budget du mois." }
+        independence_year: { type: [integer, "null"], format: int32, minimum: 1900, maximum: 3100, description: "Année d'indépendance financière, `null` sans cible ou non atteinte en 60 ans." }
+        independence_age: { type: [integer, "null"], format: int32, minimum: 0, maximum: 1200, description: "Âge du premier adulte cette année-là, `null` si son année de naissance est inconnue." }
+        percent_today: { type: [integer, "null"], format: int32, minimum: 0, maximum: 100, description: "Part de la cible atteinte aujourd'hui, `null` sans cible." }
+        low_independence_year: { type: [integer, "null"], format: int32, minimum: 1900, maximum: 3100, description: "Même année avec les hypothèses basses (rendements − 1,5 point)." }
+        high_independence_year: { type: [integer, "null"], format: int32, minimum: 1900, maximum: 3100, description: "Même année avec les hypothèses hautes (+ 1,5 point)." }
+        without_saving_year: { type: [integer, "null"], format: int32, minimum: 1900, maximum: 3100, description: "Même année sans nouvelle épargne." }
+        one_point_lower_year: { type: [integer, "null"], format: int32, minimum: 1900, maximum: 3100, description: "Même année avec un point de rendement de moins." }
+        without_pensions_year: { type: [integer, "null"], format: int32, minimum: 1900, maximum: 3100, description: "Même année sans compter les pensions, `null` sans pension." }
+        years: { type: array, items: { $ref: "#/components/schemas/ProjectionYear" }, description: "Chaque année, d'aujourd'hui à l'horizon." }
 
     Problem:
       type: object
       description: Erreur (RFC 9457).
       required: [title, status]
       properties:
-        title: { type: string }
-        status: { type: integer }
+        title: { $ref: "#/components/schemas/Text", examples: [Données invalides] }
+        status: { type: integer, format: int32, minimum: 400, maximum: 599 }
         errors:
           type: object
           description: Message par champ refusé.
-          additionalProperties: { type: string }
-        retry_after: { type: integer, description: "Secondes à attendre (429)." }
+          additionalProperties: { type: string, pattern: '^[^\x00-\x1F\x7F]+$', maxLength: 200 }
+        retry_after: { type: integer, format: int32, minimum: 1, maximum: 86400, description: "Secondes à attendre (429)." }
 
     OAuthError:
       type: object
+      description: Erreur d'authentification ou de portée (RFC 6750).
       required: [error, error_description]
       properties:
-        error: { type: string, enum: [invalid_token, insufficient_scope] }
-        error_description: { type: string }
+        error: { type: string, enum: [invalid_token, insufficient_scope], examples: [invalid_token] }
+        error_description: { $ref: "#/components/schemas/Text" }

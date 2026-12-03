@@ -11,6 +11,7 @@ use Patrimeter\Domain\Simulation\HouseholdSituation;
 use Patrimeter\Domain\Simulation\IncomeLossScenario;
 use Patrimeter\Domain\Simulation\IncomeLossSimulator;
 use Patrimeter\Domain\Simulation\ScenarioPreset;
+use Patrimeter\Infrastructure\Persistence\ProjectionScenarioRepository;
 use Patrimeter\Infrastructure\Persistence\SimulationScenarioRepository;
 use Patrimeter\Security\CurrentUser;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -38,7 +39,24 @@ final class SimulationScenarioController extends AbstractController
         private readonly IncomeSimulation $simulation,
         private readonly CurrentUser $currentUser,
         private readonly Calendar $calendar,
+        private readonly ProjectionScenarioRepository $projections,
     ) {}
+
+    /**
+     * "+ Nouveau scénario": which kind? A hard knock (an income that falls, over 36 months) or the long term (the net
+     * worth over 10 to 40 years). A kind already full, or a hard knock without budget, is not offered.
+     */
+    #[Route('/saisie/scenarios/choix', name: 'app_simulation_scenario_kind', methods: ['GET'])]
+    public function kind(): Response
+    {
+        $owner = $this->currentUser->id();
+
+        return $this->render('simulation/kind.html.twig', [
+            'month' => $this->calendar->currentMonth(),
+            'hard_knock' => $this->simulation->situation($owner) !== null && !$this->simulation->isFull($owner),
+            'long_term' => $this->projections->count($owner) < ProjectionScenarioRepository::MAX_SCENARIOS,
+        ]);
+    }
 
     /** The user's scenarios, each with its outcome, the button to add one and the ready-made ones to start from. */
     #[Route('/saisie/scenarios', name: 'app_simulation_scenarios', methods: ['GET'])]
@@ -54,6 +72,8 @@ final class SimulationScenarioController extends AbstractController
             'presets' => $situation === null ? [] : $this->simulation->presetCards($situation),
             'full' => $this->simulation->isFull($owner),
             'max' => SimulationScenarioRepository::MAX_SCENARIOS,
+            'projections' => $this->projections->all($owner),
+            'projections_max' => ProjectionScenarioRepository::MAX_SCENARIOS,
         ]);
     }
 

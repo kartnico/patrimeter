@@ -9,7 +9,7 @@ CONSOLE  := $(PHP) bin/console
 COVERAGE_THRESHOLDS := src=80 src/Domain=95 src/Security=95 src/Infrastructure/Crypto=95
 
 .DEFAULT_GOAL := help
-.PHONY: help install serve lint cs cs-fix stan psalm test test-unit test-integration test-functional test-regression test-architecture coverage infection js w3c licenses audit e2e dast perf ci docs
+.PHONY: help install serve lint cs cs-fix stan psalm test test-unit test-integration test-functional test-regression test-architecture coverage infection js w3c licenses audit openapi e2e dast perf ci docs
 
 help: ## Shows this help
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F ':.*## ' '{printf "  make %-18s %s\n", $$1, $$2}'
@@ -73,6 +73,9 @@ licenses: ## THIRD-PARTY-LICENSES.md from composer.lock (shipped third-party cod
 
 audit: ## Known vulnerabilities of the dependencies
 	$(COMPOSER) audit
+
+openapi: ## OpenAPI descriptions linted by vacuum, OpenAPI and OWASP rules (vacuum in the PATH: sh ci/install-vacuum.sh)
+	sh ci/lint-openapi.sh
 
 e2e: ## Playwright flows (Mailpit must listen: SMTP_PORT, MAILPIT_API)
 	PHP="$(PHP)" npx playwright test

@@ -15,6 +15,8 @@ use Patrimeter\Application\Payload\ClosePayload;
 use Patrimeter\Application\Payload\LoanLinkPayload;
 use Patrimeter\Application\Payload\SharePayload;
 use Patrimeter\Application\Payload\StatementPayload;
+use Patrimeter\Application\Projection\LongTermProjection;
+use Patrimeter\Application\Projection\LongTermView;
 use Patrimeter\Domain\Account;
 use Patrimeter\Domain\Budget\BudgetCategory;
 use Patrimeter\Domain\Budget\BudgetGroup;
@@ -28,10 +30,14 @@ use Patrimeter\Domain\Month;
 use Patrimeter\Domain\NetWorthCalculator;
 use Patrimeter\Domain\NetWorthSnapshot;
 use Patrimeter\Domain\OwnershipShares;
+use Patrimeter\Domain\Projection\ProjectionAssumptions;
+use Patrimeter\Domain\Projection\ProjectionScenario;
+use Patrimeter\Domain\Projection\ProjectionYear;
 use Patrimeter\Domain\UserId;
 use Patrimeter\Infrastructure\Persistence\AccountRepository;
 use Patrimeter\Infrastructure\Persistence\AccountTypeRepository;
 use Patrimeter\Infrastructure\Persistence\OwnershipShareRepository;
+use Patrimeter\Infrastructure\Persistence\ProjectionScenarioRepository;
 use Patrimeter\Infrastructure\Persistence\StatementRepository;
 use Symfony\Component\Validator\Validator\ValidatorInterface;
 
@@ -43,6 +49,7 @@ final class PortfolioService
 {
     /** Shown with every answer about the challenges (not investment advice). */
     public const string CHALLENGES_NOTICE = 'Repères indicatifs, à adapter à votre situation : ce n\'est pas un conseil en investissement.';
+    public const string PROJECTION_NOTICE = 'Repères indicatifs, à adapter à votre situation : ce n\'est pas un conseil en investissement. Projection en euros d\'aujourd\'hui, avant impôts et prélèvements sociaux ; les rendements passés ne préjugent pas des rendements futurs.';
 
     public function __construct(
         private readonly AccountRepository $accounts,
@@ -56,7 +63,54 @@ final class PortfolioService
         private readonly SavingsGoals $goals,
         private readonly HouseholdBudget $budget,
         private readonly Game $game,
+        private readonly LongTermProjection $projection,
+        private readonly ProjectionScenarioRepository $projections,
     ) {}
+
+    /**
+     * Long-term projection of the net worth without the main residence (Simulation › Long term), with a saved set of
+     * assumptions or the starting values (no return): financial independence and its variants, then each year up to
+     * the horizon, in today's euros. Nothing is a forecast: the reminder goes with the figures.
+     *
+     * @return array<string, mixed>
+     *
+     * @throws NotFound a set of assumptions of another user, or that does not exist
+     */
+    public function projection(UserId $owner, ?int $set = null): array
+    {
+        $start = $this->projection->start($owner);
+        $saved = $set === null ? null : ($this->projections->find($owner, $set) ?? throw new NotFound('Hypothèses introuvables.'));
+        $view = new LongTermView($this->projection->project($start, $saved?->assumptions));
+        $run = $view->projection;
+        $assumptions = ProjectionScenarioRepository::payload(new ProjectionScenario($saved->id ?? 0, $saved->name ?? 'Valeurs de départ', $view->assumptions()));
+        unset($assumptions['name']);
+        $levels = array_map(static fn(Level $level): string => $level->value, ProjectionAssumptions::levels());
+
+        return [
+            'notice' => self::PROJECTION_NOTICE,
+            'sets' => array_map(static fn(ProjectionScenario $scenario): array => ['id' => $scenario->id, 'name' => $scenario->name], $this->projections->all($owner)),
+            'set' => $saved === null ? null : ['id' => $saved->id, 'name' => $saved->name],
+            'assumptions' => $assumptions,
+            'no_return' => $view->assumptions()->hasNoReturn(),
+            'start_year' => $view->startYear(),
+            'residence_cents' => $start->residence,
+            'target_cents' => $view->target(),
+            'independence_year' => $run->independenceYear,
+            'independence_age' => $view->age($run->independenceYear),
+            'percent_today' => $run->percentToday(),
+            'low_independence_year' => $view->low()->independenceYear,
+            'high_independence_year' => $view->high()->independenceYear,
+            'without_saving_year' => $view->target() === null ? null : $run->yearWithoutSaving(),
+            'one_point_lower_year' => $view->target() === null ? null : $run->yearOnePointLower(),
+            'without_pensions_year' => $view->hasPensions() ? $view->yearWithoutPensions() : null,
+            'years' => array_map(static fn(ProjectionYear $year): array => [
+                'year' => $year->year,
+                'total_cents' => $year->total(),
+                'target_cents' => $year->target,
+                'levels' => array_combine($levels, array_map($year->value(...), ProjectionAssumptions::levels())),
+            ], $view->chartYears()),
+        ];
+    }
 
     /**
      * Savings goals and where each one stands in the month (current month by default).
@@ -73,6 +127,8 @@ final class PortfolioService
             'target_cents' => $progress->goal->targetCents,
             'target_month' => $progress->goal->targetMonth->toString(),
             'spending_months' => $progress->goal->spendingMonths,
+            'withdrawal_rate_bps' => $progress->goal->withdrawalRate,
+            'assumed_return_bps' => $progress->goal->assumedReturn,
             'scope' => $progress->goal->scope->value,
             'level' => $progress->goal->level?->value,
             'account_ids' => $progress->goal->accountIds,
@@ -85,6 +141,8 @@ final class PortfolioService
             'pace_cents' => $progress->pace,
             'pace_months' => $progress->paceMonths,
             'projected_month' => $progress->projectedMonth?->toString(),
+            'required_with_return_cents' => $progress->requiredWithReturn,
+            'projected_month_with_return' => $progress->projectedWithReturn?->toString(),
             'planned_cents' => $progress->planned,
             'overdue' => $progress->overdue,
         ], $this->goals->progress($owner, $at));
@@ -112,6 +170,7 @@ final class PortfolioService
                 'adults' => array_values($household->adults),
                 'children' => array_values($household->children),
                 'precaution_months' => $household->precautionMonths,
+                'joint_account' => $household->jointAccount,
             ],
             'entered_month' => $overview->budget->month->toString(),
             'totals' => [

@@ -20,6 +20,11 @@ Chaque niveau affiche sa **valeur nette** (ses actifs moins les crédits qui lui
 du total. Les flèches et le sélecteur changent de mois. Tant qu'aucun compte n'existe, la page reste sur le mois en
 cours, celui où vous créez vos premiers comptes : ni flèches ni sélecteur (de même pour la [saisie du mois](saisie.md)).
 
+Pour le mois en cours, avec un budget, la synthèse donne aussi **Indépendance financière** : la part de la cible déjà
+atteinte par votre patrimoine hors résidence principale, et l'année où il l'atteindrait avec vos dernières hypothèses
+enregistrées dans [Scénarios › Long terme](simulation.md#a-long-terme) (sinon avec les valeurs de départ, sans
+rendement). Le lien ouvre ces hypothèses.
+
 Depuis un autre mois, y compris le mois suivant, le sélecteur permet de revenir directement au mois en cours.
 
 Survoler un niveau de la pyramide, ou cliquer dessus, **surligne ses lignes** dans les autres cadres (**Détail par
@@ -169,3 +174,9 @@ Tout en bas de la page **Patrimoine** : évolution du patrimoine net et de chaqu
 période choisie (12 mois, 2 ans, 5 ans ou tout), jusqu'au mois affiché, avec le tableau des valeurs mensuelles.
 Les boutons de période et de vue (**Net total** ou **Par niveau**) gardent le mois choisi et ramènent à
 l'historique. L'ancienne adresse `/historique` y mène aussi.
+
+La période **Et demain ?**, pour le mois en cours, montre les 12 derniers mois puis la projection du patrimoine net avec
+vos dernières hypothèses enregistrées (pointillés), et la zone entre les hypothèses basses et hautes (vos rendements
+moins et plus 1,5 point), en euros d'aujourd'hui, jusqu'à l'horizon choisi. La résidence principale y garde sa valeur
+nette actuelle. Le tableau donne les valeurs tous les cinq ans. Repères indicatifs, à adapter à votre situation : ce
+n'est pas un conseil en investissement ; avant impôts et prélèvements sociaux.

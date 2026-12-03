@@ -16,6 +16,7 @@ use Patrimeter\Domain\Nature;
 use Patrimeter\Domain\OwnershipShares;
 use Patrimeter\Infrastructure\Persistence\AccountTypeRepository;
 use Patrimeter\Infrastructure\Persistence\CustomIndicatorRepository;
+use Patrimeter\Infrastructure\Persistence\ProjectionScenarioRepository;
 use Patrimeter\Infrastructure\Persistence\SavingsGoalRepository;
 use Patrimeter\Infrastructure\Persistence\SimulationScenarioRepository;
 
@@ -39,7 +40,7 @@ final class ExportReader
     /**
      * Decoded file, format and version checked.
      *
-     * @return array{accounts: list<mixed>, budget: array<mixed>|null, goals: list<mixed>, indicators: list<mixed>, scenarios: list<mixed>, exported_on: ?string}
+     * @return array{accounts: list<mixed>, budget: array<mixed>|null, goals: list<mixed>, indicators: list<mixed>, scenarios: list<mixed>, projections: list<mixed>, exported_on: ?string}
      *
      * @throws ValidationFailed
      */
@@ -75,12 +76,17 @@ final class ExportReader
         if (!is_array($scenarios) || !array_is_list($scenarios) || count($scenarios) > SimulationScenarioRepository::MAX_SCENARIOS) {
             throw new ValidationFailed(['file' => 'Scénarios de simulation illisibles ou trop nombreux.']);
         }
+        $projections = $data['projections'] ?? [];
+        if (!is_array($projections) || !array_is_list($projections) || count($projections) > ProjectionScenarioRepository::MAX_SCENARIOS) {
+            throw new ValidationFailed(['file' => 'Hypothèses à long terme illisibles ou trop nombreuses.']);
+        }
         return [
             'accounts' => $data['accounts'],
             'budget' => $data['budget'] ?? null,
             'goals' => $goals,
             'indicators' => $indicators,
             'scenarios' => $scenarios,
+            'projections' => $projections,
             'exported_on' => isset($data['exported_on']) && is_string($data['exported_on']) && DateInput::isValid($data['exported_on']) ? $data['exported_on'] : null,
         ];
     }

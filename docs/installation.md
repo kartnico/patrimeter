@@ -13,7 +13,9 @@ les droits des données dans `var/`. Pour une nouvelle version, suivez la [mise 
 - **nginx**.
 - Les outils `sqlite3`, `openssl`, `curl` et `tar`.
 - **HTTPS**, obligatoire : un proxy inverse devant le serveur, ou un certificat sur le serveur ([§ 6](#6-nginx)).
-- Facultatif : un serveur SMTP, pour les e-mails (inscriptions, mot de passe oublié, alertes).
+- Facultatif : un serveur SMTP, pour les e-mails (inscriptions, mot de passe oublié, alertes). Sans lui, un compte se
+  crée avec un identifiant plutôt qu'une adresse e-mail, prêt aussitôt, et aucun lien « Mot de passe oublié ? » n'est
+  proposé : l'administrateur redéfinit un mot de passe perdu (`app:user:set-password`).
 
 ## 2. Installer l'archive
 

@@ -53,6 +53,9 @@ final class DemoGuard implements EventSubscriberInterface
         'app_simulation', 'app_simulation_scenarios', 'app_simulation_compute', 'app_simulation_results',
         'app_simulation_scenario_new', 'app_simulation_scenario_create', 'app_simulation_scenario_edit',
         'app_simulation_scenario_update', 'app_simulation_scenario_delete',
+        // Long term: reading and the sliders only (saving sets of assumptions is not part of the demonstration).
+        'app_simulation_scenario_kind', 'app_projection', 'app_projection_new', 'app_projection_edit', 'app_projection_compute',
+        'app_projection_results',
     ];
 
     /**
@@ -64,6 +67,7 @@ final class DemoGuard implements EventSubscriberInterface
         'app_account_archive', 'app_account_delete', 'app_statement_delete', 'app_share_delete',
         'app_budget_month_delete', 'app_budget_category_delete', 'app_budget_line_delete', 'app_goal_delete', 'app_simulation_scenario_delete',
         'app_budget_category_move', 'app_budget_line_move', 'app_simulation_compute', 'app_simulation_results',
+        'app_projection_compute', 'app_projection_results',
     ];
 
     /** Largest form a demonstration account may send (nginx accepts 64 KiB). */

@@ -12,16 +12,32 @@
 <div class="history-controls">
     <nav class="segmented" aria-label="{{ 'Période'|trans }}">
         {% for key, definition in periods %}
+        {%- if key != 'demain' or long_term is not null %}
         <a href="{{ path('app_dashboard', {mois: month.toString, periode: key, vue: mode, _fragment: 'historique'}) }}"{% if key ~ '' == period %} aria-current="true"{% endif %}>{{ definition[0]|trans }}</a>
+        {%- endif %}
         {% endfor %}
     </nav>
+    {% if future is null %}
     <nav class="segmented" aria-label="{{ 'Vue'|trans }}">
         {% for key, label in modes %}
         <a href="{{ path('app_dashboard', {mois: month.toString, periode: period, vue: key, _fragment: 'historique'}) }}"{% if key == mode %} aria-current="true"{% endif %}>{{ label|trans }}</a>
         {% endfor %}
     </nav>
+    {% endif %}
 </div>
 
+{% if future is not null %}
+{#- "Et demain ?": the projection with the user's assumptions, the band between the low and high ones. -#}
+{%- set future_end = future.projection.year(future.assumptions.horizon) -%}
+{%- set future_residence = future.projection.start.residence -%}
+<section class="card summary history-summary" aria-label="{{ 'Projection'|trans }}">
+    <div class="summary-main">
+        <p class="summary-label">{{ 'Dans %count% ans, en %year%, en euros d\'aujourd\'hui'|trans({'%count%': future.assumptions.horizon, '%year%': future_end.year}) }}</p>
+        <p class="summary-total num">{{ (future_end.total + future_residence)|money_rounded }}</p>
+        <p class="summary-variation muted">{{ 'entre %low% et %high% selon les hypothèses basses et hautes · résidence principale à sa valeur nette actuelle'|trans({'%low%': '<span class="num">' ~ (future.low.year(future.assumptions.horizon).total + future_residence)|money_rounded ~ '</span>', '%high%': '<span class="num">' ~ (future.high.year(future.assumptions.horizon).total + future_residence)|money_rounded ~ '</span>'})|raw }}</p>
+    </div>
+</section>
+{% else %}
 <section class="card summary history-summary" aria-label="{{ 'Évolution sur la période'|trans }}">
     <div class="summary-main">
         <p class="summary-label">{{ 'Évolution depuis %month%'|trans({'%month%': history_first.month|month_label}) }}</p>
@@ -34,6 +50,7 @@
         </p>
     </div>
 </section>
+{% endif %}
 
 <section class="card">
     <h3 class="visually-hidden">{{ 'Graphique de l\'évolution'|trans }}</h3>
@@ -41,8 +58,42 @@
         <canvas id="history-chart" role="img" aria-label="{{ 'Graphique de l\'évolution du patrimoine net, détail dans le tableau ci-dessous'|trans }}"></canvas>
     </div>
     <noscript><p class="muted">{{ 'Le graphique nécessite JavaScript ; les valeurs sont dans le tableau ci-dessous.'|trans }}</p></noscript>
+    {% if future is not null %}
+    <ul class="goal-chart-legend">
+        <li><span class="key key-actual" aria-hidden="true"></span>{{ 'Réalisé'|trans }}</li>
+        <li><span class="key key-projection" aria-hidden="true"></span>{{ 'Vos hypothèses (pointillés)'|trans }}</li>
+        <li><span class="key key-band" aria-hidden="true"></span>{{ 'Entre hypothèses basses et hautes (zone)'|trans }}</li>
+    </ul>
+    <p class="muted small">{{ 'Hypothèses de l\'onglet Scénarios › Long terme (%name%) : épargne de %amount% par mois, inflation de %inflation%.'|trans({'%name%': long_term_set ? long_term_set.name : 'valeurs de départ'|trans, '%amount%': future.assumptions.monthlySaving|money_rounded, '%inflation%': (future.assumptions.inflation / 100)|percent(1)}) }}
+        <a href="{{ path('app_projection', long_term_set ? {hypotheses: long_term_set.id} : {}) }}">{{ 'Les modifier'|trans }}</a>.
+        {% if future.assumptions.hasNoReturn %}{{ 'Projection sans rendement : saisissez vos hypothèses.'|trans }}{% endif %}
+        {{ 'Repères indicatifs, à adapter à votre situation : ce n\'est pas un conseil en investissement.'|trans }} {{ 'Avant impôts et prélèvements sociaux ; les rendements passés ne préjugent pas des rendements futurs.'|trans }}</p>
+    {% endif %}
 </section>
 
+{% if future is not null %}
+<details class="card history-table">
+    <summary><h3 id="history-values-title">{{ 'Valeurs projetées tous les cinq ans'|trans }}</h3></summary>
+    <div class="table-scroll" tabindex="0" role="region" aria-labelledby="history-values-title">
+    <table class="table">
+        <thead>
+            <tr><th scope="col">{{ 'Année'|trans }}</th><th scope="col" class="num">{{ 'Hypothèses basses'|trans }}</th><th scope="col" class="num">{{ 'Vos hypothèses'|trans }}</th><th scope="col" class="num">{{ 'Hypothèses hautes'|trans }}</th></tr>
+        </thead>
+        <tbody>
+        {% for future_row in future.table %}
+            {%- set future_offset = future_row.year - future.startYear -%}
+            <tr>
+                <th scope="row">{{ future_row.year }}</th>
+                <td class="num">{{ (future.low.year(future_offset).total + future_residence)|money_rounded }}</td>
+                <td class="num">{{ (future_row.total + future_residence)|money_rounded }}</td>
+                <td class="num">{{ (future.high.year(future_offset).total + future_residence)|money_rounded }}</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    </div>
+</details>
+{% else %}
 <details class="card history-table">
     <summary><h3 id="history-values-title">{{ 'Valeurs mensuelles'|trans }}</h3></summary>
     {#- Area that scrolls horizontally: reachable with the keyboard (arrows), announced by the section title. -#}
@@ -65,6 +116,7 @@
     </table>
     </div>
 </details>
+{% endif %}
 
 <script type="application/json" id="history-data">{{ chart_json|raw }}</script>
 </section>

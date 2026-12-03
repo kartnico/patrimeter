@@ -19,8 +19,9 @@ use Twig\TwigFunction;
  *   this month; the status is written next to it, the colour only repeats it.
  * - goal_chart: data of the projection chart drawn by goals.js (Chart.js) from the start to the target month: the value
  *   reached month after month (solid line over a shaded area), the planned trajectory (dashed), the projection at the
- *   current pace (dotted) and the target (thin line); its text description, shown under the chart, repeats the figures
- *   (screen readers, pages without JavaScript).
+ *   current pace (dotted), with an assumed return the projection at the current pace with that growth (dashes and
+ *   dots), and the target (thin line); its text description, shown under the chart, repeats the figures (screen
+ *   readers, pages without JavaScript).
  */
 final class GoalVisuals extends AbstractExtension
 {
@@ -90,7 +91,7 @@ final class GoalVisuals extends AbstractExtension
      *
      * @param list<array{month: Month, value: int}> $series value of the perimeter each month, from the start
      *
-     * @return array{locale: string, labels: list<string>, months: list<string>, actual: list<?int>, plan: list<?int>, projection: list<?int>, target: list<int>, names: array{actual: string, plan: string, projection: string, target: string}, title: string, description: string}|null
+     * @return array{locale: string, labels: list<string>, years: list<int>, months: list<string>, actual: list<?int>, plan: list<?int>, projection: list<?int>, growth: list<?int>|null, target: list<int>, names: array{actual: string, plan: string, projection: string, growth: string, target: string}, title: string, description: string}|null
      */
     public function chart(GoalProgress $progress, array $series): ?array
     {
@@ -122,6 +123,19 @@ final class GoalVisuals extends AbstractExtension
             $projectionLine[$index($goal->targetMonth)] = $projection;
         }
 
+        // With an assumed return: the value month after month from the last measured one, at the current pace.
+        $growth = null;
+        $growthEnd = null;
+        $values = $progress->required !== null && !$progress->overdue && $goal->targetMonth->compare($last) > 0 ? $progress->growthValues($last->monthsUntil($goal->targetMonth)) : null;
+        if ($values !== null) {
+            $growth = array_fill(0, $count, null);
+            foreach ($values as $offset => $cents) {
+                $growth[$index($last->addMonths($offset))] = $cents;
+            }
+            $growth = array_values($growth);
+            $growthEnd = $values === [] ? null : $values[array_key_last($values)];
+        }
+
         $description = $this->translator->trans('Réalisé : %value% en %month%. Trajectoire prévue : %target% en %target_month%.', [
             '%value%' => Money::formatRounded($progress->value, $locale),
             '%month%' => $last->label($locale),
@@ -134,19 +148,30 @@ final class GoalVisuals extends AbstractExtension
                 '%month%' => $goal->targetMonth->label($locale),
             ]);
         }
+        if ($growthEnd !== null && $goal->assumedReturn !== null) {
+            $description .= ' ' . $this->translator->trans('Avec %rate% de rendement réel supposé par an : %amount% en %month%.', [
+                '%rate%' => Money::formatPercent($goal->assumedReturn / 100, $goal->assumedReturn % 100 === 0 ? 0 : 2, $locale),
+                '%amount%' => Money::formatRounded($growthEnd, $locale),
+                '%month%' => $goal->targetMonth->label($locale),
+            ]);
+        }
 
         return [
             'locale' => $locale,
             'labels' => array_map(static fn(Month $month): string => $month->shortLabel($locale), $months),
+            // Year of each month: a goal over more than five years is read by the year on the axis.
+            'years' => array_map(static fn(Month $month): int => $month->year, $months),
             'months' => array_map(static fn(Month $month): string => $month->label($locale), $months),
             'actual' => array_values($actual),
             'plan' => array_values($plan),
             'projection' => array_values($projectionLine),
+            'growth' => $growth,
             'target' => array_fill(0, $count, $goal->targetCents),
             'names' => [
                 'actual' => $this->translator->trans('Réalisé'),
                 'plan' => $this->translator->trans('Trajectoire prévue'),
                 'projection' => $this->translator->trans('Au rythme actuel'),
+                'growth' => $this->translator->trans('Avec le rendement supposé'),
                 'target' => $this->translator->trans('Cible'),
             ],
             'title' => $this->translator->trans('Projection de l\'objectif %name%', ['%name%' => $goal->name]),

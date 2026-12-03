@@ -230,8 +230,8 @@ final class DemoTest extends FunctionalTestCase
         // Another page: the card stays on its step's page, the banner offers to resume.
         $this->client->request('GET', '/budget');
         self::assertSelectorNotExists('.tour-card');
-        self::assertSelectorTextContains('.demo-banner button', 'Reprendre la visite guidée (étape 2 sur 13)');
-        $this->client->submit($this->client->getCrawler()->selectButton('Reprendre la visite guidée (étape 2 sur 13)')->form());
+        self::assertSelectorTextContains('.demo-banner button', 'Reprendre la visite guidée (étape 2 sur 16)');
+        $this->client->submit($this->client->getCrawler()->selectButton('Reprendre la visite guidée (étape 2 sur 16)')->form());
         self::assertResponseRedirects('/', Response::HTTP_SEE_OTHER);
         $this->client->followRedirect();
         self::assertSelectorTextContains('.tour-card', 'La pyramide');
@@ -241,7 +241,7 @@ final class DemoTest extends FunctionalTestCase
         self::assertSelectorNotExists('.tour-card');
         $this->client->submit($this->client->getCrawler()->selectButton('Lancer la visite guidée')->form());
         $this->client->followRedirect();
-        self::assertSelectorTextContains('.tour-card', 'étape 1 sur 13');
+        self::assertSelectorTextContains('.tour-card', 'étape 1 sur 16');
     }
 
     public function testOnlyADemoAccountHasAGuidedTour(): void

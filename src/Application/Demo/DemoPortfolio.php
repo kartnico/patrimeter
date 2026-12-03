@@ -125,6 +125,10 @@ final class DemoPortfolio
             $now = $draft->valueIn($calculator->snapshot($current));
             $this->goals->create($owner, new SavingsGoal(0, $name, $now + $increase, $current->addMonths($months), $scope, $level, $accounts, $start, $draft->valueIn($calculator->snapshot($start))));
         }
+        // Financial independence in 20 years, with an assumed real return of 2 %: the target follows the demo's budget
+        // (the amount stored here only applies to a month without budget).
+        $independence = new SavingsGoal(0, $english ? 'Financial independence' : 'Indépendance financière', 0, $current->addMonths(240), GoalScope::NetWorthWithoutResidence, null, [], $start, 0);
+        $this->goals->create($owner, new SavingsGoal(0, $independence->name, 100_000_000, $independence->targetMonth, $independence->scope, null, [], $start, $independence->valueIn($calculator->snapshot($start)), null, SavingsGoal::DEFAULT_WITHDRAWAL_RATE, 200));
     }
 
     /** @return array<string, int> account key => identifier */

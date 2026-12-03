@@ -11,12 +11,16 @@
     </div>
     <div class="goal-stat">
         <dt>{{ 'Cible'|trans }}</dt>
-        <dd class="num">{{ progress.goal.targetCents|money }} <span class="goal-stat-note">{{ 'objectif %month%'|trans({'%month%': progress.goal.targetMonth|month_short}) }}</span></dd>
+        <dd class="num">{{ progress.goal.targetCents|money }} <span class="goal-stat-note">
+            {%- if progress.goal.withdrawalRate is not null -%}
+            {{ '%expenses% de dépenses par an ÷ %rate%'|trans({'%expenses%': (progress.goal.targetCents * progress.goal.withdrawalRate / 10000)|round|money_rounded, '%rate%': (progress.goal.withdrawalRate / 100)|percent(progress.goal.withdrawalRate % 100 == 0 ? 0 : 1)}) }} · {% endif -%}
+            {{ 'objectif %month%'|trans({'%month%': progress.goal.targetMonth|month_short}) }}</span></dd>
     </div>
     {% if goal_active %}
     <div class="goal-stat">
         <dt>{{ 'Effort nécessaire'|trans }}</dt>
-        <dd class="num">{{ '%amount% / mois'|trans({'%amount%': progress.required|money}) }}</dd>
+        <dd class="num">{{ '%amount% / mois'|trans({'%amount%': progress.required|money}) }}
+            {%- if progress.requiredWithReturn is not null %} <span class="goal-stat-note">{{ '%amount% / mois avec %rate% de rendement réel supposé'|trans({'%amount%': progress.requiredWithReturn|money_rounded, '%rate%': (progress.goal.assumedReturn / 100)|percent(progress.goal.assumedReturn % 100 == 0 ? 0 : 2)}) }}</span>{% endif %}</dd>
     </div>
     <div class="goal-stat">
         <dt>{{ 'Rythme constaté'|trans }}</dt>
@@ -30,7 +34,11 @@
     {%- elseif progress.overdue -%}
     {{ 'L\'échéance est passée : il manque encore %missing%. Repoussez le mois cible ou ajustez le montant.'|trans({'%missing%': progress.required|money}) }}
     {%- else -%}
+    {%- if progress.requiredWithReturn is not null -%}
+    {{ 'Il faut mettre de côté %required% par mois jusqu\'en %month% sans rendement, ou %with_return% par mois avec le rendement réel supposé de %rate% par an.'|trans({'%required%': progress.required|money, '%month%': progress.goal.targetMonth|month_label, '%with_return%': progress.requiredWithReturn|money_rounded, '%rate%': (progress.goal.assumedReturn / 100)|percent(progress.goal.assumedReturn % 100 == 0 ? 0 : 2)}) }}
+    {%- else -%}
     {{ 'Il faut mettre de côté %required% par mois jusqu\'en %month%.'|trans({'%required%': progress.required|money, '%month%': progress.goal.targetMonth|month_label}) }}
+    {%- endif %}
     {% if progress.pace is null -%}
     {{ 'Le rythme se mesurera à partir du mois prochain.'|trans }}
     {%- else -%}
@@ -41,13 +49,24 @@
         ? 'Votre budget prévoit %planned% par mois vers ces comptes : il en faudrait %required%.'|trans({'%planned%': progress.planned|money, '%required%': progress.required|money})
         : 'Votre budget prévoit %planned% par mois vers ces comptes : de quoi tenir l\'objectif, si ces versements sont faits.'|trans({'%planned%': progress.planned|money}) }}
     {% endif -%}
+    {%- endif -%}
+    {%- endif -%}
+</p>
+{%- if goal_status != 'reached' and not progress.overdue and progress.pace is not null %}
+<p class="goal-advice">
     {%- if progress.projectedMonth is null -%}
-    {{ 'À ce rythme, l\'objectif ne sera pas atteint.'|trans }}
+    {{ 'À ce rythme, l\'objectif ne serait pas atteint dans les 100 ans.'|trans }}
+    {%- elseif progress.delayYears >= 2 -%}
+    {{ 'À ce rythme, objectif atteint en %month%, plus de %years% ans après la date prévue.'|trans({'%month%': progress.projectedMonth|month_label, '%years%': progress.delayYears}) }}
     {%- elseif progress.delayMonths > 0 -%}
     {{ 'À ce rythme, objectif atteint en %month%, %count% mois après la date prévue.|À ce rythme, objectif atteint en %month%, %count% mois après la date prévue.'|trans({'%month%': progress.projectedMonth|month_label, '%count%': progress.delayMonths}) }}
     {%- else -%}
     {{ 'À ce rythme, objectif atteint en %month%.'|trans({'%month%': progress.projectedMonth|month_label}) }}
     {%- endif -%}
+    {%- if progress.goal.assumedReturn is not null %} {{ progress.projectedWithReturn is null
+        ? 'Avec le rendement supposé, il ne le serait pas dans les 100 ans.'|trans
+        : 'Avec le rendement supposé, il le serait en %month%.'|trans({'%month%': progress.projectedWithReturn|month_label}) }}
     {%- endif -%}
-    {%- endif -%}
+    {%- if progress.goal.withdrawalRate is not null %} {{ 'La cible suit vos dépenses : %amount% par mois au budget.'|trans({'%amount%': (progress.goal.targetCents * progress.goal.withdrawalRate / 120000)|round|money_rounded}) }}{% endif -%}
 </p>
+{%- endif %}

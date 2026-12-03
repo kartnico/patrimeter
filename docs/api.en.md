@@ -100,6 +100,7 @@ curl -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' -X PU
 | `GET /api/v1/properties?month=` | Properties: value, share, loans, net value |
 | `GET /api/v1/goals?month=` | Savings goals: value reached, effort needed, pace, status, projected month |
 | `GET /api/v1/challenges` | Challenges and stars of the month: stars and level, saver stage and style, entry streak, each challenge with its thresholds; with the "not investment advice" notice |
+| `GET /api/v1/projection?set=` | Long-term projection of the net worth without the main residence, in today's euros, with a saved set of assumptions (`set`, listed in `sets`) or the starting values (no return): financial independence target and year, variants (low and high assumptions, no saving, one point less, without pensions), each year up to the horizon; with the "not investment advice" notice |
 | `GET /api/v1/budget?month=` | Household budget in force: totals, categories and items with their amount |
 | `GET`, `POST /api/v1/accounts` | List, creation (`name`, `type_id`, `opened_on`, and optional `level`, `nature`, `initial_amount_cents`) |
 | `GET`, `PUT`, `DELETE /api/v1/accounts/{id}` | Details with statements and shares, update, deletion |
@@ -138,6 +139,7 @@ Examples for Claude, Codex, GitHub Copilot and Hermes Agent, with OAuth or a per
 | `list_properties` | read | Properties and net value |
 | `list_goals` | read | Savings goals and where each one stands |
 | `get_challenges` | read | Challenges and stars of the month, with the "not investment advice" notice |
+| `get_projection` | read | Long-term projection and financial independence (`set_id`: saved set of assumptions), with the "not investment advice" notice |
 | `get_budget` | read | Household budget of the month |
 | `list_account_types` | read | Account types |
 | `create_account`, `save_statement`, `delete_statement` | write | Creating an account, statement of a month |
@@ -155,7 +157,8 @@ header and is not concerned.
 
 - Rate per token: 120 requests in a row, then one per second (API and MCP together). Beyond that, `429 Too Many
   Requests` with `Retry-After` (seconds) and `{"title": "Trop de requêtes", "status": 429, "retry_after": …}`
-  (error titles are in French).
+  (error titles are in French). Each answer to a counted request gives the limit and what is left of it:
+  `X-RateLimit-Limit` and `X-RateLimit-Remaining` (not the `401` and `403` answers, given before the count).
 - The sign-in log records access granted or revoked, not each call. Each MCP tool call is written to the application
   log (tool, user identifier, outcome), without its arguments nor the data returned: enough to trace what an agent
   did.

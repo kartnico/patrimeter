@@ -26,10 +26,12 @@ What's new: [CHANGELOG.en.md](CHANGELOG.en.md); roadmap: [ROADMAP.md](ROADMAP.md
 - **Quick monthly update**: a single form, "=" for an unchanged balance, last balance carried over.
 - **Guided first steps**: build your pyramid level by level, enter everything on one page, or answer a few simple
   questions.
-- **Household budget**: joint account, 50/30/20 rule, emergency savings; savings goals and trends.
+- **Household budget**: with or without a joint account, 50/30/20 rule, emergency savings; savings goals (an amount,
+  months of spending or financial independence) and trends.
 - **Challenges and stars** for good habits, can be turned off.
-- **Income loss simulation**: how long the household would hold, a plan and options drawn from your wealth
-  (indicative landmarks, not investment advice).
+- **Scenarios**: a hard knock (how long the household would hold an income loss, a plan and options drawn from your
+  wealth) and the long term (your net worth over 10 to 40 years under your assumptions, pensions and events included,
+  and the year of financial independence). Indicative landmarks, not investment advice.
 - **Privacy and security**: several users kept apart, data encrypted for each of them, two-factor authentication and
   passkeys.
 - **And also**: family account, link with [Carbure](https://github.com/ltoinel/Carbure), REST API and MCP service,

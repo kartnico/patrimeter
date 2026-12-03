@@ -9,7 +9,7 @@
 {% block body %}
 <div class="page-head">
     <h1>{{ 'Saisie'|trans }} <span class="muted">{{ month|month_label|capitalize }}</span></h1>
-    {% if situation is not null and not full %}<a class="btn btn-small btn-primary" href="{{ path('app_simulation_scenario_new') }}">+ {{ 'Nouveau scénario'|trans }}</a>{% endif %}
+    {% if (situation is not null and not full) or projections|length < projections_max %}<a class="btn btn-small btn-primary" href="{{ path('app_simulation_scenario_kind') }}">+ {{ 'Nouveau scénario'|trans }}</a>{% endif %}
 </div>
 {{ include('_entry_parts.html.twig') }}
 
@@ -69,4 +69,22 @@
 {% endif %}
 {% endif %}
 {% if full %}<p class="flash">{{ 'Vous avez atteint le maximum de %count% scénarios.'|trans({'%count%': max}) }}</p>{% endif %}
+
+{#- Long term: the user's long-term scenarios, each opening its settings; the results in Simulation › Long term. -#}
+<section class="sheet" aria-labelledby="projection-list-title">
+    <h2 id="projection-list-title">{{ 'Scénarios à long terme'|trans }}</h2>
+    {% if projections is empty %}
+    <p class="muted">{{ 'Aucun scénario à long terme. + Nouveau scénario, puis Long terme : horizon, épargne, rendements, pensions et événements, avec les résultats à côté.'|trans }}</p>
+    {% else %}
+    <ul class="projection-list">
+        {% for projection in projections %}
+        <li>
+            <a class="ledger-name" href="{{ path('app_projection_edit', {id: projection.id}) }}">{{ projection.name }}</a>
+            <span class="muted small">{{ '%years% ans · %amount% / mois · inflation %inflation%'|trans({'%years%': projection.assumptions.horizon, '%amount%': projection.assumptions.monthlySaving|money_rounded, '%inflation%': (projection.assumptions.inflation / 100)|percent(1)}) }}</span>
+            <a class="btn btn-small" href="{{ path('app_projection', {hypotheses: projection.id}) }}">{{ 'Voir les résultats'|trans }}</a>
+        </li>
+        {% endfor %}
+    </ul>
+    {% endif %}
+</section>
 {% endblock %}

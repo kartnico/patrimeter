@@ -41,8 +41,9 @@ la largeur, sous les cartes. **Gérer les scénarios** mène à la saisie de vos
 
 Vos scénarios se créent et se modifient dans **Saisie du mois**, onglet **Scénarios**, comme les
 [objectifs](objectifs.md) : la liste de vos scénarios, avec le statut de chacun ; le nom d'un scénario ouvre ses
-réglages. **+ Nouveau scénario** en crée un à partir du premier scénario prêt ; **Partir d'un scénario prêt à
-l'emploi** propose les trois comme point de départ.
+réglages. **+ Nouveau scénario** demande d'abord le genre : **Coup dur** en crée un à partir du premier scénario
+prêt, **Long terme** ouvre les [hypothèses à long terme](#a-long-terme) ; **Partir d'un scénario prêt à l'emploi**
+propose les trois coups durs prêts comme point de départ.
 
 ![Saisie des scénarios](../captures/saisie-scenarios-ordinateur.png)
 
@@ -103,3 +104,71 @@ principale, puis la résidence principale, **Non retenue** tant que les autres p
 des échéances, assurance emprunteur).
 
 ![Scénario critique sur un téléphone](../captures/simulation-critique-mobile.png)
+
+## À long terme
+
+L'onglet **Long terme**, à côté de **Coup dur**, projette votre patrimoine hors résidence principale sur 10 à 40 ans,
+selon **vos** hypothèses, en euros d'aujourd'hui, et dit quand il couvrirait vos dépenses. Comme pour les coups durs,
+l'onglet ne fait que montrer : en haut, des **cartes** résument les jeux d'hypothèses, **Hypothèses basses** (les
+rendements du jeu montré moins 1,5 point), le jeu montré (les **Valeurs de départ**, sans rendement, ou un scénario
+enregistré), **Hypothèses hautes** (plus 1,5 point), puis vos autres scénarios à long terme ; dessous, sur la même
+largeur, les résultats de la carte choisie. Les basses et les hautes décalent vos propres rendements : ce ne sont pas
+des prévisions.
+
+![Simulation à long terme](../captures/simulation-long-terme-ordinateur.png)
+
+**Gérer les scénarios** mène à **Saisie du mois**, onglet **Scénarios** : **+ Nouveau scénario** demande s'il s'agit
+d'un scénario **coup dur** ou **long terme** ; la liste **Scénarios à long terme** ouvre les réglages de chacun, et
+**Voir les résultats** sa carte. Les hypothèses se règlent à gauche (dessous sur un téléphone), avec des curseurs ;
+les résultats suivent sans recharger la page, et rien n'est enregistré tant que vous n'enregistrez pas :
+
+- **Horizon** (10 à 40 ans) et **Épargne mensuelle** : celle du budget du mois au départ ;
+- **Rendement annuel supposé** de chaque niveau, avant inflation, de −2 à 10 % : **0 % au départ**. Patrimeter ne
+  propose aucun chiffre ; tant que tous valent 0, la page le rappelle (« projection sans rendement ») ;
+- **Inflation** et **Taux de retrait** (3 à 5 %, 4 % par défaut) ;
+- **Retraite** : pour chaque adulte, l'âge de départ et la pension nette par mois, vos estimations en euros
+  d'aujourd'hui (relevé de carrière, simulateur officiel) : Patrimeter ne calcule pas vos droits. Il faut l'année de
+  naissance de l'adulte, saisie avec le foyer fiscal ;
+- **Événements ponctuels** : un héritage, un achat, des travaux… une année, un montant (négatif pour une dépense) et le
+  niveau concerné, à la fin de l'année indiquée. Dix au plus.
+
+**Enregistrer ce scénario** le garde sous un nom ; **Supprimer ce scénario**, dans ses réglages, le retire. Dix
+scénarios à long terme au plus.
+
+Les résultats : l'année et l'âge de l'indépendance financière, le patrimoine dans 10, 20 et 30 ans, le graphique empilé
+par niveau avec la cible en tirets, les chiffres tous les cinq ans, puis l'épargne qu'il faudrait pour l'atteindre à 55
+ans, le cas sans nouvelle épargne et celui d'un point de rendement en moins. **Suivre comme objectif** prépare un
+[objectif d'indépendance financière](objectifs.md#lindependance-financiere) avec le même taux de retrait.
+
+Viennent ensuite :
+
+- **Trois jeux d'hypothèses** : le patrimoine selon les hypothèses basses (tirets), les vôtres (trait plein) et les
+  hautes (tirets et points), la cible en pointillés, et un rond là où chacun l'atteint ;
+- **Trois niveaux de vie** : la cible et son année pour les besoins seuls (sobre), les besoins et les envies du budget
+  (actuel), et 25 % de plus (confortable) ;
+- **Repères en chemin**, dans l'ordre des années : quand les revenus du patrimoine couvriraient les besoins seuls ; avec
+  une pension, le seuil « plus besoin d'épargner » (la première année à partir de laquelle, sans plus rien épargner, la
+  cible serait quand même atteinte au premier départ à la retraite) ; l'indépendance pensions comprises, puis sans
+  elles.
+
+### Méthode de calcul
+
+- Point de départ : la valeur nette de chaque niveau ce mois-ci, hors résidence principale ; l'immobilier compte net de
+  ses crédits et selon vos parts, comme sur la page Patrimoine.
+- Chaque année, chaque niveau croît de son rendement réel, (1 + rendement) ÷ (1 + inflation) − 1, puis reçoit sa part
+  de l'épargne de l'année, comptée à partir du milieu de l'année.
+- L'épargne va aux niveaux des comptes que les postes d'épargne du budget alimentent ; le reste suit le poids actuel
+  des placements financiers (précaution, fonds euros, actions, exotique ; pas l'immobilier), ou va à la précaution
+  s'ils sont vides.
+- Cible d'indépendance financière : dépenses du mois (besoins et envies) × 12 ÷ taux de retrait ; elle est atteinte la
+  première année où le patrimoine projeté l'égale.
+- Avec des pensions, la cible d'une année vaut (dépenses − pensions) × 12 ÷ taux de retrait (0 si les pensions
+  couvrent tout), plus, pour chaque année jusqu'au dernier départ, ce que les pensions déjà versées cette année-là ne
+  couvrent pas encore au-delà de ce reste : 12 × (dépenses − pensions déjà versées − reste). Seules les dépenses
+  comptent : une pension plus élevée n'augmente jamais la cible. Une fois tous les départs venus, il ne reste que
+  (dépenses − pensions) × 12 ÷ taux.
+- Un événement ponctuel s'ajoute au niveau choisi (ou s'en retire) à la fin de son année.
+- Tout est en euros d'aujourd'hui, avant impôts et prélèvements sociaux.
+
+Repères indicatifs, à adapter à votre situation : ce n'est pas un conseil en investissement. Les rendements passés ne
+préjugent pas des rendements futurs.

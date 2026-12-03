@@ -134,7 +134,7 @@ final class GoalsTest extends FunctionalTestCase
         self::assertStringContainsString('Il faut mettre de côté 450,00 € par mois jusqu\'en novembre 2027.', self::plain($card->text()));
         self::assertStringContainsString('Rythme constaté : 100,00 € par mois (moyenne des 6 derniers mois).', self::plain($card->text()));
         self::assertStringContainsString('Il manque 350,00 € par mois.', self::plain($card->text()));
-        self::assertStringContainsString('À ce rythme, objectif atteint en mai 2031, 42 mois après la date prévue.', self::plain($card->text()));
+        self::assertStringContainsString('À ce rythme, objectif atteint en mai 2031, plus de 3 ans après la date prévue.', self::plain($card->text()));
 
         self::assertCount(6, $crawler->filter('.goal-history li'));
         $this->client->request('GET', '/');
@@ -175,6 +175,52 @@ final class GoalsTest extends FunctionalTestCase
 
         $this->submit('/saisie/objectifs/nouveau', ['name' => 'X', 'kind' => 'spending', 'spending_months' => '99', 'target' => '', 'target_month' => '2027-11', 'scope' => 'net', 'level' => ''], '/saisie/objectifs/nouveau');
         self::assertStringContainsString('de 1 à 36', $this->client->getCrawler()->filter('#err-spending_months')->text());
+    }
+
+    public function testAGoalOfFinancialIndependenceFollowsTheBudgetWithoutTheMainResidence(): void
+    {
+        $house = self::createAccount('Maison', 'residence_principale', '2020-01-01');
+        self::service(StatementRepository::class)->save(self::owner(), $house, Month::fromString('2026-11'), 30_000_000);
+        $crawler = $this->client->request('GET', '/saisie/objectifs/nouveau?cible=independance&rendement=2&mois=2048-12');
+        self::assertResponseIsSuccessful();
+        self::assertInputValueSame('name', 'Indépendance financière');
+        self::assertSame('independence', $crawler->filter('#kind option[selected]')->attr('value'));
+        self::assertSame('net_excl_residence', $crawler->filter('#scope option[selected]')->attr('value'));
+        self::assertSame('4', $crawler->filter('#withdrawal_rate option[selected]')->attr('value'));
+        self::assertInputValueSame('assumed_return', '2');
+        self::assertInputValueSame('target_month', '2048-12');
+        $fields = ['name' => 'Indépendance financière', 'kind' => 'independence', 'withdrawal_rate' => '4', 'assumed_return' => '2', 'spending_months' => '', 'target' => '', 'target_month' => '2048-12', 'scope' => 'net_excl_residence', 'level' => ''];
+
+        // No budget, no spending to cover: the error is told on the withdrawal rate.
+        $this->submit('/saisie/objectifs/nouveau', $fields, '/saisie/objectifs/nouveau');
+        self::assertResponseStatusCodeSame(Response::HTTP_UNPROCESSABLE_ENTITY);
+        self::assertStringContainsString('Saisissez d\'abord le budget du foyer', $this->client->getCrawler()->filter('#err-withdrawal_rate')->text());
+
+        // 1 000 € of spending a month: 12 000 € a year ÷ 4 % = 300 000 €, measured without the house.
+        self::createBudget(self::owner(), 'Camille', 'Logement', 'Loyer', 100_000, '2026-11');
+        $this->submit('/saisie/objectifs/nouveau', $fields, '/saisie/objectifs/nouveau');
+        self::assertResponseRedirects('/saisie/objectifs', Response::HTTP_SEE_OTHER);
+        $crawler = $this->client->request('GET', '/objectifs');
+        $text = self::plain($crawler->filter('section.goal')->text());
+        self::assertStringContainsString('Mesuré sur le patrimoine net hors résidence principale', $text);
+        self::assertStringContainsString('cible : 25 fois les dépenses annuelles du budget (retrait de 4 % par an)', $text);
+        self::assertStringContainsString('Montant actuel 6 600,00 €', $text, 'the house is left out');
+        self::assertStringContainsString('Cible 300 000,00 €', $text);
+        self::assertStringContainsString('12 000 € de dépenses par an ÷ 4 %', $text);
+        self::assertStringContainsString('avec 2 % de rendement réel supposé', $text);
+        self::assertStringContainsString('ce n\'est pas un conseil en investissement', $text);
+        self::assertStringContainsString('les rendements passés ne préjugent pas des rendements futurs', $text);
+        $goal = self::service(SavingsGoalRepository::class)->all(self::owner())[0];
+        self::assertSame(400, $goal->withdrawalRate);
+        self::assertSame(200, $goal->assumedReturn);
+
+        // The edit page gives the same choices back; an assumed return out of bounds is refused.
+        $crawler = $this->client->request('GET', '/saisie/objectifs/' . $goal->id);
+        self::assertSame('independence', $crawler->filter('#kind option[selected]')->attr('value'));
+        self::assertInputValueSame('assumed_return', '2');
+        $this->submit('/saisie/objectifs/' . $goal->id, ['assumed_return' => '20'] + $fields, '/saisie/objectifs/' . $goal->id);
+        self::assertResponseStatusCodeSame(Response::HTTP_UNPROCESSABLE_ENTITY);
+        self::assertSelectorExists('#err-assumed_return');
     }
 
     public function testTheBudgetsPlannedSavingsAreComparedWithTheEffortNeeded(): void

@@ -37,8 +37,10 @@ cards. **Manage the scenarios** leads to the entry of your scenarios.
 ## Creating and setting a scenario
 
 Your scenarios are created and changed in **Monthly update**, **Scenarios** tab, like the [goals](objectifs.md): the
-list of your scenarios, with the status of each; the name of a scenario opens its settings. **+ New scenario** creates
-one from the first ready-made scenario; **Start from a ready-made scenario** offers the three as a starting point.
+list of your scenarios, with the status of each; the name of a scenario opens its settings. **+ New scenario** first
+asks for the kind: **Hard knock** creates one from the first ready-made scenario, **Long term** opens the
+[long-term assumptions](#in-the-long-term); **Start from a ready-made scenario** offers the three ready-made hard knocks
+as a starting point.
 
 ![Scenarios entry](../captures/saisie-scenarios-ordinateur.png)
 
@@ -97,3 +99,68 @@ than the main residence, then the main residence, **Not needed** while the other
 borrower's insurance).
 
 ![Critical scenario on a phone](../captures/simulation-critique-mobile.png)
+
+## In the long term
+
+The **Long term** tab, next to **Hard knock**, projects your net worth without the main residence over 10 to 40 years,
+under **your** assumptions, in today's euros, and tells when it would cover your spending. As for the hard knocks, the
+tab only shows: at the top, **cards** sum up the sets of assumptions, **Low assumptions** (the returns of the set shown
+minus 1.5 point), the set shown (the **Starting values**, without return, or a saved scenario), **High assumptions**
+(plus 1.5 point), then your other long-term scenarios; below, on the same width, the results of the card chosen. The
+low and high ones shift your own returns: they are not forecasts.
+
+![Long-term simulation](../captures/simulation-long-terme-ordinateur.png)
+
+**Manage the scenarios** leads to **Monthly update**, **Scenarios** tab: **+ New scenario** asks whether it is a
+**hard knock** or a **long term** scenario; the **Long-term scenarios** list opens the settings of each one, and **See
+the results** its card. The assumptions are set on the left (below on a phone), with sliders; the results follow
+without reloading the page, and nothing is saved until you save it:
+
+- **Horizon** (10 to 40 years) and **Monthly saving**: that of the month's budget to begin with;
+- **Assumed yearly return** of each level, before inflation, from −2 to 10%: **0% to begin with**. Patrimeter
+  suggests no figure; as long as they are all 0, the page says so ("projection without return");
+- **Inflation** and **Withdrawal rate** (3 to 5%, 4% by default);
+- **Retirement**: for each adult, the age of departure and the net pension a month, your estimates in today's euros
+  (career statement, official simulator): Patrimeter does not compute your rights. The adult's year of birth, entered
+  with the tax household, is needed;
+- **One-off events**: an inheritance, a purchase, works… a year, an amount (negative for a spending) and the level
+  concerned, at the end of the year given. Ten at most.
+
+**Save this scenario** keeps it under a name; **Delete this scenario**, in its settings, removes it. Ten long-term
+scenarios at most.
+
+The results: the year and age of financial independence, the net worth in 10, 20 and 30 years, the chart stacked by
+level with the target in dashes, the figures every five years, then the saving that would reach it at 55, the case
+with no new saving and that of one point of return less. **Track as a goal** prepares a
+[financial independence goal](objectifs.md#financial-independence) with the same withdrawal rate.
+
+Then come:
+
+- **Three sets of assumptions**: the net worth under the low assumptions (dashes), yours (solid line) and the high ones
+  (dashes and dots), the target dotted, and a ring where each one reaches it;
+- **Three living standards**: the target and its year for the needs alone (frugal), the budget's needs and wants
+  (current), and 25% more (comfortable);
+- **Milestones on the way**, in the order of the years: when the income of the net worth would cover the needs alone;
+  with a pension, the "no need to save any more" threshold (the first year from which, saving nothing more, the target
+  would still be reached at the first departure in retirement); independence with the pensions, then without them.
+
+### Method of calculation
+
+- Starting point: the net value of each level this month, without the main residence; real estate counts net of its
+  loans and according to your shares, as on the Net worth page.
+- Each year, each level grows by its real return, (1 + return) ÷ (1 + inflation) − 1, then receives its part of the
+  year's saving, counted from the middle of the year.
+- The saving goes to the levels of the accounts that the budget's savings items feed; the rest follows the current
+  weight of the financial investments (emergency savings, euro funds, stocks, exotic; not real estate), or goes to
+  emergency savings if they are empty.
+- Financial independence target: spending of the month (needs and wants) × 12 ÷ withdrawal rate; it is reached the
+  first year the projected net worth equals it.
+- With pensions, the target of a year is (spending − pensions) × 12 ÷ withdrawal rate (0 if the pensions cover
+  everything), plus, for each year until the last departure, what the pensions already paid that year do not cover yet
+  beyond that remainder: 12 × (spending − pensions already paid − remainder). Only the spending counts: a larger pension
+  never raises the target. Once all the departures have come, only (spending − pensions) × 12 ÷ rate is left.
+- A one-off event is added to the chosen level (or taken from it) at the end of its year.
+- Everything is in today's euros, before tax and social contributions.
+
+Indicative benchmarks, to adapt to your situation: this is not investment advice. Past returns are no guide to future
+returns.

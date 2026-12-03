@@ -10,9 +10,9 @@ disponibles, et la quantité de données est limitée. N'y saisissez aucune donn
 aux comptes et aux biens immobiliers : vous pouvez en ajouter. Si trop de comptes de démonstration
 viennent d'être créés, la page de connexion dit combien de temps attendre.
 
-Une **visite guidée** démarre aussitôt : une carte en bas de l'écran présente, en treize étapes, le patrimoine net, les
-objectifs d'épargne, la pyramide, la saisie du mois, les comptes, les biens, le budget et le rapport, et entoure
-l'élément dont elle parle.
+Une **visite guidée** démarre aussitôt : une carte en bas de l'écran présente, en seize étapes, le patrimoine net, la
+pyramide, la saisie du mois, les comptes, les biens, le budget, les objectifs d'épargne, les scénarios (coup dur et long
+terme), les défis et le rapport, et entoure l'élément dont elle parle.
 **Suivant** et **Précédent** passent d'une étape à l'autre, en changeant de page si besoin ; **Arrêter la visite** la
 ferme. Le bandeau du haut la relance (**Lancer la visite guidée**) ou, si vous l'avez quittée pour une autre page, la
 reprend à l'étape où vous en étiez.
@@ -36,6 +36,12 @@ La page suivante rappelle l'adresse saisie : vérifiez-la. Un e-mail de confirma
 (il suffit alors de recommencer). Si cette adresse a déjà un compte, l'e-mail vous le signale simplement :
 connectez-vous avec votre mot de passe habituel. Si les inscriptions sont fermées sur votre instance,
 l'administrateur crée le compte pour vous.
+
+**Instance sans e-mails** (aucun serveur SMTP configuré) : l'inscription demande un **identifiant** plutôt qu'une
+adresse e-mail, de 3 à 40 caractères (lettres minuscules, chiffres, points, tirets). Le compte est prêt aussitôt :
+connectez-vous avec cet identifiant. Aucun lien **Mot de passe oublié ?** n'est proposé, puisqu'aucun e-mail ne
+pourrait vous parvenir : notez bien votre mot de passe et votre clé de secours ; en cas d'oubli, l'administrateur
+redéfinit le mot de passe.
 
 ## Application d'authentification
 
@@ -70,7 +76,8 @@ Après la clé, **Comment suivez-vous votre patrimoine ?** propose deux façons 
 
 - **Un compte pour tout le foyer fiscal** : vous saisissez ensemble vos biens, vos comptes et vos crédits dans ce
   compte. **Configurer mon foyer fiscal** ouvre le formulaire **Votre foyer fiscal** (adultes, enfants, épargne de
-  précaution visée), qui prépare aussi le [budget du foyer](budget.md) ; **Créer le budget** mène ensuite aux
+  précaution visée et, pour un couple, compte commun ou non), qui prépare aussi le [budget du foyer](budget.md) ;
+  **Créer le budget** mène ensuite aux
   [premiers comptes](#premiers-comptes) ;
 - **Un compte Famille pour réunir des comptes distincts** : chaque personne garde son propre compte Patrimeter et
   l'exporte ; **Importer les membres de la famille** ouvre la page du [compte famille](famille.md), qui importe ces

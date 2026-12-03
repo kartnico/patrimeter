@@ -13,13 +13,18 @@ use Patrimeter\Domain\NetWorthSnapshot;
  * - pace: average change of the perimeter over the last 6 months (fewer since the start of the goal), which smooths
  *   the ups and downs of the markets;
  * - status: Ahead from 120 % of the effort, On track from 100 %, Watch from 80 %, Late below (or target month passed);
- * - projected month at the current pace, and the shortfall per month.
+ * - projected month at the current pace, and the shortfall per month;
+ * - with a real return assumed by the user (goal of financial independence), the same effort and projected month with
+ *   that growth: each month the perimeter grows by the monthly rate ((1 + yearly rate)^(1/12) − 1), then the pace is
+ *   added. Rates are computed in floating point, amounts are rounded to the cent.
  */
 final class GoalProgress
 {
     public const int PACE_MONTHS = 6;
     public const int WATCH_PERCENT = 80;
     public const int AHEAD_PERCENT = 120;
+    /** Horizon of the projection with growth, in months (100 years). */
+    public const int GROWTH_HORIZON = 1200;
 
     private function __construct(
         public readonly SavingsGoal $goal,
@@ -36,6 +41,10 @@ final class GoalProgress
         public readonly bool $overdue,
         /** Savings planned each month by the household budget towards the goal's accounts (cents), or null. */
         public readonly ?int $planned = null,
+        /** Effort needed each month with the assumed return (cents); null without one, once reached or overdue. */
+        public readonly ?int $requiredWithReturn = null,
+        /** Month the target is reached at the current pace with the assumed return; null if unknown or never. */
+        public readonly ?Month $projectedWithReturn = null,
     ) {}
 
     /**
@@ -60,9 +69,75 @@ final class GoalProgress
         $monthsLeft = $month->monthsUntil($goal->targetMonth);
         $overdue = $monthsLeft <= 0;
         $required = $overdue ? $missing : (int) ceil($missing / $monthsLeft);
-        $projected = $pace !== null && $pace > 0 ? $month->addMonths((int) ceil($missing / $pace)) : null;
+        // Beyond a hundred years, the date says nothing any more: not reached.
+        $monthsToGo = $pace !== null && $pace > 0 ? (int) ceil($missing / $pace) : null;
+        $projected = $monthsToGo !== null && $monthsToGo <= self::GROWTH_HORIZON ? $month->addMonths($monthsToGo) : null;
+        $requiredWithReturn = null;
+        $projectedWithReturn = null;
+        if ($goal->assumedReturn !== null) {
+            $rate = self::monthlyRate($goal->assumedReturn);
+            $requiredWithReturn = $overdue ? null : self::payment($value, $goal->targetCents, $monthsLeft, $rate);
+            if ($pace !== null) {
+                $reached = self::monthsToReach($value, $goal->targetCents, $pace, $rate);
+                $projectedWithReturn = $reached === null ? null : $month->addMonths($reached);
+            }
+        }
 
-        return new self($goal, $month, $value, self::status($pace, $required, $overdue), $required, $pace, $paceMonths, $projected, $overdue, $planned);
+        return new self($goal, $month, $value, self::status($pace, $required, $overdue), $required, $pace, $paceMonths, $projected, $overdue, $planned, $requiredWithReturn, $projectedWithReturn);
+    }
+
+    /** Monthly rate equivalent to a yearly rate in basis points: (1 + rate)^(1/12) − 1. */
+    public static function monthlyRate(int $yearlyBasisPoints): float
+    {
+        return (1.0 + (float) $yearlyBasisPoints / 10_000.0) ** (1.0 / 12.0) - 1.0;
+    }
+
+    /**
+     * Value of the perimeter month after month with the assumed return and the current pace (no pace: no new savings),
+     * from this month ($months + 1 values, the first one today's); null without an assumed return.
+     *
+     * @return list<int>|null
+     */
+    public function growthValues(int $months): ?array
+    {
+        if ($this->goal->assumedReturn === null) {
+            return null;
+        }
+        $rate = self::monthlyRate($this->goal->assumedReturn);
+        $values = [$this->value];
+        $value = (float) $this->value;
+        for ($k = 1; $k <= $months; ++$k) {
+            $value = $value * (1.0 + $rate) + (float) ($this->pace ?? 0);
+            $values[] = (int) round($value);
+        }
+
+        return $values;
+    }
+
+    /** Saving needed each month to go from $value to $target in $months at $rate (0 if growth alone is enough). */
+    private static function payment(int $value, int $target, int $months, float $rate): int
+    {
+        if (abs($rate) < 1e-12) {
+            return (int) ceil(($target - $value) / max(1, $months));
+        }
+        $factor = (1.0 + $rate) ** (float) $months;
+        $missing = (float) $target - (float) $value * $factor;
+
+        return $missing <= 0 ? 0 : (int) ceil($missing * $rate / ($factor - 1.0));
+    }
+
+    /** Months for $value growing at $rate plus $pace each month to reach $target; null beyond the horizon. */
+    private static function monthsToReach(int $value, int $target, int $pace, float $rate): ?int
+    {
+        $current = (float) $value;
+        for ($k = 1; $k <= self::GROWTH_HORIZON; ++$k) {
+            $current = $current * (1.0 + $rate) + (float) $pace;
+            if ($current >= (float) $target) {
+                return $k;
+            }
+        }
+
+        return null;
     }
 
     /**
@@ -120,6 +195,14 @@ final class GoalProgress
     public function plannedShortfall(): ?int
     {
         return $this->planned === null || $this->required === null || $this->overdue ? null : max(0, $this->required - $this->planned);
+    }
+
+    /** Whole years between the target month and the projected month (rounded down), or null. */
+    public function delayYears(): ?int
+    {
+        $months = $this->delayMonths();
+
+        return $months === null ? null : intdiv($months, 12);
     }
 
     /** Months between the target month and the projected month (positive: later than planned), or null. */

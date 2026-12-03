@@ -22,6 +22,7 @@ final class KeyRotationCoverageTest extends TestCase
         $command = (string) file_get_contents(self::ROOT . '/src/Command/UserRotateKeyCommand.php');
         $tables = self::encryptedTables();
         self::assertContains('simulation_scenarios', $tables);
+        self::assertContains('projection_scenarios', $tables);
 
         foreach (array_diff($tables, self::REWRITTEN_BY_THE_COMMAND) as $table) {
             $repository = self::repositoryOf($table);

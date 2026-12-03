@@ -22,6 +22,7 @@ const languages = [
 
 const screens = [
     ['tableau-de-bord', '/'],
+    ['patrimoine-demain', '/?periode=demain#historique'],
     ['rapport', '/rapport'],
     ['rapport-pourcentages', '/rapport?montants=0'],
     ['saisie', '/saisie'],
@@ -33,6 +34,8 @@ const screens = [
     ['defis', '/defis'],
     ['simulation', '/simulation'],
     ['simulation-critique', '/simulation?scenario=plus-de-revenu'],
+    ['simulation-long-terme', '/simulation/long-terme'],
+    ['saisie-scenario-long-terme', '/saisie/scenarios/long-terme/nouveau'],
     ['bienvenue-organisation', '/bienvenue/organisation'],
     ['bienvenue-pyramide', '/bienvenue/pyramide'],
     ['saisie-express', '/bienvenue/express'],

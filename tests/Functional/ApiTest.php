@@ -271,8 +271,16 @@ final class ApiTest extends ApiTestCase
         $token = $this->personalToken();
         $other = $this->personalToken();
         $limiter = static::getContainer()->get('limiter.api_token');
+        // Each counted answer tells the allowance and what is left of it.
+        $this->api('GET', '/api/v1/me', $token);
+        self::assertResponseHeaderSame('X-RateLimit-Limit', '120');
+        self::assertResponseHeaderSame('X-RateLimit-Remaining', '119');
+        $this->api('GET', '/api/v1/accounts/999999', $token);
+        self::assertResponseStatusCodeSame(Response::HTTP_NOT_FOUND);
+        // Errors are counted and told too (119 if a token came back meanwhile: one per second).
+        self::assertContains($this->client->getResponse()->headers->get('X-RateLimit-Remaining'), ['118', '119'], 'erreurs comprises');
         // The allowed rate used up at once (120 requests in a row).
-        $limiter->create(hash('sha256', $token))->consume(120);
+        $limiter->create(hash('sha256', $token))->consume(118);
 
         $limited = null;
         for ($i = 0; $i < 5 && $limited === null; ++$i) {
@@ -282,6 +290,7 @@ final class ApiTest extends ApiTestCase
         self::assertNotNull($limited, '429 une fois le débit épuisé');
         self::assertGreaterThanOrEqual(1, (int) $limited->headers->get('Retry-After'));
         self::assertSame('application/problem+json', $limited->headers->get('Content-Type'));
+        self::assertSame('0', $limited->headers->get('X-RateLimit-Remaining'));
 
         $this->client->request('POST', '/mcp', server: ['HTTP_AUTHORIZATION' => "Bearer $token", 'CONTENT_TYPE' => 'application/json', 'HTTP_ACCEPT' => 'application/json, text/event-stream'], content: '{"jsonrpc": "2.0", "id": 1, "method": "ping"}');
         self::assertResponseStatusCodeSame(Response::HTTP_TOO_MANY_REQUESTS, 'MCP compris');

@@ -75,6 +75,17 @@ final class PortfolioTools
     }
 
     /**
+     * @param int|null $set_id Identifier of a saved set of assumptions (listed in "sets"); the starting values by default
+     *
+     * @return array<string, mixed>
+     */
+    #[McpTool(name: 'get_projection', title: 'Projection à long terme', description: 'Patrimoine hors résidence principale projeté en euros d\'aujourd\'hui selon les hypothèses de l\'utilisateur (rendements à 0 % par défaut) : cible et année d\'indépendance financière, variantes, chaque année jusqu\'à l\'horizon. Centimes d\'euro, taux en points de base. Repères indicatifs, pas un conseil en investissement.', annotations: new ToolAnnotations(readOnlyHint: true))]
+    public function projection(?int $set_id = null): array
+    {
+        return $this->guarded('get_projection', fn(): array => $this->portfolio->projection($this->currentUser->id(), $set_id));
+    }
+
+    /**
      * @param string|null $month Month wanted (YYYY-MM); current month by default
      *
      * @return array<string, mixed>
@@ -207,10 +218,11 @@ final class PortfolioTools
             $this->log($tool, 'invalid');
 
             throw new ToolCallException($e->getMessage(), 0, $e);
-        } catch (NotFound) {
+        } catch (NotFound $e) {
             $this->log($tool, 'not_found');
 
-            throw new ToolCallException('Compte introuvable.');
+            // Account by default; a set of assumptions says so in its own message.
+            throw new ToolCallException($e->getMessage() === '' ? 'Compte introuvable.' : $e->getMessage());
         }
         $this->log($tool, 'ok');
 

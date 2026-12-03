@@ -12,7 +12,8 @@ use function Symfony\Component\Translation\t;
 /**
  * Form of the tax household, in rows: the number of adults (one or two), then for each adult their first name and
  * year of birth; the number of children (0 to 12), then for each child their first name and year of birth; the
- * emergency savings target, in months of spending. Only the rows up to the numbers chosen count (app.js hides the
+ * emergency savings target, in months of spending; for a couple, whether it has a joint account ("1" yes, "0" no; not
+ * sent: unchanged, yes for a new household). Only the rows up to the numbers chosen count (app.js hides the
  * others). A child row carries the number of the child it shows (child_ids): an existing child keeps it, and with it
  * the budget items tied to them; an emptied first name removes that child; a row without a number adds a child.
  */
@@ -38,6 +39,7 @@ final class HouseholdForm
         public readonly array $childNames,
         public readonly array $childYears,
         public readonly string $precautionMonths,
+        public readonly string $jointAccount,
         ?Household $current,
     ) {
         $count = match ($adults) {
@@ -92,7 +94,13 @@ final class HouseholdForm
         }
 
         if ($this->errors === [] && is_int($months)) {
-            $this->household = new Household($names, $children, $months, $nextChildId, $adultBirthYears, $childBirthYears);
+            $joint = match ($jointAccount) {
+                '0' => false,
+                '1' => true,
+                default => $current->jointAccount ?? true,
+            };
+            // Alone, an adult has no one to share with: the setting is kept for a second adult added later.
+            $this->household = new Household($names, $children, $months, $nextChildId, $adultBirthYears, $childBirthYears, $joint);
         }
     }
 
@@ -113,6 +121,7 @@ final class HouseholdForm
         array $childYears,
         string $precautionMonths,
         ?Household $current,
+        string $jointAccount = '',
     ): self {
         return new self(
             trim($adults),
@@ -123,6 +132,7 @@ final class HouseholdForm
             self::texts($childNames),
             self::texts($childYears),
             trim($precautionMonths),
+            trim($jointAccount),
             $current,
         );
     }

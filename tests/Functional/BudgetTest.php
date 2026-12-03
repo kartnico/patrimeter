@@ -85,7 +85,10 @@ final class BudgetTest extends FunctionalTestCase
         // Lists of the numbers, then one row per person (app.js hides those beyond the numbers chosen).
         self::assertSame('2', $crawler->filter('select#adults-count option[selected]')->attr('value'));
         self::assertSame('1', $crawler->filter('select#children-count option[selected]')->attr('value'));
-        self::assertCount(2, $crawler->filter('[data-household-row="adult"]'));
+        // The two adults, then the joint account question, shown with the second adult only.
+        self::assertCount(3, $crawler->filter('[data-household-row="adult"]'));
+        self::assertSame('2', $crawler->filter('select[name="joint_account"]')->closest('[data-household-row]')?->attr('data-household-index'));
+        self::assertSame('1', $crawler->filter('select[name="joint_account"] option[selected]')->attr('value'), 'compte commun par défaut');
         self::assertCount(12, $crawler->filter('[data-household-row="child"]'));
         self::assertInputValueSame('child_names[0]', 'Eva');
         self::assertInputValueSame('child_years[0]', '2015');
@@ -177,6 +180,53 @@ final class BudgetTest extends FunctionalTestCase
         self::assertSame(SplitRule::Fixed, $budget->splitRule);
         self::assertSame(275_000, $budget->firstAdultShare);
         self::assertSame([1 => 186_000, 2 => 414_300], $budget->incomes);
+    }
+
+    public function testACoupleWithoutAJointAccountPaysItsShareOfEachSharedItem(): void
+    {
+        $lines = $this->givenAHousehold();
+        $this->submit('/budget/foyer', ['adults' => '2', 'adult_names' => [1 => 'Flo', 2 => 'Nico'], 'adult_years' => [1 => '1985', 2 => '1983'],
+            'children_count' => '1', 'child_ids' => ['1'], 'child_names' => ['Eva'], 'child_years' => ['2015'], 'precaution_months' => '4', 'joint_account' => '0'], '/budget/foyer');
+        self::assertResponseRedirects('/budget/foyer', Response::HTTP_SEE_OTHER);
+        $household = self::service(BudgetRepository::class)->household(self::owner());
+        self::assertNotNull($household);
+        self::assertFalse($household->jointAccount);
+        self::assertTrue($household->sharesDirectly());
+        $crawler = $this->client->request('GET', '/budget/foyer');
+        self::assertSame('0', $crawler->filter('select[name="joint_account"] option[selected]')->attr('value'));
+
+        $this->submit('/budget/saisie', [
+            'mois' => '2026-11',
+            'incomes' => [1 => '1 860,00', 2 => '4143'],
+            'split_rule' => 'fixed',
+            'first_share' => '27,5',
+            'amounts' => [$lines['rent'] => '2 333,74', $lines['groceries'] => '1298', $lines['flo_sport'] => '592,30'],
+        ], '/budget/saisie');
+        $crawler = $this->client->followRedirect();
+
+        // No transfer to a joint account: each one's share of the shared expenses, item by item.
+        self::assertSelectorTextContains('#budget-joint-title', 'Dépenses communes');
+        $shared = self::plain($crawler->filter('#budget-joint-title')->ancestors()->first()->text());
+        self::assertStringContainsString('Pas de compte commun', $shared);
+        self::assertStringContainsString('3 631,74', $shared, 'total of the shared expenses');
+        self::assertStringContainsString('998,73', $shared, 'Flo: 641,78 + 356,95');
+        self::assertStringContainsString('2 633,01', $shared, 'Nico: the rest');
+        self::assertSelectorTextContains('.budget-adults', 'Part des dépenses communes');
+        self::assertSelectorTextNotContains('.budget-adults', 'Compte commun');
+        $flo = self::plain($crawler->filter('details.budget-detail')->reduce(static fn($detail): bool => str_contains($detail->filter('summary')->text(), 'Flo'))->text());
+        self::assertStringContainsString('commune, sa part : 27,5 %', $flo);
+        self::assertStringContainsString('641,78', $flo);
+        self::assertStringContainsString('356,95', $flo);
+    }
+
+    public function testAnAdultAloneHasNoJointAccountQuestionToAnswer(): void
+    {
+        TestUsers::unlock(static::getContainer(), self::owner());
+        $this->submit('/budget/foyer', ['adults' => '1', 'adult_names' => [1 => 'Flo'], 'adult_years' => [1 => '1985'], 'children_count' => '0', 'precaution_months' => '3', 'joint_account' => '0'], '/budget');
+
+        $household = self::service(BudgetRepository::class)->household(self::owner());
+        self::assertNotNull($household);
+        self::assertFalse($household->sharesDirectly(), 'alone, nothing to share');
     }
 
     public function testIncomesTitleIsOutsideItsBoxLikeTheBudgetScopes(): void

@@ -8,6 +8,7 @@ use Patrimeter\Application\Registration;
 use Patrimeter\Domain\EmailAddress;
 use Patrimeter\Domain\PasswordPolicy;
 use Patrimeter\Http\Sentences;
+use Patrimeter\Infrastructure\Mail\MailDelivery;
 use Patrimeter\Security\AuthJournal;
 use Patrimeter\Security\PasswordLoginAuthenticator;
 use Patrimeter\Security\PasswordRules;
@@ -24,7 +25,8 @@ use function Symfony\Component\Translation\t;
 
 /**
  * Registration: form, sending of the confirmation link, then confirmation of the address with the chosen password,
- * which signs the user in and takes them to setting up their TOTP.
+ * which signs the user in and takes them to setting up their TOTP. On an instance without SMTP, a login replaces the
+ * email address and the account is ready at once (MailDelivery): the user signs in.
  */
 final class RegistrationController extends AbstractController
 {
@@ -35,6 +37,7 @@ final class RegistrationController extends AbstractController
         private readonly PasswordRules $passwordRules,
         private readonly Registration $registration,
         private readonly AuthThrottle $throttle,
+        private readonly MailDelivery $mail,
     ) {}
 
     #[Route('/inscription', name: 'app_register', methods: ['GET'])]
@@ -54,6 +57,9 @@ final class RegistrationController extends AbstractController
             return $this->renderForm('', [], Response::HTTP_FORBIDDEN);
         }
         $typedEmail = mb_substr(trim($request->request->getString('email')), 0, EmailAddress::MAX_LENGTH);
+        if (!$this->mail->isConfigured()) {
+            return $this->registerLogin($request, $typedEmail);
+        }
         $email = EmailAddress::normalize($typedEmail);
         $password = $request->request->getString('password');
         $errors = [];
@@ -133,6 +139,46 @@ final class RegistrationController extends AbstractController
         $this->addFlash('success', t('Adresse confirmée. Étape suivante : protégez votre compte avec une application d\'authentification.'));
 
         return $this->redirectToRoute('app_totp_setup', status: Response::HTTP_SEE_OTHER);
+    }
+
+    /** Instance without SMTP: an account with a login, ready at once; the user then signs in. */
+    private function registerLogin(Request $request, string $typed): Response
+    {
+        $login = EmailAddress::normalizeLogin($typed);
+        $password = $request->request->getString('password');
+        $errors = $this->passwordErrors($request, $password, $login);
+        if ($login === null) {
+            $errors['email'] = t('Identifiant invalide : de 3 à 40 caractères, lettres minuscules, chiffres, points, tirets ou soulignés.');
+        }
+        if ($login === null || $errors !== []) {
+            return $this->renderForm($typed, $errors, Response::HTTP_UNPROCESSABLE_ENTITY);
+        }
+        $ip = PasswordLoginAuthenticator::clientIp($request);
+        $wait = $this->throttle->registrationRetryAfter($ip);
+        if ($wait > 0) {
+            $response = $this->renderForm($typed, ['email' => Sentences::of(t('Trop d\'inscriptions depuis cette adresse IP.'), RetryDelay::sentence($wait))], Response::HTTP_TOO_MANY_REQUESTS);
+            $response->headers->set('Retry-After', (string) $wait);
+
+            return $response;
+        }
+        $this->throttle->recordRegistration($ip);
+        if (!$this->registration->registerLogin($login, $password)) {
+            return $this->renderForm($typed, ['email' => t('Cet identifiant est déjà pris : choisissez-en un autre.')], Response::HTTP_UNPROCESSABLE_ENTITY);
+        }
+        $this->addFlash('success', t('Compte « %login% » créé : connectez-vous avec cet identifiant et votre mot de passe.', ['%login%' => $login]));
+
+        return $this->redirectToRoute('app_login', status: Response::HTTP_SEE_OTHER);
+    }
+
+    /** @return array<string, string|TranslatableInterface> errors of the password and of its confirmation */
+    private function passwordErrors(Request $request, #[\SensitiveParameter] string $password, ?string $identifier): array
+    {
+        $violation = $this->passwordRules->violation($password, $identifier);
+        if ($violation !== null) {
+            return ['password' => $violation];
+        }
+
+        return hash_equals($password, $request->request->getString('password_confirmation')) ? [] : ['password_confirmation' => t('Les deux mots de passe ne correspondent pas.')];
     }
 
     /** @param array<string, string|TranslatableInterface> $errors messages by field, translated on display */

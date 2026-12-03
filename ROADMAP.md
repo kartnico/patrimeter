@@ -192,6 +192,19 @@ CI. Details in the [CHANGELOG](CHANGELOG.en.md).
 - [x] Reserves of the simulation in one blue, three intensities, told apart by lightness (`ColorAccessibilityTest`).
 - [x] Copy icon in the corner of each block of code of the AI agent examples.
 
+## 3.13.0 — Financial independence and long-term projection
+
+- [x] Goal of financial independence (spending × 12 ÷ withdrawal rate, net worth without the main residence, optional
+  assumed real return).
+- [x] Pure long-term projection by level (`Domain/Projection`), in today's euros, from the user's own assumptions
+  (0 % return by default), with pensions, one-off events, Coast FI and living standards.
+- [x] Scenarios › Long term (live sliders, saved encrypted assumptions, low/high comparison), wealth page tile and
+  "And tomorrow?" history period, API and MCP `get_projection`.
+- [x] A couple without a joint account: each adult pays their share of the shared expenses directly.
+- [x] Long-term scenarios set in the monthly entry like the hard knocks; guided tour with the scenarios and the
+  challenges; an instance without SMTP creates accounts with a login.
+- [x] vacuum lints the OpenAPI description in the CI (OpenAPI and OWASP rules); rate-limit headers in the API.
+
 ## 4.0.0 — Framework, PHP and screens
 
 - [ ] **Symfony 8.4 LTS** (November 2027) with PHP 8.4 minimum; Rector (new development dependency, to be approved)

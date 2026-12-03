@@ -35,7 +35,9 @@
 
 <section class="sheet" aria-labelledby="categories-title">
     <h2 id="categories-title">{{ 'Catégories et postes'|trans }}</h2>
-    <p class="sheet-lead">{{ 'Les catégories communes sont payées par le compte commun ; celles d\'un adulte, sur ce qui lui reste ensuite. Leur famille (besoins, envies, épargne) compte pour la règle 50/30/20. Les montants se saisissent avec le budget du mois.'|trans }}</p>
+    <p class="sheet-lead">{{ household.sharesDirectly
+        ? 'Les catégories communes sont payées par chacun selon sa part ; celles d\'un adulte, sur ce qui lui reste ensuite. Leur famille (besoins, envies, épargne) compte pour la règle 50/30/20. Les montants se saisissent avec le budget du mois.'|trans
+        : 'Les catégories communes sont payées par le compte commun ; celles d\'un adulte, sur ce qui lui reste ensuite. Leur famille (besoins, envies, épargne) compte pour la règle 50/30/20. Les montants se saisissent avec le budget du mois.'|trans }}</p>
     {#- One budget at a time: the shared one by default, then each adult's own (BudgetSetupController, ?personne=N).
         Links, not script: each tab has its own address, and every change comes back to its tab. -#}
     <nav class="scope-tabs" aria-label="{{ 'Budgets du foyer'|trans }}">

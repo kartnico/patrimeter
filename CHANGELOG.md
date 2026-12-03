@@ -4,6 +4,60 @@ Toutes les évolutions notables de Patrimeter sont consignées ici. Format :
 [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ; numérotation :
 [versionnage sémantique](https://semver.org/lang/fr/).
 
+## [3.13.0] - 2026-12-03
+
+### Ajouté
+
+- **Indépendance financière** :
+    - nouvelle cible d'objectif **L'indépendance financière** : les dépenses du budget (besoins et envies) × 12 ÷ le
+      taux de retrait (3 à 5 %, 4 % par défaut), recalculée chaque mois, mesurée sur le **patrimoine net hors
+      résidence principale** (nouvelle portée). Un **rendement réel supposé**, facultatif, ajoute une seconde
+      projection et l'effort nécessaire avec ce rendement
+      ([Objectifs](https://docs.patrimeter.fr/fr/utilisation/objectifs/#lindependance-financiere)) ;
+    - **Scénarios** a deux onglets, **Coup dur** et **Long terme**. Le long terme projette votre patrimoine hors
+      résidence principale sur 10 à 40 ans, en euros d'aujourd'hui, selon **vos** hypothèses : épargne, rendement de
+      chaque niveau (0 % au départ : Patrimeter n'en propose aucun), inflation, taux de retrait, pensions de retraite
+      et événements ponctuels. L'onglet montre les cartes des hypothèses (basses, la vôtre, hautes : vos rendements
+      ∓ 1,5 point, puis vos autres scénarios) et, dessous, sur la même largeur : année et âge de l'indépendance,
+      graphique par niveau, comparaison des trois jeux, trois niveaux de vie, repères en chemin (dont le seuil « plus
+      besoin d'épargner »), et **Suivre comme objectif**. Comme les coups durs, les scénarios à long terme se créent
+      et se règlent dans **Saisie du mois**, onglet Scénarios, avec les résultats en direct ; **+ Nouveau scénario**
+      demande d'abord le genre, coup dur ou long terme
+      ([Simulation](https://docs.patrimeter.fr/fr/utilisation/simulation/#a-long-terme), méthode de calcul comprise) ;
+    - page **Patrimoine** : la part de la cible déjà atteinte et son année dans la synthèse, et la période **Et
+      demain ?** de l'historique, avec la zone entre hypothèses basses et hautes ;
+    - **API et MCP** : `GET /api/v1/projection` et l'outil `get_projection`, en lecture.
+
+  Repères indicatifs, à adapter à votre situation : ce n'est pas un conseil en investissement. Montants avant impôts
+  et prélèvements sociaux ; les rendements passés ne préjugent pas des rendements futurs.
+- **Budget d'un couple sans compte commun** : à la création du foyer et dans Mon compte › Foyer fiscal et
+  catégories, un couple indique s'il a un compte commun. Sans compte commun, chacun paie directement sa part de chaque
+  dépense commune, selon la règle du mois (prorata des revenus ou part fixée) ; le budget de chaque adulte la montre
+  ligne par ligne ([Budget](https://docs.patrimeter.fr/fr/utilisation/budget/)).
+- **API** : chaque réponse donne la limite de débit et ce qu'il en reste (`X-RateLimit-Limit`,
+  `X-RateLimit-Remaining`).
+- **Instance sans e-mails** (aucun serveur SMTP) : un compte se crée avec un identifiant plutôt qu'une adresse e-mail,
+  prêt aussitôt ; la connexion accepte l'un ou l'autre, et aucun lien « Mot de passe oublié ? » n'est proposé
+  ([Première connexion](https://docs.patrimeter.fr/fr/utilisation/premiere-connexion/)).
+- **Visite guidée** de la démonstration : les scénarios (coup dur et long terme) et les défis, en seize étapes.
+
+### Modifié
+
+- **CI** : la description OpenAPI de l'API est vérifiée par vacuum (règles OpenAPI et OWASP API Security, job
+  `openapi-lint`) ; elle gagne bornes, formats, exemples complets (aussi sur la page « Référence de l'API ») et les
+  réponses 400 et 500.
+- Format d'export en version 6 : hypothèses à long terme, compte commun du foyer, champs de l'indépendance financière.
+- Page **Patrimoine** : les tuiles de la synthèse (actifs, passifs, indépendance, soldes) ont toutes la même taille,
+  deux par deux sur un téléphone ; **Saisie du mois** : les quatre onglets ont la même largeur. Le compte commun se
+  choisit dans une liste.
+
+### Corrigé
+
+- La réponse 400 de l'API à un corps JSON mal formé n'était pas documentée.
+- **Objectifs** lointains plus lisibles : les notes des tuiles ne sont plus coupées, une date projetée au-delà de
+  cent ans n'est plus donnée, un retard de plus de deux ans se dit en années, le conseil tient en deux paragraphes et le
+  graphique d'un objectif de plus de cinq ans se lit par année.
+
 ## [3.12.0] - 2026-12-02
 
 ### Modifié
@@ -1788,6 +1842,7 @@ Première version : PHP natif, SQLite, mono-utilisateur.
 - Authentification par mot de passe unique (Argon2id), limitation des tentatives, sessions
   durcies, jeton CSRF, en-têtes de sécurité dont une CSP stricte.
 
+[3.13.0]: https://github.com/kartnico/patrimeter/compare/v3.12.0...v3.13.0
 [3.12.0]: https://github.com/kartnico/patrimeter/compare/v3.11.0...v3.12.0
 [3.11.0]: https://github.com/kartnico/patrimeter/compare/v3.10.1...v3.11.0
 [3.10.1]: https://github.com/kartnico/patrimeter/compare/v3.10.0...v3.10.1

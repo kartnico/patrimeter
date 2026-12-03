@@ -13,7 +13,9 @@ on data in `var/`. For a new version, follow the [update procedure](mise-a-jour.
 - **nginx**.
 - The `sqlite3`, `openssl`, `curl` and `tar` tools.
 - **HTTPS**, mandatory: a reverse proxy in front of the server, or a certificate on the server ([§ 6](#6-nginx)).
-- Optional: an SMTP server, for the emails (registrations, forgotten password, alerts).
+- Optional: an SMTP server, for the emails (registrations, forgotten password, alerts). Without it, an account is
+  created with a login rather than an email address, ready at once, and no "Forgotten password?" link is offered: the
+  administrator sets a lost password again (`app:user:set-password`).
 
 ## 2. Installing the archive
 

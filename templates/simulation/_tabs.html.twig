@@ -1,0 +1,5 @@
+{#- The two kinds of simulation, as tabs at the top of the page. Variable: current ('hard' or 'long'). -#}
+<nav class="segmented" aria-label="{{ 'Type de simulation'|trans }}">
+    <a href="{{ path('app_simulation') }}"{% if current == 'hard' %} aria-current="true"{% endif %}>{{ 'Coup dur'|trans }}</a>
+    <a href="{{ path('app_projection') }}"{% if current == 'long' %} aria-current="true"{% endif %}>{{ 'Long terme'|trans }}</a>
+</nav>

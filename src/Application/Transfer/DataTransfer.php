@@ -19,30 +19,32 @@ use Patrimeter\Domain\Indicator\CustomIndicator;
 use Patrimeter\Domain\Level;
 use Patrimeter\Domain\Money;
 use Patrimeter\Domain\Month;
+use Patrimeter\Domain\Projection\ProjectionScenario;
 use Patrimeter\Domain\Simulation\IncomeLossScenario;
 use Patrimeter\Domain\UserId;
 use Patrimeter\Infrastructure\Persistence\CustomIndicatorRepository;
+use Patrimeter\Infrastructure\Persistence\ProjectionScenarioRepository;
 use Patrimeter\Infrastructure\Persistence\SavingsGoalRepository;
 use Patrimeter\Infrastructure\Persistence\SimulationScenarioRepository;
 
 /**
  * Export and import of a user's data, from one Patrimeter instance to another: accounts, statements, shares and links
- * between properties and loans, the household budget (BudgetTransfer), the savings goals, the custom indicators and the
- * simulation scenarios, in clear in a versioned JSON file
+ * between properties and loans, the household budget (BudgetTransfer), the savings goals, the custom indicators, the
+ * simulation scenarios and the long-term assumptions, in clear in a versioned JSON file
  * ("patrimeter" format, docs/export.md). The import goes through PortfolioService, like the API: same validations,
  * data encrypted with the key of the importing user. All or nothing, into a still empty account.
- * A file of version 1 (without budget), 2 (without savings goals), 3 (without indicators) or 4 (without scenarios) can
- * still be imported.
+ * A file of version 1 (without budget), 2 (without savings goals), 3 (without indicators), 4 (without scenarios) or 5
+ * (without long-term assumptions) can still be imported.
  */
 final class DataTransfer
 {
     public const string FORMAT = 'patrimeter';
-    public const int VERSION = 5;
+    public const int VERSION = 6;
     /**
      * Readable versions: 1 is 2 without budget, 2 is 3 without savings goals, 3 is 4 without custom indicators, 4 is 5
-     * without simulation scenarios.
+     * without simulation scenarios, 5 is 6 without long-term assumptions.
      */
-    public const array READABLE_VERSIONS = [1, 2, 3, 4, 5];
+    public const array READABLE_VERSIONS = [1, 2, 3, 4, 5, 6];
     public const int MAX_BYTES = 2 * 1024 * 1024;
     public const int MAX_ACCOUNTS = 500;
     public const int MAX_ROWS_PER_ACCOUNT = 1200;
@@ -55,6 +57,7 @@ final class DataTransfer
         private readonly SavingsGoalRepository $goals,
         private readonly CustomIndicatorRepository $indicators,
         private readonly SimulationScenarioRepository $scenarios,
+        private readonly ProjectionScenarioRepository $projections,
     ) {}
 
     /** @return array<string, mixed> */
@@ -96,6 +99,8 @@ final class DataTransfer
                 'start_month' => $goal->startMonth->toString(),
                 'start_cents' => $goal->startCents,
                 'spending_months' => $goal->spendingMonths,
+                'withdrawal_rate_bps' => $goal->withdrawalRate,
+                'assumed_return_bps' => $goal->assumedReturn,
             ], $this->goals->all($owner)),
             'indicators' => array_map(static fn(CustomIndicator $indicator): array => [
                 'name' => $indicator->name,
@@ -104,6 +109,7 @@ final class DataTransfer
                 'share_of_net_worth' => $indicator->shareOfNetWorth,
             ], $this->indicators->all($owner)),
             'scenarios' => array_map(SimulationScenarioRepository::payload(...), $this->scenarios->all($owner)),
+            'projections' => array_map(ProjectionScenarioRepository::payload(...), $this->projections->all($owner)),
         ];
     }
 
@@ -124,6 +130,7 @@ final class DataTransfer
             [$data['goals'], $this->goals->count($owner), 'L\'import se fait dans un compte encore vide : celui-ci a déjà des objectifs d\'épargne.'],
             [$data['indicators'], $this->indicators->count($owner), 'L\'import se fait dans un compte encore vide : celui-ci a déjà des indicateurs personnalisés.'],
             [$data['scenarios'], $this->scenarios->count($owner), 'L\'import se fait dans un compte encore vide : celui-ci a déjà des scénarios de simulation.'],
+            [$data['projections'], $this->projections->count($owner), 'L\'import se fait dans un compte encore vide : celui-ci a déjà des hypothèses à long terme.'],
         ] as [$imported, $existing, $refusal]) {
             if ($imported !== [] && $existing > 0) {
                 throw new ValidationFailed(['file' => $refusal]);
@@ -135,8 +142,9 @@ final class DataTransfer
         $goals = $data['goals'];
         $indicators = $data['indicators'];
         $scenarios = $data['scenarios'];
+        $projections = $data['projections'];
 
-        return $this->connection->transactional(function () use ($owner, $accounts, $types, $budget, $goals, $indicators, $scenarios): int {
+        return $this->connection->transactional(function () use ($owner, $accounts, $types, $budget, $goals, $indicators, $scenarios, $projections): int {
             $ids = [];
             foreach (array_keys($accounts) as $index) {
                 $account = self::record($accounts[$index], $index);
@@ -184,6 +192,9 @@ final class DataTransfer
             }
             foreach (array_keys($scenarios) as $index) {
                 $this->scenarios->create($owner, self::scenario($scenarios[$index], $index));
+            }
+            foreach (array_keys($projections) as $index) {
+                $this->projections->create($owner, self::projection($projections[$index], $index));
             }
 
             return count($accounts);
@@ -267,14 +278,33 @@ final class DataTransfer
         $level = Level::tryFrom(self::text($record['level'] ?? null));
         $accounts = self::goalAccounts($record['account_refs'] ?? null, $ids, $index);
         $spending = $record['spending_months'] ?? null;
+        // Since 3.13.0: financial independence (withdrawal rate) and assumed return, in basis points.
+        $rate = $record['withdrawal_rate_bps'] ?? null;
+        $return = $record['assumed_return_bps'] ?? null;
         if (!SavingsGoal::isValidName($name) || !is_int($target) || $target < 1 || $target > SavingsGoal::TARGET_MAX || !is_int($start) || abs($start) > Money::MAX_CENTS
             || $targetMonth === null || $startMonth === null || $scope === null
             || ($scope === GoalScope::Level && $level === null) || ($scope === GoalScope::Accounts && $accounts === [])
-            || ($spending !== null && (!is_int($spending) || $spending < 1 || $spending > SavingsGoal::SPENDING_MONTHS_MAX))) {
+            || ($spending !== null && (!is_int($spending) || $spending < 1 || $spending > SavingsGoal::SPENDING_MONTHS_MAX))
+            || ($rate !== null && !in_array($rate, SavingsGoal::WITHDRAWAL_RATES, true)) || ($rate !== null && $spending !== null)
+            || ($return !== null && (!is_int($return) || $return < SavingsGoal::RETURN_MIN || $return > SavingsGoal::RETURN_MAX))) {
             throw new ValidationFailed(['file' => sprintf('Objectif %d : nom, montant, mois ou périmètre invalides.', $index + 1)]);
         }
 
-        return new SavingsGoal(0, $name, $target, $targetMonth, $scope, $scope === GoalScope::Level ? $level : null, $scope === GoalScope::Accounts ? $accounts : [], $startMonth, $start, is_int($spending) ? $spending : null);
+        return new SavingsGoal(0, $name, $target, $targetMonth, $scope, $scope === GoalScope::Level ? $level : null, $scope === GoalScope::Accounts ? $accounts : [], $startMonth, $start, is_int($spending) ? $spending : null, is_int($rate) ? $rate : null, is_int($return) ? $return : null);
+    }
+
+    /**
+     * Long-term assumptions of the file: the same checks as the page.
+     *
+     * @throws ValidationFailed
+     */
+    private static function projection(mixed $projection, int $index): ProjectionScenario
+    {
+        try {
+            return ProjectionScenarioRepository::fromPayload(0, is_array($projection) ? $projection : []);
+        } catch (\InvalidArgumentException|\UnexpectedValueException) {
+            throw new ValidationFailed(['file' => sprintf('Hypothèses à long terme %d : illisibles ou invalides.', $index + 1)]);
+        }
     }
 
     /**

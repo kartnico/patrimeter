@@ -90,7 +90,7 @@ final class SimulationTest extends FunctionalTestCase
         self::assertSame(['Patrimoine', 'Budget', 'Objectifs', 'Scénarios'], $crawler->filter('.entry-parts a')->each(static fn($tab): string => trim($tab->text())));
         self::assertSelectorExists('.entry-parts a[href="/saisie/scenarios"][aria-current="page"]');
         self::assertSelectorTextContains('.empty-state', 'Aucun scénario à vous');
-        self::assertSelectorExists('.page-head a[href="/saisie/scenarios/nouveau"]');
+        self::assertSelectorExists('.page-head a[href="/saisie/scenarios/choix"]');
         self::assertSame(
             ['/saisie/scenarios/nouveau?modele=baisse-un-an', '/saisie/scenarios/nouveau?modele=perte-emploi', '/saisie/scenarios/nouveau?modele=plus-de-revenu'],
             $crawler->filter('.scenario-model-list a')->each(static fn($link): ?string => $link->attr('href')),

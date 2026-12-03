@@ -101,7 +101,7 @@
 
         {% if household.isCouple %}
         <fieldset class="budget-split">
-            <legend>{{ 'Partage du compte commun'|trans }}</legend>
+            <legend>{{ household.sharesDirectly ? 'Partage des dépenses communes'|trans : 'Partage du compte commun'|trans }}</legend>
             <label class="choice"><input type="radio" name="split_rule" value="income" data-budget-split{{ split_rule != 'fixed' ? ' checked' }}> {{ 'Au prorata des revenus du mois'|trans }}</label>
             <div class="choice budget-split-fixed">
                 <input type="radio" id="split-fixed" name="split_rule" value="fixed" data-budget-split{{ split_rule == 'fixed' ? ' checked' }}>
@@ -118,7 +118,7 @@
 
     {% for scope in [null]|merge(household.adultIds) %}
     {%- set scope_categories = overview.categoriesOf(scope) -%}
-    <h2 class="budget-scope">{{ scope is null ? 'Budget commun, payé par le compte commun'|trans : 'Budget propre à %name%'|trans({'%name%': household.adultName(scope)}) }}</h2>
+    <h2 class="budget-scope">{{ scope is null ? (household.sharesDirectly ? 'Budget commun, payé par chacun selon sa part'|trans : 'Budget commun, payé par le compte commun'|trans) : 'Budget propre à %name%'|trans({'%name%': household.adultName(scope)}) }}</h2>
     {% if scope_categories is empty %}
     <p class="muted">{{ 'Aucune catégorie.'|trans }} <a href="{{ path('app_budget_household') }}">{{ 'Ajouter une catégorie'|trans }}</a></p>
     {% endif %}
@@ -160,7 +160,7 @@
 
     <div class="sticky-actions budget-actions">
         <p class="budget-totals">
-            <span>{{ 'Compte commun'|trans }} <strong class="num" data-budget-joint>{{ overview.jointTotal|money }}</strong></span>
+            <span>{{ household.sharesDirectly ? 'Dépenses communes'|trans : 'Compte commun'|trans }} <strong class="num" data-budget-joint>{{ overview.jointTotal|money }}</strong></span>
             <span><span data-budget-available-label data-label-available="{{ 'Disponible'|trans }}" data-label-overrun="{{ 'Dépassement'|trans }}">{{ overview.available < 0 ? 'Dépassement'|trans : 'Disponible'|trans }}</span>
                 <strong class="num" data-budget-available>{{ overview.available|money }}</strong></span>
         </p>

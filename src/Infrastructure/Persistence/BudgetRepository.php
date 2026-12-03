@@ -44,7 +44,8 @@ final class BudgetRepository
         $adults = self::names($data['adults'] ?? null);
         $children = self::names($data['children'] ?? null);
 
-        // Years of birth: since 2.26.0, absent from a household saved before.
+        // Years of birth: since 2.26.0, absent from a household saved before. Joint account: since 3.13.0, a household
+        // saved before has one.
         return new Household(
             $adults,
             $children,
@@ -52,6 +53,7 @@ final class BudgetRepository
             Row::int($data, 'next_child_id'),
             array_intersect_key(self::cents($data['adult_birth_years'] ?? null), $adults),
             array_intersect_key(self::cents($data['child_birth_years'] ?? null), $children),
+            ($data['joint_account'] ?? true) !== false,
         );
     }
 
@@ -64,6 +66,7 @@ final class BudgetRepository
             'next_child_id' => $household->nextChildId,
             'adult_birth_years' => $household->adultBirthYears,
             'child_birth_years' => $household->childBirthYears,
+            'joint_account' => $household->jointAccount,
         ], self::householdContext($owner));
         $this->connection->executeStatement(
             "INSERT INTO budget_households (user_id, ciphertext) VALUES (?, ?)

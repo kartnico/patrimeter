@@ -1,0 +1,55 @@
+{#-
+    Simulation › Long term: the page only reads. The cards of the sets of assumptions (low, the set shown, high, then the
+    starting values and the other sets saved), then the results of the one chosen, on the same width. The sets are
+    created and set in Saisie du mois › Scénarios ("Gérer les scénarios").
+    Variables: view (LongTermView), cards (list of AssumptionCard), start, saved, variant (basses, hautes or null), month.
+-#}
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'Simulation à long terme'|trans }}{% endblock %}
+
+{% block body %}
+<div class="page-head">
+    <h1>{{ 'Simulation'|trans }}</h1>
+    {{ include('simulation/_tabs.html.twig', {current: 'long'}, with_context = false) }}
+</div>
+<p class="page-intro">{{ 'Et à long terme ? À partir de votre patrimoine de %month%, hors résidence principale, et de votre épargne mensuelle, voyez comment il pourrait évoluer selon vos hypothèses, en euros d\'aujourd\'hui, et quand il couvrirait vos dépenses. Rien n\'est modifié dans vos données.'|trans({'%month%': month|month_label}) }}</p>
+
+<section class="sim-scenarios" aria-labelledby="lt-cards-title">
+    <div class="sim-scenarios-head">
+        <h2 id="lt-cards-title">{{ 'Hypothèses'|trans }}</h2>
+        <a class="btn btn-small" href="{{ path('app_simulation_scenarios') }}">{{ 'Gérer les scénarios'|trans }}</a>
+    </div>
+    <ul class="sim-cards">
+    {%- for lt_card in cards %}
+        {%- set lt_card_year = lt_card.projection.independenceYear -%}
+        <li>
+            <a class="sim-card{{ lt_card.selected ? ' is-selected' }}" href="{{ path('app_projection', lt_card.query) }}"{% if lt_card.selected %} aria-current="true"{% endif %}>
+                <span class="sim-card-title">{{ lt_card.kind == 'low' ? 'Hypothèses basses'|trans : (lt_card.kind == 'high' ? 'Hypothèses hautes'|trans : (lt_card.kind == 'defaults' ? 'Valeurs de départ'|trans : lt_card.name)) }}</span>
+                <span class="sim-card-figures">
+                    {%- if lt_card.kind == 'low' %}{{ 'Rendements − 1,5 point'|trans }}
+                    {%- elseif lt_card.kind == 'high' %}{{ 'Rendements + 1,5 point'|trans }}
+                    {%- else %}{{ '%amount% / mois · inflation %inflation%'|trans({'%amount%': lt_card.projection.assumptions.monthlySaving|money_rounded, '%inflation%': (lt_card.projection.assumptions.inflation / 100)|percent(1)}) }}{% endif -%}
+                </span>
+                <span class="sim-card-reach muted small">
+                    {%- if lt_card.projection.year(0).target is null %}{{ 'Sans cible : budget du mois à saisir'|trans }}
+                    {%- elseif lt_card_year is null %}{{ 'Indépendance non atteinte en 60 ans'|trans }}
+                    {%- elseif lt_card.age is null %}{{ 'Indépendance en %year%'|trans({'%year%': lt_card_year}) }}
+                    {%- else %}{{ 'Indépendance en %year%, à %age% ans'|trans({'%year%': lt_card_year, '%age%': lt_card.age}) }}{% endif -%}
+                </span>
+            </a>
+        </li>
+    {%- endfor %}
+    </ul>
+</section>
+
+<h2 class="sim-selected-title">
+    {%- set lt_name = saved ? saved.name : 'Valeurs de départ'|trans -%}
+    {%- if variant == 'basses' %}{{ 'Hypothèses basses : %name%, rendements − 1,5 point'|trans({'%name%': lt_name}) }}
+    {%- elseif variant == 'hautes' %}{{ 'Hypothèses hautes : %name%, rendements + 1,5 point'|trans({'%name%': lt_name}) }}
+    {%- else %}{{ lt_name }}{% endif -%}
+</h2>
+<div class="sim-results" id="resultats">
+    {{ include('simulation/_long_term_results.html.twig', {view: view}, with_context = false) }}
+</div>
+{% endblock %}

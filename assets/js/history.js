@@ -121,8 +121,57 @@ document.addEventListener('DOMContentLoaded', () => {
                 .concat([totalDataset]);
         }
 
+        // "Et demain ?": after the past months, the projection with the user's assumptions (dotted) and the band
+        // between the low and high ones (area), one point a year; the past line stops today.
+        let labels = data.labels;
+        if (data.future) {
+            labels = data.labels.concat(data.future_labels);
+            const pad = (values) => values.concat(Array(labels.length - values.length).fill(null));
+            const toMaybeEuros = (cents) => (cents === null ? null : cents / 100);
+            totalDataset.data = pad(data.total).map(toMaybeEuros);
+            totalDataset.fill = false;
+            totalDataset.pointRadius = 0;
+            datasets = [
+                totalDataset,
+                {
+                    label: data.future_label,
+                    data: data.future.map(toMaybeEuros),
+                    borderColor: primary,
+                    borderDash: [2, 6],
+                    borderCapStyle: 'round',
+                    borderWidth: 3,
+                    pointRadius: 0,
+                    pointHoverRadius: 4,
+                    fill: false,
+                    order: 0,
+                },
+                {
+                    label: data.band_label,
+                    data: data.future_high.map(toMaybeEuros),
+                    borderWidth: 0,
+                    pointRadius: 0,
+                    pointHoverRadius: 0,
+                    backgroundColor: withAlpha(primary, 0.18),
+                    fill: '+1',
+                    order: 2,
+                },
+                {
+                    label: data.band_label,
+                    data: data.future_low.map(toMaybeEuros),
+                    borderWidth: 0,
+                    pointRadius: 0,
+                    pointHoverRadius: 0,
+                    fill: false,
+                    order: 2,
+                },
+            ];
+        }
+
+        // Month of a point of the past, year of a point of the projection.
+        const monthOf = (index) => data.months[index] ?? labels[index];
+
         // A single value: show a clearly visible point.
-        if (data.total.length === 1) {
+        if (data.total.length === 1 && !data.future) {
             datasets.forEach((d) => {
                 d.pointRadius = 5;
             });
@@ -130,7 +179,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         return new window.Chart(canvas, {
             type: 'line',
-            data: { labels: data.labels, datasets },
+            data: { labels, datasets },
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
@@ -161,8 +210,10 @@ document.addEventListener('DOMContentLoaded', () => {
                         labels: { color: textColor, boxWidth: 16, boxHeight: 12 },
                     },
                     tooltip: {
+                        // The band is told by its two ends in the table under the chart, not point by point.
+                        filter: (item) => item.raw !== null && item.dataset.pointHoverRadius !== 0,
                         callbacks: {
-                            title: (items) => (items.length ? data.months[items[0].dataIndex] : ''),
+                            title: (items) => (items.length ? monthOf(items[0].dataIndex) : ''),
                             label: (item) =>
                                 ` ${item.dataset.label}${data.locale === 'en' ? ':' : ' :'} ${currency.format(item.parsed.y)}`,
                         },

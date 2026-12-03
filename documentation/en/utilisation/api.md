@@ -12,7 +12,8 @@ to give to the AI agent (account menu, **AI agents**), each with a **Copy** butt
 assistant that calls these tools sends your data to its
 provider: the consent covers this too.
 
-The rate is limited per token: 120 requests in a row, then one per second.
+The rate is limited per token: 120 requests in a row, then one per second. Each answer tells what is left of it
+(`X-RateLimit-Remaining` header).
 
 The API and the MCP service are **disabled by default**: the instance administrator enables each of them with the
 `API_ENABLED` and `MCP_ENABLED` variables ([API and MCP](../exploitation/api.md)). As long as neither is enabled,

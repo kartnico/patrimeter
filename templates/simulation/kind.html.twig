@@ -1,0 +1,35 @@
+{#-
+    Saisie du mois › Scénarios › + Nouveau scénario: which kind of scenario. Variables: month, hard_knock, long_term
+    (each true when it can be added).
+-#}
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'Nouveau scénario'|trans }}{% endblock %}
+
+{% block body %}
+<div class="page-head">
+    <h1>{{ 'Nouveau scénario'|trans }}</h1>
+    <a class="btn btn-small" href="{{ path('app_simulation_scenarios') }}">‹ {{ 'Saisie des scénarios'|trans }}</a>
+</div>
+<p class="sheet-lead">{{ 'Quel genre de scénario ?'|trans }}</p>
+<ul class="scenario-kinds">
+    <li class="card">
+        <h2>{{ 'Coup dur'|trans }}</h2>
+        <p>{{ 'Et si un revenu du foyer baissait ? Sur 36 mois : combien de temps le foyer tiendrait, dans quel ordre puiser dans vos réserves.'|trans }}</p>
+        {% if hard_knock %}
+        <a class="btn btn-primary" href="{{ path('app_simulation_scenario_new') }}">{{ 'Créer un scénario coup dur'|trans }}</a>
+        {% else %}
+        <p class="hint">{{ 'Il faut un budget du mois, et moins de dix scénarios coup dur.'|trans }}</p>
+        {% endif %}
+    </li>
+    <li class="card">
+        <h2>{{ 'Long terme'|trans }}</h2>
+        <p>{{ 'Et à long terme ? Sur 10 à 40 ans, selon vos hypothèses : votre patrimoine hors résidence principale, et quand il couvrirait vos dépenses.'|trans }}</p>
+        {% if long_term %}
+        <a class="btn btn-primary" href="{{ path('app_projection_new') }}">{{ 'Créer un scénario à long terme'|trans }}</a>
+        {% else %}
+        <p class="hint">{{ 'Vous avez déjà dix scénarios à long terme : supprimez-en un pour en ajouter.'|trans }}</p>
+        {% endif %}
+    </li>
+</ul>
+{% endblock %}

@@ -37,10 +37,13 @@
                 {{ 'Mesuré sur le niveau %level%'|trans({'%level%': goal.level.label|trans({}, 'levels')}) }}
                 {%- elseif goal.scope.value == 'accounts' -%}
                 {{ 'Mesuré sur %count% compte choisi|Mesuré sur %count% comptes choisis'|trans({'%count%': goal.accountIds|length}) }}
+                {%- elseif goal.scope.value == 'net_excl_residence' -%}
+                {{ 'Mesuré sur le patrimoine net hors résidence principale'|trans }}
                 {%- else -%}
                 {{ 'Mesuré sur le patrimoine net'|trans }}
                 {%- endif %}
-                {%- if goal.spendingMonths is not null %} · {{ 'cible : %count% mois de dépenses du budget|cible : %count% mois de dépenses du budget'|trans({'%count%': goal.spendingMonths}) }}{% endif %} · {{ 'départ : %value% en %month%'|trans({'%value%': goal.startCents|money, '%month%': goal.startMonth|month_label}) }}
+                {%- if goal.spendingMonths is not null %} · {{ 'cible : %count% mois de dépenses du budget|cible : %count% mois de dépenses du budget'|trans({'%count%': goal.spendingMonths}) }}{% endif %}
+                {%- if goal.withdrawalRate is not null %} · {{ 'cible : %factor% fois les dépenses annuelles du budget (retrait de %rate% par an)'|trans({'%factor%': (10000 / goal.withdrawalRate)|round, '%rate%': (goal.withdrawalRate / 100)|percent(goal.withdrawalRate % 100 == 0 ? 0 : 1)}) }}{% endif %} · {{ 'départ : %value% en %month%'|trans({'%value%': goal.startCents|money, '%month%': goal.startMonth|month_label}) }}
             </p>
             <p class="goal-status status-{{ line.progress.status.value }}">{{ line.progress.status.label|trans }}</p>
         </div>
@@ -54,11 +57,17 @@
         <ul class="goal-chart-legend">
             <li><span class="key key-actual" aria-hidden="true"></span>{{ 'Réalisé (trait plein)'|trans }}</li>
             <li><span class="key key-plan" aria-hidden="true"></span>{{ 'Trajectoire prévue (tirets)'|trans }}</li>
-            <li><span class="key key-projection" aria-hidden="true"></span>{{ 'Au rythme actuel (pointillés)'|trans }}</li>
+            <li><span class="key key-projection" aria-hidden="true"></span>{{ goal_chart_data.growth is not null ? 'Au rythme actuel, sans rendement (pointillés)'|trans : 'Au rythme actuel (pointillés)'|trans }}</li>
+            {% if goal_chart_data.growth is not null %}
+            <li><span class="key key-growth" aria-hidden="true"></span>{{ 'Au rythme actuel, avec %rate% par an (tirets et points)'|trans({'%rate%': (goal.assumedReturn / 100)|percent(goal.assumedReturn % 100 == 0 ? 0 : 2)}) }}</li>
+            {% endif %}
             <li><span class="key key-target" aria-hidden="true"></span>{{ 'Cible (trait fin)'|trans }}</li>
         </ul>
         <figcaption class="goal-chart-summary">{{ goal_chart_data.description }}</figcaption>
     </figure>
+    {% endif %}
+    {% if goal.isIndependence %}
+    <p class="muted small">{{ 'Repères indicatifs, à adapter à votre situation : ce n\'est pas un conseil en investissement.'|trans }} {{ goal.assumedReturn is not null ? 'Le rendement supposé est le vôtre ; les rendements passés ne préjugent pas des rendements futurs.'|trans : 'La règle des 4 % est une convention de calcul, pas une garantie.'|trans }}</p>
     {% endif %}
     {% if line.history|length > 1 %}
     <h3 class="goal-history-title">{{ 'Les derniers mois'|trans }}</h3>

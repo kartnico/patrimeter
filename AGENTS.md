@@ -83,7 +83,8 @@ publication à la main : [docs/developpement.md](docs/developpement.md).
 - **API et MCP** : préférer ce que propose Symfony (`access_token`, `access_control`, `Request::toArray()`,
   `#[MapQueryParameter]`, `symfony/mcp-bundle`), et prévenir avant toute autre bibliothèque. Lectures et écritures
   dans `PortfolioService`, partagé par les deux ; routes `stateless: true`. Toute route ou tout champ de l'API se
-  décrit dans `docs/openapi.yaml` (vérifié par `OpenApiTest`) ; la page « Référence de l'API » en est générée.
+  décrit dans `docs/openapi.yaml` (vérifié par `OpenApiTest`, et par vacuum dans le job `openapi-lint` : règles
+  OpenAPI et OWASP, exceptions justifiées dans `ci/vacuum/`) ; la page « Référence de l'API » en est générée.
   Jetons au préfixe `patrimeter_` : `ApiTokens::PATTERN` est la règle de `.gitleaks.toml` (ApiTest). Origine des
   requêtes MCP vérifiée avant le pare-feu par `ApiSubscriber` (site et `MCP_ALLOWED_ORIGINS`).
 - **Données patrimoniales** : chiffrées dans les dépôts (`Aead`, clé obtenue de `Vault`, contexte lié
@@ -167,6 +168,7 @@ make test                        # PHPUnit (toutes les suites)
 make lint cs stan psalm          # syntaxe, style, PHPStan max, Psalm + taint
 make coverage w3c audit          # couverture et seuils, validation W3C, composer audit
 make e2e dast perf               # Playwright (Mailpit requis), ZAP, k6
+make openapi                     # description OpenAPI : règles OpenAPI et OWASP de vacuum (ci/vacuum/)
 make ci                          # tout, hors e2e, dast et perf
 make docs                        # documentation d'utilisation, français et anglais (Zensical, strict) : documentation/site/
 ```

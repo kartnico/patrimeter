@@ -83,6 +83,11 @@ when@test:
         Patrimeter\Tests\Support\FakeCarbure:
             public: true
 
+        # The tests send their emails (Mailer assertions): an instance with SMTP; RegistrationWithoutMailTest says
+        # otherwise for itself.
+        Patrimeter\Infrastructure\Mail\MailDelivery:
+            arguments: ['smtp.test.invalid']
+
         # Detection of N+1 queries (tests/Functional/QueryCountTest).
         Patrimeter\Tests\Support\QueryCounter:
             public: true

@@ -15,14 +15,17 @@ it.
 **New goal**:
 
 - **Name**: "Down payment for the house", "Emergency fund"…;
-- **Target** (list): **an amount**, or **months of budget spending** (for instance 6 months for an emergency fund):
-  the amount then follows each month the spending (needs and wants) of the [budget](budget.md). The next field
-  depends on this choice: **Amount to reach**, or **Number of months of spending**;
+- **Target** (list): **an amount**, **months of budget spending** (for instance 6 months for an emergency fund) or
+  **financial independence** ([see below](#financial-independence)): in the last two cases, the amount follows each
+  month the spending (needs and wants) of the [budget](budget.md). The next fields depend on this choice: **Amount
+  to reach**, **Number of months of spending**, or **Yearly withdrawal rate** and **Assumed real return**;
 - **Start month**: this month by default, or a past month for a goal already under way (for instance savings begun
   in January);
 - **To reach by**: a month after the start month, and to come;
 - **What the goal measures** (list):
     - the whole **net worth**;
+    - the **net worth without the main residence**: the main residence houses you, it produces no income to draw
+      from;
     - **one level of the pyramid** (for instance emergency savings): the **Pyramid level** list appears;
     - **chosen accounts** (for instance the Livret A and the LDDS): the list of **Accounts** to tick appears. A loan
       ticked counts negatively.
@@ -33,6 +36,28 @@ is for.
 The **starting point** is the value measured in the start month: it fixes the trajectory. It does not change if you
 then change the target or the date; it is computed again if you change the start month or what the goal measures.
 Twenty goals at most.
+
+## Financial independence
+
+The **Financial independence** target is the capital whose withdrawals would cover your spending:
+
+> target = spending of the month (needs and wants of the budget) × 12 ÷ withdrawal rate
+
+With a **withdrawal rate** of 4%, it is 25 times a year of spending; the rate is chosen from 3% (33 times) to 5%
+(20 times). The target is worked out again each month with the budget in force, like a target in months of spending.
+It is measured by default on the **net worth without the main residence**; a rental property counts net of its loans
+and according to your share.
+
+The **assumed real return** (optional, in % a year, after inflation) is your assumption, empty by default. It adds a
+second projection to the chart, in dashes and dots: each month, the measured net worth grows at the equivalent monthly
+rate, (1 + return)^(1/12) − 1, then your current pace is added. The effort needed is then also given with this return:
+
+> effort = (target − value × (1 + monthly rate)^n) × monthly rate ÷ ((1 + monthly rate)^n − 1), over the n months
+> left
+
+Indicative benchmarks, to adapt to your situation: this is not investment advice. The 4% rule is a convention of
+calculation, not a guarantee; past returns are no guide to future returns. Amounts before tax and social
+contributions.
 
 ## On track or off track?
 

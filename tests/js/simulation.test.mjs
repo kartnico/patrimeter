@@ -17,6 +17,15 @@ const labels = { months: '%months% mois|%months% mois', none: 'aucune' };
 const english = { months: '%months% month|%months% months', none: 'none' };
 
 describe('slider values', () => {
+    test('long term: rates, years and a saving a month', () => {
+        const longTerm = { years: '%years% ans', perMonth: '%amount% / mois' };
+        expect(simulation.formatValue('rate', '2.5', longTerm, 'fr')).toMatch(/^2,5\s%$/u);
+        expect(simulation.formatValue('rate', '-1', longTerm, 'en')).toBe('-1.0%');
+        expect(simulation.formatValue('years', '30', longTerm, 'fr')).toBe('30 ans');
+        const perMonth = { perMonth: '%amount% / month' };
+        expect(simulation.formatValue('saving', '1400', perMonth, 'en')).toBe('€1,400 / month');
+    });
+
     test('amounts in whole euros, in the language of the page', () => {
         // French spaces (thousands, before the symbol) are no-break ones, as the ICU data has them.
         expect(simulation.formatValue('revenu', '4200', labels, 'fr')).toMatch(/^4\s200\s€$/u);

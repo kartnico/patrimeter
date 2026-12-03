@@ -42,6 +42,7 @@ TEXTS = {
         "body": "Corps (JSON)",
         "response_header": "| Statut | Réponse |",
         "object_with": "Objet : ",
+        "response_example": "Exemple de réponse ({status})",
     },
     "en": {
         "title": "API reference",
@@ -71,6 +72,7 @@ TEXTS = {
         "body": "Body (JSON)",
         "response_header": "| Status | Response |",
         "object_with": "Object: ",
+        "response_example": "Example of answer ({status})",
     },
 }
 T = TEXTS["fr"]
@@ -177,6 +179,12 @@ def operation_section(method, path, operation, path_parameters, spec):
             detail += f" {type_of(schema) if '$ref' in schema else T['object_with'] + ', '.join(f'`{k}` ({type_of(v)})' for k, v in schema.get('properties', {}).items())}"
         lines.append(f"| `{status}` | {cell(detail)} |")
     lines.append("")
+    # Example of the success answer, as described (every success answer has one: ci/vacuum/ruleset.yaml).
+    for status, response in operation.get("responses", {}).items():
+        example = next(iter(resolve(response, spec).get("content", {}).values()), {}).get("example")
+        if str(status).startswith("2") and example is not None:
+            lines += [f"{T['response_example'].format(status=status)}{T['colon'].rstrip()}", "",
+                      "```json", json.dumps(example, ensure_ascii=False, indent=2), "```", ""]
     return lines
 
 

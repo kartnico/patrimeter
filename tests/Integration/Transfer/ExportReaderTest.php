@@ -39,9 +39,9 @@ final class ExportReaderTest extends KernelTestCase
     public function testDecodeChecksTheFormat(): void
     {
         $decoded = ExportReader::decode((string) json_encode(['format' => 'patrimeter', 'version' => 1, 'exported_on' => '2026-11-02', 'accounts' => []]));
-        self::assertSame(['accounts' => [], 'budget' => null, 'goals' => [], 'indicators' => [], 'scenarios' => [], 'exported_on' => '2026-11-02'], $decoded, 'version 1, sans budget');
+        self::assertSame(['accounts' => [], 'budget' => null, 'goals' => [], 'indicators' => [], 'scenarios' => [], 'projections' => [], 'exported_on' => '2026-11-02'], $decoded, 'version 1, sans budget');
 
-        foreach (['{', '{"format":"autre","version":2,"accounts":[]}', '{"format":"patrimeter","version":6,"accounts":[]}', '{"format":"patrimeter","version":2,"accounts":[],"budget":"x"}', '{"format":"patrimeter","version":3,"accounts":[],"goals":{"a":1}}', '{"format":"patrimeter","version":4,"accounts":[],"indicators":{"a":1}}', '{"format":"patrimeter","version":5,"accounts":[],"scenarios":{"a":1}}'] as $json) {
+        foreach (['{', '{"format":"autre","version":2,"accounts":[]}', '{"format":"patrimeter","version":7,"accounts":[]}', '{"format":"patrimeter","version":2,"accounts":[],"budget":"x"}', '{"format":"patrimeter","version":3,"accounts":[],"goals":{"a":1}}', '{"format":"patrimeter","version":4,"accounts":[],"indicators":{"a":1}}', '{"format":"patrimeter","version":5,"accounts":[],"scenarios":{"a":1}}', '{"format":"patrimeter","version":6,"accounts":[],"projections":{"a":1}}'] as $json) {
             try {
                 ExportReader::decode($json);
                 self::fail("Fichier accepté : $json");

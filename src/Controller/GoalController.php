@@ -5,17 +5,20 @@ declare(strict_types=1);
 namespace Patrimeter\Controller;
 
 use Patrimeter\Application\Calendar;
+use Patrimeter\Application\Form\GoalForm;
 use Patrimeter\Application\Goals\SavingsGoals;
 use Patrimeter\Domain\Goal\GoalScope;
 use Patrimeter\Domain\Goal\SavingsGoal;
 use Patrimeter\Domain\Level;
 use Patrimeter\Domain\Money;
+use Patrimeter\Domain\Month;
 use Patrimeter\Infrastructure\Persistence\SavingsGoalRepository;
 use Patrimeter\Security\CurrentUser;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 use function Symfony\Component\Translation\t;
 
@@ -32,6 +35,7 @@ final class GoalController extends AbstractController
         private readonly SavingsGoals $goals,
         private readonly CurrentUser $currentUser,
         private readonly Calendar $calendar,
+        private readonly TranslatorInterface $translator,
     ) {}
 
     #[Route('/objectifs', name: 'app_goals', methods: ['GET'])]
@@ -65,10 +69,30 @@ final class GoalController extends AbstractController
         ]);
     }
 
+    /**
+     * New goal; ?cible=independance fills in a goal of financial independence (Simulation, "Suivre comme objectif"),
+     * with its withdrawal rate (?retrait=4), assumed return (?rendement=2) and target month (?mois=AAAA-MM) if given.
+     */
     #[Route('/saisie/objectifs/nouveau', name: 'app_goal_new', methods: ['GET'])]
-    public function new(): Response
+    public function new(Request $request): Response
     {
-        return $this->renderForm(null, ['name' => '', 'target' => '', 'target_month' => $this->calendar->currentMonth()->addMonths(12)->toString(), 'scope' => GoalScope::Level->value, 'level' => Level::Precaution->value, 'kind' => 'amount', 'spending_months' => '6', 'start_month' => $this->calendar->currentMonth()->toString(), 'accounts' => []], []);
+        $current = $this->calendar->currentMonth();
+        $values = ['name' => '', 'target' => '', 'target_month' => $current->addMonths(12)->toString(), 'scope' => GoalScope::Level->value, 'level' => Level::Precaution->value, 'kind' => 'amount', 'spending_months' => '6', 'start_month' => $current->toString(), 'accounts' => [], 'withdrawal_rate' => self::percent(SavingsGoal::DEFAULT_WITHDRAWAL_RATE), 'assumed_return' => ''];
+        if ($request->query->getString('cible') === 'independance') {
+            $rate = GoalForm::basisPoints($request->query->getString('retrait'), 'en');
+            $return = GoalForm::basisPoints($request->query->getString('rendement'), 'en');
+            $month = Month::tryFromString($request->query->getString('mois'));
+            $values = [
+                'name' => $this->translator->trans('Indépendance financière'),
+                'kind' => 'independence',
+                'scope' => GoalScope::NetWorthWithoutResidence->value,
+                'withdrawal_rate' => self::percent($rate !== null && in_array($rate, SavingsGoal::WITHDRAWAL_RATES, true) ? $rate : SavingsGoal::DEFAULT_WITHDRAWAL_RATE),
+                'assumed_return' => $return === null ? '' : self::percent($return, $request->getLocale()),
+                'target_month' => $month !== null && $month->compare($current) > 0 ? $month->toString() : $current->addMonths(240)->toString(),
+            ] + $values;
+        }
+
+        return $this->renderForm(null, $values, []);
     }
 
     #[Route('/saisie/objectifs/nouveau', name: 'app_goal_create', methods: ['POST'])]
@@ -101,10 +125,12 @@ final class GoalController extends AbstractController
             'target_month' => $goal->targetMonth->toString(),
             'scope' => $goal->scope->value,
             'level' => $goal->level->value ?? '',
-            'kind' => $goal->spendingMonths === null ? 'amount' : 'spending',
+            'kind' => $goal->isIndependence() ? 'independence' : ($goal->spendingMonths === null ? 'amount' : 'spending'),
             'spending_months' => (string) ($goal->spendingMonths ?? 6),
             'start_month' => $goal->startMonth->toString(),
             'accounts' => array_map(strval(...), $goal->accountIds),
+            'withdrawal_rate' => self::percent($goal->withdrawalRate ?? SavingsGoal::DEFAULT_WITHDRAWAL_RATE),
+            'assumed_return' => $goal->assumedReturn === null ? '' : self::percent($goal->assumedReturn, $request->getLocale()),
         ], []);
     }
 
@@ -132,7 +158,7 @@ final class GoalController extends AbstractController
         return $this->redirectToRoute('app_goal_entry', status: Response::HTTP_SEE_OTHER);
     }
 
-    /** @return array{name: string, target: string, target_month: string, scope: string, level: string, kind: string, spending_months: string, start_month: string, accounts: list<string>} */
+    /** @return array{name: string, target: string, target_month: string, scope: string, level: string, kind: string, spending_months: string, start_month: string, accounts: list<string>, withdrawal_rate: string, assumed_return: string} */
     private static function fields(Request $request): array
     {
         return [
@@ -145,7 +171,17 @@ final class GoalController extends AbstractController
             'spending_months' => $request->request->getString('spending_months'),
             'start_month' => $request->request->getString('start_month'),
             'accounts' => array_values(array_filter($request->request->all('accounts'), is_string(...))),
+            'withdrawal_rate' => $request->request->getString('withdrawal_rate'),
+            'assumed_return' => $request->request->getString('assumed_return'),
         ];
+    }
+
+    /** Basis points as a percentage to enter or choose: "4", "3.5" (value of the list of rates), "2,25" in French. */
+    private static function percent(int $basisPoints, string $locale = 'en'): string
+    {
+        $text = rtrim(rtrim(number_format($basisPoints / 100, 2, '.', ''), '0'), '.');
+
+        return $locale === 'en' ? $text : str_replace('.', ',', $text);
     }
 
     private function findOr404(int $id): SavingsGoal
@@ -154,7 +190,7 @@ final class GoalController extends AbstractController
     }
 
     /**
-     * @param array{name: string, target: string, target_month: string, scope: string, level: string, kind: string, spending_months: string, start_month: string, accounts: list<string>} $values
+     * @param array{name: string, target: string, target_month: string, scope: string, level: string, kind: string, spending_months: string, start_month: string, accounts: list<string>, withdrawal_rate: string, assumed_return: string} $values
      * @param array<string, \Symfony\Contracts\Translation\TranslatableInterface> $errors
      */
     private function renderForm(?SavingsGoal $goal, array $values, array $errors, int $status = Response::HTTP_OK): Response
@@ -165,6 +201,8 @@ final class GoalController extends AbstractController
             'errors' => $errors,
             'scopes' => GoalScope::cases(),
             'accounts' => $this->goals->accounts($this->currentUser->id()),
+            'withdrawal_rates' => SavingsGoal::WITHDRAWAL_RATES,
+            'independence' => $this->goals->independence($this->currentUser->id()),
             'earliest' => ($goal === null ? $this->calendar->currentMonth() : $goal->startMonth)->next(),
             'latest_start' => $this->calendar->currentMonth(),
             'month' => $this->calendar->currentMonth(),

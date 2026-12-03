@@ -19,10 +19,15 @@ use Patrimeter\Domain\Goal\SavingsGoal;
 use Patrimeter\Domain\Indicator\CustomIndicator;
 use Patrimeter\Domain\Level;
 use Patrimeter\Domain\Month;
+use Patrimeter\Domain\Projection\OneOffEvent;
+use Patrimeter\Domain\Projection\Pension;
+use Patrimeter\Domain\Projection\ProjectionAssumptions;
+use Patrimeter\Domain\Projection\ProjectionScenario;
 use Patrimeter\Domain\Simulation\IncomeLossScenario;
 use Patrimeter\Domain\Simulation\IncomePeriod;
 use Patrimeter\Infrastructure\Persistence\BudgetRepository;
 use Patrimeter\Infrastructure\Persistence\CustomIndicatorRepository;
+use Patrimeter\Infrastructure\Persistence\ProjectionScenarioRepository;
 use Patrimeter\Infrastructure\Persistence\SavingsGoalRepository;
 use Patrimeter\Infrastructure\Persistence\SimulationScenarioRepository;
 use Patrimeter\Tests\Support\FunctionalTestCase;
@@ -84,7 +89,7 @@ final class DataTransferTest extends FunctionalTestCase
 
         $this->logIn();
         $export = $this->export();
-        self::assertSame(5, $export['version']);
+        self::assertSame(6, $export['version']);
         self::assertIsArray($export['budget']);
         self::assertSame(['Flo', 'Nico'], $export['budget']['adults']);
         self::assertSame([1985, 1983], $export['budget']['adult_birth_years']);
@@ -181,6 +186,35 @@ final class DataTransferTest extends FunctionalTestCase
         $this->import(json_encode($export, JSON_THROW_ON_ERROR));
         self::assertResponseRedirects('/comptes', Response::HTTP_SEE_OTHER);
         self::assertSame($expected, $this->export()['scenarios']);
+    }
+
+    public function testTheLongTermAssumptionsTravelWithTheExport(): void
+    {
+        $owner = self::owner();
+        self::createAccount('Livret A', 'livret_a', '2024-01-01');
+        TestUsers::unlock(static::getContainer(), $owner);
+        $assumptions = new ProjectionAssumptions(25, 60_000, ['precaution' => 200, 'fonds_euros' => 250, 'actions' => 600, 'immobilier' => 300, 'exotique' => 0], 200, 400, [new Pension(1, 64, 125_000)], [new OneOffEvent('Héritage', 2030, 5_000_000, Level::Actions)]);
+        self::service(ProjectionScenarioRepository::class)->create($owner, new ProjectionScenario(0, 'Temps partiel', $assumptions));
+        $this->logIn();
+        $export = $this->export();
+        self::assertIsArray($export['projections']);
+        /** @var list<array{name: string, horizon_years: int, pensions: list<array<string, int>>}> $projections */
+        $projections = $export['projections'];
+        self::assertSame('Temps partiel', $projections[0]['name']);
+        self::assertSame(['adult' => 1, 'age' => 64, 'monthly_cents' => 125_000], $projections[0]['pensions'][0]);
+
+        TestUsers::create(static::getContainer(), self::NEWCOMER);
+        $this->restoreSession([]);
+        $this->logIn(self::NEWCOMER);
+        // A set out of bounds refuses the whole file; the same file, set right, comes in whole.
+        $projections[0]['horizon_years'] = 99;
+        $faulty = ['projections' => $projections] + $export;
+        $this->import(json_encode($faulty, JSON_THROW_ON_ERROR));
+        $this->client->followRedirect();
+        self::assertStringContainsString('Hypothèses à long terme 1 : illisibles ou invalides.', $this->flashes());
+        $this->import(json_encode($export, JSON_THROW_ON_ERROR));
+        self::assertResponseRedirects('/comptes', Response::HTTP_SEE_OTHER);
+        self::assertSame($export['projections'], $this->export()['projections']);
     }
 
     public function testAFaultyScenarioImportsNothing(): void

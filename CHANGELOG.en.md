@@ -4,6 +4,57 @@ All notable changes to Patrimeter are recorded here (English translation of `CHA
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); numbering:
 [semantic versioning](https://semver.org/).
 
+## [3.13.0] - 2026-12-03
+
+### Added
+
+- **Financial independence**:
+    - new goal target **Financial independence**: the budget's spending (needs and wants) × 12 ÷ the withdrawal rate
+      (3 to 5%, 4% by default), worked out again each month, measured on the **net worth without the main
+      residence** (new scope). An optional **assumed real return** adds a second projection and the effort needed
+      with that return ([Goals](https://docs.patrimeter.fr/en/utilisation/objectifs/#financial-independence));
+    - **Scenarios** has two tabs, **Hard knock** and **Long term**. The long term projects your net worth without the
+      main residence over 10 to 40 years, in today's euros, under **your** assumptions: saving, return of each level
+      (0% to begin with: Patrimeter suggests none), inflation, withdrawal rate, retirement pensions and one-off events.
+      The tab shows the cards of the assumptions (low, yours, high: your returns ∓ 1.5 point, then your other
+      scenarios) and, below, on the same width: year and age of independence, chart by level, comparison of the three
+      sets, three living standards, milestones on the way (among them the "no need to save any more" threshold), and
+      **Track as a goal**. Like the hard knocks, long-term scenarios are created and set in **Monthly update**,
+      Scenarios tab, with live results; **+ New scenario** first asks for the kind, hard knock or long term
+      ([Simulation](https://docs.patrimeter.fr/en/utilisation/simulation/#in-the-long-term), method of calculation
+      included);
+    - **Net worth** page: the share of the target already reached and its year in the summary, and the **And
+      tomorrow?** period of the history, with the area between low and high assumptions;
+    - **API and MCP**: `GET /api/v1/projection` and the `get_projection` tool, read only.
+
+  Indicative benchmarks, to adapt to your situation: this is not investment advice. Amounts before tax and social
+  contributions; past returns are no guide to future returns.
+- **Budget of a couple without a joint account**: when creating the household and in My account › Tax household and
+  categories, a couple says whether it has a joint account. Without one, each adult pays their share of each shared
+  expense directly, by the month's rule (in proportion to incomes or a fixed share); each adult's budget shows it line
+  by line ([Budget](https://docs.patrimeter.fr/en/utilisation/budget/)).
+- **API**: each answer gives the rate limit and what is left of it (`X-RateLimit-Limit`, `X-RateLimit-Remaining`).
+- **Instance without emails** (no SMTP server): an account is created with a login rather than an email address, ready
+  at once; sign-in accepts either, and no "Forgotten password?" link is offered
+  ([First sign-in](https://docs.patrimeter.fr/en/utilisation/premiere-connexion/)).
+- **Guided tour** of the demonstration: the scenarios (hard knock and long term) and the challenges, in sixteen steps.
+
+### Changed
+
+- **CI**: the OpenAPI description of the API is checked by vacuum (OpenAPI and OWASP API Security rules,
+  `openapi-lint` job); it gains bounds, formats, complete examples (also on the "API reference" page) and the 400 and
+  500 answers.
+- Export format version 6: long-term assumptions, joint account of the household, financial independence fields.
+- **Net worth** page: the summary tiles (assets, liabilities, independence, balances) all have the same size, two by
+  two on a phone; **Monthly update**: the four tabs have the same width. The joint account is chosen in a list.
+
+### Fixed
+
+- The API's 400 answer to a malformed JSON body was not documented.
+- Far-off **goals** are easier to read: the notes of the tiles are no longer cut off, a projected date more than a
+  hundred years away is no longer given, a delay of more than two years is told in years, the advice fits in two
+  paragraphs, and the chart of a goal over more than five years is read by the year.
+
 ## [3.12.0] - 2026-12-02
 
 ### Changed
@@ -1731,6 +1782,7 @@ First version: native PHP, SQLite, single user.
 - Authentication with a single password (Argon2id), limited attempts, hardened sessions, CSRF token, security
   headers including a strict CSP.
 
+[3.13.0]: https://github.com/kartnico/patrimeter/compare/v3.12.0...v3.13.0
 [3.12.0]: https://github.com/kartnico/patrimeter/compare/v3.11.0...v3.12.0
 [3.11.0]: https://github.com/kartnico/patrimeter/compare/v3.10.1...v3.11.0
 [3.10.1]: https://github.com/kartnico/patrimeter/compare/v3.10.0...v3.10.1

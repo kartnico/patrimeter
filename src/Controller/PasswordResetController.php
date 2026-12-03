@@ -7,6 +7,7 @@ namespace Patrimeter\Controller;
 use Patrimeter\Application\PasswordReset;
 use Patrimeter\Domain\PasswordPolicy;
 use Patrimeter\Http\Sentences;
+use Patrimeter\Infrastructure\Mail\MailDelivery;
 use Patrimeter\Security\PasswordLoginAuthenticator;
 use Patrimeter\Security\RetryDelay;
 use Patrimeter\Security\Throttle\AuthThrottle;
@@ -18,22 +19,35 @@ use Symfony\Contracts\Translation\TranslatableInterface;
 
 use function Symfony\Component\Translation\t;
 
-/** Forgotten password: request for the link, then new password (see PasswordReset). */
+/**
+ * Forgotten password: request for the link, then new password (see PasswordReset). Without SMTP no link can be sent:
+ * the page says to ask the administrator, and the sign-in page offers no such link.
+ */
 final class PasswordResetController extends AbstractController
 {
     private const string TOKEN = '[A-Za-z0-9_-]{22}\.[A-Za-z0-9_-]{43}';
 
-    public function __construct(private readonly PasswordReset $reset) {}
+    public function __construct(
+        private readonly PasswordReset $reset,
+        private readonly MailDelivery $mail,
+    ) {}
 
     #[Route('/mot-de-passe-oublie', name: 'app_password_forgot', methods: ['GET'])]
     public function form(): Response
     {
+        if (!$this->mail->isConfigured()) {
+            return $this->render('password_reset/unavailable.html.twig');
+        }
+
         return $this->render('password_reset/request.html.twig', ['error' => null]);
     }
 
     #[Route('/mot-de-passe-oublie', name: 'app_password_forgot_submit', methods: ['POST'])]
     public function submit(Request $request, AuthThrottle $throttle): Response
     {
+        if (!$this->mail->isConfigured()) {
+            return $this->render('password_reset/unavailable.html.twig');
+        }
         $ip = PasswordLoginAuthenticator::clientIp($request);
         $wait = $throttle->passwordResetRetryAfter($ip);
         if ($wait > 0) {

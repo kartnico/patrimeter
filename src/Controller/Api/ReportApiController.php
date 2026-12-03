@@ -9,6 +9,7 @@ use Patrimeter\Security\Api\ApiScope;
 use Patrimeter\Security\CurrentUser;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
+use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\MapQueryParameter;
 use Symfony\Component\Routing\Attribute\Route;
 
@@ -59,6 +60,13 @@ final class ReportApiController extends AbstractController
     public function challenges(): JsonResponse
     {
         return $this->json($this->portfolio->challenges($this->currentUser->id()));
+    }
+
+    /** Long-term projection: a saved set of assumptions (?set=<id>), or the starting values. */
+    #[Route('/projection', name: 'projection', methods: ['GET'])]
+    public function projection(#[MapQueryParameter(validationFailedStatusCode: Response::HTTP_UNPROCESSABLE_ENTITY)] ?int $set = null): JsonResponse
+    {
+        return $this->json($this->portfolio->projection($this->currentUser->id(), $set));
     }
 
     #[Route('/budget', name: 'budget', methods: ['GET'])]

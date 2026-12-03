@@ -1,0 +1,1 @@
+{{ define "main" }}<header class="wrap feature-header"><p class="eyebrow">Patrimeter</p><h1>{{ .Title }}</h1><p class="lead">{{ .Summary | plainify }}</p></header>{{ partial "strips.html" (dict "page" . "offset" 0) }}{{ end }}

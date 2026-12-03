@@ -1,0 +1,157 @@
+{#-
+    Saisie du mois › Scénarios › a long-term scenario: its assumptions on the left (sliders, in a form sent by POST: they
+    never travel in an address), the results on the right (below on a phone). Without JavaScript, "Calculer" sends the
+    form; with it, simulation.js updates the results as the sliders move. Nothing is saved until the save button.
+    Variables: view (LongTermView), start, saved (set opened, or null), name, errors, full, max_scenarios, adults, month.
+-#}
+{% extends 'base.html.twig' %}
+
+{%- macro range(name, label, value, min, max, step, display, format) -%}
+<div class="field sim-range">
+    <div class="sim-range-head"><label for="lt-{{ name }}">{{ label }}</label> <output for="lt-{{ name }}" id="lt-{{ name }}-value">{{ display }}</output></div>
+    <input type="range" id="lt-{{ name }}" name="{{ name }}" min="{{ min }}" max="{{ max }}" step="{{ step }}" value="{{ value }}" aria-valuetext="{{ display }}" data-sim-output="lt-{{ name }}-value" data-sim-format="{{ format }}">
+</div>
+{%- endmacro -%}
+
+{% block title %}{{ saved ? saved.name : 'Nouveau scénario à long terme'|trans }}{% endblock %}
+
+{% block scripts %}
+<script src="{{ asset('js/simulation.js') }}" defer></script>
+{% endblock %}
+
+{% block body %}
+{% import _self as lt %}
+{%- set lt_assumptions = view.assumptions -%}
+{%- set lt_saving = (lt_assumptions.monthlySaving / 100)|round -%}
+<div class="page-head">
+    <h1>{{ saved ? saved.name : 'Nouveau scénario à long terme'|trans }}</h1>
+    <a class="btn btn-small" href="{{ path('app_simulation_scenarios') }}">‹ {{ 'Saisie des scénarios'|trans }}</a>
+</div>
+<p class="sheet-lead">{{ 'À partir de votre patrimoine de %month%, hors résidence principale, et de votre épargne mensuelle : comment il pourrait évoluer selon vos hypothèses, en euros d\'aujourd\'hui, et quand il couvrirait vos dépenses. Les résultats se lisent ensuite dans Simulation › Long terme.'|trans({'%month%': month|month_label}) }}</p>
+
+<div class="sim-layout">
+    <section class="card sim-editor" aria-labelledby="lt-editor-title">
+        <h2 id="lt-editor-title" class="sim-editor-title">{{ 'Hypothèses'|trans }}</h2>
+        <form method="post" action="{{ path('app_projection_compute') }}" class="form sim-form" novalidate data-simulation-form
+              data-results-url="{{ path('app_projection_results') }}"
+              data-years-label="{{ '%years% ans'|trans }}" data-per-month-label="{{ '%amount% / mois'|trans }}">
+            <input type="hidden" name="_csrf" value="{{ csrf_token('patrimeter') }}">
+            <input type="hidden" name="hypotheses" value="{{ saved ? saved.id : '' }}">
+
+            <fieldset class="sim-fieldset">
+                <legend>{{ 'Durée et épargne'|trans }}</legend>
+                {{ lt.range('horizon', 'Horizon'|trans, lt_assumptions.horizon, 10, 40, 1, '%years% ans'|trans({'%years%': lt_assumptions.horizon}), 'years') }}
+                {{ lt.range('epargne', 'Épargne mensuelle'|trans, lt_saving, 0, max(5000, lt_saving), 50, '%amount% / mois'|trans({'%amount%': lt_assumptions.monthlySaving|money_rounded}), 'saving') }}
+                <p class="hint">
+                    {%- if start.spending is null -%}
+                    {{ 'Sans budget du mois, pas d\'épargne proposée ni de cible d\'indépendance : renseignez votre budget.'|trans }}
+                    {%- else -%}
+                    {{ 'Budget du mois : %amount% d\'épargne par mois, répartie selon ses postes d\'épargne liés à des comptes, le reste selon le poids de vos placements.'|trans({'%amount%': start.budgetSaving|money_rounded}) }}
+                    {%- endif -%}
+                </p>
+            </fieldset>
+
+            <fieldset class="sim-fieldset">
+                <legend>{{ 'Rendement annuel supposé'|trans }}</legend>
+                {% for lt_level in view.levels %}
+                {%- set lt_return = lt_assumptions.return(lt_level) -%}
+                {{ lt.range('r_' ~ lt_level.value, lt_level.label|trans({}, 'levels'), lt_return / 100, -2, 10, 0.5, (lt_return / 100)|percent(1), 'rate') }}
+                {% endfor %}
+                <p class="hint">{{ 'Vos hypothèses, avant inflation : aucune n\'est une prévision, et toutes valent 0 % au départ. Les rendements passés ne préjugent pas des rendements futurs.'|trans }}</p>
+            </fieldset>
+
+            <fieldset class="sim-fieldset">
+                <legend>{{ 'Inflation et retrait'|trans }}</legend>
+                {{ lt.range('inflation', 'Inflation'|trans, lt_assumptions.inflation / 100, 0, 6, 0.5, (lt_assumptions.inflation / 100)|percent(1), 'rate') }}
+                {{ lt.range('retrait', 'Taux de retrait'|trans, lt_assumptions.withdrawalRate / 100, 3, 5, 0.5, (lt_assumptions.withdrawalRate / 100)|percent(1), 'rate') }}
+                <p class="hint">{{ 'Part du capital retirée chaque année une fois indépendant : 4 % = 25 fois les dépenses.'|trans }}</p>
+            </fieldset>
+
+            <fieldset class="sim-fieldset">
+                <legend>{{ 'Retraite'|trans }}</legend>
+                {% for lt_adult, lt_adult_name in adults %}
+                {%- set lt_pension = lt_assumptions.pensions|filter(lt_p => lt_p.adult == lt_adult)|first -%}
+                <div class="form-row">
+                    <div class="field">
+                        <label for="lt-pension-age-{{ lt_adult }}">{{ 'Départ de %name% (âge)'|trans({'%name%': lt_adult_name}) }}</label>
+                        <input type="text" id="lt-pension-age-{{ lt_adult }}" name="pension_age[{{ lt_adult }}]" inputmode="numeric" maxlength="2" autocomplete="off" value="{{ lt_pension ? lt_pension.age : '' }}"{% if errors['pension.' ~ lt_adult] is defined %} aria-invalid="true" aria-describedby="err-pension-{{ lt_adult }}"{% endif %}>
+                    </div>
+                    <div class="field">
+                        <label for="lt-pension-{{ lt_adult }}">{{ 'Pension nette par mois'|trans }}</label>
+                        <div class="amount-field">
+                            <input type="text" id="lt-pension-{{ lt_adult }}" name="pension[{{ lt_adult }}]" inputmode="numeric" autocomplete="off" value="{{ lt_pension ? (lt_pension.monthlyCents / 100)|round : '' }}">
+                            <span class="amount-unit" aria-hidden="true">€</span>
+                        </div>
+                    </div>
+                </div>
+                {%- if errors['pension.' ~ lt_adult] is defined %}<p class="field-error" id="err-pension-{{ lt_adult }}">{{ errors['pension.' ~ lt_adult]|trans }}</p>{% endif %}
+                {% else %}
+                <p class="hint">{{ 'Renseignez votre foyer fiscal (années de naissance) pour indiquer vos pensions.'|trans }}</p>
+                {% endfor %}
+                <p class="hint">{{ 'Vos estimations, en euros d\'aujourd\'hui (relevé de carrière, simulateur officiel) : Patrimeter ne calcule pas vos droits. Elles abaissent la cible une fois le départ venu.'|trans }}</p>
+            </fieldset>
+
+            <fieldset class="sim-fieldset">
+                <legend>{{ 'Événements ponctuels'|trans }}</legend>
+                {%- set lt_events = lt_assumptions.events -%}
+                {%- set lt_rows = min(10, lt_events|length + 2) -%}
+                {% for lt_row in 0..(lt_rows - 1) %}
+                {%- set lt_event = lt_events[lt_row] ?? null -%}
+                <div class="lt-event"{% if errors['event.' ~ lt_row] is defined %} aria-describedby="err-event-{{ lt_row }}"{% endif %}>
+                    <div class="field">
+                        <label for="lt-evt-nom-{{ lt_row }}">{{ 'Événement'|trans }}</label>
+                        <input type="text" id="lt-evt-nom-{{ lt_row }}" name="evt_nom[{{ lt_row }}]" maxlength="60" autocomplete="off" placeholder="{{ 'ex. Héritage'|trans }}" value="{{ lt_event ? lt_event.name : '' }}">
+                    </div>
+                    <div class="field">
+                        <label for="lt-evt-annee-{{ lt_row }}">{{ 'Année'|trans }}</label>
+                        <input type="text" id="lt-evt-annee-{{ lt_row }}" name="evt_annee[{{ lt_row }}]" inputmode="numeric" maxlength="4" autocomplete="off" value="{{ lt_event ? lt_event.year : '' }}">
+                    </div>
+                    <div class="field">
+                        <label for="lt-evt-montant-{{ lt_row }}">{{ 'Montant (négatif : dépense)'|trans }}</label>
+                        <input type="text" id="lt-evt-montant-{{ lt_row }}" name="evt_montant[{{ lt_row }}]" inputmode="numeric" autocomplete="off" value="{{ lt_event ? (lt_event.amountCents / 100)|round : '' }}">
+                    </div>
+                    <div class="field">
+                        <label for="lt-evt-niveau-{{ lt_row }}">{{ 'Niveau'|trans }}</label>
+                        <select id="lt-evt-niveau-{{ lt_row }}" name="evt_niveau[{{ lt_row }}]">
+                            {% for lt_level in view.levels %}<option value="{{ lt_level.value }}"{{ lt_event and lt_event.level == lt_level ? ' selected' }}>{{ lt_level.label|trans({}, 'levels') }}</option>{% endfor %}
+                        </select>
+                    </div>
+                    {%- if errors['event.' ~ lt_row] is defined %}<p class="field-error" id="err-event-{{ lt_row }}">{{ errors['event.' ~ lt_row]|trans }}</p>{% endif %}
+                </div>
+                {% endfor %}
+                <p class="hint">{{ 'Héritage, achat, travaux… en euros d\'aujourd\'hui, à la fin de l\'année indiquée. Une ligne vide est ignorée ; enregistrez pour en ajouter d\'autres (dix au plus).'|trans }}</p>
+            </fieldset>
+
+            <div class="field">
+                <label for="lt-nom">{{ 'Nom du scénario'|trans }}</label>
+                <input type="text" id="lt-nom" name="nom" maxlength="60" value="{{ name }}" placeholder="{{ 'ex. Temps partiel à 50 ans'|trans }}"{% if errors.nom is defined %} aria-invalid="true" aria-describedby="err-nom"{% endif %}>
+                {%- if errors.nom is defined %}<p class="field-error" id="err-nom">{{ errors.nom|trans }}</p>{% endif %}
+            </div>
+            <div class="sim-save-actions">
+                <button type="submit" class="btn" data-simulation-submit>{{ 'Calculer'|trans }}</button>
+                {%- if saved or not full %}
+                <button type="submit" class="btn btn-primary" formaction="{{ saved ? path('app_projection_update', {id: saved.id}) : path('app_projection_create') }}" data-simulation-save>{{ saved ? 'Enregistrer les modifications'|trans : 'Enregistrer ce scénario'|trans }}</button>
+                {%- endif %}
+                {%- if saved and not full %}
+                <button type="submit" class="btn" name="comme" value="nouveau" formaction="{{ path('app_projection_update', {id: saved.id}) }}">{{ 'Enregistrer comme nouveau scénario'|trans }}</button>
+                {%- endif %}
+            </div>
+            {%- if not saved and full %}
+            <p class="hint">{{ 'Vous avez déjà %count% scénarios à long terme : supprimez-en un pour en ajouter.'|trans({'%count%': max_scenarios}) }}</p>
+            {%- endif %}
+        </form>
+        {%- if saved %}
+        <form method="post" action="{{ path('app_projection_delete', {id: saved.id}) }}" class="sim-delete" data-confirm="{{ 'Supprimer le scénario « %name% » ?'|trans({'%name%': saved.name}) }}">
+            <input type="hidden" name="_csrf" value="{{ csrf_token('patrimeter') }}">
+            <button type="submit" class="btn btn-small btn-danger">{{ 'Supprimer ce scénario'|trans }}</button>
+        </form>
+        {%- endif %}
+    </section>
+
+    {#- Short summary said by screen readers after each update of the results (simulation.js). -#}
+    <p class="visually-hidden" aria-live="polite" data-simulation-status></p>
+    <div class="sim-results" id="resultats" data-simulation-results>
+        {{ include('simulation/_long_term_results.html.twig', {view: view}, with_context = false) }}
+    </div>
+</div>
+{% endblock %}

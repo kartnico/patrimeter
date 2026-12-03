@@ -1,0 +1,6 @@
+/.tools/
+/.hugo_build.lock
+/resources/
+/dist/
+/patrimeter-ftp.zip
+/public/

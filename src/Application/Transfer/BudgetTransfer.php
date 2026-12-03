@@ -51,6 +51,7 @@ final class BudgetTransfer
             'adult_birth_years' => array_map($household->adultBirthYear(...), $household->adultIds()),
             'children' => $children,
             'precaution_months' => $household->precautionMonths,
+            'joint_account' => $household->jointAccount,
             'categories' => array_map(static fn(BudgetCategory $category): array => [
                 'name' => $category->name,
                 'group' => $category->group->value,
@@ -134,7 +135,8 @@ final class BudgetTransfer
                     $adultYears[$index + 1] = self::int($years[$index]);
                 }
             }
-            $household = new Household($adults, $children, self::int($budget['precaution_months'] ?? null), count($children) + 1, $adultYears, $childYears);
+            // Joint account: since 3.13.0, absent from an older export (the household had one).
+            $household = new Household($adults, $children, self::int($budget['precaution_months'] ?? null), count($children) + 1, $adultYears, $childYears, ($budget['joint_account'] ?? true) !== false);
 
             $categories = [];
             $lines = [];

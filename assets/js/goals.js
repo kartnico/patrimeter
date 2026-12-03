@@ -3,8 +3,9 @@
 
 /**
  * Datasets of one goal chart, amounts in euros. The lines differ by their style, not only by their colour: solid line
- * over a shaded area (reached), dashes (planned trajectory), dots (current pace), thin line (target). The data comes
- * from the server (GoalVisuals::chart), in cents, null where a line has no point.
+ * over a shaded area (reached), dashes (planned trajectory), dots (current pace), dashes and dots (current pace with
+ * the assumed return, if any), thin line (target). The data comes from the server (GoalVisuals::chart), in cents, null
+ * where a line has no point.
  */
 const goalDatasets = (data, colors) => {
     const toEuros = (cents) => (cents === null ? null : cents / 100);
@@ -58,6 +59,21 @@ const goalDatasets = (data, colors) => {
             fill: false,
             order: 1,
         },
+        ...(data.growth
+            ? [
+                  {
+                      label: data.names.growth,
+                      data: data.growth.map(toEuros),
+                      borderColor: colors.growth,
+                      borderDash: [10, 3, 2, 3],
+                      borderWidth: 2.5,
+                      pointRadius: 0,
+                      pointHoverRadius: 4,
+                      fill: false,
+                      order: 1,
+                  },
+              ]
+            : []),
         {
             label: data.names.target,
             data: data.target.map(toEuros),
@@ -80,6 +96,9 @@ const renderGoalChart = (canvas, data) => {
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const primary = cssVar('--primary');
     const muted = cssVar('--muted');
+    // More than five years: one label a year (or every few years), instead of scattered months.
+    const long = data.years && data.years.length > 60;
+    const yearStep = long ? 12 * Math.max(1, Math.ceil(data.years.length / 12 / 8)) : 12;
 
     // Shaded area under the reached line: the theme's colour, fading towards the bottom of the chart.
     const area = (context) => {
@@ -101,6 +120,7 @@ const renderGoalChart = (canvas, data) => {
                 primary,
                 muted,
                 text: cssVar('--text'),
+                growth: cssVar('--accent-ocean'),
                 surface: cssVar('--surface'),
                 area,
             }),
@@ -114,7 +134,14 @@ const renderGoalChart = (canvas, data) => {
             interaction: { mode: 'index', intersect: false },
             scales: {
                 x: {
-                    ticks: { color: muted, maxRotation: 0, autoSkip: true, autoSkipPadding: 16 },
+                    ticks: long
+                        ? {
+                              color: muted,
+                              maxRotation: 0,
+                              autoSkip: false,
+                              callback: (value, index) => (index % yearStep === 0 ? String(data.years[index]) : null),
+                          }
+                        : { color: muted, maxRotation: 0, autoSkip: true, autoSkipPadding: 16 },
                     grid: { display: false },
                     border: { color: cssVar('--border') },
                 },

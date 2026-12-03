@@ -7,7 +7,9 @@ namespace Patrimeter\Domain\Budget;
 /**
  * Budget of a month, calculated (pure, no database):
  * - total of each category, and of each group of the 50/30/20 rule for the whole household;
- * - transfer to the joint account (total of the shared categories) and each adult's share;
+ * - transfer to the joint account (total of the shared categories) and each adult's share; a couple without a joint
+ *   account pays its share of each shared item directly (sharedParts): the share of each adult is then the sum of
+ *   their parts of the items, so that the parts shown item by item add up to it;
  * - each adult's own spending and savings, and what they have left;
  * - the household's remaining money and the monthly cost of each child.
  *
@@ -29,8 +31,10 @@ final class BudgetOverview
     public readonly int $jointTotal;
     /** Share of the first adult in this transfer, in millionths. */
     public readonly int $firstAdultShare;
-    /** @var array<int, int> adult => transfer to the joint account */
+    /** @var array<int, int> adult => transfer to the joint account, or share paid directly (no joint account) */
     public readonly array $jointParts;
+    /** @var array<int, array<int, int>> shared item => adult => their part of it (couple, otherwise empty) */
+    public readonly array $sharedParts;
     /** @var array<int, int> adult => total of their own categories */
     public readonly array $personalTotals;
     /** @var array<int, int> child => total of the items tied to them */
@@ -101,7 +105,26 @@ final class BudgetOverview
         $this->income = $income;
         $this->jointTotal = $jointTotal;
         $this->firstAdultShare = JointAccount::firstShare($budget, $household);
-        $this->jointParts = JointAccount::split($jointTotal, $this->firstAdultShare, $household);
+        $sharedParts = [];
+        if ($household->isCouple()) {
+            foreach ($this->categoriesOf(null) as $category) {
+                foreach ($byCategory[$category->id] as $line) {
+                    $sharedParts[$line->id] = JointAccount::split($budget->amount($line->id), $this->firstAdultShare, $household);
+                }
+            }
+        }
+        $this->sharedParts = $sharedParts;
+        if ($household->sharesDirectly()) {
+            $parts = array_fill_keys($household->adultIds(), 0);
+            foreach ($sharedParts as $split) {
+                foreach ($split as $adult => $part) {
+                    $parts[$adult] += $part;
+                }
+            }
+            $this->jointParts = $parts;
+        } else {
+            $this->jointParts = JointAccount::split($jointTotal, $this->firstAdultShare, $household);
+        }
         $this->personalTotals = $personal;
         $this->childCosts = $children;
         $this->hasChildLines = $hasChildLines;

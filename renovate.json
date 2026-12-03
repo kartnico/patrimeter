@@ -120,6 +120,19 @@
         },
         {
             "customType": "regex",
+            "description": "vacuum, installed by ci/install-vacuum.sh (checksum: ci/renovate-post-upgrade.sh)",
+            "managerFilePatterns": [
+                "/^ci/install-vacuum\\.sh$/"
+            ],
+            "matchStrings": [
+                "\\nversion=(?<currentValue>\\S+)\\n"
+            ],
+            "depNameTemplate": "dshanley/vacuum",
+            "datasourceTemplate": "docker",
+            "extractVersionTemplate": "^v(?<version>\\d+\\.\\d+\\.\\d+)$"
+        },
+        {
+            "customType": "regex",
             "description": "SonarScanner CLI, installed by ci/install-sonar-scanner.sh (checksum: ci/renovate-post-upgrade.sh)",
             "managerFilePatterns": [
                 "/^ci/install-sonar-scanner\\.sh$/"

@@ -11,9 +11,9 @@ use Symfony\Component\Translation\TranslatableMessage;
 use function Symfony\Component\Translation\t;
 
 /**
- * Guided tour of the demonstration accounts: steps across the wealth, entry, accounts, properties, budget, goals and report
- * pages. Rendered by the server (a card on the step's page, buttons in forms): it works without JavaScript, which only
- * highlights the element the step talks about. The current step is kept in the session; stopping removes it, the
+ * Guided tour of the demonstration accounts: steps across the wealth, entry, accounts, properties, budget, goals,
+ * scenarios (hard knock and long term), challenges and report pages. Rendered by the server (a card on the step's page,
+ * buttons in forms): it works without JavaScript, which only highlights the element the step talks about. The current step is kept in the session; stopping removes it, the
  * banner of the demonstration starts the tour again or resumes it.
  */
 final class DemoTour
@@ -41,6 +41,9 @@ final class DemoTour
             ['route' => 'app_budget', 'target' => '.budget-flows', 'title' => t('Les flux et la règle 50/30/20'), 'text' => t('Où vont les revenus : besoins, envies et épargne, comparés à la règle 50/30/20.')],
             ['route' => 'app_budget', 'target' => '.budget-detail', 'title' => t('Le détail des budgets'), 'text' => t('Le budget commun et celui de chaque adulte se déplient sur leurs catégories et leurs postes : touchez la flèche.')],
             ['route' => 'app_goals', 'target' => '.goal', 'title' => t('Les objectifs d\'épargne'), 'text' => t('Un montant à atteindre à une date : chaque mois, Patrimeter compare votre rythme à l\'effort encore nécessaire et vous dit si vous êtes sur la bonne voie. Ici, la précaution est en retard, l\'apport en avance.')],
+            ['route' => 'app_simulation', 'target' => '.sim-scenarios', 'title' => t('Les scénarios : coup dur'), 'text' => t('Et si un revenu du foyer baissait ? Chaque carte est un scénario sur 36 mois : combien de temps le foyer tiendrait et dans quel ordre puiser dans les réserves. Les scénarios se créent dans la saisie du mois.')],
+            ['route' => 'app_projection', 'target' => '.sim-scenarios', 'title' => t('Les scénarios : long terme'), 'text' => t('Le patrimoine hors résidence principale sur 10 à 40 ans, selon vos hypothèses (aucun rendement au départ), et l\'année où il couvrirait vos dépenses. Repères indicatifs : ce n\'est pas un conseil en investissement.')],
+            ['route' => 'app_challenges', 'target' => '.score-panel', 'title' => t('Les défis'), 'text' => t('Des étoiles pour les bonnes habitudes : saisir chaque mois, constituer son épargne de précaution, suivre un budget. Des habitudes, jamais un rendement ; les défis se désactivent dans Mon compte.')],
             ['route' => 'app_report', 'target' => '.report-card', 'title' => t('Le rapport à partager'), 'text' => t('Le patrimoine du mois sur une carte, avec ou sans les montants, à garder en image ou à partager.')],
             ['route' => 'app_dashboard', 'target' => null, 'title' => t('À vous de jouer'), 'text' => t('Modifiez les soldes, ajoutez un compte, changez le budget : tout sera supprimé à la fin de la démonstration. La visite se relance depuis le bandeau du haut.')],
         ];

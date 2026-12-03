@@ -3,7 +3,8 @@
 Menu **Saisie du mois** (**Saisie** sur téléphone), en quatre onglets : **Patrimoine** (les soldes des comptes, décrits
 ici) et **Budget** (les montants du [budget du foyer](budget.md#saisir-les-montants-du-mois)) pour le même mois,
 **Objectifs** (créer et modifier vos [objectifs d'épargne](objectifs.md)) et **Scénarios** (créer et régler vos
-[scénarios de simulation](simulation.md#creer-et-regler-un-scenario)). Ce menu, le dernier à droite, est toujours mis
+[scénarios de simulation](simulation.md#creer-et-regler-un-scenario), coup dur ou
+[long terme](simulation.md#a-long-terme)). Ce menu, le dernier à droite, est toujours mis
 en avant ; tant qu'aucun solde du mois en cours n'est saisi, il passe en rouge, avec un point, pour vous le rappeler. La
 partie Patrimoine montre tous les comptes ouverts ce mois-là, sur un seul écran, un tableau par niveau de la
 pyramide. Saisissez les soldes (format français : `12 345,67`), puis **Valider la

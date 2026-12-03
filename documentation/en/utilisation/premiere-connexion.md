@@ -9,8 +9,9 @@ The security settings, the import, the family account and Carbure are not availa
 limited. Do not enter any real data in it. The **My account** menu leads to the accounts and the properties: you can
 add some. If too many demo accounts have just been created, the sign-in page tells how long to wait.
 
-A **guided tour** starts at once: a card at the bottom of the screen presents, in thirteen steps, the net worth, the
-savings goals, the pyramid, the monthly entry, the accounts, the properties, the budget and the report, and outlines the
+A **guided tour** starts at once: a card at the bottom of the screen presents, in sixteen steps, the net worth, the
+pyramid, the monthly entry, the accounts, the properties, the budget, the savings goals, the scenarios (hard knock and
+long term), the challenges and the report, and outlines the
 element it
 talks about. **Next** and **Previous** go from one step to another, changing page if needed; **Stop the tour** closes
 it. The banner at the top starts it again (**Start the guided tour**) or, if you left it for another page, resumes it
@@ -34,6 +35,11 @@ for 24 hours and asks for the chosen password; without confirmation, the registr
 hours (just start again). If this address already has an account, the email simply tells
 you so: sign in with your usual password. If registrations are closed on your instance, the administrator
 creates the account for you.
+
+**Instance without emails** (no SMTP server set up): the registration asks for a **login** rather than an email
+address, 3 to 40 characters (lowercase letters, digits, dots, hyphens). The account is ready at once: sign in with this
+login. No **Forgotten password?** link is offered, since no email could reach you: keep your password and your
+recovery key safe; if you forget them, the administrator sets the password again.
 
 ## Authenticator app
 
@@ -67,7 +73,8 @@ After the key, **How do you track your net worth?** offers two ways:
 
 - **One account for the whole tax household**: you record your properties, accounts and loans together in this
   account. **Set up my tax household** opens the **Your tax household** form (adults, children, emergency savings
-  target), which also prepares the [household budget](budget.md); **Create the budget** then leads to the
+  target and, for a couple, joint account or not), which also prepares the [household budget](budget.md); **Create
+  the budget** then leads to the
   [first accounts](#first-accounts);
 - **A Family account to combine separate accounts**: each person keeps their own Patrimeter account and exports it;
   **Import family members** opens the [family account](famille.md) page, which imports these files.

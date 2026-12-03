@@ -196,4 +196,81 @@ final class GoalProgressTest extends TestCase
         self::assertSame(12, Month::fromString('2026-11')->monthsUntil(Month::fromString('2027-11')));
         self::assertSame(-2, Month::fromString('2026-11')->monthsUntil(Month::fromString('2026-09')));
     }
+
+    public function testAnAssumedReturnLowersTheEffortAndBringsTheProjectedMonthCloser(): void
+    {
+        // 2026-11: 6 000 + 6 × 600 = 9 600 €, 12 months left to 12 000 €; 12 % a year, i.e. about 0.9489 % a month:
+        // 9 600 € grow to 10 752 €, the 1 248 € left need 98,69 € a month.
+        $goal = new SavingsGoal(7, 'Apport', 1_200_000, Month::fromString('2027-11'), GoalScope::Accounts, null, [self::LIVRET], Month::fromString('2026-05'), 600_000, null, null, 1200);
+        $progress = self::progress(60_000, $goal);
+
+        self::assertSame(20_000, $progress->required);
+        self::assertSame(9_869, $progress->requiredWithReturn);
+        self::assertSame('2027-03', $progress->projectedMonth?->toString(), 'without return: 4 months at 600 €');
+        self::assertSame('2027-03', $progress->projectedWithReturn?->toString(), 'with growth: 4 months too, sooner within the month');
+        $values = $progress->growthValues(12);
+        self::assertNotNull($values);
+        self::assertCount(13, $values);
+        self::assertSame(960_000, $values[0]);
+        self::assertGreaterThan(960_000 + 12 * 60_000, $values[12], 'growth adds to the pace');
+    }
+
+    public function testAZeroReturnGivesTheSameEffortAsWithout(): void
+    {
+        $goal = new SavingsGoal(7, 'Apport', 1_200_000, Month::fromString('2027-11'), GoalScope::Accounts, null, [self::LIVRET], Month::fromString('2026-05'), 600_000, null, null, 0);
+        $progress = self::progress(10_000, $goal);
+
+        self::assertSame($progress->required, $progress->requiredWithReturn);
+        self::assertSame($progress->projectedMonth?->toString(), $progress->projectedWithReturn?->toString());
+    }
+
+    public function testWithoutAnAssumedReturnThereIsNoGrowthProjection(): void
+    {
+        $progress = self::progress(10_000);
+
+        self::assertNull($progress->requiredWithReturn);
+        self::assertNull($progress->projectedWithReturn);
+        self::assertNull($progress->growthValues(12));
+    }
+
+    public function testATargetNeverReachedWithinAHundredYearsHasNoProjectedMonth(): void
+    {
+        // The Livret A loses 100 € a month and the assumed return is negative: never.
+        $goal = new SavingsGoal(7, 'Apport', 1_200_000, Month::fromString('2027-11'), GoalScope::Accounts, null, [self::LIVRET], Month::fromString('2026-05'), 600_000, null, null, -200);
+        $progress = self::progress(-10_000, $goal);
+
+        self::assertNull($progress->projectedWithReturn);
+        self::assertGreaterThan($progress->required, $progress->requiredWithReturn, 'a negative return asks for more');
+    }
+
+    public function testTheNetWorthWithoutTheMainResidenceLeavesTheHouseOut(): void
+    {
+        $calculator = new NetWorthCalculator([
+            new Account(self::LIVRET, 'Livret A', 1, 'Livret A', Level::Precaution, Nature::Asset, '2020-01-01', null),
+            new Account(9, 'Maison', 1, 'Résidence principale', Level::Residence, Nature::Asset, '2020-01-01', null),
+            new Account(10, 'Prêt maison', 1, 'Crédit', Level::Residence, Nature::Liability, '2020-01-01', null),
+        ], new Valuation([self::LIVRET => ['2026-11' => 600_000], 9 => ['2026-11' => 30_000_000], 10 => ['2026-11' => 10_000_000]]));
+        $goal = new SavingsGoal(7, 'Indépendance', 30_000_000, Month::fromString('2048-12'), GoalScope::NetWorthWithoutResidence, null, [], Month::fromString('2026-11'), 600_000, null, 400);
+
+        self::assertSame(600_000, $goal->valueIn($calculator->snapshot(Month::fromString('2026-11'))));
+        self::assertTrue($goal->isIndependence());
+    }
+
+    /** Regression (3.13.0, preview): a goal of independence at 178 € a month was "reached in October 2584". */
+    public function testAProjectedMonthBeyondAHundredYearsIsNotGiven(): void
+    {
+        // 12 000 € to reach from 9 600 € at 1 € a month: 2 400 months.
+        $progress = self::progress(100);
+
+        self::assertNull($progress->projectedMonth);
+        self::assertNull($progress->delayYears());
+    }
+
+    public function testTheDelayIsAlsoGivenInYears(): void
+    {
+        // 1 200 € a month missing… at 100 € a month, 2 400 € left in 2026-11: 24 months, 12 after 2027-11.
+        $progress = self::progress(10_000, self::goal(target: 900_000));
+
+        self::assertSame($progress->delayMonths() === null ? null : intdiv($progress->delayMonths(), 12), $progress->delayYears());
+    }
 }

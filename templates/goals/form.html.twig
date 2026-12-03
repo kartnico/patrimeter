@@ -37,9 +37,37 @@
         <div class="field">
             <label for="kind">{{ 'Cible'|trans }}</label>
             <select id="kind" name="kind">
-                <option value="amount"{{ values.kind != 'spending' ? ' selected' }}>{{ 'Un montant'|trans }}</option>
+                <option value="amount"{{ values.kind not in ['spending', 'independence'] ? ' selected' }}>{{ 'Un montant'|trans }}</option>
                 <option value="spending"{{ values.kind == 'spending' ? ' selected' }}>{{ 'Des mois de dépenses du budget'|trans }}</option>
+                <option value="independence"{{ values.kind == 'independence' ? ' selected' }}>{{ 'L\'indépendance financière'|trans }}</option>
             </select>
+            <p class="hint" data-goal-when="kind" data-goal-value="independence">{{ 'Le capital dont les retraits couvriraient vos dépenses : les dépenses annuelles du budget (besoins et envies) divisées par le taux de retrait. Elle se recalcule chaque mois avec le budget.'|trans }}</p>
+        </div>
+
+        <div class="form-row" data-goal-when="kind" data-goal-value="independence">
+            <div class="field">
+                <label for="withdrawal_rate">{{ 'Taux de retrait annuel'|trans }} <span class="muted small goal-condition">{{ '(si la cible est l\'indépendance financière)'|trans }}</span></label>
+                <select id="withdrawal_rate" name="withdrawal_rate" aria-describedby="withdrawal-rate-hint"{{ f.invalid(errors, 'withdrawal_rate') }}>
+                    {% for goal_rate in withdrawal_rates %}
+                    {%- set goal_rate_value = (goal_rate / 100) ~ '' -%}
+                    <option value="{{ goal_rate_value }}"{{ values.withdrawal_rate == goal_rate_value ? ' selected' }}>{{ '%rate% (dépenses × %factor%)'|trans({'%rate%': (goal_rate / 100)|percent(goal_rate % 100 == 0 ? 0 : 1), '%factor%': (1000000 / goal_rate / 100)|round}) }}</option>
+                    {% endfor %}
+                </select>
+                {{ f.error(errors, 'withdrawal_rate') }}
+                <p class="hint" id="withdrawal-rate-hint">
+                    {%- if independence is null -%}
+                    {{ 'Saisissez d\'abord le budget du foyer : la cible suit ses dépenses.'|trans }}
+                    {%- else -%}
+                    {{ 'Aujourd\'hui : %expenses% de dépenses par an ÷ 4 % = %target%.'|trans({'%expenses%': (independence.expenses * 12)|money_rounded, '%target%': independence.targets[400]|money_rounded}) }}
+                    {%- endif -%}
+                </p>
+            </div>
+            <div class="field">
+                <label for="assumed_return">{{ 'Rendement réel supposé'|trans }} <span class="muted small">{{ '(facultatif, % par an, après inflation)'|trans }}</span></label>
+                <input type="text" id="assumed_return" name="assumed_return" value="{{ values.assumed_return }}" inputmode="decimal" autocomplete="off" maxlength="6" aria-describedby="assumed-return-hint"{{ f.invalid(errors, 'assumed_return') }}>
+                {{ f.error(errors, 'assumed_return') }}
+                <p class="hint" id="assumed-return-hint">{{ 'Votre hypothèse : ajoute une seconde projection au graphique. Vide : projection en ligne droite, comme les autres objectifs.'|trans }}</p>
+            </div>
         </div>
 
         <div class="form-row">
@@ -82,6 +110,7 @@
                 {% endfor %}
             </select>
             {{ f.error(errors, 'scope') }}
+            <p class="hint" data-goal-when="scope" data-goal-value="net_excl_residence">{{ 'La résidence principale vous loge : elle ne produit pas de revenu à retirer.'|trans }}</p>
         </div>
 
         <div class="field" data-goal-when="scope" data-goal-value="level">
@@ -107,6 +136,7 @@
         {% if is_new %}
         <p class="hint">{{ 'Chaque mois, Patrimeter compare votre rythme depuis le mois de départ à l\'effort encore nécessaire.'|trans }}</p>
         {% endif %}
+        <p class="hint" data-goal-when="kind" data-goal-value="independence">{{ 'Repères indicatifs, à adapter à votre situation : ce n\'est pas un conseil en investissement.'|trans }} {{ 'La règle des 4 % est une convention de calcul, pas une garantie.'|trans }}</p>
         <div class="actions">
             <button type="submit" class="btn btn-primary">{{ is_new ? 'Créer l\'objectif'|trans : 'Enregistrer'|trans }}</button>
         </div>

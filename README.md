@@ -26,10 +26,12 @@ Nouveautés : [CHANGELOG.md](CHANGELOG.md) ; feuille de route : [ROADMAP.md](ROA
 - **Saisie du mois rapide** : un seul formulaire, « = » pour un solde inchangé, dernier solde reporté.
 - **Premiers pas guidés** : construire sa pyramide niveau par niveau, tout saisir sur une page, ou répondre à
   quelques questions simples.
-- **Budget du foyer** : compte commun, règle 50/30/20, épargne de précaution ; objectifs d'épargne et tendances.
+- **Budget du foyer** : avec ou sans compte commun, règle 50/30/20, épargne de précaution ; objectifs d'épargne
+  (montant, mois de dépenses ou indépendance financière) et tendances.
 - **Défis et étoiles** pour les bonnes habitudes, désactivables.
-- **Simulation d'une perte de revenu** : combien de temps le foyer tiendrait, un plan et des pistes tirées de votre
-  patrimoine (repères indicatifs, pas un conseil en investissement).
+- **Scénarios** : un coup dur (combien de temps le foyer tiendrait une perte de revenu, un plan et des pistes tirées de
+  votre patrimoine) et le long terme (votre patrimoine sur 10 à 40 ans selon vos hypothèses, pensions et événements
+  compris, et l'année de l'indépendance financière). Repères indicatifs, pas un conseil en investissement.
 - **Vie privée et sécurité** : plusieurs utilisateurs cloisonnés, données chiffrées pour chacun, double
   authentification et passkeys.
 - **Et aussi** : compte famille, lien avec [Carbure](https://github.com/ltoinel/Carbure), API REST et service MCP,

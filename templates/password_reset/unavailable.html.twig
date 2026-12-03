@@ -1,0 +1,12 @@
+{#- Forgotten password on an instance without SMTP: no link can be sent; the administrator resets the password. -#}
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'Mot de passe oublié'|trans }}{% endblock %}
+
+{% block body %}
+<section class="card login-card">
+    <h1>{{ 'Mot de passe oublié'|trans }}</h1>
+    <p>{{ 'Ce serveur n\'envoie pas d\'e-mails : aucun lien de récupération ne peut vous parvenir. Demandez à son administrateur de redéfinir votre mot de passe.'|trans }}</p>
+    <p class="login-alt"><a href="{{ path('app_login') }}">{{ 'Retour à la connexion'|trans }}</a></p>
+</section>
+{% endblock %}

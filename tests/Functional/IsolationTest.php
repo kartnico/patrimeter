@@ -12,12 +12,15 @@ use Patrimeter\Domain\Goal\SavingsGoal;
 use Patrimeter\Domain\Indicator\CustomIndicator;
 use Patrimeter\Domain\Level;
 use Patrimeter\Domain\Month;
+use Patrimeter\Domain\Projection\ProjectionAssumptions;
+use Patrimeter\Domain\Projection\ProjectionScenario;
 use Patrimeter\Domain\Simulation\IncomeLossScenario;
 use Patrimeter\Domain\Simulation\IncomePeriod;
 use Patrimeter\Domain\UserId;
 use Patrimeter\Infrastructure\Persistence\AccountRepository;
 use Patrimeter\Infrastructure\Persistence\CarbureLinkRepository;
 use Patrimeter\Infrastructure\Persistence\CustomIndicatorRepository;
+use Patrimeter\Infrastructure\Persistence\ProjectionScenarioRepository;
 use Patrimeter\Infrastructure\Persistence\SavingsGoalRepository;
 use Patrimeter\Infrastructure\Persistence\SimulationScenarioRepository;
 use Patrimeter\Infrastructure\Persistence\StatementRepository;
@@ -40,6 +43,7 @@ final class IsolationTest extends FunctionalTestCase
         'Livret-Victime-7f3a', 'Pret-Victime-9c1e', 'Ancien-Victime-4b2d',
         'Adulte-Victime-6b1e', 'Categorie-Victime-3d5f', 'Poste-Victime-8a2c',
         'Membre-Victime-2e7b', 'Livret-Membre-Victime-5c9d', 'carbure-victime-6d1a', 'Objectif-Victime-1f4c', 'Indicateur-Victime-3a8e', 'Scenario-Victime-5e2b',
+        'Hypotheses-Victime-8d3f',
     ];
     private const int VICTIM_AMOUNT_CENTS = 7_654_321;
     private const string VICTIM_AMOUNT_TEXT = '76 543,21';
@@ -54,6 +58,7 @@ final class IsolationTest extends FunctionalTestCase
 
     private int $victimIndicator;
     private int $victimScenario;
+    private int $victimProjection;
 
     /** Production error pages: the debug page would show the tests' source code. */
     #[\Override]
@@ -93,6 +98,7 @@ final class IsolationTest extends FunctionalTestCase
         ));
         $this->victimIndicator = self::service(CustomIndicatorRepository::class)->create($owner, new CustomIndicator(null, self::VICTIM_NAMES[10], [Level::Precaution], [$this->victim['livret']], true));
         $this->victimScenario = self::service(SimulationScenarioRepository::class)->create($owner, new IncomeLossScenario(0, self::VICTIM_NAMES[11], Household::FIRST_ADULT, [new IncomePeriod(0, 6)], 0, true, 0));
+        $this->victimProjection = self::service(ProjectionScenarioRepository::class)->create($owner, new ProjectionScenario(0, self::VICTIM_NAMES[12], ProjectionAssumptions::defaults(100_000)));
 
         $intruder = TestUsers::create(static::getContainer(), TestUsers::OTHER_EMAIL);
         $this->intruderAccount = self::createAccount('Compte de l\'intrus', 'compte_courant', '2025-01-01', $intruder);
@@ -118,6 +124,7 @@ final class IsolationTest extends FunctionalTestCase
                 str_starts_with($name, 'app_goal_') => $this->victimGoal,
                 str_starts_with($name, 'app_indicator_') => $this->victimIndicator,
                 str_starts_with($name, 'app_simulation_scenario_') => $this->victimScenario,
+                in_array($name, ['app_projection_edit', 'app_projection_update', 'app_projection_delete'], true) => $this->victimProjection,
                 default => $this->victim['archived'],
             };
             $path = RouteCatalog::path($route, ['id' => (string) $id, 'month' => '2025-06']);
@@ -239,6 +246,8 @@ final class IsolationTest extends FunctionalTestCase
             // A scenario of their own for the intruder; the victim's one is not found (404).
             'app_simulation_scenario_create', 'app_simulation_scenario_update' => ['nom' => 'Piraté', 'revenu' => '0', 'duree' => '12', 'epargne' => '1'],
             'app_budget_carbure_mapping' => ['mapping' => [1 => (string) $this->victimBudget['category']]],
+            // A long-term scenario of their own for the intruder; the victim's one is not found (404).
+            'app_projection_create', 'app_projection_update' => ['nom' => 'Piraté', 'horizon' => '20'],
             default => [],
         };
     }
@@ -250,7 +259,7 @@ final class IsolationTest extends FunctionalTestCase
             self::assertResponseStatusCodeSame(Response::HTTP_NOT_FOUND, $label);
         } elseif (in_array($name, ['app_budget_line_create', 'app_goal_create', 'app_indicator_create'], true)) {
             self::assertResponseStatusCodeSame(Response::HTTP_UNPROCESSABLE_ENTITY, $label);
-        } elseif (in_array($name, ['app_simulation_compute', 'app_simulation_results'], true)) {
+        } elseif (in_array($name, ['app_simulation_compute', 'app_simulation_results', 'app_projection_compute', 'app_projection_results'], true)) {
             // Computed by POST (no amount in the address) on the intruder's own budget: a page, and nothing stored.
             self::assertResponseIsSuccessful($label);
         } elseif ($method === 'POST') {

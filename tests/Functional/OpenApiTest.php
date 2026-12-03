@@ -88,6 +88,9 @@ final class OpenApiTest extends ApiTestCase
             ['GET', '/properties?month=2026-11', $read, null, 200],
             ['GET', '/goals?month=2026-11', $read, null, 200],
             ['GET', '/budget?month=2026-11', $read, null, 200],
+            ['GET', '/projection', $read, null, 200],
+            ['GET', '/projection?set=999999', $read, null, 404],
+            ['GET', '/projection?set=abc', $read, null, 422],
             ['GET', '/accounts', $read, null, 200],
             ['GET', "/accounts/$house", $read, null, 200],
             ['GET', "/accounts/$house/statements", $read, null, 200],
@@ -100,6 +103,8 @@ final class OpenApiTest extends ApiTestCase
             ['POST', '/accounts', $read, ['name' => 'X', 'type_id' => $livretType, 'opened_on' => '2025-01-01'], 403],
             ['GET', '/accounts/999999', $read, null, 404],
             ['PUT', "/accounts/$house/statements/2026-11", $write, ['amount_cents' => 1.5], 422],
+            // Regression (3.13.0): a malformed JSON body got an undocumented 400.
+            ['PUT', "/accounts/$house/statements/2026-11", $write, '{"amount_cents": 1', 400],
             ['GET', '/net-worth?month=2026-13', $read, null, 422],
             ['DELETE', "/accounts/$house/statements/2026-10", $write, null, 204],
             ['DELETE', "/accounts/$house/shares/2025-01", $write, null, 204],
@@ -107,11 +112,19 @@ final class OpenApiTest extends ApiTestCase
         ];
 
         foreach ($calls as [$method, $path, $token, $body, $expected]) {
-            $response = $this->api($method, self::PREFIX . $path, $token, $body);
+            if (is_string($body)) {
+                $this->client->request($method, self::PREFIX . $path, server: ['HTTP_AUTHORIZATION' => "Bearer $token", 'CONTENT_TYPE' => 'application/json'], content: $body);
+                $response = $this->client->getResponse();
+            } else {
+                $response = $this->api($method, self::PREFIX . $path, $token, $body);
+            }
             $label = "$method $path";
             self::assertSame($expected, $response->getStatusCode(), $label . ' : ' . $response->getContent());
 
             $documented = $this->response($method, $path, $expected);
+            foreach (array_keys(self::node($documented['headers'] ?? [])) as $header) {
+                self::assertTrue($response->headers->has((string) $header), "$label : en-tête $header documenté mais absent");
+            }
             $content = (string) $response->getContent();
             if ($content === '') {
                 self::assertArrayNotHasKey('content', $documented, "$label : corps vide documenté");
@@ -145,6 +158,11 @@ final class OpenApiTest extends ApiTestCase
         self::assertContains('$.month : motif', $errors);
         self::assertContains('$.has_data : type boolean attendu', $errors);
         self::assertContains('$ : net_cents manquant', $errors);
+
+        $errors = [];
+        $this->validate(['enabled' => true, 'notice' => 'Autre chose', 'month' => '2026-11-01'], ['$ref' => '#/components/schemas/Challenges'], '$', $errors);
+        self::assertContains('$.notice : valeur constante attendue', $errors);
+        self::assertContains('$.month : trop long', $errors);
     }
 
     /**
@@ -223,10 +241,17 @@ final class OpenApiTest extends ApiTestCase
         if (isset($schema['enum']) && !in_array($value, self::items($schema['enum']), true)) {
             $errors[] = "$at : valeur hors de l'énumération";
         }
+        if (array_key_exists('const', $schema) && $value !== $schema['const']) {
+            $errors[] = "$at : valeur constante attendue";
+        }
         if (is_string($value)) {
             $pattern = $schema['pattern'] ?? null;
-            if (is_string($pattern) && preg_match('/' . $pattern . '/', $value) !== 1) {
+            if (is_string($pattern) && preg_match('/' . $pattern . '/u', $value) !== 1) {
                 $errors[] = "$at : motif";
+            }
+            $maxLength = $schema['maxLength'] ?? null;
+            if (is_int($maxLength) && mb_strlen($value) > $maxLength) {
+                $errors[] = "$at : trop long";
             }
             $format = is_string($schema['format'] ?? null) ? $schema['format'] : '';
             if ($format === 'date' && preg_match('/^\d{4}-\d{2}-\d{2}$/', $value) !== 1 || $format === 'uuid' && preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/', $value) !== 1) {

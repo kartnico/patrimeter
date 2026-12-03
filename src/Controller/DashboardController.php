@@ -9,6 +9,7 @@ use Patrimeter\Application\Calendar;
 use Patrimeter\Application\Family\FamilyPortfolio;
 use Patrimeter\Application\Game\Game;
 use Patrimeter\Application\Indicators\CustomIndicators;
+use Patrimeter\Application\Projection\LongTermProjection;
 use Patrimeter\Application\PropertyPortfolio;
 use Patrimeter\Domain\Account;
 use Patrimeter\Domain\Month;
@@ -48,6 +49,7 @@ final class DashboardController extends AbstractController
         private readonly HistoryChart $history,
         private readonly Game $game,
         private readonly CustomIndicators $indicators,
+        private readonly LongTermProjection $longTerm,
     ) {}
 
     #[Route('/', name: 'app_dashboard', methods: ['GET'])]
@@ -77,7 +79,12 @@ final class DashboardController extends AbstractController
             ? $this->budget->precaution($owner, $month, $snapshot)
             : $this->budget->precautionOf($this->family->budget($owner, $perimeter, $month)['book'], $month, $snapshot);
 
-        return $this->render('dashboard/index.html.twig', $this->history->view($request, $calculator, $month) + [
+        // Own net worth of the current month: financial independence in the summary, and "Et demain ?" in the history.
+        $longTerm = $perimeter->isOwn() && $month->equals($current) && $portfolio->accounts !== [] ? $this->longTerm->preferred($this->currentUser->id()) : null;
+
+        return $this->render('dashboard/index.html.twig', $this->history->view($request, $calculator, $month, $longTerm['view'] ?? null) + [
+            'long_term' => $longTerm['view'] ?? null,
+            'long_term_set' => $longTerm['set'] ?? null,
             'month' => $month,
             'current_month' => $current,
             'last_month' => $current->next(),

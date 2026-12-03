@@ -100,6 +100,8 @@ final class SavingsGoalRepository
             'start_month' => $goal->startMonth->toString(),
             'start_cents' => $goal->startCents,
             'spending_months' => $goal->spendingMonths,
+            'withdrawal_rate' => $goal->withdrawalRate,
+            'assumed_return' => $goal->assumedReturn,
         ];
         $sealed = Aead::seal($this->vault->key($owner), json_encode($payload, JSON_THROW_ON_ERROR), self::context($owner, $goal->id));
         $this->connection->executeStatement('UPDATE savings_goals SET ciphertext = ? WHERE id = ? AND user_id = ?', [$sealed, $goal->id, $owner->value]);
@@ -127,6 +129,9 @@ final class SavingsGoalRepository
             Month::fromString(Row::string($payload, 'start_month')),
             Row::int($payload, 'start_cents'),
             isset($payload['spending_months']) && is_int($payload['spending_months']) ? $payload['spending_months'] : null,
+            // Since 3.13.0: financial independence and assumed return (absent from an older goal).
+            isset($payload['withdrawal_rate']) && is_int($payload['withdrawal_rate']) ? $payload['withdrawal_rate'] : null,
+            isset($payload['assumed_return']) && is_int($payload['assumed_return']) ? $payload['assumed_return'] : null,
         );
     }
 

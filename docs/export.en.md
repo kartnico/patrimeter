@@ -11,7 +11,7 @@ safe and delete it after use. The export requires a recent confirmation of ident
 ```json
 {
   "format": "patrimeter",
-  "version": 5,
+  "version": 6,
   "exported_on": "2026-11-13",
   "accounts": [
     {
@@ -33,6 +33,7 @@ safe and delete it after use. The export requires a recent confirmation of ident
     "adult_birth_years": [1985, 1983],
     "children": [{"ref": 1, "name": "Eva", "birth_year": 2009}],
     "precaution_months": 4,
+    "joint_account": true,
     "categories": [
       {
         "name": "Épargne du foyer",
@@ -81,6 +82,18 @@ safe and delete it after use. The export requires a recent confirmation of ident
       "pause_savings": true,
       "wants_cut_percent": 30
     }
+  ],
+  "projections": [
+    {
+      "name": "Temps partiel à 50 ans",
+      "horizon_years": 30,
+      "monthly_saving_cents": 60000,
+      "returns_bps": { "precaution": 200, "fonds_euros": 250, "actions": 600, "immobilier": 300, "exotique": 0 },
+      "inflation_bps": 200,
+      "withdrawal_rate_bps": 400,
+      "pensions": [{ "adult": 1, "age": 64, "monthly_cents": 125000 }],
+      "events": [{ "name": "Héritage", "year": 2030, "amount_cents": 5000000, "level": "actions" }]
+    }
   ]
 }
 ```
@@ -97,15 +110,24 @@ safe and delete it after use. The export requires a recent confirmation of ident
   Since Patrimeter 2.26: `adult_birth_years` (in the order of the adults) and a child's `birth_year`, years of birth
   (`null` if unknown); a month's `child_incomes`, incomes of a child of working age (16 in the year), `child_ref`
   referring to the child. Absent from an older file, which is imported as it is.
+  Since Patrimeter 3.13: `joint_account`, `false` for a couple without a joint account (each adult pays their share of
+  the shared expenses directly); absent from an older file: `true`.
 - `goals`: the [savings goals](https://docs.patrimeter.fr/en/utilisation/objectifs/); `scope` is
   `net` (net worth), `level` (level `level`) or `accounts` (accounts of the file, `account_refs`); the starting point
-  (`start_month`, `start_cents`) is kept as it is.
+  (`start_month`, `start_cents`) is kept as it is. Since Patrimeter 3.13: `scope` can be `net_excl_residence` (net
+  worth without the main residence); `withdrawal_rate_bps`, withdrawal rate of a financial independence goal
+  (400 = 4%), and `assumed_return_bps`, assumed real return, in basis points, or `null`.
 - `indicators` (since Patrimeter 3.4): the
   [custom indicators](https://docs.patrimeter.fr/en/utilisation/indicateurs/), their levels
   (`levels`) and their accounts of the file (`account_refs`).
 - `scenarios` (since Patrimeter 3.10): the [simulation scenarios](https://docs.patrimeter.fr/en/utilisation/simulation/),
   ten at most; `adult` is the number of the adult of the budget, `periods` one or two periods (36 months in all at
   most), `after_cents` the income afterwards, `wants_cut_percent` the cut of the wants (0 to 100).
+- `projections` (since Patrimeter 3.13): the long-term assumptions saved
+  ([Simulation](https://docs.patrimeter.fr/en/utilisation/simulation/)), ten at most: horizon in years, monthly
+  saving, yearly return of each level before inflation, inflation and withdrawal rate in basis points (250 = 2.5%),
+  retirement pensions (`adult`: number of the adult, departure `age`, net amount a month) and one-off events (year,
+  signed amount, level).
 - `<`, `>`, `&`, `'` and `"` are written `\u003C`, `\u003E`…: entered text can never be taken for HTML; the file
   reads back identically.
 
@@ -117,8 +139,8 @@ created again on the other instance.
 - Into an account that is **still empty**: the import does not merge with existing accounts, nor with a budget,
   goals, indicators or simulation scenarios already there.
 - A version 1 file (Patrimeter 2.7 and earlier, without a budget), 2 (Patrimeter 2.17 and earlier, without goals), 3
-  (Patrimeter 3.3 and earlier, without indicators) or 4 (Patrimeter 3.9 and earlier, without scenarios) can still be
-  imported.
+  (Patrimeter 3.3 and earlier, without indicators), 4 (Patrimeter 3.9 and earlier, without scenarios) or 5 (Patrimeter
+  3.12 and earlier, without long-term assumptions) can still be imported.
 - **All or nothing**: at the slightest rejection (unknown type, month outside the opening period…), nothing is
   imported and the account at fault is named.
 - Same checks as the API: the data is encrypted again with the key of the importing user.

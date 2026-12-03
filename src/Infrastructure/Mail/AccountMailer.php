@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Patrimeter\Infrastructure\Mail;
 
+use Patrimeter\Domain\EmailAddress;
 use Patrimeter\Infrastructure\Persistence\UserRepository;
 use Psr\Log\LoggerInterface;
 use Symfony\Bridge\Twig\Mime\TemplatedEmail;
@@ -55,12 +56,20 @@ final class AccountMailer implements EventSubscriberInterface, ResetInterface
      */
     public function send(string $to, string|TranslatableInterface $subject, string $template, array $context = [], ?string $locale = null): void
     {
+        // An account created without email (login) has no address to write to.
+        if (!EmailAddress::isEmail($to)) {
+            return;
+        }
         $this->queue[] = $this->message($to, $subject, $template, $context, $locale);
     }
 
     /** @param array<string, mixed> $context */
     public function sendNow(string $to, TranslatableInterface $subject, string $template, array $context, string $locale): bool
     {
+        if (!EmailAddress::isEmail($to)) {
+            return false;
+        }
+
         return $this->deliver($this->message($to, $subject, $template, $context, $locale));
     }
 

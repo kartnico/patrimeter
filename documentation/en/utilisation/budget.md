@@ -19,6 +19,9 @@ On the first visit, Patrimeter asks for:
 - for each adult and each child, their **first name** and their **year of birth**, picked from a calendar of years. A
   budget item can be assigned to a child: the budget then shows what each one costs. A child **of working age** (16 in
   the year) can have incomes of their own;
+- for a couple, **Do you have a joint account?**: **Yes**, the shared expenses are paid from the joint account, into
+  which each of you pays their share; **No**, each of you pays their share of each shared expense directly. Either
+  way, each one's share follows the rule chosen when entering the budget (in proportion to incomes, or a fixed share);
 - **Emergency savings target**, in months of household expenses (often 3 to 6; 0: no target).
 
 **Create the budget** suggests categories and their items, to rename, add to or delete:
@@ -72,7 +75,9 @@ with a single button, **Create my tax household**, which leads to the creation o
   amount. On a phone, the chart scrolls horizontally.
 - **50/30/20 rule**: each group's share of income, and the line of its target.
 - **Joint account**: each adult's payment. In proportion to income, the first adult's share is rounded to the
-  nearest cent; the second pays the rest, so the two payments always add up to the total.
+  nearest cent; the second pays the rest, so the two payments always add up to the total. Without a joint account,
+  this part is called **Shared expenses**: each one's share, worked out expense by expense; each adult's own budget
+  also shows their share of each shared expense, with its percentage.
 - **What each person has left**: income, minus the payment into the joint account, minus their own expenses and
   savings.
 - **Shared budget** and each adult's **own budget**: the detail of categories and items, to expand (the ▸ arrow
@@ -128,7 +133,8 @@ organises the budget:
   birth. Lowering the number of children removes the last ones of the list; clearing a child's first name removes
   them from the household, and their items are no longer assigned to them. A child keeps their items when their
   first name changes. A household created before version 2.26 asks for the missing years at its next save.
-  Emergency savings target. A second adult who joins the household receives the suggested categories; an adult can
+  Emergency savings target. Joint account or not, for a couple: it can be changed at any time, with nothing to
+  share out again. A second adult who joins the household receives the suggested categories; an adult can
   only leave the household once their own categories have been deleted or moved to the shared budget;
 - **Categories**: name, group of the 50/30/20 rule (needs, wants, savings) and who pays it (the joint account, or an
   adult from what they have left). One tab per budget keeps them apart: **Shared**, opened first, then a tab named

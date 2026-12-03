@@ -327,6 +327,27 @@ symfony-lint:
     # Deprecations reported when compiling the container (signatures to change for Symfony 8…).
     - sh tools/container-deprecations.sh
 
+# OpenAPI descriptions (docs/openapi.yaml and its translation) linted by vacuum (ci/lint-openapi.sh): all the OpenAPI
+# rules and the OWASP API Security ones (ci/vacuum/ruleset.yaml), each exception justified. Findings shown in the merge
+# request (Code Quality) and as test results; the HTML report stays in the artifacts.
+openapi-lint:
+  stage: lint
+  rules:
+    - !reference [.not-tag, rules]
+    - !reference [.not-security-scan, rules]
+    - when: on_success
+  extends: .php
+  needs: [ci-php-image]
+  script:
+    - sh ci/install-vacuum.sh
+    - sh ci/lint-openapi.sh reports/openapi
+  artifacts:
+    when: always
+    paths: [reports/openapi/]
+    reports:
+      codequality: reports/openapi/codequality.json
+      junit: reports/openapi/*.junit.xml
+
 # JavaScript and CSS: ESLint ("flat" configuration, eslint.config.mjs), Prettier (.prettierrc.json), Stylelint
 # (.stylelintrc.json).
 js-css-lint:

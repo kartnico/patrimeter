@@ -14,7 +14,7 @@ use Patrimeter\Domain\UserId;
 final class DemoAccountRepository
 {
     /** Tables of the user's data counted by the demonstration quota. */
-    private const array DATA_TABLES = ['accounts', 'statements', 'ownership_shares', 'budget_categories', 'budget_lines', 'budget_months', 'savings_goals', 'simulation_scenarios'];
+    private const array DATA_TABLES = ['accounts', 'statements', 'ownership_shares', 'budget_categories', 'budget_lines', 'budget_months', 'savings_goals', 'simulation_scenarios', 'projection_scenarios'];
 
     public function __construct(private readonly Connection $connection) {}
 

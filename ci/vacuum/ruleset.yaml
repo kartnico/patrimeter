@@ -1,0 +1,46 @@
+# Rules applied by vacuum (job "openapi-lint", ci/lint-openapi.sh) to docs/openapi.yaml and docs/openapi.en.yaml: all
+# the OpenAPI rules and all the OWASP API Security rules, in the Spectral ruleset format. A rule is only turned off
+# here for a reason written next to it; a single finding is excepted in ci/vacuum/ignore.yaml.
+extends: [[vacuum:oas, all], [vacuum:owasp, all]]
+
+rules:
+  # The API names its fields in snake_case (amount_cents, opened_on), like the MCP tools and the export, and changing
+  # them would break every client: the camelCase rule is replaced by the snake_case one below.
+  camel-case-properties: off
+  patrimeter-snake-case-properties:
+    description: Field names are in snake_case, like every field of the API.
+    severity: warn
+    given:
+      - "$.components.schemas..properties"
+      - "$.paths..schema..properties"
+    then:
+      field: "@key"
+      function: casing
+      functionOptions:
+        type: snake
+
+  # The rule also asks for an example on each field of each schema, which would repeat, piece by piece, the complete
+  # examples below: replaced by one example for each success answer and each request body.
+  oas3-missing-example: off
+  patrimeter-success-example:
+    description: Each success answer shows a complete example of its body.
+    severity: warn
+    given: "$.paths[*][*].responses[?(@property >= '200' && @property < '300')].content[*]"
+    then:
+      field: example
+      function: truthy
+  patrimeter-request-example:
+    description: Each request body shows a complete example.
+    severity: warn
+    given: "$.paths[*][*].requestBody.content[*]"
+    then:
+      field: example
+      function: truthy
+
+  # Tags follow the order of the menu of the interface. Their names are translated: an alphabetical order would differ
+  # between the two descriptions, which tests/Functional/OpenApiTest.php requires to be identical but for the texts.
+  openapi-tags-alphabetical: off
+
+  # Account identifiers are numbers, but guessing one gives nothing: each request is limited to the token's user, and
+  # another user's account answers 404 like a missing one (tests/Functional/ApiIsolationTest.php).
+  owasp-no-numeric-ids: off

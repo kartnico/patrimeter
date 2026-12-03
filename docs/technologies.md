@@ -67,6 +67,7 @@ version, est dans
 | [Gitleaks](https://gitleaks.io/) | secrets dans le dépôt | MIT |
 | [SonarQube](https://www.sonarsource.com/products/sonarqube/) et [SonarScanner](https://github.com/SonarSource/sonar-scanner-cli) | qualité du code et barrière de qualité | LGPL-3.0 (Community Build) |
 | [ZAP](https://www.zaproxy.org/) et [Nuclei](https://projectdiscovery.io/nuclei) | tests de sécurité de l'application | Apache-2.0, MIT |
+| [vacuum](https://quobix.com/vacuum/) | analyse de la description de l'API (règles OpenAPI et OWASP) | MIT |
 | [k6](https://k6.io/) | tests de charge | AGPL-3.0 |
 | [OpenSSF Scorecard](https://scorecard.dev/) | note des pratiques du projet | Apache-2.0 |
 | [age](https://age-encryption.org/) | chiffrement des sauvegardes copiées hors du serveur | BSD-3-Clause |

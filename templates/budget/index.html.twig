@@ -190,12 +190,17 @@
 </section>
 {% endif %}
 
-{#- Family: each member entered their share of what is shared, there is no joint account to split. -#}
+{#- Family: each member entered their share of what is shared, there is no joint account to split. A couple without
+    a joint account: the same split, each adult paying their share directly. -#}
 {% if not read_only or overview.jointTotal > 0 %}
 <section class="sheet" aria-labelledby="budget-joint-title">
-    <h2 id="budget-joint-title">{{ 'Compte commun'|trans }}</h2>
+    <h2 id="budget-joint-title">{{ household.sharesDirectly ? 'Dépenses communes'|trans : 'Compte commun'|trans }}</h2>
     <p class="sheet-lead">
-        {%- if household.isCouple -%}
+        {%- if household.sharesDirectly -%}
+        {{ view.budget.splitRule.value == 'fixed'
+            ? 'Pas de compte commun : chacun paie directement sa part de chaque dépense commune, selon la part fixée.'|trans
+            : 'Pas de compte commun : chacun paie directement sa part de chaque dépense commune, au prorata des revenus.'|trans }}
+        {%- elseif household.isCouple -%}
         {{ view.budget.splitRule.value == 'fixed'
             ? 'À verser ce mois-ci : le total du budget commun, partagé selon la part fixée.'|trans
             : 'À verser ce mois-ci : le total du budget commun, partagé au prorata des revenus.'|trans }}
@@ -208,7 +213,7 @@
             <tr>
                 <th scope="col">{{ 'Adulte'|trans }}</th>
                 <th scope="col" class="num">{{ 'Part'|trans }}</th>
-                <th scope="col" class="num ledger-amount">{{ 'Versement'|trans }}</th>
+                <th scope="col" class="num ledger-amount">{{ household.sharesDirectly ? 'Sa part'|trans : 'Versement'|trans }}</th>
             </tr>
         </thead>
         <tbody>
@@ -222,7 +227,7 @@
         </tbody>
         <tfoot>
             <tr>
-                <th scope="row" colspan="2">{{ 'Total à verser'|trans }}</th>
+                <th scope="row" colspan="2">{{ household.sharesDirectly ? 'Total des dépenses communes'|trans : 'Total à verser'|trans }}</th>
                 <td class="num">{{ overview.jointTotal|money }}</td>
             </tr>
         </tfoot>
@@ -232,7 +237,7 @@
 
 <section class="sheet" aria-labelledby="budget-adults-title">
     <h2 id="budget-adults-title">{{ household.isCouple ? 'Ce qui reste à chacun'|trans : 'Ce qui vous reste'|trans }}</h2>
-    <p class="sheet-lead">{{ 'Revenus, moins le versement au compte commun, moins les dépenses et l\'épargne propres.'|trans }}</p>
+    <p class="sheet-lead">{{ household.sharesDirectly ? 'Revenus, moins sa part des dépenses communes, moins les dépenses et l\'épargne propres.'|trans : 'Revenus, moins le versement au compte commun, moins les dépenses et l\'épargne propres.'|trans }}</p>
     <table class="ledger budget-adults">
         <thead>
             <tr>
@@ -249,7 +254,7 @@
             </tr>
             {% if not read_only or overview.jointTotal > 0 %}
             <tr>
-                <th scope="row">{{ 'Compte commun'|trans }}</th>
+                <th scope="row">{{ household.sharesDirectly ? 'Part des dépenses communes'|trans : 'Compte commun'|trans }}</th>
                 {% for adult_id in household.adultIds %}<td class="num">{{ (0 - overview.jointParts[adult_id])|money }}</td>{% endfor %}
             </tr>
             {% endif %}
@@ -270,13 +275,15 @@
     </table>
 </section>
 
-{#- Detail: shared budget, then each adult's own budget. -#}
+{#- Detail: shared budget, then each adult's own budget; without a joint account, each adult's part of the shared
+    items follows their own ones. -#}
 {% for scope in [null]|merge(household.adultIds) %}
 {%- set scope_categories = overview.categoriesOf(scope) -%}
-{% if scope_categories is not empty %}
+{%- set scope_shared = scope is not null and household.sharesDirectly ? overview.categoriesOf(null) : [] -%}
+{% if scope_categories is not empty or scope_shared is not empty %}
 <details class="sheet budget-detail">
     <summary><h2>{{ scope is null ? 'Budget commun'|trans : 'Budget propre à %name%'|trans({'%name%': household.adultName(scope)}) }}</h2>
-        <span class="num muted">{{ (scope is null ? overview.jointTotal : overview.personalTotals[scope])|money }}</span></summary>
+        <span class="num muted">{{ (scope is null ? overview.jointTotal : overview.personalTotals[scope] + (scope_shared is not empty ? overview.jointParts[scope] : 0))|money }}</span></summary>
     {% for category in scope_categories %}
     <table class="ledger budget-lines is-{{ category.group.value }}">
         <caption><span class="group-dot" aria-hidden="true"></span>{{ category.name }} <span class="muted">· {{ category.group.label|trans }}</span></caption>
@@ -296,6 +303,25 @@
         </tbody>
         <tfoot>
             <tr><th scope="row">{{ 'Total'|trans }}</th><td class="num">{{ overview.categoryTotal(category.id)|money }}</td></tr>
+        </tfoot>
+    </table>
+    {% endfor %}
+    {%- set scope_percent = scope is not null ? ((scope == 1 ? overview.firstAdultShare : 1000000 - overview.firstAdultShare) / 10000)|percent : '' -%}
+    {% for category in scope_shared %}
+    <table class="ledger budget-lines is-{{ category.group.value }}">
+        <caption><span class="group-dot" aria-hidden="true"></span>{{ category.name }} <span class="muted">· {{ 'commune, sa part : %percent%'|trans({'%percent%': scope_percent}) }}</span></caption>
+        <tbody>
+        {% for budget_line in overview.lines(category.id) %}
+            <tr>
+                <th scope="row"><span class="ledger-name">{{ budget_line.name }}</span></th>
+                <td class="num ledger-amount">{{ overview.sharedParts[budget_line.id][scope]|money }}</td>
+            </tr>
+        {% else %}
+            <tr><td colspan="2" class="muted">{{ 'Aucun poste.'|trans }}</td></tr>
+        {% endfor %}
+        </tbody>
+        <tfoot>
+            <tr><th scope="row">{{ 'Total'|trans }}</th><td class="num">{{ overview.lines(category.id)|reduce((shared_sum, shared_line) => shared_sum + overview.sharedParts[shared_line.id][scope], 0)|money }}</td></tr>
         </tfoot>
     </table>
     {% endfor %}

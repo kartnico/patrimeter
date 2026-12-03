@@ -1,0 +1,35 @@
+# Findings of vacuum excepted one by one (ci/lint-openapi.sh), each for the reason written above it. A new operation,
+# answer or schema is checked by every rule: only the paths listed here are excepted.
+
+# No public email address for the project: the contact is its repository, where issues are opened.
+contact-properties:
+    - $.info.contact
+
+# Operations without a query parameter nor a body: nothing to validate, so no 400 nor 422. A malformed identifier
+# does not match the route and answers 404.
+owasp-define-error-validation:
+    - $.paths['/me'].get.responses
+    - $.paths['/account-types'].get.responses
+    - $.paths['/challenges'].get.responses
+    - $.paths['/accounts'].get.responses
+    - $.paths['/accounts/{id}'].get.responses
+    - $.paths['/accounts/{id}'].delete.responses
+    - $.paths['/accounts/{id}/unarchive'].post.responses
+    - $.paths['/accounts/{id}/statements'].get.responses
+    - $.paths['/accounts/{id}/shares'].get.responses
+
+# Unknown fields of a request body are ignored, never stored: each body is read into a class that lists the accepted
+# fields (src/Application/Payload/), so no mass assignment. Refusing them would break clients that send back a whole
+# account.
+owasp-no-additionalProperties:
+    - $.components.schemas['AccountInput']
+    - $.components.schemas['CloseInput']
+    - $.components.schemas['LoanLinkInput']
+    - $.components.schemas['StatementInput']
+    - $.components.schemas['ShareInput']
+
+# 401 and 403 are given by the firewall, before the request is counted (ApiSubscriber::limitTokenRate counts valid
+# tokens only): no allowance to tell.
+owasp-rate-limit:
+    - $.components.responses['Unauthorized'].headers
+    - $.components.responses['Forbidden'].headers

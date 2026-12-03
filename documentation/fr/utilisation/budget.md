@@ -19,6 +19,9 @@ n'a pas besoin de se connecter.
 - pour chaque adulte et chaque enfant, son **prénom** et son **année de naissance**, choisie dans un calendrier des
   années. Un poste du budget peut être rattaché à un enfant : le budget affiche alors ce que coûte chacun. Un enfant
   **en âge de travailler** (16 ans dans l'année) peut avoir ses propres revenus ;
+- pour un couple, **Avez-vous un compte commun ?** : **Oui**, les dépenses communes sont payées par le compte commun,
+  où chacun verse sa part ; **Non**, chacun paie directement sa part de chaque dépense commune. Dans les deux cas, la
+  part de chacun suit la règle choisie dans la saisie du budget (au prorata des revenus, ou une part fixée) ;
 - **Épargne de précaution visée**, en mois de dépenses du foyer (souvent de 3 à 6 ; 0 : pas de cible).
 
 **Créer le budget** propose des catégories et leurs postes, à renommer, compléter ou supprimer :
@@ -73,7 +76,9 @@ avec un seul bouton, **Créer mon foyer fiscal**, qui mène à la création du b
   proportionnelle à son montant. Sur un téléphone, le graphique défile horizontalement.
 - **Règle 50/30/20** : la part des revenus de chaque famille, et le trait de sa cible.
 - **Compte commun** : le versement de chaque adulte. Au prorata, la part du premier adulte est arrondie au centime le
-  plus proche ; le second verse le reste, si bien que les deux versements font toujours le total.
+  plus proche ; le second verse le reste, si bien que les deux versements font toujours le total. Sans compte commun,
+  cette partie s'appelle **Dépenses communes** : la part de chacun, calculée dépense par dépense ; le budget propre de
+  chaque adulte montre aussi sa part de chaque dépense commune, avec son pourcentage.
 - **Ce qui reste à chacun** : revenus, moins le versement au compte commun, moins ses dépenses et son épargne
   propres.
 - **Budget commun** et **budget propre** à chaque adulte : le détail des catégories et des postes, à déplier (la
@@ -128,7 +133,8 @@ budget :
 - **Foyer fiscal** : les mêmes listes du nombre d'adultes et d'enfants, puis chacun avec son année de naissance. Baisser
   le nombre d'enfants retire les derniers de la liste ; vider le prénom d'un enfant le retire du foyer, et ses postes ne
   lui sont plus rattachés. Un enfant garde ses postes quand on change son prénom. Un foyer créé avant la version 2.26
-  demande les années manquantes à son prochain enregistrement. Cible de l'épargne de précaution. Un second adulte qui
+  demande les années manquantes à son prochain enregistrement. Cible de l'épargne de précaution. Compte commun ou non,
+  pour un couple : modifiable à tout moment, rien n'est à répartir de nouveau. Un second adulte qui
   rejoint le foyer reçoit les catégories proposées ; un adulte ne quitte le foyer qu'une fois ses catégories propres
   supprimées ou rattachées au budget commun ;
 - **Catégories** : nom, famille de la règle 50/30/20 (besoins, envies, épargne) et qui la paie (le compte commun, ou

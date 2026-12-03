@@ -8,9 +8,11 @@ action="$1"
 shift
 
 fpm_stop() {
-    # By process: "php-fpm -t" removes the PID file of a running php-fpm.
+    # By process: "php-fpm -t" removes the PID file of a running php-fpm. The workers hold the listening socket too:
+    # until the last one has ended, a new php-fpm finds it taken ("Another FPM instance seems to already listen") and
+    # does not start, which left the site without PHP after an update.
     pkill -TERM -f 'php-fpm: master process' || true
-    while pgrep -f 'php-fpm: master process' > /dev/null; do
+    while pgrep -f 'php-fpm: (master process|pool)' > /dev/null; do
         sleep 0.1
     done
 }

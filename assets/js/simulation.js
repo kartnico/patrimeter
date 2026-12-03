@@ -1,13 +1,29 @@
-/* Patrimeter — scenario editor: the results follow the sliders (progressive enhancement, no dependency). */
+/* Patrimeter — scenario editors (hard knock, long term): the results follow the sliders (progressive enhancement). */
 'use strict';
 
 /**
  * Text of a slider's value, in the language of the page: an amount in euros, a number of months ("aucune" for a
  * second period of 0 months), or a percentage. The words come from the form: data-none-label, and data-months-label,
- * a translation with its singular and plural forms ("%months% month|%months% months").
+ * a translation with its singular and plural forms ("%months% month|%months% months"). A slider can name its format
+ * (data-sim-format): "rate" (a percentage, "2.5" → 2.5 %), "years" (data-years-label, "%years% years") or "saving"
+ * (an amount a month, data-per-month-label, "%amount% / month").
  */
 const formatValue = (name, value, labels, lang) => {
     const number = Number(value);
+    if (name === 'rate') {
+        const options = { style: 'percent', minimumFractionDigits: 1, maximumFractionDigits: 1 };
+
+        return new Intl.NumberFormat(lang, options).format(number / 100);
+    }
+    if (name === 'years') {
+        return labels.years.replace('%years%', String(number));
+    }
+    if (name === 'saving') {
+        const options = { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 };
+        const amount = new Intl.NumberFormat(lang, options).format(number);
+
+        return labels.perMonth.replace('%amount%', amount);
+    }
     if (name === 'duree' || name === 'duree2') {
         if (number === 0) {
             return labels.none;
@@ -49,13 +65,18 @@ const secondPeriodMax = (firstMonths) => Math.max(0, 36 - Number(firstMonths));
         const save = form.querySelector('[data-simulation-save]');
         const name = form.elements.namedItem('nom');
         const lang = document.documentElement.lang || 'fr';
-        const labels = { months: form.dataset.monthsLabel, none: form.dataset.noneLabel };
+        const labels = {
+            months: form.dataset.monthsLabel,
+            none: form.dataset.noneLabel,
+            years: form.dataset.yearsLabel,
+            perMonth: form.dataset.perMonthLabel,
+        };
 
         // The results follow the settings: the button that computes them is only needed without JavaScript.
         simulate.hidden = true;
 
         const showValue = (input) => {
-            const text = formatValue(input.name, input.value, labels, lang);
+            const text = formatValue(input.dataset.simFormat ?? input.name, input.value, labels, lang);
             input.setAttribute('aria-valuetext', text);
             const output = document.getElementById(input.dataset.simOutput);
             if (output) {

@@ -102,6 +102,7 @@ curl -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' -X PU
 | `GET /api/v1/properties?month=` | Biens : valeur, part, crédits, valeur nette |
 | `GET /api/v1/goals?month=` | Objectifs d'épargne : valeur atteinte, effort nécessaire, rythme, statut, mois projeté |
 | `GET /api/v1/challenges` | Défis et étoiles du mois : étoiles et niveau, stade et style d'épargnant, série de saisies, chaque défi avec ses paliers ; avec le rappel « pas un conseil en investissement » |
+| `GET /api/v1/projection?set=` | Projection à long terme du patrimoine hors résidence principale, en euros d'aujourd'hui, avec un jeu d'hypothèses enregistré (`set`, liste dans `sets`) ou les valeurs de départ (aucun rendement) : cible et année d'indépendance financière, variantes (hypothèses basses et hautes, sans épargne, un point de moins, sans pensions), chaque année jusqu'à l'horizon ; avec le rappel « pas un conseil en investissement » |
 | `GET /api/v1/budget?month=` | Budget du foyer en vigueur : totaux, catégories et postes avec leur montant |
 | `GET`, `POST /api/v1/accounts` | Liste, création (`name`, `type_id`, `opened_on`, et facultatifs `level`, `nature`, `initial_amount_cents`) |
 | `GET`, `PUT`, `DELETE /api/v1/accounts/{id}` | Détail avec relevés et parts, modification, suppression |
@@ -141,6 +142,7 @@ Exemples pour Claude, Codex, GitHub Copilot et Hermes Agent, avec OAuth ou un je
 | `list_properties` | lecture | Biens et valeur nette |
 | `list_goals` | lecture | Objectifs d'épargne et où en est chacun |
 | `get_challenges` | lecture | Défis et étoiles du mois, avec le rappel « pas un conseil en investissement » |
+| `get_projection` | lecture | Projection à long terme et indépendance financière (`set_id` : jeu d'hypothèses enregistré), avec le rappel « pas un conseil en investissement » |
 | `get_budget` | lecture | Budget du foyer du mois |
 | `list_account_types` | lecture | Types de comptes |
 | `create_account`, `save_statement`, `delete_statement` | écriture | Création d'un compte, relevé d'un mois |
@@ -158,7 +160,8 @@ origines de `MCP_ALLOWED_ORIGINS` ; sinon : `403`, avant même la lecture du jet
 
 - Débit par jeton : 120 requêtes d'affilée, puis une par seconde (API et MCP confondus). Au-delà, `429 Too
   Many Requests` avec `Retry-After` (secondes) et `{"title": "Trop de requêtes", "status": 429,
-  "retry_after": …}`.
+  "retry_after": …}`. Chaque réponse à une requête comptée donne la limite et ce qu'il en reste :
+  `X-RateLimit-Limit` et `X-RateLimit-Remaining` (les réponses `401` et `403`, données avant le décompte, non).
 - Le journal des connexions note l'accès accordé ou retiré, pas chaque appel. Chaque appel d'outil MCP est écrit dans
   le journal de l'application (outil, identifiant de l'utilisateur, résultat), sans ses arguments ni les données
   renvoyées : de quoi retracer ce qu'un agent a fait.

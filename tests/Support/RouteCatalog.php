@@ -47,7 +47,7 @@ final class RouteCatalog
      * routes that read or write data are gone through by the robot of ApiIsolationTest.
      */
     public const array BEARER = [
-        'app_api_me', 'app_api_account_types', 'app_api_net_worth', 'app_api_history', 'app_api_properties', 'app_api_goals', 'app_api_budget', 'app_api_challenges',
+        'app_api_me', 'app_api_account_types', 'app_api_net_worth', 'app_api_history', 'app_api_properties', 'app_api_goals', 'app_api_budget', 'app_api_challenges', 'app_api_projection',
         'app_api_accounts', 'app_api_account_create', 'app_api_account', 'app_api_account_update', 'app_api_account_delete',
         'app_api_account_archive', 'app_api_account_unarchive', 'app_api_account_link',
         'app_api_statements', 'app_api_statement_save', 'app_api_statement_delete',
@@ -82,6 +82,8 @@ final class RouteCatalog
         'app_simulation', 'app_simulation_scenarios', 'app_simulation_compute', 'app_simulation_results',
         'app_simulation_scenario_new', 'app_simulation_scenario_create', 'app_simulation_scenario_edit',
         'app_simulation_scenario_update', 'app_simulation_scenario_delete',
+        'app_simulation_scenario_kind', 'app_projection', 'app_projection_new', 'app_projection_create', 'app_projection_edit',
+        'app_projection_update', 'app_projection_compute', 'app_projection_results', 'app_projection_delete',
     ];
 
     private const array SAMPLE_PARAMETERS = [

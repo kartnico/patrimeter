@@ -1,0 +1,169 @@
+{#-
+    Results of the Long term tab, also sent alone while the sliders move (ProjectionController::results): when the
+    net worth without the main residence would cover the spending, three figures, the chart by level and its table,
+    financial independence and its levers, the reminder. The texts describe what follows from the user's assumptions,
+    in the conditional; nothing is a forecast nor advice. Variable: view (LongTermView).
+-#}
+{%- set lt_target = view.target -%}
+{%- set lt_year = view.independenceYear -%}
+{%- set lt_age = view.age(lt_year) -%}
+{%- set lt_last = view.startYear + 60 -%}
+
+<section class="advice is-info sim-outlook" aria-labelledby="sim-outlook-title">
+    <h2 id="sim-outlook-title" class="sim-outlook-title">{{ icon('info') }}
+        {%- if lt_target is null -%}{{ 'Projection sans cible d\'indépendance'|trans }}
+        {%- elseif lt_year is null -%}{{ 'Indépendance financière non atteinte d\'ici %year%'|trans({'%year%': lt_last}) }}
+        {%- elseif lt_age is null -%}{{ 'Indépendance financière vers %year%'|trans({'%year%': lt_year}) }}
+        {%- else -%}{{ 'Indépendance financière vers %year%, à %age% ans'|trans({'%year%': lt_year, '%age%': lt_age}) }}{%- endif -%}
+        {%- if lt_target is not null and lt_year is not null and view.hasPensions %}{{ ', en comptant vos pensions'|trans }}{% endif -%}
+    </h2>
+    <p>
+        {%- if lt_target is null -%}
+        {{ 'Sans budget du mois, la cible (les dépenses que vos retraits couvriraient) n\'est pas connue : seule l\'évolution du patrimoine est projetée.'|trans }}
+        {%- elseif lt_year is null -%}
+        {{ 'À ces hypothèses, le patrimoine hors résidence principale resterait sous la cible de %target% pendant 60 ans.'|trans({'%target%': lt_target|money_rounded}) }}
+        {%- else -%}
+        {{ 'À ces hypothèses, le patrimoine hors résidence principale atteindrait la cible de %target% en %year% : ses retraits couvriraient alors vos dépenses.'|trans({'%target%': lt_target|money_rounded, '%year%': lt_year}) }}
+        {%- endif %}
+        {% if lt_target is not null and view.hasPensions %}{%- set lt_without = view.yearWithoutPensions -%}{{ lt_without is null
+            ? 'Sans les pensions, la cible ne serait pas atteinte d\'ici %year%.'|trans({'%year%': lt_last})
+            : 'Sans les pensions, la cible serait atteinte en %year%.'|trans({'%year%': lt_without}) }} {{ 'Avec elles, la cible est plus basse une fois les départs venus, plus de quoi couvrir les années jusqu\'au départ.'|trans }} {% endif -%}
+        {% if view.assumptions.hasNoReturn %}{{ 'Projection sans rendement : saisissez vos hypothèses.'|trans }}{% endif -%}
+    </p>
+</section>
+
+<dl class="summary-figures sim-figures">
+    {% for lt_point in view.figures %}
+    <div><dt>{{ 'Dans %count% ans (%year%)'|trans({'%count%': lt_point.year - view.startYear, '%year%': lt_point.year}) }}</dt><dd class="num">{{ lt_point.total|money_rounded }}</dd></div>
+    {% endfor %}
+</dl>
+
+<section class="card sim-chart-card" aria-labelledby="lt-chart-title">
+    <h2 id="lt-chart-title">{{ 'Patrimoine hors résidence principale, en euros d\'aujourd\'hui'|trans }}</h2>
+    {{ projection_chart(view) }}
+    <ul class="sim-legend">
+        {% for lt_level in view.levels %}
+        <li><span class="sim-key level-{{ lt_level.value }}" aria-hidden="true"></span>{{ lt_level.value == 'immobilier' ? 'Immobilier (net des crédits)'|trans : lt_level.label|trans({}, 'levels') }}</li>
+        {% endfor %}
+        {% if lt_target is not null %}<li><span class="sim-key proj-key-target" aria-hidden="true"></span>{{ 'Cible d\'indépendance financière (tirets)'|trans }}</li>{% endif %}
+    </ul>
+    <details class="sim-table">
+        <summary>{{ 'Voir les chiffres tous les cinq ans'|trans }}</summary>
+        <div class="table-scroll">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th scope="col">{{ 'Année'|trans }}</th>
+                        {% for lt_level in view.levels %}<th scope="col" class="num">{{ lt_level.shortLabel|trans({}, 'levels') }}</th>{% endfor %}
+                        <th scope="col" class="num">{{ 'Total'|trans }}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for lt_row in view.table %}
+                    <tr>
+                        <th scope="row">{{ lt_row.year }}</th>
+                        {% for lt_level in view.levels %}<td class="num">{{ lt_row.value(lt_level)|money_rounded }}</td>{% endfor %}
+                        <td class="num">{{ lt_row.total|money_rounded }}</td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </details>
+</section>
+
+<section class="card sim-chart-card" aria-labelledby="lt-compare-title">
+    <h2 id="lt-compare-title">{{ 'Trois jeux d\'hypothèses, en euros d\'aujourd\'hui'|trans }}</h2>
+    {{ projection_comparison(view) }}
+    <ul class="goal-chart-legend">
+        <li><span class="key key-low" aria-hidden="true"></span>{{ 'Hypothèses basses : vos rendements − 1,5 point (tirets)'|trans }}</li>
+        <li><span class="key" aria-hidden="true"></span>{{ 'Vos hypothèses (trait plein)'|trans }}</li>
+        <li><span class="key key-high" aria-hidden="true"></span>{{ 'Hypothèses hautes : vos rendements + 1,5 point (tirets et points)'|trans }}</li>
+        {% if lt_target is not null %}<li><span class="key key-compare-target" aria-hidden="true"></span>{{ 'Cible (pointillés), atteinte au rond'|trans }}</li>{% endif %}
+    </ul>
+    <p class="muted small">{{ 'Les hypothèses basses et hautes décalent vos propres rendements : ce ne sont pas des prévisions.'|trans }}</p>
+</section>
+
+{% if lt_target is not null %}
+<section class="card" aria-labelledby="lt-fi-title">
+    <h2 id="lt-fi-title">{{ 'Indépendance financière'|trans }}</h2>
+    <p class="muted small">{{ 'Le capital dont les retraits couvriraient les dépenses du budget, besoins et envies (%amount% par mois), au taux de retrait choisi.'|trans({'%amount%': view.projection.start.spending|money_rounded}) }}</p>
+    <dl class="summary-figures sim-figures">
+        <div><dt>{{ 'Cible'|trans }}</dt><dd class="num">{{ lt_target|money_rounded }}</dd></div>
+        <div><dt>{{ 'Atteinte'|trans }}</dt><dd>{{ lt_year is null ? 'après %year%'|trans({'%year%': lt_last}) : (lt_age is null ? lt_year : '%year%, à %age% ans'|trans({'%year%': lt_year, '%age%': lt_age})) }}</dd></div>
+        <div><dt>{{ 'Aujourd\'hui'|trans }}</dt><dd class="num">{{ '%percent% %'|trans({'%percent%': view.projection.percentToday}) }}</dd></div>
+    </dl>
+    <ol class="sim-plan">
+        {%- set lt_lever_year = view.leverYear -%}
+        {% if lt_lever_year is not null %}
+        {%- set lt_lever_saving = view.savingForLeverAge -%}
+        <li><span class="sim-when">{{ 'Pour %age% ans'|trans({'%age%': constant('Patrimeter\\Application\\Projection\\LongTermView::LEVER_AGE')}) }} <span class="muted small">{{ lt_lever_year }}</span></span>
+            <span>{{ lt_lever_saving is null
+                ? 'Hors de portée à ces hypothèses, même avec 100 000 € par mois.'|trans
+                : 'Il faudrait épargner environ %amount% par mois, au lieu de %current%.'|trans({'%amount%': lt_lever_saving|money_rounded, '%current%': view.assumptions.monthlySaving|money_rounded}) }}</span></li>
+        {% endif %}
+        {%- set lt_no_saving = view.yearWithoutSaving -%}
+        <li><span class="sim-when">{{ 'Sans épargner'|trans }} <span class="muted small">{{ 'dès %year%'|trans({'%year%': view.startYear + 1}) }}</span></span>
+            <span>{{ lt_no_saving is null
+                ? 'Sans nouvelle épargne, la cible ne serait pas atteinte d\'ici %year%.'|trans({'%year%': lt_last})
+                : 'Sans nouvelle épargne, la cible serait atteinte en %year%.'|trans({'%year%': lt_no_saving}) }}</span></li>
+        {%- set lt_lower = view.yearOnePointLower -%}
+        <li><span class="sim-when">{{ 'À 1 point de moins'|trans }} <span class="muted small">{{ 'chaque niveau'|trans }}</span></span>
+            <span>{{ lt_lower is null
+                ? 'Avec 1 point de rendement en moins sur chaque niveau, la cible ne serait pas atteinte d\'ici %year%.'|trans({'%year%': lt_last})
+                : 'Avec 1 point de rendement en moins sur chaque niveau, la cible serait atteinte en %year%.'|trans({'%year%': lt_lower}) }}</span></li>
+    </ol>
+    <div class="actions">
+        <a class="btn" href="{{ path('app_goal_new', view.goalQuery) }}">{{ 'Suivre comme objectif'|trans }}</a>
+    </div>
+</section>
+
+{%- set lt_standards = view.livingStandards -%}
+{% if lt_standards is not empty %}
+<section class="card" aria-labelledby="lt-standards-title">
+    <h2 id="lt-standards-title">{{ 'Trois niveaux de vie'|trans }}</h2>
+    <div class="table-scroll">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th scope="col">{{ 'Dépenses couvertes'|trans }}</th>
+                    <th scope="col" class="num">{{ 'Par mois'|trans }}</th>
+                    <th scope="col" class="num">{{ 'Cible (%rate%)'|trans({'%rate%': (view.assumptions.withdrawalRate / 100)|percent(1)}) }}</th>
+                    <th scope="col" class="num">{{ 'Atteinte'|trans }}</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for lt_standard in lt_standards %}
+                <tr>
+                    <th scope="row">{{ lt_standard.kind == 'needs' ? 'Sobre : les besoins seuls'|trans : (lt_standard.kind == 'current' ? 'Actuel : besoins et envies'|trans : 'Confortable : + 25 %'|trans) }}</th>
+                    <td class="num">{{ lt_standard.spending|money_rounded }}</td>
+                    <td class="num">{{ lt_standard.target is null ? '—' : lt_standard.target|money_rounded }}</td>
+                    <td class="num">{{ lt_standard.year is null ? 'après %year%'|trans({'%year%': lt_last}) : (lt_standard.age is null ? lt_standard.year : '%year%, à %age% ans'|trans({'%year%': lt_standard.year, '%age%': lt_standard.age})) }}</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <p class="muted small">{{ 'Besoins et envies : les familles de la règle 50/30/20 du budget.'|trans }}</p>
+</section>
+{% endif %}
+
+{%- set lt_milestones = view.milestones -%}
+{% if lt_milestones is not empty %}
+<section class="card" aria-labelledby="lt-milestones-title">
+    <h2 id="lt-milestones-title">{{ 'Repères en chemin'|trans }}</h2>
+    <ol class="sim-plan">
+    {% for lt_milestone in lt_milestones %}
+        <li><span class="sim-when">{{ lt_milestone.year }}{% if lt_milestone.age is not null %} <span class="muted small">{{ '%age% ans'|trans({'%age%': lt_milestone.age}) }}</span>{% endif %}</span>
+            <span>
+            {%- if lt_milestone.kind == 'needs' -%}{{ 'Les revenus du patrimoine, à %rate%, couvriraient les besoins seuls (%amount% par mois).'|trans({'%rate%': (view.assumptions.withdrawalRate / 100)|percent(1), '%amount%': view.projection.start.needs|money_rounded}) }}
+            {%- elseif lt_milestone.kind == 'coast' -%}{{ 'Seuil « plus besoin d\'épargner » : sans nouvelle épargne, la cible serait quand même atteinte au départ à la retraite, pensions comprises.'|trans }}
+            {%- elseif lt_milestone.kind == 'independence_pensions' -%}{{ 'Indépendance financière, pensions comprises.'|trans }}
+            {%- else -%}{{ view.hasPensions ? 'Indépendance financière sans compter les pensions.'|trans : 'Indépendance financière.'|trans }}{%- endif -%}
+            </span></li>
+    {% endfor %}
+    </ol>
+</section>
+{% endif %}
+{% endif %}
+<p class="muted small">{{ 'Repères indicatifs, à adapter à votre situation : ce n\'est pas un conseil en investissement.'|trans }} {{ 'Projection en euros d\'aujourd\'hui, avant impôts et prélèvements sociaux ; résidence principale mise à part. Les rendements passés ne préjugent pas des rendements futurs.'|trans }}</p>

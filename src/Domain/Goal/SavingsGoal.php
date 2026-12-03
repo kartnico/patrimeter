@@ -9,8 +9,14 @@ use Patrimeter\Domain\Month;
 use Patrimeter\Domain\NetWorthSnapshot;
 
 /**
- * Savings goal: reach a target amount by a target month, measured on the net worth, one pyramid level or chosen
- * accounts. The starting point (month and value of the perimeter when the goal was created) fixes the trajectory.
+ * Savings goal: reach a target amount by a target month, measured on the net worth (with or without the main
+ * residence), one pyramid level or chosen accounts. The starting point (month and value of the perimeter when the goal
+ * was created) fixes the trajectory.
+ *
+ * The target is an amount, a number of months of spending, or financial independence: the capital whose yearly
+ * withdrawals, at the withdrawal rate, would cover a year of spending (needs and wants of the budget), that is the
+ * spending of a month × 12 ÷ the rate (4 %: 25 times a year of spending). The last two follow the budget each month.
+ * An assumed real return (after inflation, the user's own figure) adds a projection with growth.
  */
 final class SavingsGoal
 {
@@ -19,6 +25,12 @@ final class SavingsGoal
     public const int TARGET_MAX = 10_000_000_000;
     /** Largest target in months of spending. */
     public const int SPENDING_MONTHS_MAX = 36;
+    /** Withdrawal rates of financial independence, in basis points (3 % to 5 %, by half points; 4 % by default). */
+    public const array WITHDRAWAL_RATES = [300, 350, 400, 450, 500];
+    public const int DEFAULT_WITHDRAWAL_RATE = 400;
+    /** Bounds of the assumed real return, in basis points a year. */
+    public const int RETURN_MIN = -500;
+    public const int RETURN_MAX = 1000;
 
     /** @param list<int> $accountIds accounts measured (scope Accounts only) */
     public function __construct(
@@ -33,7 +45,17 @@ final class SavingsGoal
         public readonly int $startCents,
         /** Target in months of spending of the household budget (the amount then follows the budget), or null. */
         public readonly ?int $spendingMonths = null,
+        /** Financial independence: withdrawal rate in basis points (the amount then follows the budget), or null. */
+        public readonly ?int $withdrawalRate = null,
+        /** Real return a year assumed by the user, in basis points (after inflation), or null: no growth projection. */
+        public readonly ?int $assumedReturn = null,
     ) {}
+
+    public function isIndependence(): bool
+    {
+        return $this->withdrawalRate !== null;
+    }
+
 
     public static function isValidName(string $name): bool
     {
@@ -47,6 +69,7 @@ final class SavingsGoal
     {
         return match ($this->scope) {
             GoalScope::NetWorth => $snapshot->net(),
+            GoalScope::NetWorthWithoutResidence => $snapshot->net() - $snapshot->level(Level::Residence)->net(),
             GoalScope::Level => $this->level === null ? 0 : $snapshot->level($this->level)->net(),
             GoalScope::Accounts => $snapshot->accountsNet($this->accountIds),
         };
@@ -55,12 +78,12 @@ final class SavingsGoal
     /** Same goal under another identifier (creation: the row is reserved first). */
     public function withId(int $id): self
     {
-        return new self($id, $this->name, $this->targetCents, $this->targetMonth, $this->scope, $this->level, $this->accountIds, $this->startMonth, $this->startCents, $this->spendingMonths);
+        return new self($id, $this->name, $this->targetCents, $this->targetMonth, $this->scope, $this->level, $this->accountIds, $this->startMonth, $this->startCents, $this->spendingMonths, $this->withdrawalRate, $this->assumedReturn);
     }
 
     /** Same goal with another target amount (target in months of spending, for a given month). */
     public function withTarget(int $cents): self
     {
-        return new self($this->id, $this->name, $cents, $this->targetMonth, $this->scope, $this->level, $this->accountIds, $this->startMonth, $this->startCents, $this->spendingMonths);
+        return new self($this->id, $this->name, $cents, $this->targetMonth, $this->scope, $this->level, $this->accountIds, $this->startMonth, $this->startCents, $this->spendingMonths, $this->withdrawalRate, $this->assumedReturn);
     }
 }

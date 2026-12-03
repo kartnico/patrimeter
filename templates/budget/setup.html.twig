@@ -18,7 +18,7 @@
 </div>
 {{ include('_perimeter.html.twig', {perimeters: perimeters ?? []}) }}
 {% endif %}
-<p class="sheet-lead">{{ 'Le budget répartit chaque mois les revenus du foyer : dépenses et épargne communes, payées par le compte commun, puis dépenses et épargne propres à chaque adulte. Il se lit avec le patrimoine du même mois, et se compare à la règle 50/30/20.'|trans }}</p>
+<p class="sheet-lead">{{ 'Le budget répartit chaque mois les revenus du foyer : dépenses et épargne communes, payées par le compte commun ou par chacun selon sa part, puis dépenses et épargne propres à chaque adulte. Il se lit avec le patrimoine du même mois, et se compare à la règle 50/30/20.'|trans }}</p>
 {% if form and form.errors is not empty %}
 <p class="flash flash-error" role="alert">{{ 'Certains champs sont invalides. Corrigez les champs signalés.'|trans }}</p>
 {% endif %}

@@ -18,8 +18,10 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Event\ExceptionEvent;
 use Symfony\Component\HttpKernel\Event\RequestEvent;
+use Symfony\Component\HttpKernel\Event\ResponseEvent;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 use Symfony\Component\HttpKernel\KernelEvents;
+use Symfony\Component\RateLimiter\RateLimit;
 use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
 use Symfony\Component\Validator\Exception\ValidationFailedException;
 
@@ -29,7 +31,8 @@ use Symfony\Component\Validator\Exception\ValidationFailedException;
  *   403, as the MCP specification asks against DNS rebinding; a client outside a browser sends no Origin and is not
  *   concerned;
  * - the MCP bundle's route is declared stateless, like the API's;
- * - rate limited per token (api_token limiter, config/packages/rate_limiter.yaml): 429 beyond;
+ * - rate limited per token (api_token limiter, config/packages/rate_limiter.yaml): 429 beyond; every answer given after
+ *   the count tells the client its allowance (X-RateLimit-Limit) and what is left of it (X-RateLimit-Remaining);
  * - a write MCP tool called without the scope, alone or within a JSON-RPC batch, gets the 403 that the specification
  *   asks for;
  * - any API error becomes a JSON answer (RFC 9457), without technical details.
@@ -45,6 +48,8 @@ final class ApiSubscriber implements EventSubscriberInterface
     private const int PRIORITY_AFTER_FIREWALL = 7;
     /** After the error is logged (0), before it is rendered as an HTML page (-128). */
     private const int PRIORITY_BEFORE_ERROR_PAGE = -64;
+    /** Request attribute holding the state of the token's allowance, for the headers of the answer. */
+    private const string RATE_LIMIT = '_api_rate_limit';
 
     public function __construct(
         private readonly Security $security,
@@ -66,6 +71,7 @@ final class ApiSubscriber implements EventSubscriberInterface
                 ['enforceMcpWriteScope', self::PRIORITY_AFTER_FIREWALL],
             ],
             KernelEvents::EXCEPTION => ['renderProblem', self::PRIORITY_BEFORE_ERROR_PAGE],
+            KernelEvents::RESPONSE => 'addRateLimitHeaders',
         ];
     }
 
@@ -129,6 +135,7 @@ final class ApiSubscriber implements EventSubscriberInterface
             return;
         }
         $limit = $this->apiTokenLimiter->create(hash('sha256', substr($authorization, 7)))->consume();
+        $request->attributes->set(self::RATE_LIMIT, $limit);
         if ($limit->isAccepted()) {
             return;
         }
@@ -161,6 +168,19 @@ final class ApiSubscriber implements EventSubscriberInterface
     {
         return is_array($message) && ($message['method'] ?? null) === 'tools/call' && isset($message['params']) && is_array($message['params'])
             && in_array($message['params']['name'] ?? null, PortfolioTools::WRITE_TOOLS, true);
+    }
+
+    /** Allowance of the token and what is left of it, on any answer to a counted request (success or error). */
+    public function addRateLimitHeaders(ResponseEvent $event): void
+    {
+        $limit = $event->getRequest()->attributes->get(self::RATE_LIMIT);
+        if (!$event->isMainRequest() || !$limit instanceof RateLimit) {
+            return;
+        }
+        $event->getResponse()->headers->add([
+            'X-RateLimit-Limit' => (string) $limit->getLimit(),
+            'X-RateLimit-Remaining' => (string) $limit->getRemainingTokens(),
+        ]);
     }
 
     public function renderProblem(ExceptionEvent $event): void

@@ -175,6 +175,15 @@
     <dl class="summary-figures">
         <div><dt>{{ 'Actifs bruts'|trans }}</dt><dd class="num">{{ snapshot.assets|money }}</dd></div>
         <div><dt>{{ 'Passifs'|trans }}</dt><dd class="num{{ snapshot.liabilities > 0 ? ' negative' }}">{{ (-snapshot.liabilities)|money }}</dd></div>
+        {%- if long_term is not null and long_term.target is not null %}
+        {%- set wealth_fi_year = long_term.independenceYear -%}
+        <div>
+            <dt>{{ 'Indépendance financière'|trans }}</dt>
+            <dd><a href="{{ path('app_projection', long_term_set ? {hypotheses: long_term_set.id} : {}) }}">{{ wealth_fi_year is null
+                ? '%percent% % de la cible'|trans({'%percent%': long_term.projection.percentToday})
+                : '%percent% % de la cible · vers %year%'|trans({'%percent%': long_term.projection.percentToday, '%year%': wealth_fi_year}) }}</a></dd>
+        </div>
+        {%- endif %}
         <div>
             <dt>{{ 'Soldes'|trans }}</dt>
             <dd>

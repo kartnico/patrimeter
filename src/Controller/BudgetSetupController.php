@@ -68,6 +68,7 @@ final class BudgetSetupController extends AbstractController
             $request->request->all('child_years'),
             $request->request->getString('precaution_months'),
             $current,
+            $request->request->getString('joint_account'),
         );
         if ($form->household !== null && $current !== null && $current->isCouple() && !$form->household->isCouple()
             && $this->budget->hasCategoriesOf($owner, Household::SECOND_ADULT)) {

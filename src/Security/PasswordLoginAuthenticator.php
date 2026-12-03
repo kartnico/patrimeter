@@ -90,7 +90,8 @@ final class PasswordLoginAuthenticator extends AbstractAuthenticator implements 
         if (strlen($password) > PasswordPolicy::MAX_BYTES) {
             $password = '';
         }
-        $email = EmailAddress::normalize($typedEmail);
+        // An email address, or the login of an account created without email.
+        $email = EmailAddress::normalizeIdentifier($typedEmail);
 
         return new Passport(
             new UserBadge($email ?? '-', fn(): User => $this->loadUser($email, $password)),

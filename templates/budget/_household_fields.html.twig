@@ -61,6 +61,17 @@
     {% endfor %}
 </fieldset>
 
+{#- Joint account: a question for a couple only, shown with the second adult's row (app.js). Not sent: unchanged. -#}
+{%- set household_joint = form ? form.jointAccount : (household is not null and not household.jointAccount ? '0' : '1') -%}
+<div class="field" data-household-row="adult" data-household-index="2">
+    <label for="joint-account">{{ 'Avez-vous un compte commun ?'|trans }}</label>
+    <select id="joint-account" name="joint_account" aria-describedby="joint-account-hint">
+        <option value="1"{{ household_joint != '0' ? ' selected' }}>{{ 'Oui : les dépenses communes sont payées par le compte commun'|trans }}</option>
+        <option value="0"{{ household_joint == '0' ? ' selected' }}>{{ 'Non : chacun paie directement sa part des dépenses communes'|trans }}</option>
+    </select>
+    <p class="hint" id="joint-account-hint">{{ 'La part de chacun suit la règle choisie dans le budget du mois : au prorata des revenus, ou une part fixe. Modifiable à tout moment dans Mon compte › Foyer fiscal et catégories.'|trans }}</p>
+</div>
+
 <fieldset class="field household-people" data-household-group="child">
     <legend>{{ 'Enfants'|trans }}</legend>
     {% for household_row in household_rows %}

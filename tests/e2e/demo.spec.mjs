@@ -14,7 +14,7 @@ test('démo : compte temporaire, visite guidée, budgets dépliables, réglages 
 
     // Guided tour: starts with the demo, highlights each step's element, stops and starts again.
     const card = page.locator('.tour-card');
-    await expect(card).toContainText('étape 1 sur 13');
+    await expect(card).toContainText('étape 1 sur 16');
     await expect(page.locator('.summary:not(.history-summary)')).toHaveClass(/tour-highlight/);
     await card.getByRole('button', { name: 'Suivant' }).click();
     await expect(card).toContainText('La pyramide');
@@ -22,7 +22,7 @@ test('démo : compte temporaire, visite guidée, budgets dépliables, réglages 
     await card.getByRole('button', { name: 'Arrêter la visite' }).click();
     await expect(card).toHaveCount(0);
     await page.getByRole('button', { name: 'Lancer la visite guidée' }).click();
-    await expect(card).toContainText('étape 1 sur 13');
+    await expect(card).toContainText('étape 1 sur 16');
 
     // Collapsible budgets: an arrow that turns when the budget is open.
     await page.goto('/budget');
