@@ -1097,6 +1097,33 @@
   
   
     <li class="md-nav__item">
+      <a href="../exploitation/administration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Administration
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../exploitation/mise-a-jour/" class="md-nav__link">
         
   
@@ -1702,6 +1729,8 @@ Parcours d'authentification : <a href="../exploitation/auth-flows/">docs/auth-fl
 <h3 id="hypotheses">Hypothèses<a class="headerlink" href="#hypotheses" title="Permanent link">&para;</a></h3>
 <ul>
 <li>L'administrateur du serveur est de confiance (voir les limites ci-dessous).</li>
+<li>Le <a href="../exploitation/administration/#5-securite">compte d'administration web</a> est distinct de l'administrateur du serveur et
+  des comptes utilisateurs. Il reste privilégié : il peut supprimer des comptes et modifier les réglages de l'instance.</li>
 <li>HTTPS est obligatoire en production, sur le serveur ou sur un proxy inverse déclaré dans
   <code>TRUSTED_PROXIES</code> : passkeys et cookie <code>__Host-</code> n'existent pas sans lui.</li>
 <li>Les dépendances viennent de sources reconnues (dépôt Surý, Packagist, <code>composer.lock</code> versionné).</li>

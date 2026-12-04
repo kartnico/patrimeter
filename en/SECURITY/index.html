@@ -1097,6 +1097,33 @@
   
   
     <li class="md-nav__item">
+      <a href="../exploitation/administration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Administration
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../exploitation/mise-a-jour/" class="md-nav__link">
         
   
@@ -1700,6 +1727,8 @@ Authentication flows: <a href="https://docs.patrimeter.fr/fr/exploitation/auth-f
 <h3 id="assumptions">Assumptions<a class="headerlink" href="#assumptions" title="Permanent link">&para;</a></h3>
 <ul>
 <li>The server administrator is trusted (see the limits below).</li>
+<li>The <a href="../exploitation/administration/#5-security">web administration account</a> is distinct from the server administrator and
+  from user accounts. Treat it as privileged: it can delete accounts and change instance settings.</li>
 <li>HTTPS is mandatory in production, on the server or on a reverse proxy declared in <code>TRUSTED_PROXIES</code>: passkeys
   and the <code>__Host-</code> cookie do not exist without it.</li>
 <li>Dependencies come from recognised sources (Surý repository, Packagist, versioned <code>composer.lock</code>).</li>
