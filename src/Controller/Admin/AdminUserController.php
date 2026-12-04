@@ -1,0 +1,219 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Patrimeter\Controller\Admin;
+
+use Patrimeter\Application\Admin\UserAdministration;
+use Patrimeter\Domain\EmailAddress;
+use Patrimeter\Domain\UserId;
+use Patrimeter\Infrastructure\Mail\MailDelivery;
+use Patrimeter\Security\Admin\AdminAccounts;
+use Patrimeter\Security\Admin\AdminJournal;
+use Patrimeter\Security\Admin\AdminUser;
+use Patrimeter\Security\PasswordLoginAuthenticator;
+use Patrimeter\Security\RetryDelay;
+use Psr\Clock\ClockInterface;
+use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
+use Symfony\Component\Routing\Attribute\Route;
+
+use function Symfony\Component\Translation\t;
+
+/**
+ * Users of the instance, managed by the administrator (UserAdministration): list, creation with an activation link,
+ * suspension, reactivation, TOTP reset and deletion. The page is read-only until the admin unlocks the actions with a
+ * code of their authenticator app (10 minutes); deleting also asks the identifier typed again. The activation link is
+ * shown once, in the message after the creation.
+ */
+final class AdminUserController extends AbstractController
+{
+    private const string UUID = '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}';
+    public const int UNLOCK_LIFETIME = 600;
+    private const string UNLOCKED_UNTIL_KEY = '_patrimeter_admin_unlocked_until';
+
+    public function __construct(
+        private readonly UserAdministration $administration,
+        private readonly ClockInterface $clock,
+    ) {}
+
+    #[Route('/admin/utilisateurs', name: 'app_admin_users', methods: ['GET'])]
+    public function index(Request $request): Response
+    {
+        $until = self::number($request->getSession()->get(self::UNLOCKED_UNTIL_KEY));
+        $unlocked = $until !== null && $until > $this->now();
+
+        return $this->render('admin/users.html.twig', [
+            'admin_section' => 'users',
+            'users' => $this->administration->all(),
+            'unlocked' => $unlocked,
+            'unlocked_until' => $unlocked ? gmdate('Y-m-d\TH:i:s\Z', $until) : null,
+        ]);
+    }
+
+    /** The actions on the users, unlocked for 10 minutes by a code of the admin's authenticator app. */
+    #[Route('/admin/utilisateurs/deverrouiller', name: 'app_admin_users_unlock', methods: ['POST'])]
+    public function unlock(Request $request, AdminAccounts $accounts, AdminJournal $journal, RateLimiterFactoryInterface $adminUnlockLimiter): Response
+    {
+        $admin = $this->getUser();
+        if (!$admin instanceof AdminUser) {
+            throw $this->createAccessDeniedException();
+        }
+        $request->getSession()->remove(self::UNLOCKED_UNTIL_KEY);
+        $ip = $adminUnlockLimiter->create('ip:' . PasswordLoginAuthenticator::clientIp($request));
+        $account = $adminUnlockLimiter->create('admin:' . $admin->uuid);
+        $limits = [$ip->consume(), $account->consume()];
+        foreach ($limits as $limit) {
+            if (!$limit->isAccepted()) {
+                $wait = max(1, $limit->getRetryAfter()->getTimestamp() - time());
+                $this->addFlash('error', RetryDelay::sentence($wait));
+                $response = $this->redirectToRoute('app_admin_users', status: Response::HTTP_SEE_OTHER);
+                $response->headers->set('Retry-After', (string) $wait);
+
+                return $response;
+            }
+        }
+        if (!$accounts->verifyLoginCode($admin, $request->request->getString('code'))) {
+            $this->addFlash('error', t('Code incorrect ou déjà utilisé : les actions restent verrouillées.'));
+
+            return $this->redirectToRoute('app_admin_users', status: Response::HTTP_SEE_OTHER);
+        }
+        $ip->reset();
+        $account->reset();
+        $request->getSession()->set(self::UNLOCKED_UNTIL_KEY, $this->now() + self::UNLOCK_LIFETIME);
+        $journal->record(AdminJournal::ACTIONS_UNLOCKED);
+        $this->addFlash('success', t('Actions déverrouillées pour 10 minutes.'));
+
+        return $this->redirectToRoute('app_admin_users', status: Response::HTTP_SEE_OTHER);
+    }
+
+    #[Route('/admin/utilisateurs/verrouiller', name: 'app_admin_users_lock', methods: ['POST'])]
+    public function lock(Request $request): Response
+    {
+        $request->getSession()->remove(self::UNLOCKED_UNTIL_KEY);
+
+        return $this->redirectToRoute('app_admin_users', status: Response::HTTP_SEE_OTHER);
+    }
+
+    #[Route('/admin/utilisateurs', name: 'app_admin_user_create', methods: ['POST'])]
+    public function create(Request $request, MailDelivery $mail): Response
+    {
+        if (!$this->isUnlocked($request)) {
+            return $this->locked();
+        }
+        $identifier = UserAdministration::identifier($request->request->getString('identifier'));
+        if ($identifier === null) {
+            $this->addFlash('error', $mail->isConfigured()
+                ? t('Saisissez une adresse e-mail, ou un identifiant de 3 à 40 caractères (lettres minuscules, chiffres, point, tiret ou tiret bas).')
+                : t('Identifiant invalide : 3 à 40 caractères, lettres minuscules, chiffres, point, tiret ou tiret bas.'));
+        } else {
+            $link = $this->administration->create($identifier);
+            if ($link === null) {
+                $this->addFlash('error', t('Un compte existe déjà avec cet identifiant.'));
+            } else {
+                $params = ['%identifier%' => $identifier, '%link%' => $link];
+                $this->addFlash('success', $mail->isConfigured() && EmailAddress::isEmail($identifier)
+                    ? t('Compte « %identifier% » créé. Le lien d\'activation est aussi envoyé par e-mail : %link%', $params)
+                    : t('Compte « %identifier% » créé. Transmettez ce lien d\'activation, affiché une seule fois : %link%', $params));
+            }
+        }
+
+        return $this->redirectToRoute('app_admin_users', status: Response::HTTP_SEE_OTHER);
+    }
+
+    #[Route('/admin/utilisateurs/{id}/activation', name: 'app_admin_user_activation', requirements: ['id' => self::UUID], methods: ['POST'])]
+    public function activation(Request $request, string $id): Response
+    {
+        if (!$this->isUnlocked($request)) {
+            return $this->locked();
+        }
+        $link = $this->administration->renewActivation(UserId::fromString($id));
+        $this->addFlash($link === null ? 'error' : 'success', $link === null
+            ? t('Ce compte a déjà un mot de passe : pas de lien d\'activation.')
+            : t('Nouveau lien d\'activation, affiché une seule fois : %link%', ['%link%' => $link]));
+
+        return $this->redirectToRoute('app_admin_users', status: Response::HTTP_SEE_OTHER);
+    }
+
+    #[Route('/admin/utilisateurs/{id}/suspendre', name: 'app_admin_user_suspend', requirements: ['id' => self::UUID], methods: ['POST'])]
+    public function suspend(Request $request, string $id): Response
+    {
+        if (!$this->isUnlocked($request)) {
+            return $this->locked();
+        }
+        return $this->done($this->administration->suspend(UserId::fromString($id)), t('Compte suspendu : ses sessions sont terminées.'));
+    }
+
+    #[Route('/admin/utilisateurs/{id}/reactiver', name: 'app_admin_user_reactivate', requirements: ['id' => self::UUID], methods: ['POST'])]
+    public function reactivate(Request $request, string $id): Response
+    {
+        if (!$this->isUnlocked($request)) {
+            return $this->locked();
+        }
+        return $this->done($this->administration->reactivate(UserId::fromString($id)), t('Compte réactivé.'));
+    }
+
+    #[Route('/admin/utilisateurs/{id}/totp', name: 'app_admin_user_totp_reset', requirements: ['id' => self::UUID], methods: ['POST'])]
+    public function resetTotp(Request $request, string $id): Response
+    {
+        if (!$this->isUnlocked($request)) {
+            return $this->locked();
+        }
+        return $this->done($this->administration->resetTotp(UserId::fromString($id)), t('Application d\'authentification et codes de secours retirés : une nouvelle application sera demandée à la prochaine connexion.'));
+    }
+
+    #[Route('/admin/utilisateurs/{id}/supprimer', name: 'app_admin_user_delete', requirements: ['id' => self::UUID], methods: ['POST'])]
+    public function delete(Request $request, string $id): Response
+    {
+        if (!$this->isUnlocked($request)) {
+            return $this->locked();
+        }
+        $user = UserId::fromString($id);
+        $line = null;
+        foreach ($this->administration->all() as $candidate) {
+            if ($candidate['id'] === $id) {
+                $line = $candidate;
+            }
+        }
+        $typed = mb_strtolower(trim($request->request->getString('confirm_identifier')));
+        if ($line === null || $typed !== ($line['email'] ?? $id)) {
+            $this->addFlash('error', t('L\'identifiant saisi n\'est pas celui du compte : rien n\'a été supprimé.'));
+
+            return $this->redirectToRoute('app_admin_users', status: Response::HTTP_SEE_OTHER);
+        }
+        return $this->done($this->administration->delete($user), t('Compte et données supprimés.'));
+    }
+
+    private function isUnlocked(Request $request): bool
+    {
+        $until = self::number($request->getSession()->get(self::UNLOCKED_UNTIL_KEY));
+
+        return $until !== null && $until > $this->now();
+    }
+
+    private function locked(): Response
+    {
+        $this->addFlash('error', t('Lecture seule : déverrouillez d\'abord les actions avec un code de votre application d\'authentification.'));
+
+        return $this->redirectToRoute('app_admin_users', status: Response::HTTP_SEE_OTHER);
+    }
+
+    private function now(): int
+    {
+        return $this->clock->now()->getTimestamp();
+    }
+
+    private static function number(mixed $value): ?int
+    {
+        return is_int($value) ? $value : null;
+    }
+
+    private function done(bool $done, \Symfony\Contracts\Translation\TranslatableInterface $message): Response
+    {
+        $this->addFlash($done ? 'success' : 'error', $done ? $message : t('Compte introuvable.'));
+
+        return $this->redirectToRoute('app_admin_users', status: Response::HTTP_SEE_OTHER);
+    }
+}

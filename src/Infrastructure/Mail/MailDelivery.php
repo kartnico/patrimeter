@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Patrimeter\Infrastructure\Mail;
 
+use Patrimeter\Application\Settings\InstanceSettings;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 /**
@@ -16,10 +17,13 @@ final class MailDelivery
     public function __construct(
         #[Autowire('%env(default::SMTP_HOST)%')]
         private readonly ?string $host,
+        private readonly InstanceSettings $settings,
     ) {}
 
     public function isConfigured(): bool
     {
-        return $this->host !== null && trim($this->host) !== '';
+        $host = $this->settings->override('SMTP_HOST') ?? $this->host;
+
+        return $this->settings->smtpEnabled() && $host !== null && trim($host) !== '';
     }
 }

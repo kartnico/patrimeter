@@ -1,0 +1,49 @@
+{#- Instance facts, browser release check and configuration rows prepared by the controller. -#}
+{% extends 'admin/_layout.html.twig' %}
+
+{% block title %}{{ 'État de l\'instance Patrimeter'|trans }}{% endblock %}
+
+{% block scripts %}<script src="{{ asset('js/admin.js') }}" defer></script>{% endblock %}
+
+{% block body %}
+<div class="page-head">
+    <h1>{{ 'État de l\'instance Patrimeter'|trans }}</h1>
+</div>
+<section class="card" aria-labelledby="admin-instance-title">
+    <h2 id="admin-instance-title">{{ 'Instance'|trans }}</h2>
+    <dl class="admin-facts">
+        <dt>{{ 'Version de Patrimeter'|trans }}</dt>
+        <dd><strong>{{ version }}</strong>{% if revision %} · <code>{{ revision }}</code>{% endif %}
+            <span class="admin-version-check" role="status" data-version-check="{{ latest_release_url }}" data-current-version="{{ version }}"
+                  data-checking="{{ 'vérification de la dernière version…'|trans }}"
+                  data-up-to-date="{{ 'à jour (dernière version : %version%)'|trans }}"
+                  data-ahead="{{ 'en avance sur la version stable %version%'|trans }}"
+                  data-outdated="{{ 'version %version% disponible'|trans }}"
+                  data-unknown="{{ 'dernière version inconnue : le navigateur n\'a pas pu joindre api.github.com'|trans }}">{{ 'dernière version vérifiée par le navigateur (JavaScript)'|trans }}</span></dd>
+        <dt>{{ 'Installation'|trans }}</dt><dd><strong>{{ container ? 'Conteneur'|trans : 'Archive sur Linux'|trans }}</strong></dd>
+        <dt>{{ 'PHP'|trans }}</dt><dd><strong>{{ php_version }}</strong></dd>
+        <dt>{{ 'Base de données'|trans }}</dt><dd><strong>{{ database_size is null ? '—' : '%size% Mo'|trans({'%size%': (database_size / 1048576)|round(0, 'ceil')}) }}</strong></dd>
+        <dt>{{ 'Espace libre (var/)'|trans }}</dt><dd><strong>{{ free_space is null ? '—' : '%size% Go'|trans({'%size%': (free_space / 1073741824)|round(0, 'floor')}) }}</strong></dd>
+        <dt>{{ 'Utilisateurs'|trans }}</dt><dd><strong>{{ users }}</strong>{% if demo_users > 0 %} {{ '(et %count% de démonstration)'|trans({'%count%': demo_users}) }}{% endif %}</dd>
+    </dl>
+</section>
+<section class="card" aria-labelledby="admin-config-title">
+    <h2 id="admin-config-title">{{ 'Configuration actuelle'|trans }}</h2>
+    <div class="table-scroll" tabindex="0" role="region" aria-labelledby="admin-config-title">
+        <table class="table admin-config">
+            <thead><tr><th scope="col">{{ 'Variable d\'environnement'|trans }}</th><th scope="col">{{ 'Valeur configurée'|trans }}</th><th scope="col">{{ 'Origine'|trans }}</th><th scope="col">{{ 'Actions'|trans }}</th></tr></thead>
+            <tbody>
+            {% for name, setting in configuration %}
+                <tr>
+                    <th scope="row"><code>{{ name }}</code></th>
+                    <td>{{ setting.masked ? 'Masquée'|trans : (setting.value is same as('') ? '—' : setting.value) }}</td>
+                    <td>{% if setting.modified %}<span class="badge badge-modified">{{ 'Modifiée'|trans }}</span>{% else %}{{ 'Système'|trans }}{% endif %}</td>
+                    <td>{% if setting.editable %}<a href="{{ path('app_admin_settings', {_fragment: 'setting-' ~ name}) }}">{{ 'Modifier'|trans }}<span class="visually-hidden"> : {{ name }}</span></a>
+                        {% elseif name == 'DEFAULT_URI' and documentation_url() %}<a href="{{ documentation_url('exploitation/installation/') }}">{{ 'Guide d\'installation'|trans }}</a>{% else %}—{% endif %}</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

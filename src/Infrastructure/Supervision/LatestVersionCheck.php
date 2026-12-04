@@ -35,9 +35,9 @@ final class LatestVersionCheck
         #[Autowire('%env(default::UPDATE_CHECK_TOKEN)%')]
         #[\SensitiveParameter]
         private readonly ?string $token,
-        #[Autowire('%env(default::ADMIN_EMAIL)%')]
+        #[Autowire('%env(default::setting:ADMIN_EMAIL)%')]
         private readonly ?string $adminEmail,
-        #[Autowire('%env(MAIL_FROM)%')]
+        #[Autowire('%env(setting:MAIL_FROM)%')]
         private readonly string $from,
         #[Autowire(param: 'app.supervision_dir')]
         private readonly string $directory,

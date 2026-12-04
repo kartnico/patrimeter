@@ -29,6 +29,8 @@ Authentication flows: [docs/auth-flows.md](docs/auth-flows.md) (in French). Back
 ### Assumptions
 
 - The server administrator is trusted (see the limits below).
+- The [web administration account](docs/administration.en.md#5-security) is distinct from the server administrator and
+  from user accounts. Treat it as privileged: it can delete accounts and change instance settings.
 - HTTPS is mandatory in production, on the server or on a reverse proxy declared in `TRUSTED_PROXIES`: passkeys
   and the `__Host-` cookie do not exist without it.
 - Dependencies come from recognised sources (Surý repository, Packagist, versioned `composer.lock`).

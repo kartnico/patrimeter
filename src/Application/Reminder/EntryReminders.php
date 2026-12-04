@@ -43,7 +43,7 @@ final class EntryReminders
         private readonly Calendar $calendar,
         private readonly TranslatorInterface $translator,
         private readonly Game $game,
-        #[Autowire('%env(MAIL_FROM)%')]
+        #[Autowire('%env(setting:MAIL_FROM)%')]
         private readonly string $from,
     ) {}
 

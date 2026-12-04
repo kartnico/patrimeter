@@ -1,0 +1,23 @@
+{#- Sign-in of the administrator, step 2: a code of the authenticator app. Variables: error. -#}
+{% extends 'admin/_layout.html.twig' %}
+
+{% block title %}{{ 'Administration'|trans }}{% endblock %}
+
+{% block body %}
+<section class="card login-card">
+    <h1>{{ 'Code de vérification'|trans }}</h1>
+    {% if error %}
+    <p class="flash flash-error" role="alert">{{ error|trans }}</p>
+    {% endif %}
+    <p>{{ 'Saisissez le code à 6 chiffres affiché par votre application d\'authentification.'|trans }}</p>
+    <form method="post" action="{{ path('app_admin_login_code') }}" class="form">
+        <input type="hidden" name="_csrf" value="{{ csrf_token('patrimeter') }}">
+        <div class="field">
+            <label for="code">{{ 'Code à 6 chiffres'|trans }}</label>
+            <input type="text" id="code" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 ]{6,7}" maxlength="7" required autofocus>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">{{ 'Se connecter'|trans }}</button>
+    </form>
+    <p class="login-alt"><a href="{{ path('app_admin_login') }}">{{ 'Recommencer avec un autre identifiant'|trans }}</a></p>
+</section>
+{% endblock %}

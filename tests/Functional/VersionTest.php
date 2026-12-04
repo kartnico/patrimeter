@@ -32,15 +32,14 @@ final class VersionTest extends FunctionalTestCase
         $version = trim((string) file_get_contents(dirname(__DIR__, 2) . '/VERSION'));
 
         $crawler = $this->client->request('GET', '/connexion');
-        self::assertSelectorTextSame('footer.app-footer', "Patrimeter © 2026 · Logiciel libre sous licence MIT · version $version");
+        self::assertSelectorTextSame('footer.app-footer', "Patrimeter © 2026 · Logiciel libre sous licence MIT · version $version · Administration");
         $links = $crawler->filter('footer.app-footer a');
-        self::assertSame([VersionExtension::PROJECT_URL, VersionExtension::LICENSE_URL], $links->each(static fn($link): ?string => $link->attr('href')));
-        self::assertSame(['Patrimeter', 'Logiciel libre sous licence MIT'], $links->each(static fn($link): string => $link->text()));
+        self::assertSame([VersionExtension::PROJECT_URL, VersionExtension::LICENSE_URL, '/admin'], $links->each(static fn($link): ?string => $link->attr('href')));
+        self::assertSame(['Patrimeter', 'Logiciel libre sous licence MIT', 'Administration'], $links->each(static fn($link): string => $link->text()));
 
         $this->logIn();
         $this->client->request('GET', '/comptes');
         self::assertSelectorTextSame('footer.app-footer', "Patrimeter © 2026 · Logiciel libre sous licence MIT · version $version");
-
     }
 
     public function testTheLicenseIsMitAndTheCopyrightStartsIn2026(): void
@@ -68,7 +67,7 @@ final class VersionTest extends FunctionalTestCase
 
         $this->client->request('GET', '/connexion');
         self::assertResponseIsSuccessful();
-        self::assertSelectorTextSame('footer.app-footer', 'Patrimeter © 2026 · Logiciel libre sous licence MIT');
+        self::assertSelectorTextSame('footer.app-footer', 'Patrimeter © 2026 · Logiciel libre sous licence MIT · Administration');
         self::assertSelectorNotExists('.app-version');
         self::assertStringNotContainsString('version', $this->client->getCrawler()->filter('footer.app-footer')->text());
 

@@ -44,7 +44,7 @@ final class AuthenticationTest extends FunctionalTestCase
 
         self::assertResponseIsSuccessful();
         self::assertSelectorTextContains('h1', 'Connexion');
-        self::assertCount(1, $crawler->filter('input[type="email"][name="email"][autocomplete="username"]'));
+        self::assertCount(1, $crawler->filter('input[type="text"][name="email"][autocomplete="username"]'));
         self::assertCount(1, $crawler->filter('input[type="password"][name="password"][autocomplete="current-password"]'));
         self::assertCount(1, $crawler->filter('form[action="/connexion"] input[type="hidden"][name="_csrf"]'));
         self::assertCount(1, $crawler->filter('a[href="/inscription"]'), 'lien vers l\'inscription (ouverte par défaut)');

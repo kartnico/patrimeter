@@ -1,0 +1,12 @@
+{#- Activation link expired, already used or of an account that already has a password. -#}
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'Lien expiré'|trans }}{% endblock %}
+
+{% block body %}
+<section class="card login-card">
+    <h1>{{ 'Lien invalide ou expiré'|trans }}</h1>
+    <p>{{ 'Ce lien d\'activation n\'est plus valable : il a déjà servi, a expiré (7 jours) ou a été remplacé. Demandez-en un nouveau à l\'administrateur du serveur.'|trans }}</p>
+    <p class="login-alt"><a href="{{ path('app_login') }}">{{ 'Se connecter'|trans }}</a></p>
+</section>
+{% endblock %}

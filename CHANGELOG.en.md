@@ -4,6 +4,65 @@ All notable changes to Patrimeter are recorded here (English translation of `CHA
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); numbering:
 [semantic versioning](https://semver.org/).
 
+## [3.14.0] - 2026-12-04
+
+### Added
+
+- **Administration of the instance** ([administration](docs/administration.en.md)): an **administration account**
+  separate from the users, without any portfolio, reached at `/admin` with its login and its password, then a code
+  from its authenticator app (a code works only once; session of 15 minutes without activity, 4 hours at most).
+    - **Installation**: the `/installation` wizard creates this account with a **setup code** printed by
+      `app:admin:setup-code` (with Docker: `docker compose exec app patrimeter-console app:admin:setup-code`), never
+      written to a log; `app:admin:reset` recreates it if lost.
+    - **Users**: read-only table; a code from the authenticator app unlocks the actions for 10 minutes: creation
+      without a password with an **activation link** (7 days, single use), suspension and reactivation, authenticator
+      app reset, immediate deletion (identifier typed again); each action is told to the user by email.
+    - **Settings**: sending emails, registration and demonstration, API and MCP, display; a value saved in the
+      administration **wins over the environment file** from the next page, encrypted in the database, and can go back
+      to the environment's ([settings](docs/reglages.en.md#5-in-the-administration)). Test email to the address of
+      your choice, with the server's answer if it fails.
+    - **Status** of the instance: Patrimeter version and, checked by the browser, the latest published version
+      (address to allow: [administration, § 3.1](docs/administration.en.md#31-up-to-date-version)), type of
+      installation, database, free space, users, configuration table; **log** of the administration's actions, with
+      their IP address.
+
+### Changed
+
+- In administration, the accounts list can be sorted and filtered by column, even in read-only mode.
+- SMTP passwords are no longer reused for a different relay. Re-enter passwords saved in an earlier administration.
+- Replacing the administration account invalidates any sign-in waiting for its second factor.
+- Registration no longer promises a confirmation email when outgoing email is disabled.
+
+- **Instance administration**: protected installation diagnostics, distinct preview version status, compact settings
+  links, floating per-user action lists with rate-limited unlocking, and atomic settings groups showing system defaults.
+  The status page shows each setting’s effective value and source.
+  Restore all system defaults at the top of Settings, and open the documentation from the top bar.
+
+- **Mail settings**: a master switch disables all outgoing mail without erasing SMTP settings.
+
+- **Administration log**: sort and combine filters by date, action, subject and IP address.
+
+- The marketing website is now maintained separately from the application.
+
+- The installation wizard creates the administration account, no longer the first user: users come from the
+  administration, from registration or from `app:user:create`.
+- Critical alerts and sending emails read the settings in force when sending.
+- `app:auth-secrets:rotate` also encrypts again the administration account, its log and the settings, without
+  overwriting a setting changed or removed during the rotation.
+- The sign-in page always asks for "Login or email address": an account with a login can sign in also when sending
+  emails is set up.
+
+### Installation
+
+- A migration adds the administration tables and the suspension of accounts: nothing to do, it applies at the update.
+  On Linux, then print a code with `app:admin:setup-code` and open `/installation`; with Docker, the code is in
+  `docker compose exec app patrimeter-console app:admin:setup-code`.
+- nginx: `/admin` and `/activation` join the allowed addresses, `/admin/connexion` is rate-limited like the other
+  sign-in forms, and the access log takes the `patrimeter` format, which masks the single-use tokens of the addresses
+  (`docs/nginx/patrimeter-limits.conf` and `patrimeter-app.conf`, used by the container image): copy both files again.
+  Behind a reverse proxy, mask them in its log too
+  ([installation, § 6.1](docs/installation.en.md#61-behind-a-reverse-proxy)).
+
 ## [3.13.0] - 2026-12-03
 
 ### Added
@@ -1782,6 +1841,7 @@ First version: native PHP, SQLite, single user.
 - Authentication with a single password (Argon2id), limited attempts, hardened sessions, CSRF token, security
   headers including a strict CSP.
 
+[3.14.0]: https://github.com/kartnico/patrimeter/compare/v3.13.0...v3.14.0
 [3.13.0]: https://github.com/kartnico/patrimeter/compare/v3.12.0...v3.13.0
 [3.12.0]: https://github.com/kartnico/patrimeter/compare/v3.11.0...v3.12.0
 [3.11.0]: https://github.com/kartnico/patrimeter/compare/v3.10.1...v3.11.0

@@ -75,9 +75,8 @@ when@prod:
             alert_safe:
                 type: whatfailuregroup
                 members: [alert_mail]
+            # Patrimeter\Infrastructure\Mail\AlertMailHandler: ADMIN_EMAIL and MAIL_FROM in force when sending
+            # (administration, otherwise environment).
             alert_mail:
-                type: symfony_mailer
-                from_email: '%env(MAIL_FROM)%'
-                to_email: '%env(ADMIN_EMAIL)%'
-                subject: 'Patrimeter : erreur critique'
-                level: debug
+                type: service
+                id: Patrimeter\Infrastructure\Mail\AlertMailHandler

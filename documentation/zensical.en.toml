@@ -39,6 +39,7 @@ nav = [
   { "Installation and operations" = [
     "exploitation/installation.md",
     "exploitation/docker.md",
+    "exploitation/administration.md",
     "exploitation/mise-a-jour.md",
     "exploitation/reglages.md",
     "exploitation/backup.md",

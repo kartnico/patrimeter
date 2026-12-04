@@ -67,8 +67,8 @@ Then adapt in `.env.local`:
 
 - `DEFAULT_URI`: the public address of the site;
 - `TRUSTED_PROXIES`: the address of the reverse proxy (line removed without a proxy);
-- for the emails: `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_ENCRYPTION`, `MAIL_FROM` and
-  `ADMIN_EMAIL` (recipient of the alerts);
+- for the emails: `SMTP_ENABLED`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_ENCRYPTION`,
+  `MAIL_FROM` and `ADMIN_EMAIL` (recipient of the alerts);
 - for a private instance: `REGISTRATION_ENABLED=false` if the administrator creates the accounts (the demonstration
   mode, `DEMO_MODE`, is off by default).
 
@@ -134,6 +134,8 @@ address; otherwise, signing in fails. Example with nginx:
 
 ```nginx
 location / {
+    # Single-use tokens masked: "map" and "log_format patrimeter" of patrimeter-limits.conf (http context)
+    access_log /var/log/nginx/access.log patrimeter;
     proxy_pass http://192.168.2.10:80;
     proxy_set_header Host $host;
     proxy_set_header X-Forwarded-Proto $scheme;
@@ -202,18 +204,25 @@ systemctl is-active "php$PHP-fpm" nginx patrimeter-scheduler.service
 runuser -u www-data -- php /srv/patrimeter/bin/console app:alert 'Test'
 ```
 
-Finally open the site: the **installation wizard** checks the configuration (HTTPS, address of the site, sending
-emails, alerts) and creates the first account, yours; you then set up your authenticator app. On error:
-`/srv/patrimeter/var/log/` (application) and `/var/log/nginx/` (web server).
+Finally print a **setup code** (valid for 24 hours), then open the site: the **installation wizard** checks the
+configuration (HTTPS, address of the site, sending emails, alerts) and creates, with this code, the **administration
+account** and its authenticator app ([Administration](administration.en.md)).
+
+```sh
+runuser -u www-data -- php /srv/patrimeter/bin/console app:admin:setup-code
+```
+
+On error: `/srv/patrimeter/var/log/` (application) and `/var/log/nginx/` (web server).
 
 ## 9. What next
 
 - [Updating](mise-a-jour.en.md) and rolling back.
 - [Backup and restore](backup.en.md).
 - [Monitoring](supervision.en.md): health probe, metrics, check of new versions.
-- Users: the next accounts are created from the sign-in page ("Create an account", if `REGISTRATION_ENABLED=true`)
-  or with `runuser -u www-data -- php /srv/patrimeter/bin/console app:user:create you@example.com`; `app:user:list`
-  lists them with their number of accounts, `list app` gives every administration command.
+- Users: they are created in the administration (`/admin`, activation link), from the sign-in page ("Create an
+  account", if `REGISTRATION_ENABLED=true`) or with `runuser -u www-data -- php /srv/patrimeter/bin/console
+  app:user:create you@example.com`; `app:user:list` lists them with their number of accounts, `list app` gives every
+  administration command ([Administration](administration.en.md)).
 
 ### Rotating `AUTH_SECRET_KEY`
 

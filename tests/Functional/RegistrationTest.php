@@ -25,6 +25,7 @@ final class RegistrationTest extends FunctionalTestCase
 
         self::assertResponseIsSuccessful();
         self::assertSelectorTextContains('h1', 'Créer un compte');
+        self::assertSelectorTextContains('main', 'Vous recevrez un lien de confirmation par e-mail');
         self::assertCount(1, $crawler->filter('form[action="/inscription"] input[name="_csrf"]'));
         self::assertCount(2, $crawler->filter('input[type="password"][autocomplete="new-password"]'));
     }

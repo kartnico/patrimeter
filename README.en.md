@@ -34,6 +34,9 @@ What's new: [CHANGELOG.en.md](CHANGELOG.en.md); roadmap: [ROADMAP.md](ROADMAP.md
   and the year of financial independence). Indicative landmarks, not investment advice.
 - **Privacy and security**: several users kept apart, data encrypted for each of them, two-factor authentication and
   passkeys.
+- **Administration**: a separate administration account, without any portfolio, created with a setup code; it
+  manages the users (creation with an activation link, suspension, deletion) and the settings from the browser, or
+  from the command line.
 - **And also**: family account, link with [Carbure](https://github.com/ltoinel/Carbure), REST API and MCP service,
   export and import, demo mode.
 - Interface in French and in English, designed for the phone (sidebar on a computer), light or dark theme, accent
@@ -57,7 +60,10 @@ Two ways, with the requirements at the top of each page:
   Docker Hub: `kartnico/patrimeter`.
 - **On Linux**, from the archive of a version: [docs/installation.en.md](docs/installation.en.md).
 - **Updating**: [docs/mise-a-jour.en.md](docs/mise-a-jour.en.md); **backup**: [docs/backup.en.md](docs/backup.en.md).
-- **Configuration**: environment variables in `.env.local`, commented template in [.env.example](.env.example).
+- **Configuration**: environment variables in `.env.local` (or `patrimeter.env` with Docker), commented template in
+  [.env.example](.env.example); the functional settings can also be changed in the administration interface, which
+  then wins ([docs/reglages.en.md](docs/reglages.en.md)).
+- **Administration**: `/admin` interface or command line ([docs/administration.en.md](docs/administration.en.md)).
 - **Security**: [SECURITY.en.md](SECURITY.en.md).
 
 ## Development

@@ -36,7 +36,13 @@ hours (just start again). If this address already has an account, the email simp
 you so: sign in with your usual password. If registrations are closed on your instance, the administrator
 creates the account for you.
 
-**Instance without emails** (no SMTP server set up): the registration asks for a **login** rather than an email
+**Account created by the administrator**: you receive (by email, or from them) an **activation link**, valid for
+7 days and single-use. It opens the **Activate your account** page, where you choose your password; you then sign in
+and set up your authenticator app. Expired link: ask the administrator for a new one
+([Administration](../exploitation/administration.md)).
+
+**Instance without emails** (SMTP disabled or no server configured):
+the registration asks for a **login** rather than an email
 address, 3 to 40 characters (lowercase letters, digits, dots, hyphens). The account is ready at once: sign in with this
 login. No **Forgotten password?** link is offered, since no email could reach you: keep your password and your
 recovery key safe; if you forget them, the administrator sets the password again.

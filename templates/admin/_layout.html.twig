@@ -1,0 +1,35 @@
+{#- Layout of the administration (/admin): the header of the application with the admin's own navigation and sign-out,
+    never the users' navigation (the admin has no portfolio). Variables: admin_section (current entry, optional). -#}
+{% extends 'base.html.twig' %}
+
+{% block topbar %}
+{%- set admin_current = admin_section ?? null -%}
+<header class="topbar admin-topbar">
+    <a class="brand" href="{{ path('app_admin') }}" aria-label="{{ 'Patrimeter, administration'|trans }}">
+        <svg class="brand-logo" viewBox="0 0 32 32" aria-hidden="true"><path class="brand-logo-base" d="M16 3 30 28H2z"/><path class="brand-logo-tip" d="M16 3 21.6 13H10.4z"/></svg>
+        <span>{{ 'Administration'|trans }}</span>
+    </a>
+    {% if is_granted('ROLE_ADMIN') %}
+    <nav class="nav" aria-label="{{ 'Navigation de l\'administration'|trans }}">
+        {%- for admin_item in admin_navigation() %}
+        <a href="{{ path(admin_item.route) }}"{% if admin_item.section == admin_current %} aria-current="page"{% endif %}>
+            {{ icon(admin_item.icon) }}
+            <span class="nav-long">{{ admin_item.label|trans }}</span><span class="nav-short">{{ admin_item.label|trans }}</span>
+        </a>
+        {%- endfor %}
+    </nav>
+    {% endif %}
+    {{ block('display_preferences') }}
+    {% if is_granted('ROLE_ADMIN') %}
+    <a class="btn btn-small admin-topbar-link" href="{{ path('app_login') }}">{{ icon('home') }}<span class="admin-topbar-text">{{ 'Aller à l\'application'|trans }}</span></a>
+    {% set admin_docs = documentation_url() %}
+    {% if admin_docs %}
+    <a class="btn btn-small" href="{{ admin_docs }}" rel="help">{{ icon('documentation') }}<span class="admin-topbar-text">{{ 'Documentation'|trans }}</span></a>
+    {% endif %}
+    <form method="post" action="{{ path('app_admin_logout') }}" class="admin-logout">
+        <input type="hidden" name="_csrf" value="{{ csrf_token('patrimeter') }}">
+        <button type="submit" class="btn btn-small">{{ icon('logout') }}<span class="admin-topbar-text">{{ 'Déconnexion'|trans }}</span></button>
+    </form>
+    {% endif %}
+</header>
+{% endblock %}

@@ -21,6 +21,18 @@ final class DatabaseMaintenance
         }
     }
 
+    /** Size of the database in bytes (pages × page size), for the administration's status page; null if unknown. */
+    public function size(): ?int
+    {
+        try {
+            $row = $this->connection->fetchAssociative('SELECT page_count * page_size AS size FROM pragma_page_count(), pragma_page_size()');
+        } catch (\Doctrine\DBAL\Exception) {
+            return null;
+        }
+
+        return $row === false ? null : Row::int($row, 'size');
+    }
+
     /** Updates the statistics SQLite uses to choose its indexes (recommended periodically). */
     public function optimize(): void
     {

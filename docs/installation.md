@@ -67,8 +67,8 @@ Adaptez ensuite dans `.env.local` :
 
 - `DEFAULT_URI` : l'adresse publique du site ;
 - `TRUSTED_PROXIES` : l'adresse du proxy inverse (ligne retirée sans proxy) ;
-- pour les e-mails : `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_ENCRYPTION`, `MAIL_FROM` et
-  `ADMIN_EMAIL` (destinataire des alertes) ;
+- pour les e-mails : `SMTP_ENABLED`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_ENCRYPTION`,
+  `MAIL_FROM` et `ADMIN_EMAIL` (destinataire des alertes) ;
 - pour une instance privée : `REGISTRATION_ENABLED=false` si l'administrateur crée les comptes (le mode démonstration,
   `DEMO_MODE`, est désactivé par défaut).
 
@@ -134,6 +134,8 @@ adresse ; sinon, la connexion échoue. Exemple avec nginx :
 
 ```nginx
 location / {
+    # Jetons à usage unique masqués : « map » et « log_format patrimeter » de patrimeter-limits.conf (contexte http)
+    access_log /var/log/nginx/access.log patrimeter;
     proxy_pass http://192.168.2.10:80;
     proxy_set_header Host $host;
     proxy_set_header X-Forwarded-Proto $scheme;
@@ -202,8 +204,14 @@ systemctl is-active "php$PHP-fpm" nginx patrimeter-scheduler.service
 runuser -u www-data -- php /srv/patrimeter/bin/console app:alert 'Essai'
 ```
 
-Ouvrez enfin le site : l'**assistant d'installation** vérifie la configuration (HTTPS, adresse du site, envoi des
-e-mails, alertes) et crée le premier compte, le vôtre ; vous configurez ensuite votre application d'authentification.
+Affichez enfin un **code d'installation** (valable 24 heures), puis ouvrez le site : l'**assistant d'installation**
+vérifie la configuration (HTTPS, adresse du site, envoi des e-mails, alertes) et crée, avec ce code, le **compte
+d'administration** et son application d'authentification ([Administration](administration.md)).
+
+```sh
+runuser -u www-data -- php /srv/patrimeter/bin/console app:admin:setup-code
+```
+
 En cas d'erreur : `/srv/patrimeter/var/log/` (application) et `/var/log/nginx/` (serveur web).
 
 ## 9. Et ensuite
@@ -211,10 +219,10 @@ En cas d'erreur : `/srv/patrimeter/var/log/` (application) et `/var/log/nginx/` 
 - [Mise à jour](mise-a-jour.md) et retour arrière.
 - [Sauvegarde et restauration](backup.md).
 - [Supervision](supervision.md) : sonde de santé, métriques, vérification des nouvelles versions.
-- Utilisateurs : les comptes suivants se créent depuis la page de connexion (« Créer un compte », si
-  `REGISTRATION_ENABLED=true`) ou par `runuser -u www-data -- php /srv/patrimeter/bin/console app:user:create
-  vous@example.fr` ; `app:user:list` les liste avec leur nombre de comptes, `list app` donne toutes les commandes
-  d'administration.
+- Utilisateurs : ils se créent dans l'administration (`/admin`, lien d'activation), depuis la page de connexion
+  (« Créer un compte », si `REGISTRATION_ENABLED=true`) ou par `runuser -u www-data -- php /srv/patrimeter/bin/console
+  app:user:create vous@example.fr` ; `app:user:list` les liste avec leur nombre de comptes, `list app` donne toutes les
+  commandes d'administration ([Administration](administration.md)).
 
 ### Changer la clé `AUTH_SECRET_KEY`
 

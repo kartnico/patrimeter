@@ -35,6 +35,7 @@ LABEL org.opencontainers.image.title="Patrimeter" \
       org.opencontainers.image.licenses="MIT" \
       org.opencontainers.image.version="${PATRIMETER_RELEASE}"
 ENV PATRIMETER_PHP_VERSION=${PHP_VERSION} \
+    PATRIMETER_INSTALL=container \
     APP_ENV=prod \
     PATRIMETER_DIR=/srv/patrimeter \
     PATRIMETER_BACKUP_DIR=/var/backups/patrimeter

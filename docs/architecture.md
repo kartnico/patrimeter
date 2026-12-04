@@ -64,6 +64,13 @@ flowchart LR
   (`Throttle/`), expiration de session, vérification centralisée du jeton CSRF de tous les POST ;
   `Api/` : jetons porteurs, serveur d'autorisation OAuth, débit par jeton ; `WebAuthn/`, `Vault/` ; sessions ouvertes
   (`UserSessions`) ; restrictions des comptes de démonstration (`DemoGuard`).
+- **`src/Security/Admin/`** : compte d'administration distinct des utilisateurs (`AdminUser`, `AdminProvider`, pare-feu
+  `admin`), code d'installation et TOTP (`AdminAccounts`), connexion en une étape (`AdminLoginAuthenticator`), sessions
+  courtes (`AdminSessionSubscriber`), journal (`AdminJournal`) ; tables `admin_account`, `admin_setup_code`,
+  `admin_journal`. Utilisateurs gérés par `Application/Admin/UserAdministration`.
+- **`src/Application/Settings/`** : réglages modifiables dans l'administration (`InstanceSettings`, table chiffrée
+  `instance_settings`), lus par `%env(setting:NOM)%` (`SettingEnvVarProcessor`) ; le transport des e-mails
+  (`SettingsMailerTransport`) et les alertes critiques (`AlertMailHandler`) les lisent au moment de l'envoi.
 - **`src/Http/`** : en-têtes de sécurité de toutes les réponses (`SecurityHeadersSubscriber`), lecture des
   rapports de violation de la CSP (`CspReports`), adresses absolues des e-mails (`PublicUrl`, construites
   depuis `DEFAULT_URI`), visite guidée de la démonstration (`DemoTour`).

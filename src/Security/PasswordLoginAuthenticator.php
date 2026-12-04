@@ -131,6 +131,9 @@ final class PasswordLoginAuthenticator extends AbstractAuthenticator implements 
         if ($exception instanceof LoginThrottledException) {
             return $this->loginPage($request, Sentences::of(t('Trop de tentatives.'), RetryDelay::sentence($exception->retryAfter)), Response::HTTP_TOO_MANY_REQUESTS, $exception->retryAfter);
         }
+        if ($exception instanceof AccountSuspendedException) {
+            return $this->loginPage($request, t('Ce compte est suspendu : adressez-vous à l\'administrateur du serveur.'), Response::HTTP_FORBIDDEN);
+        }
         if ($exception instanceof EmailNotVerifiedException) {
             $user = $exception->getUser();
             if ($user instanceof User) {

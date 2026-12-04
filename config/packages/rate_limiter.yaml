@@ -27,6 +27,12 @@ framework:
             limit: 5
             interval: '15 minutes'
             cache_pool: cache.security
+        # Separate buckets per IP and per admin for privileged user management.
+        admin_unlock:
+            policy: fixed_window
+            limit: 5
+            interval: '15 minutes'
+            cache_pool: cache.security
         registration:
             policy: fixed_window
             limit: 10

@@ -4,6 +4,67 @@ Toutes les évolutions notables de Patrimeter sont consignées ici. Format :
 [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ; numérotation :
 [versionnage sémantique](https://semver.org/lang/fr/).
 
+## [3.14.0] - 2026-12-04
+
+### Ajouté
+
+- **Administration de l'instance** ([administration](docs/administration.md)) : un **compte d'administration**
+  distinct des utilisateurs, sans patrimoine, accessible sur `/admin` avec son identifiant et son mot de passe, puis
+  un code de son application d'authentification (un code ne sert qu'une fois ; session de 15 minutes sans activité,
+  4 heures au plus).
+    - **Installation** : l'assistant `/installation` crée ce compte avec un **code d'installation** affiché par
+      `app:admin:setup-code` (avec Docker : `docker compose exec app patrimeter-console app:admin:setup-code`), jamais
+      écrit dans un journal ; `app:admin:reset` le recrée en cas de perte.
+    - **Utilisateurs** : tableau en lecture seule ; un code de l'application d'authentification déverrouille les
+      actions pendant 10 minutes : création sans mot de passe avec un **lien d'activation** (7 jours, usage unique),
+      suspension et réactivation, réinitialisation de l'application d'authentification, suppression immédiate
+      (identifiant recopié) ; chaque action est signalée à l'utilisateur par e-mail.
+    - **Réglages** : envoi des e-mails, inscription et démonstration, API et MCP, affichage ; une valeur enregistrée
+      dans l'administration **l'emporte sur le fichier d'environnement** dès la page suivante, chiffrée dans la base, et
+      peut revenir à celle de l'environnement ([réglages](docs/reglages.md#5-dans-ladministration)). E-mail de test
+      vers l'adresse de votre choix, avec la réponse du serveur en cas d'échec.
+    - **État** de l'instance : version de Patrimeter et, vérifiée par le navigateur, la dernière version publiée
+      (adresse à autoriser : [administration, § 3.1](docs/administration.md#31-version-a-jour)), type d'installation,
+      base, espace libre, utilisateurs, tableau de la configuration ; **journal** des actions de l'administration, avec
+      leur adresse IP.
+
+### Modifié
+
+- Dans l'administration, la liste des comptes peut être triée et filtrée par colonne, même en lecture seule.
+- Le mot de passe SMTP ne suit plus un changement de relais. Ressaisissez ceux enregistrés dans l'ancienne interface.
+- Recréer le compte d'administration invalide toute connexion en attente du second facteur.
+- L'inscription n'annonce plus de lien de confirmation par e-mail lorsque l'envoi est désactivé.
+
+- **Administration de l'instance** : diagnostics d’installation protégés, version en avance distinguée, liens directs
+  vers les réglages, liste d’actions flottante par utilisateur avec déverrouillage limité et réglages par groupe
+  avec valeurs système. L’état affiche la valeur appliquée de chaque réglage et son origine.
+  Le rétablissement global est accessible en tête des réglages, et la documentation depuis la barre du haut.
+
+- **Réglages des e-mails** : un interrupteur coupe tous les envois sans effacer les réglages SMTP.
+
+- **Journal d’administration** : tri et filtres combinables par date, action, objet et adresse IP.
+
+- Le site de présentation est désormais maintenu séparément de l’application.
+
+- L'assistant d'installation crée le compte d'administration, et non plus le premier utilisateur : les utilisateurs
+  viennent de l'administration, de l'inscription ou de `app:user:create`.
+- Les alertes critiques et l'envoi des e-mails lisent les réglages en vigueur au moment de l'envoi.
+- `app:auth-secrets:rotate` chiffre aussi de nouveau le compte d'administration, son journal et les réglages, sans
+  écraser un réglage modifié ou retiré pendant la rotation.
+- La page de connexion demande toujours « Identifiant ou adresse e-mail » : un compte à identifiant se connecte aussi
+  quand l'envoi des e-mails est configuré.
+
+### Installation
+
+- Une migration ajoute les tables d'administration et la suspension des comptes : rien à faire, elle s'applique à la
+  mise à jour. Sur Linux, affichez ensuite un code avec `app:admin:setup-code` et ouvrez `/installation` ; avec Docker,
+  `docker compose exec app patrimeter-console app:admin:setup-code`.
+- nginx : `/admin` et `/activation` s'ajoutent aux adresses autorisées, `/admin/connexion` est limitée comme les autres
+  formulaires de connexion, et le journal d'accès adopte le format `patrimeter`, qui masque les jetons à usage unique
+  des adresses (`docs/nginx/patrimeter-limits.conf` et `patrimeter-app.conf`, repris par l'image de conteneur) :
+  recopiez ces deux fichiers. Derrière un proxy inverse, masquez-les aussi dans son journal
+  ([installation, § 6.1](docs/installation.md#61-derriere-un-proxy-inverse)).
+
 ## [3.13.0] - 2026-12-03
 
 ### Ajouté
@@ -1842,6 +1903,7 @@ Première version : PHP natif, SQLite, mono-utilisateur.
 - Authentification par mot de passe unique (Argon2id), limitation des tentatives, sessions
   durcies, jeton CSRF, en-têtes de sécurité dont une CSP stricte.
 
+[3.14.0]: https://github.com/kartnico/patrimeter/compare/v3.13.0...v3.14.0
 [3.13.0]: https://github.com/kartnico/patrimeter/compare/v3.12.0...v3.13.0
 [3.12.0]: https://github.com/kartnico/patrimeter/compare/v3.11.0...v3.12.0
 [3.11.0]: https://github.com/kartnico/patrimeter/compare/v3.10.1...v3.11.0

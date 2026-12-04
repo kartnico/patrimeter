@@ -6,6 +6,9 @@ like the rest of the site, nginx only serves them to private networks
 restrict them to the monitoring machine, add a
 `location ^~ /sante` with its own `allow` directives to `/etc/nginx/snippets/patrimeter-app.conf`.
 
+Do not expose either route to the Internet: disk space and backup age reveal operational information. Behind a
+reverse proxy, restrict access at the public entry point: nginx may see only the proxy’s private address.
+
 | Address | Format | For |
 |---|---|---|
 | `/sante` | JSON (`application/health+json`, ["health check" format](https://datatracker.ietf.org/doc/html/draft-inadarei-api-health-check)) | availability probe: Uptime Kuma, proxy monitoring… |

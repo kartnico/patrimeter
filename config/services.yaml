@@ -86,7 +86,7 @@ when@test:
         # The tests send their emails (Mailer assertions): an instance with SMTP; RegistrationWithoutMailTest says
         # otherwise for itself.
         Patrimeter\Infrastructure\Mail\MailDelivery:
-            arguments: ['smtp.test.invalid']
+            arguments: ['smtp.test.invalid', '@Patrimeter\Application\Settings\InstanceSettings']
 
         # Detection of N+1 queries (tests/Functional/QueryCountTest).
         Patrimeter\Tests\Support\QueryCounter:

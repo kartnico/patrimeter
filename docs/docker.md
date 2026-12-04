@@ -58,6 +58,9 @@ server {
     server_name patrimeter.example.fr;
     # ssl_certificate et ssl_certificate_key : votre certificat
 
+    # Jetons à usage unique masqués : « map » et « log_format patrimeter » de patrimeter-limits.conf (contexte http)
+    access_log /var/log/nginx/access.log patrimeter;
+
     location / {
         proxy_pass http://127.0.0.1:8080;
         proxy_set_header Host $host;
@@ -69,9 +72,18 @@ server {
 ```
 
 Ouvrez enfin le site : l'**assistant d'installation** vérifie la configuration (HTTPS, adresse du site, envoi des
-e-mails, alertes) et crée le premier compte, le vôtre. Les comptes suivants : « Créer un compte » sur la page de
-connexion, ou `docker compose exec app patrimeter-console app:user:create vous@example.fr`. Pour changer un réglage
-plus tard (mode démonstration, serveur d'e-mails…) : [Réglages](reglages.md).
+e-mails, alertes) et crée le **compte d'administration** avec un **code d'installation** (valable 24 heures), affiché
+dans votre terminal, jamais dans le journal du conteneur :
+
+```sh
+docker compose exec app patrimeter-console app:admin:setup-code
+```
+
+Les utilisateurs se créent ensuite dans l'administration (`/admin`), par « Créer un compte » sur la page de connexion,
+ou par `docker compose exec app patrimeter-console app:user:create vous@example.fr`
+([Administration](administration.md)).
+Pour changer un réglage plus tard (mode démonstration, serveur d'e-mails…) : l'administration ou
+[Réglages](reglages.md).
 
 ## 4. Mettre à jour
 

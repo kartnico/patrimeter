@@ -6,6 +6,9 @@ donnent aucune donnée d'utilisateur ; nginx ne les sert, comme le reste du site
 la machine de supervision, ajoutez à
 `/etc/nginx/snippets/patrimeter-app.conf` un `location ^~ /sante` avec ses propres `allow`.
 
+N’exposez aucune des deux routes sur Internet : l’espace disque et l’âge des sauvegardes renseignent sur le serveur.
+Avec un proxy inverse, filtrez dès le point d’entrée public : nginx peut ne voir que l’adresse privée du proxy.
+
 | Adresse | Format | Pour |
 |---|---|---|
 | `/sante` | JSON (`application/health+json`, [format « health check »](https://datatracker.ietf.org/doc/html/draft-inadarei-api-health-check)) | sonde de disponibilité : Uptime Kuma, supervision du proxy… |

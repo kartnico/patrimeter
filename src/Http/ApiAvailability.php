@@ -14,9 +14,9 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 final class ApiAvailability
 {
     public function __construct(
-        #[Autowire('%env(bool:API_ENABLED)%')]
+        #[Autowire('%env(bool:setting:API_ENABLED)%')]
         public readonly bool $api,
-        #[Autowire('%env(bool:MCP_ENABLED)%')]
+        #[Autowire('%env(bool:setting:MCP_ENABLED)%')]
         public readonly bool $mcp,
     ) {}
 

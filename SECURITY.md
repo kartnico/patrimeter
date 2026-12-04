@@ -31,6 +31,8 @@ Parcours d'authentification : [docs/auth-flows.md](docs/auth-flows.md). Sauvegar
 ### Hypothèses
 
 - L'administrateur du serveur est de confiance (voir les limites ci-dessous).
+- Le [compte d'administration web](docs/administration.md#5-securite) est distinct de l'administrateur du serveur et
+  des comptes utilisateurs. Il reste privilégié : il peut supprimer des comptes et modifier les réglages de l'instance.
 - HTTPS est obligatoire en production, sur le serveur ou sur un proxy inverse déclaré dans
   `TRUSTED_PROXIES` : passkeys et cookie `__Host-` n'existent pas sans lui.
 - Les dépendances viennent de sources reconnues (dépôt Surý, Packagist, `composer.lock` versionné).

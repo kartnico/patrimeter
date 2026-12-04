@@ -77,7 +77,7 @@ final class DemoTest extends FunctionalTestCase
         foreach (RouteCatalog::routes(self::service(RouterInterface::class)) as $name => $route) {
             // The passkey sign-in is an authentication attempt handled by the firewall, before DemoGuard: without a
             // credential, it fails and changes nothing.
-            if (in_array($name, [...DemoGuard::ALLOWED_ROUTES, 'app_passkey_login', ...RouteCatalog::SECOND_FACTOR, ...RouteCatalog::BEARER, ...RouteCatalog::OAUTH_ENDPOINTS, ...RouteCatalog::SERVICE_ENDPOINTS], true)) {
+            if (in_array($name, [...DemoGuard::ALLOWED_ROUTES, 'app_passkey_login', ...RouteCatalog::SECOND_FACTOR, ...RouteCatalog::BEARER, ...RouteCatalog::OAUTH_ENDPOINTS, ...RouteCatalog::SERVICE_ENDPOINTS, ...RouteCatalog::ADMIN], true)) {
                 continue;
             }
             foreach ($route->getMethods() as $method) {

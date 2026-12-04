@@ -30,7 +30,7 @@ final class VersionExtension extends AbstractExtension
     public function __construct(
         #[Autowire('%kernel.project_dir%')]
         private readonly string $projectDir,
-        #[Autowire('%env(bool:SHOW_VERSION)%')]
+        #[Autowire('%env(bool:setting:SHOW_VERSION)%')]
         private readonly bool $visible,
         private readonly Calendar $calendar,
     ) {}
@@ -56,6 +56,16 @@ final class VersionExtension extends AbstractExtension
         }
 
         return $this->version;
+    }
+
+    /** Archive: second line of RELEASE; untagged CI image: short commit on the first line. */
+    public function revision(): ?string
+    {
+        $file = $this->projectDir . '/RELEASE';
+        $lines = is_file($file) ? file($file, FILE_IGNORE_NEW_LINES) : false;
+        $id = $lines === false ? '' : ($lines[1] ?? $lines[0] ?? '');
+
+        return preg_match('/\A[0-9a-f]{7,40}\z/', $id) === 1 ? substr($id, 0, 12) : null;
     }
 
     /** True if the version is shown at the bottom of the pages (SHOW_VERSION, 1 by default). */

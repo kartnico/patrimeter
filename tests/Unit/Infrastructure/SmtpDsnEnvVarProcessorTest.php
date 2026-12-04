@@ -13,6 +13,7 @@ final class SmtpDsnEnvVarProcessorTest extends TestCase
     public function testEmptyHostDisablesSending(): void
     {
         self::assertSame('null://null', self::dsn([]));
+        self::assertSame('null://null', self::dsn(['SMTP_ENABLED' => 'false', 'SMTP_HOST' => 'smtp.example.fr']));
     }
 
     public function testStartTlsIsTheDefaultAndRequired(): void

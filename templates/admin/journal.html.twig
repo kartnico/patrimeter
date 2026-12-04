@@ -1,0 +1,50 @@
+{#- Journal of the admin's actions, latest first, as the sign-in log of My account. Variables: lines (label, target, ip,
+    at: UTC timestamp of the database). -#}
+{% extends 'admin/_layout.html.twig' %}
+
+{% block title %}{{ 'Journal d\'administration'|trans }}{% endblock %}
+
+{% block scripts %}<script src="{{ asset('js/admin-table.js') }}" defer></script>{% endblock %}
+
+{% block body %}
+<div class="page-head">
+    <h1>{{ 'Journal d\'administration'|trans }}</h1>
+</div>
+<section class="card" aria-labelledby="admin-journal-title">
+    <h2 id="admin-journal-title" class="visually-hidden">{{ 'Actions de l\'administrateur'|trans }}</h2>
+    {% if lines is empty %}
+    <p class="muted">{{ 'Aucune action pour l\'instant.'|trans }}</p>
+    {% else %}
+    {#- Horizontally scrolling area: reachable with the keyboard (arrows), announced by the section title. -#}
+    <div class="table-scroll" tabindex="0" role="region" aria-labelledby="admin-journal-title">
+        <table class="table journal admin-journal" data-admin-table>
+            <thead>
+                <tr>
+                    {% for label in ['Date'|trans, 'Action'|trans, 'Objet'|trans, 'Adresse IP'|trans] %}
+                    <th scope="col"{% if loop.first %} aria-sort="descending"{% endif %}>
+                        <span data-heading>{{ label }}</span>
+                        <button type="button" data-sort hidden aria-label="{{ 'Trier par : %column%'|trans({'%column%': label}) }}">{{ label }} <span aria-hidden="true" data-arrow>↕</span></button>
+                        <label hidden data-filter><span class="visually-hidden">{{ 'Filtrer : %column%'|trans({'%column%': label}) }}</span>
+                            <input type="search" placeholder="{{ 'Filtrer'|trans }}" autocomplete="off">
+                        </label>
+                    </th>
+                    {% endfor %}
+                </tr>
+            </thead>
+            <tbody>
+            {% for line in lines %}
+                <tr>
+                    <td><time datetime="{{ line.at }}">{{ line.at|datetime_fr }}</time></td>
+                    <td>{{ line.label|trans }}</td>
+                    <td class="journal-agent">{{ line.target ?? '—' }}</td>
+                    <td>{{ line.ip ?? '—' }}</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <p role="status" data-table-empty hidden>{{ 'Aucune action ne correspond aux filtres.'|trans }}</p>
+    <p class="hint">{{ 'Les %count% dernières actions.'|trans({'%count%': 200}) }}</p>
+    {% endif %}
+</section>
+{% endblock %}

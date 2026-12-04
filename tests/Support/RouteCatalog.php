@@ -21,7 +21,7 @@ final class RouteCatalog
         'app_password_forgot', 'app_password_forgot_submit', 'app_password_forgot_sent', 'app_password_reset', 'app_password_reset_submit',
         'app_passkey_login_options', 'app_passkey_login', 'app_demo_start',
         'app_reminder_unsubscribe', 'app_reminder_unsubscribe_confirm',
-        'app_setup', 'app_setup_submit',
+        'app_setup', 'app_setup_submit', 'app_setup_totp', 'app_setup_totp_submit', 'app_activation', 'app_activation_submit',
     ];
 
     /** Reachable by everyone, but refused without a valid CSRF token. */
@@ -62,6 +62,17 @@ final class RouteCatalog
 
     /** Without session nor authentication: CSP reports sent by the browsers, monitoring. */
     public const array SERVICE_ENDPOINTS = ['app_csp_report', 'app_health', 'app_health_metrics'];
+
+    /**
+     * Administration of the instance (admin firewall): only the admin account, signed in on /admin/connexion, reaches
+     * them; gone through by AdminAccessTest. Never in DemoGuard::ALLOWED_ROUTES.
+     */
+    public const array ADMIN = [
+        'app_admin_login', 'app_admin_login_code', 'app_admin_recovery', 'app_admin_logout', 'app_admin', 'app_admin_journal',
+        'app_admin_users', 'app_admin_users_unlock', 'app_admin_users_lock', 'app_admin_user_create', 'app_admin_user_activation', 'app_admin_user_suspend', 'app_admin_user_reactivate',
+        'app_admin_user_totp_reset', 'app_admin_user_delete',
+        'app_admin_settings', 'app_admin_settings_save', 'app_admin_setting_restore', 'app_admin_settings_restore_all', 'app_admin_settings_test_email',
+    ];
 
     /** Wealth data: gone through by the isolation robot (IsolationTest). */
     public const array OWNED_DATA = [
@@ -115,7 +126,7 @@ final class RouteCatalog
         $categories = [];
         foreach (['PUBLIC' => self::PUBLIC, 'PUBLIC_WITH_CSRF' => self::PUBLIC_WITH_CSRF, 'SECOND_FACTOR' => self::SECOND_FACTOR,
             'ENROLLMENT' => self::ENROLLMENT, 'OWN_SETTINGS' => self::OWN_SETTINGS, 'OWNED_DATA' => self::OWNED_DATA,
-            'BEARER' => self::BEARER, 'OAUTH_ENDPOINTS' => self::OAUTH_ENDPOINTS, 'SERVICE_ENDPOINTS' => self::SERVICE_ENDPOINTS] as $category => $names) {
+            'BEARER' => self::BEARER, 'OAUTH_ENDPOINTS' => self::OAUTH_ENDPOINTS, 'SERVICE_ENDPOINTS' => self::SERVICE_ENDPOINTS, 'ADMIN' => self::ADMIN] as $category => $names) {
             if (in_array($name, $names, true)) {
                 $categories[] = $category;
             }

@@ -6,7 +6,8 @@ Les réglages de Patrimeter sont des variables, une par ligne (`NOM=valeur`), da
 - **avec Docker** : `patrimeter.env`, à côté de `compose.yaml` ([Docker](docker.md)).
 
 Ils se changent à tout moment, sans toucher aux données. La liste complète, commentée, est dans
-[`.env.example`](../.env.example).
+[`.env.example`](../.env.example). Les réglages fonctionnels se changent aussi dans l'**interface d'administration**,
+qui l'emporte alors sur ce fichier ([§ 5](#5-dans-ladministration)).
 
 ## 1. Changer un réglage
 
@@ -74,6 +75,7 @@ docker compose exec app patrimeter-console app:alert 'Essai'
 | `DEFAULT_URI` | — | adresse publique du site : liens des e-mails, clés d'accès |
 | `TRUSTED_PROXIES` | vide | adresse du proxy inverse qui porte le HTTPS |
 | `APP_TIMEZONE` | `Europe/Paris` | fuseau horaire des dates et du mois en cours |
+| `SMTP_ENABLED` | `true` | Autoriser les envois sans modifier les réglages enregistrés. |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_ENCRYPTION`, `MAIL_FROM` | vide | envoi des e-mails ; `SMTP_HOST` vide : aucun e-mail |
 | `ADMIN_EMAIL` | `root@localhost` | destinataire des alertes du serveur |
 | `REGISTRATION_ENABLED` | `true` | « Créer un compte » sur la page de connexion |
@@ -93,3 +95,53 @@ docker compose exec app patrimeter-console app:alert 'Essai'
   ([changer la clé](installation.md#changer-la-cle-auth_secret_key)), sans quoi chaque utilisateur devrait reconfigurer
   son application d'authentification.
 - `SESSION_COOKIE_NAME` et `DATABASE_URL` : fixés par l'installation.
+
+## 5. Dans l'administration
+
+Deux façons de régler Patrimeter, qui se combinent :
+
+| | Fichier d'environnement | Interface d'administration |
+|---|---|---|
+| Où | `.env.local` (Linux) ou `patrimeter.env` (Docker) | `/admin`, page **Réglages** ([Administration](administration.md)) |
+| Quels réglages | tous | envoi des e-mails (`SMTP_*`, `MAIL_FROM`, `ADMIN_EMAIL`), inscription et démonstration (`REGISTRATION_ENABLED`, `REGISTRATION_ALLOWED_DOMAINS`, `DEMO_MODE`), API et MCP (`API_ENABLED`, `MCP_ENABLED`, `MCP_ALLOWED_ORIGINS`), affichage (`GAMIFICATION`, `DOCUMENTATION_URL`, `DOCUMENTATION_ON_LOGIN`, `SHOW_VERSION`) |
+| Prise en compte | au redémarrage du service ou du conteneur | dès la page suivante |
+| Priorité | valeur par défaut | **l'emporte** sur le fichier |
+
+Une valeur enregistrée dans l'administration est chiffrée dans la base et remplace celle du fichier ; le bouton
+« Rétablir » la retire, et le fichier s'applique de nouveau. À côté de chaque champ, la page affiche la valeur du fichier
+(sauf celle d'un secret). Le mot de passe SMTP ne se réaffiche jamais : laissé vide, il est conservé. « Envoyer un
+e-mail de test » envoie, avec les réglages enregistrés, un message à l'adresse saisie (par défaut `ADMIN_EMAIL`) et
+affiche la réponse du serveur d'envoi en cas d'échec ; un expéditeur `@localhost` est souvent refusé.
+
+Dans **Envoi des e-mails**, en bas de la page **Réglages**, chaque ligne présente la variable, sa configuration,
+sa description et sa valeur par défaut dans le système. **Rétablir la valeur système** annule la modification de
+cette seule ligne. Le mot de passe SMTP reste masqué.
+
+Le mot de passe est lié au serveur SMTP, au port, au chiffrement et à l'utilisateur. Si l'un change, saisissez le mot
+de passe de cette configuration ou effacez l'utilisateur pour envoyer sans authentification. Un mot de passe enregistré
+dans une ancienne version de l'administration doit être ressaisi une fois. Rétablir uniquement le mot de passe ne
+transmet pas celui du système à un autre relais.
+
+Désactivez **Activer les envois d'e-mails (SMTP)** (`SMTP_ENABLED`) pour masquer les champs et le test d'envoi.
+Enregistrer coupe tous les envois, y compris les réinitialisations de mot de passe. Les réglages et le mot de passe
+SMTP sont conservés. Pour reprendre les envois, réactivez SMTP et enregistrez.
+
+Sans serveur SMTP configuré ou si SMTP est désactivé, les inscriptions ouvertes se font par identifiant. Le champ
+`REGISTRATION_ALLOWED_DOMAINS` est masqué ; sa liste est conservée pour la reprise des inscriptions par e-mail.
+
+Les tableaux **Inscription et démonstration**, **API et MCP** et **Affichage** présentent, dans l'ordre, la variable
+d'environnement, la configuration, la description et la valeur par défaut du système (.env).
+Si une valeur a été remplacée, le bouton
+**Rétablir la valeur système** dans la dernière colonne restaure uniquement ce réglage. Si un champ est invalide,
+aucun réglage du groupe n'est enregistré.
+
+En tête de page, seul le fichier de l'installation est indiqué : `patrimeter.env` en conteneur, `.env.local` sinon.
+À côté du texte d'introduction, **Rétablir les valeurs système** demande confirmation avant de retirer les valeurs
+enregistrées dans **toutes** les rubriques, mot de passe SMTP compris. Pour un seul réglage, utilisez son bouton dédié.
+
+Le lien **Documentation** se trouve dans la barre du haut, à côté d'**Aller à l'application**, si l'adresse de la
+documentation est configurée.
+
+Restent dans le fichier seulement : les secrets (`APP_SECRET`, `AUTH_SECRET_KEY`), l'adresse du site (`DEFAULT_URI`),
+le proxy (`TRUSTED_PROXIES`), le fuseau horaire, le cookie de session, la base, la sauvegarde et les adresses que le
+serveur interroge (`UPDATE_CHECK_URL`, `UPDATE_CHECK_TOKEN`, `CARBURE_ALLOWED_HOSTS`).

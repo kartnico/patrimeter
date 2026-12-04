@@ -44,9 +44,9 @@ final class Registration
         private readonly AuthThrottle $throttle,
         private readonly Calendar $calendar,
         private readonly Connection $connection,
-        #[Autowire('%env(bool:REGISTRATION_ENABLED)%')]
+        #[Autowire('%env(bool:setting:REGISTRATION_ENABLED)%')]
         private readonly bool $enabled,
-        #[Autowire('%env(REGISTRATION_ALLOWED_DOMAINS)%')]
+        #[Autowire('%env(setting:REGISTRATION_ALLOWED_DOMAINS)%')]
         private readonly string $allowedDomains,
     ) {}
 

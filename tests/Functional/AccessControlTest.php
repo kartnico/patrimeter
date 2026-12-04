@@ -92,7 +92,7 @@ final class AccessControlTest extends FunctionalTestCase
         $before = $this->databaseState();
         $checked = 0;
         foreach (RouteCatalog::routes(self::service(RouterInterface::class)) as $name => $route) {
-            if (in_array($name, [...$except, ...RouteCatalog::BEARER, ...RouteCatalog::OAUTH_ENDPOINTS, ...RouteCatalog::SERVICE_ENDPOINTS], true)) {
+            if (in_array($name, [...$except, ...RouteCatalog::BEARER, ...RouteCatalog::OAUTH_ENDPOINTS, ...RouteCatalog::SERVICE_ENDPOINTS, ...RouteCatalog::ADMIN], true)) {
                 continue;
             }
             foreach ($route->getMethods() as $method) {

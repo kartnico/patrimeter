@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Patrimeter\Tests\Functional;
 
+use Patrimeter\Application\Settings\InstanceSettings;
 use Patrimeter\Infrastructure\Mail\MailDelivery;
 use Patrimeter\Infrastructure\Persistence\UserRepository;
 use Patrimeter\Tests\Support\FunctionalTestCase;
@@ -22,13 +23,15 @@ final class RegistrationWithoutMailTest extends FunctionalTestCase
     {
         parent::setUp();
         $this->client->disableReboot();
-        self::getContainer()->set(MailDelivery::class, new MailDelivery(null));
+        self::getContainer()->set(MailDelivery::class, new MailDelivery(null, self::service(InstanceSettings::class)));
     }
 
     public function testAnAccountIsCreatedWithALoginAndSignsInWithIt(): void
     {
         $crawler = $this->client->request('GET', '/inscription');
         self::assertSelectorTextContains('label[for="email"]', 'Identifiant');
+        self::assertStringNotContainsString('lien de confirmation par e-mail', $crawler->filter('main')->text());
+        self::assertSelectorTextContains('main', 'À votre première connexion');
         self::assertSame('text', $crawler->filter('#email')->attr('type'));
         self::assertSelectorTextContains('#login-hint', 'n\'envoie pas d\'e-mails');
 

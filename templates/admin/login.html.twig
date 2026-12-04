@@ -1,0 +1,28 @@
+{#- Sign-in of the administrator, step 1: login and password (the code of the authenticator app comes next). Variables:
+    error, last_login. -#}
+{% extends 'admin/_layout.html.twig' %}
+
+{% block title %}{{ 'Administration'|trans }}{% endblock %}
+
+{% block body %}
+<section class="card login-card">
+    <h1>{{ 'Administration'|trans }}</h1>
+    {% if error %}
+    <p class="flash flash-error" role="alert">{{ error|trans }}</p>
+    {% endif %}
+    <form method="post" action="{{ path('app_admin_login') }}" class="form">
+        <input type="hidden" name="_csrf" value="{{ csrf_token('patrimeter') }}">
+        <div class="field">
+            <label for="login">{{ 'Identifiant'|trans }}</label>
+            <input type="text" id="login" name="login" value="{{ last_login }}" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="40" required{% if not last_login %} autofocus{% endif %}>
+        </div>
+        <div class="field">
+            <label for="password">{{ 'Mot de passe'|trans }}</label>
+            <input type="password" id="password" name="password" autocomplete="current-password" required{% if last_login %} autofocus{% endif %}>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">{{ 'Continuer'|trans }}</button>
+    </form>
+    <a class="btn btn-block admin-app-link" href="{{ path('app_login') }}">{{ icon('home') }}{{ 'Aller à l\'application Patrimeter'|trans }}</a>
+    <p class="login-alt"><a href="{{ path('app_admin_recovery') }}">{{ 'Mot de passe du compte d\'administration oublié'|trans }}</a></p>
+</section>
+{% endblock %}

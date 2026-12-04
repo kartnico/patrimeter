@@ -17,9 +17,9 @@ final class DocumentationExtension extends AbstractExtension
 {
     public function __construct(
         private readonly RequestStack $requests,
-        #[Autowire('%env(DOCUMENTATION_URL)%')]
+        #[Autowire('%env(setting:DOCUMENTATION_URL)%')]
         private readonly string $url,
-        #[Autowire('%env(bool:DOCUMENTATION_ON_LOGIN)%')]
+        #[Autowire('%env(bool:setting:DOCUMENTATION_ON_LOGIN)%')]
         private readonly bool $onLogin,
     ) {}
 

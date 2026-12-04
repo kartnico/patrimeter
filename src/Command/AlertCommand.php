@@ -24,9 +24,9 @@ final class AlertCommand extends Command
 {
     public function __construct(
         private readonly MailerInterface $mailer,
-        #[Autowire('%env(ADMIN_EMAIL)%')]
+        #[Autowire('%env(setting:ADMIN_EMAIL)%')]
         private readonly string $adminEmail,
-        #[Autowire('%env(MAIL_FROM)%')]
+        #[Autowire('%env(setting:MAIL_FROM)%')]
         private readonly string $from,
     ) {
         parent::__construct();
@@ -44,6 +44,11 @@ final class AlertCommand extends Command
         $message = trim(UserCommandSupport::argument($input, 'message'));
         if ($message === '') {
             return Command::INVALID;
+        }
+        if ($this->from === '' || $this->adminEmail === '') {
+            (new SymfonyStyle($input, $output))->note('Envoi désactivé ou adresse d’alerte non configurée.');
+
+            return Command::SUCCESS;
         }
         $host = (string) gethostname();
         $this->mailer->send((new Email())

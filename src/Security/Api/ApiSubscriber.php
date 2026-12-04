@@ -56,7 +56,7 @@ final class ApiSubscriber implements EventSubscriberInterface
         private readonly ApiAuthResponses $responses,
         private readonly RateLimiterFactoryInterface $apiTokenLimiter,
         private readonly PublicUrl $urls,
-        #[Autowire('%env(MCP_ALLOWED_ORIGINS)%')]
+        #[Autowire('%env(setting:MCP_ALLOWED_ORIGINS)%')]
         private readonly string $allowedOrigins = '',
     ) {}
 

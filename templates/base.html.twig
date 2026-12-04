@@ -63,6 +63,7 @@
     {%- set topbar_month = current_month() -%}
     <p class="topbar-month"><a href="{{ current_month_path(app.request.pathInfo, topbar_month.toString) }}" title="{{ 'Revenir au mois en cours'|trans }}"><time datetime="{{ topbar_month.toString }}"><span class="visually-hidden">{{ 'Mois en cours :'|trans }} </span><span class="topbar-month-long">{{ topbar_month|month_label|capitalize }}</span><span class="topbar-month-short">{{ topbar_month|month_short|capitalize }}</span></time></a></p>
     {% endif %}
+    {% block display_preferences %}
     {#- Light / dark switch: a form without JavaScript, instant switch with it (app.js). -#}
     <form class="theme-form" method="post" action="{{ path('app_theme') }}" data-theme-toggle data-theme-cookie="patrimeter_theme">
         <input type="hidden" name="_csrf" value="{{ csrf_token('patrimeter') }}">
@@ -93,6 +94,7 @@
             {% endfor %}
         </form>
     </details>
+    {% endblock %}
     {% if app.user %}
     {#-
         Account menu: profile, AI agents (when the API or the MCP is enabled) and sign out. A <details> menu like the
@@ -169,7 +171,7 @@
 {% endfor %}
 {% block body %}{% endblock %}
 {% if layout_tour is not null and layout_tour.here %}{% include '_demo_tour.html.twig' with {tour: layout_tour} only %}{% endif %}
-<footer class="app-footer"><p><a href="{{ app_project_url() }}">Patrimeter</a> © {{ app_copyright_years() }} · <a href="{{ app_license_url() }}">{{ 'Logiciel libre sous licence MIT'|trans }}</a>{% if app_version_visible() %}<span class="app-version"> · {{ 'version %version%'|trans({'%version%': app_version()}) }}</span>{% endif %}</p></footer>
+<footer class="app-footer"><p><a href="{{ app_project_url() }}">Patrimeter</a> © {{ app_copyright_years() }} · <a href="{{ app_license_url() }}">{{ 'Logiciel libre sous licence MIT'|trans }}</a>{% if app_version_visible() %}<span class="app-version"> · {{ 'version %version%'|trans({'%version%': app_version()}) }}</span>{% endif %}{% if app.current_route in ['app_dashboard', 'app_login'] %} · <a href="{{ path('app_admin') }}">{{ 'Administration'|trans }}</a>{% endif %}</p></footer>
 </main>
 </body>
 </html>

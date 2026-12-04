@@ -1,0 +1,11 @@
+{#- checks: configuration checks available at this installation step. -#}
+    <h2 id="setup-checks-title">{{ 'Configuration'|trans }}</h2>
+    <ul class="first-steps-list" aria-labelledby="setup-checks-title">
+        {% for check in checks %}
+        <li class="{{ check.ok ? 'is-done' : 'is-todo' }}">
+            <span class="step-mark" aria-hidden="true">{{ check.ok ? '✓' : '!' }}</span>
+            <span><strong>{{ check.label|trans }}</strong><span class="visually-hidden"> ({{ check.ok ? 'correct'|trans : 'à corriger'|trans }})</span><br>
+                {{ check.detail|trans }}</span>
+        </li>
+        {% endfor %}
+    </ul>

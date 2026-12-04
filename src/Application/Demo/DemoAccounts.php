@@ -47,7 +47,7 @@ final class DemoAccounts
         private readonly Connection $connection,
         private readonly RateLimiterFactoryInterface $demoStartLimiter,
         private readonly RateLimiterFactoryInterface $demoStartGlobalLimiter,
-        #[Autowire('%env(bool:DEMO_MODE)%')]
+        #[Autowire('%env(bool:setting:DEMO_MODE)%')]
         private readonly bool $enabled,
         #[Autowire('%app.demo.lifetime%')]
         public readonly int $lifetime,

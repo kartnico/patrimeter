@@ -80,6 +80,13 @@ publication à la main : [docs/developpement.md](docs/developpement.md).
   `ApiIsolationTest` échouent ; une route de données s'ajoute aussi au robot de cloisonnement. Un compte de
   démonstration (`DEMO_MODE`) n'atteint que les routes de `DemoGuard::ALLOWED_ROUTES` : y ajouter la route si la
   démonstration doit l'utiliser (jamais réglages de sécurité, API, import ni envoi d'e-mail).
+- **Administration** ([docs/administration.md](docs/administration.md)) : compte d'administration distinct des
+  utilisateurs, sans patrimoine (`Security/Admin`, pare-feu `admin` sur `^/admin`, `ROLE_ADMIN` seul, connexion
+  identifiant + mot de passe + code TOTP en une étape) ; créé par l'assistant `/installation` avec le code de
+  `app:admin:setup-code`. Route d'administration : catégorie `ADMIN` de `RouteCatalog` (robot `AdminAccessTest`),
+  jamais dans `DemoGuard::ALLOWED_ROUTES`. Chaque action : `AdminJournal`. Réglage modifiable dans l'administration :
+  l'ajouter à `InstanceSettings::DEFINITIONS` et le lire par `%env(setting:NOM)%` (la valeur de l'interface l'emporte
+  sur l'environnement) ; jamais un secret, l'adresse du site ni une adresse que le serveur interroge.
 - **API et MCP** : préférer ce que propose Symfony (`access_token`, `access_control`, `Request::toArray()`,
   `#[MapQueryParameter]`, `symfony/mcp-bundle`), et prévenir avant toute autre bibliothèque. Lectures et écritures
   dans `PortfolioService`, partagé par les deux ; routes `stateless: true`. Toute route ou tout champ de l'API se

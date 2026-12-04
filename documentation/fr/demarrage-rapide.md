@@ -10,8 +10,11 @@ Deux façons, au choix :
 - **Sur Linux** : l'archive d'une version, avec PHP et nginx ([Installer sur Linux](exploitation/installation.md)).
 
 Dans les deux cas, il faut un accès **HTTPS** (proxy inverse ou certificat) et, idéalement, un serveur **SMTP** pour
-les e-mails. À la première visite, l'**assistant d'installation** vérifie la configuration et crée le premier compte,
-le vôtre.
+les e-mails. À la première visite, l'**assistant d'installation** vérifie la configuration et crée le **compte
+d'administration**, avec un code d'installation affiché sur le serveur ; ce compte crée ensuite les utilisateurs et
+change les réglages depuis le navigateur ([Administration](exploitation/administration.md)).
+Le lien **Administration**, en pied de page de l'accueil et de la page de connexion, ouvre l'interface d'administration.
+Seul HTTPS est vérifié publiquement ; les diagnostics du site et des e-mails suivent la validation du code.
 
 **Mettre à jour** : une commande, la base étant sauvegardée automatiquement avant ([mise à
 jour](exploitation/mise-a-jour.md)).

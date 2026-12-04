@@ -573,7 +573,7 @@ w3c:
 
 
 # User documentation, in French and English (documentation/build.sh): built on every pipeline, in strict mode
-# (broken link or anchor refused); published by the "pages" job, on main, with the screenshots.
+# (broken links or anchors fail the build). The release workflow publishes the documentation to GitHub Pages.
 documentation:
   stage: test
   rules:

@@ -10,7 +10,11 @@ Two ways, at your choice:
 - **On Linux**: the archive of a version, with PHP and nginx ([Installing on Linux](exploitation/installation.md)).
 
 Either way, you need **HTTPS** access (reverse proxy or certificate) and, ideally, an **SMTP** server for the emails.
-On the first visit, the **installation wizard** checks the configuration and creates the first account, yours.
+On the first visit, the **installation wizard** checks the configuration and creates the **administration account**,
+with a setup code printed on the server; this account then creates the users and changes the settings from the
+browser ([Administration](exploitation/administration.md)).
+The **Administration** link in the footer of the home and sign-in pages opens the administration interface.
+Only HTTPS is checked publicly; mail and site diagnostics appear after the setup code is accepted.
 
 **Updating**: one command, the database being backed up automatically first
 ([updating](exploitation/mise-a-jour.md)).

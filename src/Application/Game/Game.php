@@ -32,7 +32,7 @@ final class Game
         private readonly GameRepository $repository,
         private readonly Calendar $calendar,
         private readonly StatementRepository $statements,
-        #[Autowire(env: 'bool:GAMIFICATION')]
+        #[Autowire(env: 'bool:setting:GAMIFICATION')]
         private readonly bool $instanceEnabled,
     ) {}
 

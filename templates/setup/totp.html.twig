@@ -1,0 +1,35 @@
+{#- Installation wizard, step 2: the authenticator app of the admin account, then a first code. Variables:
+    provisioning_uri, secret (grouped by 4), error. -#}
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'Installation'|trans }}{% endblock %}
+
+{% block body %}
+<section class="card setup-card">
+    <h1>{{ 'Protégez le compte d\'administration'|trans }}</h1>
+    <p>{{ 'À chaque connexion à l\'administration, Patrimeter demandera l\'identifiant, le mot de passe et un code à 6 chiffres de cette application.'|trans }}</p>
+    {% if error %}
+    <p class="flash flash-error" role="alert">{{ error|trans }}</p>
+    {% endif %}
+    {{ include('setup/_checks.html.twig', {checks: checks}, with_context = false) }}
+    <ol class="setup-steps">
+        <li>
+            <h2>{{ 'Ajoutez le compte dans l\'application'|trans }}</h2>
+            <p>{{ 'Scannez ce QR code :'|trans }}</p>
+            {{ qr_code(provisioning_uri, 'QR code à scanner avec l\'application d\'authentification'|trans) }}
+            <p>{{ 'ou saisissez cette clé à la main (type « basé sur le temps ») :'|trans }}</p>
+            <p class="secret-key"><code>{{ secret }}</code></p>
+        </li>
+        <li>
+            <h2>{{ 'Saisissez le code affiché'|trans }}</h2>
+            <form method="post" action="{{ path('app_setup_totp_submit') }}" class="form">
+                <input type="hidden" name="_csrf" value="{{ csrf_token('patrimeter') }}">
+                <label for="code">{{ 'Code à 6 chiffres'|trans }}</label>
+                <input type="text" id="code" name="code" inputmode="numeric" autocomplete="one-time-code"
+                       pattern="[0-9 ]{6,7}" maxlength="7" required>
+                <button type="submit" class="btn btn-primary btn-block">{{ 'Créer le compte d\'administration'|trans }}</button>
+            </form>
+        </li>
+    </ol>
+</section>
+{% endblock %}

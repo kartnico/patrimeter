@@ -1,0 +1,148 @@
+{#- Users of the instance (metadata only, never a portfolio). Read-only until the actions are unlocked with a code of the
+    admin's authenticator app (10 minutes); then the creation form and a list of actions in the last cell, the deletion
+    in a pop-up asking the identifier again. Variables: users (UserAdministration::all()), unlocked, unlocked_until. -#}
+{% extends 'admin/_layout.html.twig' %}
+
+{% block title %}{{ 'Utilisateurs'|trans }}{% endblock %}
+
+{% block scripts %}<script src="{{ asset('js/admin-table.js') }}" defer></script>{% endblock %}
+
+{% block body %}
+<div class="page-head">
+    <h1>{{ 'Utilisateurs'|trans }}</h1>
+</div>
+{% if unlocked %}
+<section class="card admin-lock is-unlocked" aria-labelledby="admin-lock-title">
+    <h2 id="admin-lock-title">{{ icon('lock') }} {{ 'Actions déverrouillées'|trans }}</h2>
+    <p>{{ 'Jusqu\'à %time% : vous pouvez créer, suspendre, réactiver, réinitialiser et supprimer des comptes.'|trans({'%time%': unlocked_until|datetime_fr}) }}</p>
+    <form method="post" action="{{ path('app_admin_users_lock') }}">
+        <input type="hidden" name="_csrf" value="{{ csrf_token('patrimeter') }}">
+        <button type="submit" class="btn btn-small">{{ 'Verrouiller maintenant'|trans }}</button>
+    </form>
+</section>
+<section class="card" aria-labelledby="admin-user-new">
+    <h2 id="admin-user-new">{{ 'Nouvel utilisateur'|trans }}</h2>
+    <form method="post" action="{{ path('app_admin_user_create') }}" class="form admin-create-form">
+        <input type="hidden" name="_csrf" value="{{ csrf_token('patrimeter') }}">
+        <div class="field">
+            <label for="identifier">{{ mail_configured() ? 'Adresse e-mail ou identifiant'|trans : 'Identifiant'|trans }}</label>
+            <input type="text" id="identifier" name="identifier" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="254" required aria-describedby="identifier-hint">
+        </div>
+        <p class="hint" id="identifier-hint">{{ 'Le lien d\'activation est affiché une seule fois et reste valable 7 jours.'|trans }}
+            {{ mail_configured() ? 'Si vous saisissez une adresse e-mail, le lien est aussi envoyé à cette adresse. Sinon, transmettez-le à l\'utilisateur.'|trans : 'Transmettez ce lien à l\'utilisateur pour qu\'il active son compte.'|trans }}</p>
+        <button type="submit" class="btn btn-primary">{{ 'Créer le compte'|trans }}</button>
+    </form>
+</section>
+{% else %}
+<section class="card admin-lock" aria-labelledby="admin-lock-title">
+    <h2 id="admin-lock-title">{{ icon('lock') }} {{ 'Lecture seule'|trans }}</h2>
+    <p>{{ 'Pour créer, suspendre, réactiver, réinitialiser ou supprimer des comptes, déverrouillez les actions d\'administration pendant 10 minutes avec un code de votre application d\'authentification.'|trans }}</p>
+    <form method="post" action="{{ path('app_admin_users_unlock') }}" class="form admin-inline-form">
+        <input type="hidden" name="_csrf" value="{{ csrf_token('patrimeter') }}">
+        <div class="field">
+            <label for="unlock-code">{{ 'Code à 6 chiffres'|trans }}</label>
+            <input type="text" id="unlock-code" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 ]{6,7}" maxlength="7" required>
+        </div>
+        <button type="submit" class="btn btn-primary">{{ 'Déverrouiller les actions'|trans }}</button>
+    </form>
+</section>
+{% endif %}
+
+<section class="card" aria-labelledby="admin-user-list">
+    <h2 id="admin-user-list">{{ 'Comptes (%count%)'|trans({'%count%': users|length}) }}</h2>
+    {% if users is empty %}
+    <p class="muted">{{ 'Aucun utilisateur.'|trans }}</p>
+    {% else %}
+    {% set account_columns = ['Compte'|trans, 'État'|trans, 'Créé le'|trans, 'Dernière connexion'|trans, 'OTP'|trans, 'Passkeys'|trans, 'Actions'|trans] %}
+    {% set short_headings = {3: 'Connexion'|trans} %}
+    <table class="table journal admin-users" data-admin-table aria-labelledby="admin-user-list">
+        <thead>
+            <tr>
+                {% for column in account_columns %}
+                <th scope="col"{% if loop.index0 == 5 %} class="num"{% endif %}><span data-heading>{{ column }}</span>
+                    {% if not loop.last %}
+                    <span class="account-heading-controls">
+                    <button type="button" title="{{ column }}" data-sort hidden aria-label="{{ 'Trier par : %column%'|trans({'%column%': column}) }}">{{ short_headings[loop.index0] ?? column }} <span data-arrow aria-hidden="true">↕</span></button>
+                    <button type="button" data-filter-toggle hidden aria-expanded="false" aria-controls="account-filter-{{ loop.index }}" aria-label="{{ 'Filtrer : %column%'|trans({'%column%': column}) }}">{{ icon('search') }}</button>
+                    </span>
+                    <label hidden data-filter><span class="visually-hidden">{{ 'Filtrer : %column%'|trans({'%column%': column}) }}</span><input id="account-filter-{{ loop.index }}" type="search" size="1" placeholder="{{ 'Filtrer'|trans }}" autocomplete="off"></label>
+                    {% endif %}
+                </th>
+                {% endfor %}
+            </tr>
+        </thead>
+        <tbody>
+        {% for admin_user in users %}
+            {%- set admin_user_name = admin_user.email ?? admin_user.id -%}
+            <tr{% if admin_user.suspended_at is not null %} class="is-failure"{% endif %}>
+                <th scope="row" class="admin-user-name">
+                    <button type="button" class="admin-user-identifier" data-value popovertarget="login-{{ loop.index }}" title="{{ admin_user_name }}">{{ admin_user_name }}</button>
+                    <div popover id="login-{{ loop.index }}" class="card admin-login-detail">{{ admin_user_name }}</div>
+                </th>
+                <td><span class="account-column-label" aria-hidden="true">{{ account_columns[1] }}</span>
+                    {%- if admin_user.demo %}<span data-value class="badge">{{ 'démonstration'|trans }}</span>
+                    {%- elseif admin_user.suspended_at is not null %}<span data-value class="badge badge-warning">{{ 'suspendu'|trans }}</span>
+                    {%- elseif not admin_user.has_password %}<span data-value class="badge badge-pending">{{ 'à activer'|trans }}</span>
+                    {%- else %}<span data-value class="badge badge-active">{{ 'actif'|trans }}</span>{% endif -%}
+                </td>
+                <td><span class="account-column-label" aria-hidden="true">{{ account_columns[2] }}</span><span data-value><time datetime="{{ admin_user.created_at|date('c', 'UTC') }}">{{ admin_user.created_at|datetime_fr }}</time></span></td>
+                <td><span class="account-column-label" aria-hidden="true">{{ account_columns[3] }}</span><span data-value>{% if admin_user.last_sign_in is null %}—{% else %}<time datetime="{{ admin_user.last_sign_in|date('c', 'UTC') }}">{{ admin_user.last_sign_in|datetime_fr }}</time>{% endif %}</span></td>
+                <td><span class="account-column-label" aria-hidden="true">{{ account_columns[4] }}</span><span data-value>{{ admin_user.totp_enabled_at is null ? 'non'|trans : 'oui'|trans }}</span></td>
+                <td class="num"><span class="account-column-label" aria-hidden="true">{{ account_columns[5] }}</span><span data-value>{{ admin_user.passkeys }}</span></td>
+                <td class="admin-user-actions"><span class="account-column-label" aria-hidden="true">{{ account_columns[6] }}</span>
+                    {% if unlocked and not admin_user.demo %}
+                    <button type="button" class="btn btn-small admin-actions-toggle" popovertarget="actions-{{ loop.index }}">
+                        {{ 'Actions'|trans }}<span class="visually-hidden"> : {{ admin_user_name }}</span><span aria-hidden="true">▾</span>
+                    </button>
+                    <ul id="actions-{{ loop.index }}" popover class="admin-actions-list">
+                        {% if not admin_user.has_password %}
+                        <li><form method="post" action="{{ path('app_admin_user_activation', {id: admin_user.id}) }}">
+                            <input type="hidden" name="_csrf" value="{{ csrf_token('patrimeter') }}">
+                            <button type="submit" class="btn btn-small">{{ 'Lien d\'activation'|trans }}</button>
+                        </form></li>
+                        {% endif %}
+                        {% if admin_user.suspended_at is null %}
+                        <li><form method="post" action="{{ path('app_admin_user_suspend', {id: admin_user.id}) }}">
+                            <input type="hidden" name="_csrf" value="{{ csrf_token('patrimeter') }}">
+                            <button type="submit" class="btn btn-small">{{ 'Suspendre'|trans }}</button>
+                        </form></li>
+                        {% else %}
+                        <li><form method="post" action="{{ path('app_admin_user_reactivate', {id: admin_user.id}) }}">
+                            <input type="hidden" name="_csrf" value="{{ csrf_token('patrimeter') }}">
+                            <button type="submit" class="btn btn-small">{{ 'Réactiver'|trans }}</button>
+                        </form></li>
+                        {% endif %}
+                        {% if admin_user.totp_enabled_at is not null %}
+                        <li><form method="post" action="{{ path('app_admin_user_totp_reset', {id: admin_user.id}) }}">
+                            <input type="hidden" name="_csrf" value="{{ csrf_token('patrimeter') }}">
+                            <button type="submit" class="btn btn-small">{{ 'Réinitialiser le TOTP'|trans }}</button>
+                        </form></li>
+                        {% endif %}
+                        <li><button type="button" class="btn btn-small btn-danger" popovertarget="delete-{{ loop.index }}">{{ 'Supprimer'|trans }}</button></li>
+                    </ul>
+                    {#- Pop-up of the browser (popover attribute, no script): the identifier typed again. -#}
+                    <div id="delete-{{ loop.index }}" popover class="card admin-popover">
+                        <form method="post" action="{{ path('app_admin_user_delete', {id: admin_user.id}) }}" class="form">
+                            <input type="hidden" name="_csrf" value="{{ csrf_token('patrimeter') }}">
+                            <h3>{{ 'Supprimer « %identifier% »'|trans({'%identifier%': admin_user_name}) }}</h3>
+                            <p>{{ 'Le compte et toutes ses données sont supprimés tout de suite, sans retour possible.'|trans }}</p>
+                            <div class="field">
+                                <label for="confirm-{{ loop.index }}">{{ 'Recopiez « %identifier% »'|trans({'%identifier%': admin_user_name}) }}</label>
+                                <input type="text" id="confirm-{{ loop.index }}" name="confirm_identifier" autocomplete="off" autocapitalize="none" spellcheck="false" required>
+                            </div>
+                            <div class="actions">
+                                <button type="submit" class="btn btn-danger">{{ 'Supprimer définitivement'|trans }}</button>
+                                <button type="button" class="btn" popovertarget="actions-{{ loop.index }}" popovertargetaction="hide">{{ 'Annuler'|trans }}</button>
+                            </div>
+                        </form>
+                    </div>
+                    {% elseif admin_user.demo %}—{% else %}<a href="#unlock-code">{{ 'Déverrouiller les actions'|trans }}</a>{% endif %}
+                </td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    <p role="status" data-table-empty hidden>{{ 'Aucun compte ne correspond aux filtres.'|trans }}</p>
+    {% endif %}
+</section>
+{% endblock %}

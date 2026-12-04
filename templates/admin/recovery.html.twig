@@ -1,0 +1,22 @@
+{#- Public instructions only; resetting the administrator requires server access. -#}
+{% extends 'admin/_layout.html.twig' %}
+
+{% block title %}{{ 'Mot de passe ou application perdus ?'|trans }}{% endblock %}
+
+{% block body %}
+<section class="card login-card admin-recovery" aria-labelledby="admin-recovery-title">
+    <h1 id="admin-recovery-title">{{ 'Mot de passe ou application perdus ?'|trans }}</h1>
+    <p>{{ 'Sur le serveur, cette commande supprime le compte d\'administration et affiche un nouveau code d\'installation. Les utilisateurs et leurs données ne sont pas touchés.'|trans }}</p>
+    <p class="hint">{{ 'Sur Linux :'|trans }}</p>
+    <div class="code-block">
+        <pre><code id="admin-reset-linux">runuser -u www-data -- php /srv/patrimeter/bin/console app:admin:reset</code></pre>
+        <button type="button" class="code-copy" data-copy="admin-reset-linux" data-copied="{{ 'Copié'|trans }}" data-copied-message="{{ 'Commande copiée dans le presse-papiers.'|trans }}" aria-label="{{ 'Copier la commande pour Linux'|trans }}" title="{{ 'Copier'|trans }}" hidden>{{ icon('copy', 'code-copy-idle') }}{{ icon('check', 'code-copy-done') }}</button>
+    </div>
+    <p class="hint">{{ 'Avec Docker :'|trans }}</p>
+    <div class="code-block">
+        <pre><code id="admin-reset-docker">docker compose exec app patrimeter-console app:admin:reset</code></pre>
+        <button type="button" class="code-copy" data-copy="admin-reset-docker" data-copied="{{ 'Copié'|trans }}" data-copied-message="{{ 'Commande copiée dans le presse-papiers.'|trans }}" aria-label="{{ 'Copier la commande pour Docker'|trans }}" title="{{ 'Copier'|trans }}" hidden>{{ icon('copy', 'code-copy-idle') }}{{ icon('check', 'code-copy-done') }}</button>
+    </div>
+    <p class="login-alt"><a href="{{ path('app_admin_login') }}">{{ 'Retour à la connexion'|trans }}</a></p>
+</section>
+{% endblock %}

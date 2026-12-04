@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Patrimeter\Security;
 
 use Patrimeter\Http\Flash;
+use Patrimeter\Security\Admin\AdminUser;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Response;
@@ -27,9 +28,11 @@ final class LogoutSubscriber implements EventSubscriberInterface
         return [LogoutEvent::class => ['onLogout', self::PRIORITY_AFTER_SESSION_INVALIDATION]];
     }
 
+    /** Back to the sign-in page of the firewall left: the administration's for the admin, the users' otherwise. */
     public function onLogout(LogoutEvent $event): void
     {
         Flash::add($event->getRequest(), 'info', t('Vous êtes déconnecté.'));
-        $event->setResponse(new RedirectResponse($this->urls->generate('app_login'), Response::HTTP_SEE_OTHER));
+        $route = $event->getToken()?->getUser() instanceof AdminUser ? 'app_admin_login' : 'app_login';
+        $event->setResponse(new RedirectResponse($this->urls->generate($route), Response::HTTP_SEE_OTHER));
     }
 }

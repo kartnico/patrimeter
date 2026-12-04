@@ -27,9 +27,10 @@ final class AuthSecrets
     private const int KEY_BYTES = SODIUM_CRYPTO_KDF_KEYBYTES;
     private const int TOTP_SUBKEY_ID = 1;
     private const int BACKUP_SUBKEY_ID = 2;
+    private const int INSTANCE_SUBKEY_ID = 3;
     private const string KDF_CONTEXT = 'patrimtr';
 
-    /** @var list<array{totp: string, backup: string}> current key, then the old one */
+    /** @var list<array{totp: string, backup: string, instance: string}> current key, then the old one */
     private readonly array $keys;
 
     public function __construct(
@@ -57,35 +58,80 @@ final class AuthSecrets
 
     public function encryptTotpSecret(UserId $user, #[\SensitiveParameter] string $secret): string
     {
-        $nonce = random_bytes(SODIUM_CRYPTO_AEAD_XCHACHA20POLY1305_IETF_NPUBBYTES);
-        $cipher = sodium_crypto_aead_xchacha20poly1305_ietf_encrypt($secret, self::totpContext($user), $nonce, $this->keys[0]['totp']);
-
-        return self::VERSION_PREFIX . sodium_bin2base64($nonce . $cipher, SODIUM_BASE64_VARIANT_ORIGINAL);
+        return $this->seal('totp', self::totpContext($user), $secret);
     }
 
     /** @throws \UnexpectedValueException if the ciphertext is altered, from another user or from another key */
     public function decryptTotpSecret(UserId $user, string $stored): string
     {
+        return $this->open('totp', self::totpContext($user), $stored)
+            ?? throw new \UnexpectedValueException('Secret TOTP indéchiffrable (clé AUTH_SECRET_KEY différente ou donnée altérée).');
+    }
+
+    /**
+     * Data of the instance itself, outside any user (admin account, admin journal, settings): encrypted with its own
+     * subkey of AUTH_SECRET_KEY, bound to $context (table, column and row) so that a value cannot be moved elsewhere.
+     */
+    public function encryptInstanceValue(string $context, #[\SensitiveParameter] string $value): string
+    {
+        return $this->seal('instance', $context, $value);
+    }
+
+    /** @throws \UnexpectedValueException if the ciphertext is altered, of another context or from another key */
+    public function decryptInstanceValue(string $context, string $stored): string
+    {
+        return $this->open('instance', $context, $stored)
+            ?? throw new \UnexpectedValueException('Valeur indéchiffrable (clé AUTH_SECRET_KEY différente ou donnée altérée).');
+    }
+
+    /** Same instance value, encrypted with the current key (rotation). */
+    public function reencryptInstanceValue(string $context, string $stored): string
+    {
+        $value = $this->decryptInstanceValue($context, $stored);
+        try {
+            return $this->encryptInstanceValue($context, $value);
+        } finally {
+            sodium_memzero($value);
+        }
+    }
+
+    /** @param 'totp'|'instance' $use */
+    private function seal(string $use, string $context, #[\SensitiveParameter] string $value): string
+    {
+        $nonce = random_bytes(SODIUM_CRYPTO_AEAD_XCHACHA20POLY1305_IETF_NPUBBYTES);
+        $cipher = sodium_crypto_aead_xchacha20poly1305_ietf_encrypt($value, $context, $nonce, $this->keys[0][$use]);
+
+        return self::VERSION_PREFIX . sodium_bin2base64($nonce . $cipher, SODIUM_BASE64_VARIANT_ORIGINAL);
+    }
+
+    /**
+     * Plain value with the current key, then the old one; null if neither opens it.
+     *
+     * @param 'totp'|'instance' $use
+     */
+    private function open(string $use, string $context, string $stored): ?string
+    {
         if (!str_starts_with($stored, self::VERSION_PREFIX)) {
-            throw new \UnexpectedValueException('Secret TOTP : format inconnu.');
+            return null;
         }
         try {
             $raw = sodium_base642bin(substr($stored, strlen(self::VERSION_PREFIX)), SODIUM_BASE64_VARIANT_ORIGINAL);
         } catch (\SodiumException) {
-            throw new \UnexpectedValueException('Secret TOTP : encodage invalide.');
+            return null;
         }
         $nonce = substr($raw, 0, SODIUM_CRYPTO_AEAD_XCHACHA20POLY1305_IETF_NPUBBYTES);
         $cipher = substr($raw, SODIUM_CRYPTO_AEAD_XCHACHA20POLY1305_IETF_NPUBBYTES);
-        if (strlen($nonce) === SODIUM_CRYPTO_AEAD_XCHACHA20POLY1305_IETF_NPUBBYTES) {
-            foreach ($this->keys as $key) {
-                $secret = sodium_crypto_aead_xchacha20poly1305_ietf_decrypt($cipher, self::totpContext($user), $nonce, $key['totp']);
-                if (is_string($secret)) {
-                    return $secret;
-                }
+        if (strlen($nonce) !== SODIUM_CRYPTO_AEAD_XCHACHA20POLY1305_IETF_NPUBBYTES) {
+            return null;
+        }
+        foreach ($this->keys as $key) {
+            $value = sodium_crypto_aead_xchacha20poly1305_ietf_decrypt($cipher, $context, $nonce, $key[$use]);
+            if (is_string($value)) {
+                return $value;
             }
         }
 
-        throw new \UnexpectedValueException('Secret TOTP indéchiffrable (clé AUTH_SECRET_KEY différente ou donnée altérée).');
+        return null;
     }
 
     /** Same TOTP secret, encrypted with the current key (rotation). */
@@ -116,7 +162,7 @@ final class AuthSecrets
         return array_map(static fn(array $key): string => hash_hmac('sha256', $user->value . ':' . $code, $key['backup']), $this->keys);
     }
 
-    /** @return array{totp: string, backup: string} */
+    /** @return array{totp: string, backup: string, instance: string} */
     private static function derive(#[\SensitiveParameter] string $encodedKey, string $name, string $environment): array
     {
         $key = base64_decode($encodedKey, true);
@@ -129,6 +175,7 @@ final class AuthSecrets
         $derived = [
             'totp' => sodium_crypto_kdf_derive_from_key(SODIUM_CRYPTO_AEAD_XCHACHA20POLY1305_IETF_KEYBYTES, self::TOTP_SUBKEY_ID, self::KDF_CONTEXT, $key),
             'backup' => sodium_crypto_kdf_derive_from_key(self::KEY_BYTES, self::BACKUP_SUBKEY_ID, self::KDF_CONTEXT, $key),
+            'instance' => sodium_crypto_kdf_derive_from_key(SODIUM_CRYPTO_AEAD_XCHACHA20POLY1305_IETF_KEYBYTES, self::INSTANCE_SUBKEY_ID, self::KDF_CONTEXT, $key),
         ];
         sodium_memzero($key);
 

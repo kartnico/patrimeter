@@ -37,7 +37,13 @@ La page suivante rappelle l'adresse saisie : vérifiez-la. Un e-mail de confirma
 connectez-vous avec votre mot de passe habituel. Si les inscriptions sont fermées sur votre instance,
 l'administrateur crée le compte pour vous.
 
-**Instance sans e-mails** (aucun serveur SMTP configuré) : l'inscription demande un **identifiant** plutôt qu'une
+**Compte créé par l'administrateur** : vous recevez (par e-mail, ou de sa main) un **lien d'activation**, valable
+7 jours et à usage unique. Il ouvre la page **Activer votre compte**, où vous choisissez votre mot de passe ; vous
+vous connectez ensuite et configurez votre application d'authentification. Lien expiré : demandez-en un nouveau à
+l'administrateur ([Administration](../exploitation/administration.md)).
+
+**Instance sans e-mails** (SMTP désactivé ou aucun serveur configuré) :
+l'inscription demande un **identifiant** plutôt qu'une
 adresse e-mail, de 3 à 40 caractères (lettres minuscules, chiffres, points, tirets). Le compte est prêt aussitôt :
 connectez-vous avec cet identifiant. Aucun lien **Mot de passe oublié ?** n'est proposé, puisqu'aucun e-mail ne
 pourrait vous parvenir : notez bien votre mot de passe et votre clé de secours ; en cas d'oubli, l'administrateur

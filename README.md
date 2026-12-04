@@ -34,6 +34,9 @@ Nouveautés : [CHANGELOG.md](CHANGELOG.md) ; feuille de route : [ROADMAP.md](ROA
   compris, et l'année de l'indépendance financière). Repères indicatifs, pas un conseil en investissement.
 - **Vie privée et sécurité** : plusieurs utilisateurs cloisonnés, données chiffrées pour chacun, double
   authentification et passkeys.
+- **Administration** : un compte d'administration distinct, sans patrimoine, créé avec un code d'installation ; il
+  gère les utilisateurs (création par lien d'activation, suspension, suppression) et les réglages depuis le
+  navigateur, ou en ligne de commande.
 - **Et aussi** : compte famille, lien avec [Carbure](https://github.com/ltoinel/Carbure), API REST et service MCP,
   export et import, mode démonstration.
 - Interface en français et en anglais, pensée pour le téléphone (barre latérale sur ordinateur), thème clair ou
@@ -57,7 +60,10 @@ Deux façons, avec les prérequis en tête de chaque page :
   Docker Hub : `kartnico/patrimeter`.
 - **Sur Linux**, à partir de l'archive d'une version : [docs/installation.md](docs/installation.md).
 - **Mise à jour** : [docs/mise-a-jour.md](docs/mise-a-jour.md) ; **sauvegarde** : [docs/backup.md](docs/backup.md).
-- **Configuration** : variables d'environnement dans `.env.local`, modèle commenté dans [.env.example](.env.example).
+- **Configuration** : variables d'environnement dans `.env.local` (ou `patrimeter.env` avec Docker), modèle commenté
+  dans [.env.example](.env.example) ; les réglages fonctionnels se changent aussi dans l'interface d'administration,
+  qui l'emporte alors ([docs/reglages.md](docs/reglages.md)).
+- **Administration** : interface `/admin` ou ligne de commande ([docs/administration.md](docs/administration.md)).
 - **Sécurité** : [SECURITY.md](SECURITY.md).
 
 ## Développement

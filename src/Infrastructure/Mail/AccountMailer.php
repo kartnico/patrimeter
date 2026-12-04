@@ -37,7 +37,7 @@ final class AccountMailer implements EventSubscriberInterface, ResetInterface
     public function __construct(
         private readonly MailerInterface $mailer,
         private readonly LoggerInterface $logger,
-        #[Autowire('%env(MAIL_FROM)%')]
+        #[Autowire('%env(setting:MAIL_FROM)%')]
         private readonly string $from,
         private readonly TranslatorInterface $translator,
         private readonly UserRepository $users,
@@ -57,7 +57,7 @@ final class AccountMailer implements EventSubscriberInterface, ResetInterface
     public function send(string $to, string|TranslatableInterface $subject, string $template, array $context = [], ?string $locale = null): void
     {
         // An account created without email (login) has no address to write to.
-        if (!EmailAddress::isEmail($to)) {
+        if ($this->from === '' || !EmailAddress::isEmail($to)) {
             return;
         }
         $this->queue[] = $this->message($to, $subject, $template, $context, $locale);
@@ -66,11 +66,30 @@ final class AccountMailer implements EventSubscriberInterface, ResetInterface
     /** @param array<string, mixed> $context */
     public function sendNow(string $to, TranslatableInterface $subject, string $template, array $context, string $locale): bool
     {
-        if (!EmailAddress::isEmail($to)) {
+        if ($this->from === '' || !EmailAddress::isEmail($to)) {
             return false;
         }
 
         return $this->deliver($this->message($to, $subject, $template, $context, $locale));
+    }
+
+    /**
+     * Test email of the administration, sent at once: null when the sending server took it, otherwise the server's
+     * reason (no password or key in it), so that the admin can fix the settings.
+     */
+    public function sendTest(string $to, string $locale): ?string
+    {
+        try {
+            $this->mailer->send($this->message($to, \Symfony\Component\Translation\t('Patrimeter : e-mail de test'), 'test_email', [], $locale));
+
+            return null;
+        } catch (TransportExceptionInterface $exception) {
+            $this->logger->error('Échec du transport de courrier.');
+
+            return mb_substr(trim((string) preg_replace('/[\x00-\x1F\x7F]+/', ' ', $exception->getMessage())), 0, 300);
+        } catch (\Symfony\Component\Mime\Exception\RfcComplianceException|\Symfony\Component\Mime\Exception\InvalidArgumentException $exception) {
+            return mb_substr($exception->getMessage(), 0, 300);
+        }
     }
 
     /** @param array<string, mixed> $context */

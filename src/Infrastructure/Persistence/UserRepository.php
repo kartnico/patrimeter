@@ -57,21 +57,6 @@ final class UserRepository
         ) !== false;
     }
 
-    /**
-     * First account of the instance (installation wizard), address deemed confirmed: written only if the instance still
-     * has none, in a single statement (SQLite writes one at a time), so that two visitors cannot both create one.
-     * Returns whether it was created.
-     */
-    public function createFirst(UserId $id, string $email, string $passwordHash, string $now): bool
-    {
-        return $this->connection->executeStatement(
-            'INSERT INTO users (id, email, password_hash, email_verified_at, session_stamp, created_at)
-             SELECT ?, ?, ?, ?, ?, ?
-             WHERE NOT EXISTS (SELECT 1 FROM users WHERE NOT EXISTS (SELECT 1 FROM demo_accounts WHERE demo_accounts.user_id = users.id))',
-            [$id->value, $email, $passwordHash, $now, self::newStamp(), $now],
-        ) === 1;
-    }
-
     /** Renewed registration of an address never confirmed: new password. */
     public function replacePendingPassword(UserId $id, string $passwordHash): void
     {
@@ -195,12 +180,14 @@ final class UserRepository
      *
      * @param list<string> $signInTypes types of the sign-in log that count as a sign-in
      *
-     * @return list<array{email: ?string, created_at: string, email_verified_at: ?string, totp_enabled_at: ?string, demo: bool, accounts: int, last_sign_in: ?string}>
+     * @return list<array{id: string, email: ?string, created_at: string, email_verified_at: ?string, totp_enabled_at: ?string, suspended_at: ?string, has_password: bool, passkeys: int, demo: bool, accounts: int, last_sign_in: ?string}>
      */
     public function summaries(array $signInTypes): array
     {
         $rows = $this->connection->fetchAllAssociative(
-            'SELECT u.email, u.created_at, u.email_verified_at, u.totp_enabled_at,
+            'SELECT u.id, u.email, u.created_at, u.email_verified_at, u.totp_enabled_at, u.suspended_at,
+                    u.password_hash IS NOT NULL AS has_password,
+                    (SELECT COUNT(*) FROM webauthn_credentials w WHERE w.user_id = u.id) AS passkeys,
                     EXISTS (SELECT 1 FROM demo_accounts d WHERE d.user_id = u.id) AS demo,
                     (SELECT COUNT(*) FROM accounts a WHERE a.user_id = u.id) AS accounts,
                     (SELECT MAX(e.created_at) FROM auth_events e WHERE e.user_id = u.id AND e.success = 1 AND e.type IN (?)) AS last_sign_in
@@ -211,14 +198,43 @@ final class UserRepository
         );
 
         return array_map(static fn(array $row): array => [
+            'id' => Row::string($row, 'id'),
             'email' => Row::nullableString($row, 'email'),
             'created_at' => Row::string($row, 'created_at'),
             'email_verified_at' => Row::nullableString($row, 'email_verified_at'),
             'totp_enabled_at' => Row::nullableString($row, 'totp_enabled_at'),
+            'suspended_at' => Row::nullableString($row, 'suspended_at'),
+            'has_password' => Row::int($row, 'has_password') === 1,
+            'passkeys' => Row::int($row, 'passkeys'),
             'demo' => Row::int($row, 'demo') === 1,
             'accounts' => Row::int($row, 'accounts'),
             'last_sign_in' => Row::nullableString($row, 'last_sign_in'),
         ], $rows);
+    }
+
+    /**
+     * Suspension by the administrator (null: reactivated). Suspending also renews the session stamp in the same
+     * statement: every open session ends, those still setting up the authenticator app included.
+     */
+    public function setSuspended(UserId $id, ?string $since): void
+    {
+        if ($since === null) {
+            $this->connection->executeStatement('UPDATE users SET suspended_at = NULL WHERE id = ?', [$id->value]);
+
+            return;
+        }
+        $this->connection->executeStatement('UPDATE users SET suspended_at = ?, session_stamp = ? WHERE id = ?', [$since, self::newStamp(), $id->value]);
+    }
+
+    public function isSuspended(UserId $id): bool
+    {
+        return $this->connection->fetchOne('SELECT 1 FROM users WHERE id = ? AND suspended_at IS NOT NULL', [$id->value]) !== false;
+    }
+
+    /** Password chosen with the activation link of an account created by the administrator (none before). */
+    public function setFirstPassword(UserId $id, string $passwordHash): bool
+    {
+        return $this->connection->executeStatement('UPDATE users SET password_hash = ? WHERE id = ? AND password_hash IS NULL', [$passwordHash, $id->value]) === 1;
     }
 
     public function renewSessionStamp(UserId $id): string

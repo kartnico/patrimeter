@@ -1,0 +1,28 @@
+{#- Activation of an account created by the administrator: the user chooses a password. Variables: token, identifier,
+    error, min_length. -#}
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'Activer votre compte'|trans }}{% endblock %}
+
+{% block body %}
+<section class="card setup-card">
+    <h1>{{ 'Activer votre compte'|trans }}</h1>
+    <p>{{ 'L\'administrateur de ce serveur a créé votre compte %identifier%. Choisissez votre mot de passe ; à la première connexion, vous configurerez une application d\'authentification.'|trans({'%identifier%': identifier}) }}</p>
+    {% if error %}
+    <p class="flash flash-error" role="alert">{{ error|trans }}</p>
+    {% endif %}
+    <form method="post" action="{{ path('app_activation_submit', {token: token}) }}" class="form">
+        <input type="hidden" name="_csrf" value="{{ csrf_token('patrimeter') }}">
+        <div class="field">
+            <label for="password">{{ 'Mot de passe'|trans }}</label>
+            <input type="password" id="password" name="password" autocomplete="new-password" minlength="{{ min_length }}" required aria-describedby="password-meter">
+        </div>
+        <div class="field">
+            <label for="password_confirmation">{{ 'Confirmation du mot de passe'|trans }}</label>
+            <input type="password" id="password_confirmation" name="password_confirmation" autocomplete="new-password" required>
+            {{ include('_password_meter.html.twig', {input_id: 'password', confirm_id: 'password_confirmation', min_length: min_length}) }}
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">{{ 'Activer le compte'|trans }}</button>
+    </form>
+</section>
+{% endblock %}

@@ -205,6 +205,62 @@ CI. Details in the [CHANGELOG](CHANGELOG.en.md).
   challenges; an instance without SMTP creates accounts with a login.
 - [x] vacuum lints the OpenAPI description in the CI (OpenAPI and OWASP rules); rate-limit headers in the API.
 
+## 3.14.0 — Administration interface (shipped, 2026-12-04)
+
+Asked on 2026-12-03 by the maintainer. Decisions taken: a setup code and a wizard; a separate admin account without any
+portfolio, never a role added to a user; the interface always overrides the environment; deleting a user takes effect
+immediately. No mockups: simple screens, security first. This section is the design, kept up to date so another agent
+can take over (one commit per step, branch `feat/administration`).
+
+- [x] **Admin account and setup code** (lot 1, commit 58f1260).
+    - Tables `admin_account` (a single row, `id = 1`: login, Argon2id hash, TOTP secret encrypted by `AuthSecrets`
+      under the context of the admin's own UUID, last TOTP time step used, session stamp, dates) and
+      `admin_setup_code` (SHA-256 hash of the code, expiry). New migration, explicit SQL, `down()`.
+    - `app:admin:setup-code` prints a new random code (`XXXX-XXXX-XXXX-XXXX`, 80 bits, 24 h). It works only while
+      no admin exists; a new code replaces the previous one. The Docker entrypoint runs it at start while no admin
+      exists, so the code shows in `docker logs`.
+    - `app:admin:reset` deletes the admin account (lost password or TOTP), then prints a new code.
+    - `/installation` becomes the admin wizard. It asks the code, a login and a password, then the TOTP (QR code)
+      before the account is active. It returns 404 once an admin exists. It replaces the first-user wizard
+      (`FirstAccount`): users now come from the admin, registration or `app:user:create`.
+    - Firewall `admin` (`^/admin`), its own provider (`AdminProvider`) and a single sign-in form `/admin/connexion`:
+      login, password and TOTP code in one step (`AdminLoginAuthenticator`).
+        - A TOTP code is never accepted twice.
+        - Rate limit per IP and per login.
+        - Sessions expire after 15 minutes idle.
+        - `ROLE_ADMIN` only; the admin has no `ROLE_USER` and no portfolio route.
+    - Every action is written to `admin_journal` (date, action, target identifier encrypted with `AuthSecrets`).
+- [x] **Users** (lot 2, commit fde0612), `/admin/utilisateurs`, reusing the services of the console commands.
+    - List: identifier, creation, last sign-in, TOTP and passkey state, address confirmed, demonstration, suspended.
+    - Create (email or login): the account has no password. A one-time activation link (`OneTimeTokens`, 7 days)
+      is shown once to the admin and emailed when SMTP is set. The link leads to choosing a password, then to setting
+      up the TOTP, as for any new account. Suspension is checked by `SuspendedAccountSubscriber` after the credentials
+      (scheb's second factor skips `UserChecker::checkPostAuth`).
+    - Reset the TOTP; suspend and reactivate (`users.suspended_at`, checked by `UserChecker`; the sessions end).
+    - Delete immediately (the identifier typed again), as when users delete their own account.
+- [x] **Settings** (lot 3, see the commit "feat: instance settings"), `/admin/reglages`.
+    - Table `instance_settings` (name, value encrypted by `AuthSecrets` under the context `setting:<NAME>`).
+    - `InstanceSettings` reads the database once per request: the database value if set, else the environment.
+      It is lazy, so neither the logger nor the mailer opens the database while being built.
+    - Settings in the interface:
+        - mail: `SMTP_*`, `MAIL_FROM`, `ADMIN_EMAIL`;
+        - registration: `REGISTRATION_ENABLED`, `REGISTRATION_ALLOWED_DOMAINS`;
+        - API: `API_ENABLED`, `MCP_ENABLED`, `MCP_ALLOWED_ORIGINS`;
+        - display: `GAMIFICATION`, `DOCUMENTATION_URL`, `DOCUMENTATION_ON_LOGIN`, `SHOW_VERSION`, `DEMO_MODE`.
+    - Settings that stay in the environment only:
+        - secrets and base settings (`APP_SECRET`, `AUTH_SECRET_KEY*`, `DEFAULT_URI`, `TRUSTED_PROXIES`,
+          `SESSION_COOKIE_NAME`, `APP_TIMEZONE`, backups);
+        - addresses the server would fetch (`UPDATE_CHECK_*`, `CARBURE_ALLOWED_HOSTS`, no SSRF from the interface).
+    - The mailer transport is resolved when sending (decorator of the transport), and the critical-error email uses a
+      handler that reads the settings when sending.
+    - The SMTP password is never shown again. Each setting can return to its environment value. "Send a test email"
+      checks the mail settings.
+- [x] **Status and journal** (lot 4, delivered with lot 1): version, PHP, database size, free space in `var/`, users,
+  configuration checks; the admin journal.
+- [x] **Documentation** (lot 5), French and English (`docs/administration.md`, `docs/reglages.md` § 5): the two ways
+  to configure (environment file and interface) and to administer (console and interface); installation with the setup
+  code (Debian and Docker); CHANGELOG.
+
 ## 4.0.0 — Framework, PHP and screens
 
 - [ ] **Symfony 8.4 LTS** (November 2027) with PHP 8.4 minimum; Rector (new development dependency, to be approved)

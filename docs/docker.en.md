@@ -59,6 +59,9 @@ server {
     server_name patrimeter.example.fr;
     # ssl_certificate and ssl_certificate_key: your certificate
 
+    # Single-use tokens masked: "map" and "log_format patrimeter" of patrimeter-limits.conf (http context)
+    access_log /var/log/nginx/access.log patrimeter;
+
     location / {
         proxy_pass http://127.0.0.1:8080;
         proxy_set_header Host $host;
@@ -70,9 +73,16 @@ server {
 ```
 
 Finally open the site: the **installation wizard** checks the configuration (HTTPS, address of the site, sending
-emails, alerts) and creates the first account, yours. The next accounts: "Create an account" on the sign-in page, or
-`docker compose exec app patrimeter-console app:user:create you@example.com`. To change a setting later
-(demonstration mode, email server…): [Settings](reglages.en.md).
+emails, alerts) and creates the **administration account** with a **setup code** (valid for 24 hours), shown in your
+terminal, never in the container's log:
+
+```sh
+docker compose exec app patrimeter-console app:admin:setup-code
+```
+
+Users are then created in the administration (`/admin`), with "Create an account" on the sign-in page, or with
+`docker compose exec app patrimeter-console app:user:create you@example.com` ([Administration](administration.en.md)).
+To change a setting later (demonstration mode, email server…): the administration or [Settings](reglages.en.md).
 
 ## 4. Updating
 

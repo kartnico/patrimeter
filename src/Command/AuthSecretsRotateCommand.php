@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace Patrimeter\Command;
 
+use Patrimeter\Application\Settings\InstanceSettings;
 use Patrimeter\Domain\UserId;
 use Patrimeter\Infrastructure\Persistence\UserRepository;
+use Patrimeter\Security\Admin\AdminAccounts;
+use Patrimeter\Security\Admin\AdminJournal;
 use Patrimeter\Security\AuthSecrets;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
@@ -24,6 +27,9 @@ final class AuthSecretsRotateCommand extends Command
     public function __construct(
         private readonly AuthSecrets $secrets,
         private readonly UserRepository $users,
+        private readonly AdminAccounts $admin,
+        private readonly AdminJournal $adminJournal,
+        private readonly InstanceSettings $settings,
     ) {
         parent::__construct();
     }
@@ -48,7 +54,16 @@ final class AuthSecretsRotateCommand extends Command
                 $failed[] = $id;
             }
         }
-        $io->success("$rotated secret(s) TOTP rechiffré(s) avec la nouvelle clé.");
+        // The instance's own data: admin account, admin journal, settings saved in the administration.
+        try {
+            $rotated += $this->admin->reencryptTotpSecret() ? 1 : 0;
+            $journal = $this->adminJournal->reencryptAll();
+            $settings = $this->settings->reencryptAll();
+        } catch (\UnexpectedValueException) {
+            $failed[] = 'administration';
+            $journal = $settings = 0;
+        }
+        $io->success("$rotated secret(s) TOTP rechiffré(s) avec la nouvelle clé ; $journal ligne(s) du journal d'administration et $settings réglage(s).");
         if ($failed !== []) {
             $io->warning(sprintf('%d secret(s) illisible(s) avec l\'une ou l\'autre clé ; ces comptes devront être réinitialisés (app:user:reset-2fa) : %s', count($failed), implode(', ', $failed)));
         }

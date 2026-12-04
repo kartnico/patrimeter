@@ -71,6 +71,21 @@ abstract class FunctionalTestCase extends WebTestCase
         self::assertResponseRedirects('/', Response::HTTP_SEE_OTHER);
     }
 
+    /**
+     * Sign-in of the administrator: login and password, then a code of its app (TestAdmin's secret). With a wrong
+     * password, stops after the first step.
+     *
+     * @param non-empty-string $secret
+     */
+    protected function adminLogIn(string $secret, string $password = TestAdmin::PASSWORD, ?string $code = null): void
+    {
+        $this->submit('/admin/connexion', ['login' => TestAdmin::LOGIN, 'password' => $password], '/admin/connexion');
+        if (!$this->client->getResponse()->isRedirect('/admin/connexion/code')) {
+            return;
+        }
+        $this->submit('/admin/connexion/code', ['code' => $code ?? TestUsers::totpCode(static::getContainer(), 0, $secret)], '/admin/connexion/code');
+    }
+
     /** First factor: sign-in form. */
     protected function submitPassword(string $email = self::EMAIL, string $password = self::PASSWORD): void
     {

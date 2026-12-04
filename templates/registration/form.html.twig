@@ -12,7 +12,8 @@
     <form method="post" action="{{ path('app_register_submit') }}" class="form" novalidate>
         <input type="hidden" name="_csrf" value="{{ csrf_token('patrimeter') }}">
 
-        {% if mail_configured() %}
+        {% set sends_email = mail_configured() %}
+        {% if sends_email %}
         <div class="field">
             <label for="email">{{ 'Adresse e-mail'|trans }}</label>
             <input type="email" id="email" name="email" value="{{ email }}" autocomplete="email" maxlength="254" required autofocus
@@ -50,7 +51,7 @@
 
         <button type="submit" class="btn btn-primary btn-block">{{ 'Créer mon compte'|trans }}</button>
     </form>
-    <p class="hint">{{ 'Vous recevrez un lien de confirmation par e-mail, puis vous configurerez une application d\'authentification (TOTP), obligatoire.'|trans }}</p>
+    <p class="hint">{{ sends_email ? 'Vous recevrez un lien de confirmation par e-mail, puis vous configurerez une application d\'authentification (TOTP), obligatoire.'|trans : 'À votre première connexion, vous configurerez une application d\'authentification (TOTP), obligatoire.'|trans }}</p>
     {% endif %}
     <p class="login-alt">{{ 'Déjà un compte ?'|trans }} <a href="{{ path('app_login') }}">{{ 'Se connecter'|trans }}</a></p>
 </section>

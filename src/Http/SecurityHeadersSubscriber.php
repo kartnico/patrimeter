@@ -24,6 +24,14 @@ final class SecurityHeadersSubscriber implements EventSubscriberInterface
         . "font-src 'self'; connect-src 'self'; manifest-src 'self'; form-action 'self'; "
         . "frame-ancestors 'none'; base-uri 'none'; report-uri " . self::CSP_REPORT_PATH . '; report-to csp';
 
+    /**
+     * Latest published version, read by the browser on the status page of the administration (assets/js/admin.js): the
+     * server itself needs no Internet access. Only this page may connect to this origin.
+     */
+    public const string VERSION_CHECK_ORIGIN = 'https://api.github.com';
+    public const string LATEST_RELEASE_URL = self::VERSION_CHECK_ORIGIN . '/repos/kartnico/patrimeter/releases/latest';
+    private const string VERSION_CHECK_ROUTE = 'app_admin';
+
     public const string PERMISSIONS_POLICY = 'camera=(), microphone=(), geolocation=(), payment=(), usb=(), publickey-credentials-get=(self), publickey-credentials-create=(self)';
 
     /** One year: the browser will then refuse any unencrypted connection to the site. */
@@ -52,7 +60,11 @@ final class SecurityHeadersSubscriber implements EventSubscriberInterface
         // In development, Symfony's exception page uses inline styles.
         $isDebugErrorPage = $this->debug && $response->getStatusCode() >= 400;
         if (!$isDebugErrorPage) {
-            $headers->set('Content-Security-Policy', self::CONTENT_SECURITY_POLICY);
+            $policy = self::CONTENT_SECURITY_POLICY;
+            if ($request->attributes->get('_route') === self::VERSION_CHECK_ROUTE) {
+                $policy = str_replace("connect-src 'self';", "connect-src 'self' " . self::VERSION_CHECK_ORIGIN . ';', $policy);
+            }
+            $headers->set('Content-Security-Policy', $policy);
             // Reporting API (report-to); report-uri stays for the browsers that do not know it.
             $headers->set('Reporting-Endpoints', 'csp="' . $request->getSchemeAndHttpHost() . self::CSP_REPORT_PATH . '"');
         }

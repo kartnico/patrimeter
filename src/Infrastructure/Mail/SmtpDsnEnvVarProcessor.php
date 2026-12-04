@@ -23,21 +23,31 @@ final class SmtpDsnEnvVarProcessor implements EnvVarProcessorInterface
     #[\Override]
     public function getEnv(string $prefix, string $name, \Closure $getEnv): string
     {
-        $host = self::read($getEnv, $name);
+        $enabled = self::read($getEnv, 'SMTP_ENABLED');
+        if ($enabled !== '' && !filter_var($enabled, FILTER_VALIDATE_BOOL)) {
+            return 'null://null';
+        }
+
+        return self::dsn(self::read($getEnv, $name), self::read($getEnv, 'SMTP_ENCRYPTION'), self::read($getEnv, 'SMTP_PORT'), self::read($getEnv, 'SMTP_USER'), self::read($getEnv, 'SMTP_PASSWORD'));
+    }
+
+    /** Address of the transport from the simple settings (also for the values saved in the administration). */
+    public static function dsn(string $host, string $encryption, string $port, string $user, #[\SensitiveParameter] string $password): string
+    {
+        $host = trim($host);
         if ($host === '') {
             return 'null://null';
         }
-        $encryption = self::read($getEnv, 'SMTP_ENCRYPTION');
-        $encryption = $encryption === '' ? 'starttls' : strtolower($encryption);
+        $encryption = trim($encryption) === '' ? 'starttls' : strtolower(trim($encryption));
         if (!isset(self::DEFAULT_PORTS[$encryption])) {
             throw new RuntimeException('SMTP_ENCRYPTION : valeur attendue « starttls », « tls » ou « none ».');
         }
-        $port = self::read($getEnv, 'SMTP_PORT');
+        $port = trim($port);
         if ($port !== '' && preg_match('/\A\d{1,5}\z/', $port) !== 1) {
             throw new RuntimeException('SMTP_PORT : numéro de port attendu.');
         }
-        $user = self::read($getEnv, 'SMTP_USER');
-        $credentials = $user === '' ? '' : rawurlencode($user) . ':' . rawurlencode(self::read($getEnv, 'SMTP_PASSWORD')) . '@';
+        $user = trim($user);
+        $credentials = $user === '' ? '' : rawurlencode($user) . ':' . rawurlencode($password) . '@';
 
         return sprintf(
             '%s://%s%s:%s%s',

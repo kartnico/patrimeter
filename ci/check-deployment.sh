@@ -162,6 +162,11 @@ test "$(curl -s -o /dev/null -w '%{http_code}' -F 'fichier=@/tmp/patrimeter-100k
 test "$(curl -s -o /dev/null -w '%{http_code}' -F 'releve=@/tmp/patrimeter-100k.json' "https://$domain/comptes/1/releves/fichier")" = 303
 test "$(curl -s -o /dev/null -w '%{http_code}' -F 'releve=@/tmp/patrimeter-100k.json' "https://$domain/comptes/1/releves")" = 413
 echo '  ok : /sante, /sante/metriques, /csp/rapport, envoi de 100 Ko limité aux imports'
+# Single-use tokens in an address (activation link…): masked in the access log, address and referrer (checked in the
+# "Journaux sans secret ni erreur" step).
+token_marker='MarqueurJetonFictif000.MarqueurJetonFictifVerificateur000000000000'
+curl -s -o /dev/null -H "Referer: https://$domain/activation/$token_marker" "https://$domain/activation/$token_marker"
+curl -s -o /dev/null "https://$domain/mot-de-passe-oublie/$token_marker"
 
 step 'Parcours sur le vhost derrière un proxy (variante 6.1)'
 php "$smoke" web proxied
@@ -314,6 +319,12 @@ step 'Journaux sans secret ni erreur'
 # var/log only exists after a first error: the production logs only keep errors.
 if grep -rqFs "$PASSWORD" /srv/patrimeter/var/log /var/log/nginx; then
     echo "check-deployment : mot de passe présent dans les journaux." >&2
+    exit 1
+fi
+# Single-use tokens (activation, password reset, registration confirmation, unsubscription): never in the access log.
+if grep -rqFs "MarqueurJetonFictif" /var/log/nginx/*access* \
+    || grep -rEs '/(activation|mot-de-passe-oublie|inscription/confirmation|rappel/desabonnement)/[A-Za-z0-9_-]{22}\.' /var/log/nginx/*access*; then
+    echo "check-deployment : jeton à usage unique présent dans le journal d'accès de nginx." >&2
     exit 1
 fi
 if grep -rEs 'request\.(CRITICAL|ERROR)|app\.(CRITICAL|ERROR)' /srv/patrimeter/var/log; then

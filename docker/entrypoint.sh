@@ -31,6 +31,8 @@ prepare() {
     fi
     console doctrine:migrations:migrate --no-interaction --allow-no-migration
     cat VERSION > var/.patrimeter-version && chown www-data:www-data var/.patrimeter-version
+    # No admin account yet: the command that prints a setup code, never the code itself (this output is the log).
+    console app:admin:setup-code --hint --no-interaction
     install -d -o www-data -g www-data /run/php
     cat VERSION > "$ready" && chown www-data:www-data "$ready"
 }
