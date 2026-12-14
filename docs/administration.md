@@ -127,7 +127,7 @@ tout nouveau compte.
 
 - **Suspendre** : l'utilisateur ne peut plus se connecter, ni utiliser un jeton d'API, jusqu'à sa réactivation ; ses
   sessions en cours se terminent et ses données sont conservées.
-- **Réinitialiser l'application d'authentification** : l'application et les codes de secours sont retirés ; une
+- **Réinitialiser le TOTP** : l'application d'authentification et les codes de secours sont retirés ; une
   nouvelle application est demandée à la prochaine connexion.
 - **Supprimer** : le compte et toutes ses données sont supprimés **tout de suite**, sans retour possible. Une fenêtre
   demande de recopier l'identifiant du compte.
@@ -144,7 +144,7 @@ configuré, signalée à l'utilisateur par e-mail.
 | Lister les utilisateurs | Utilisateurs | `app:user:list` |
 | Créer un utilisateur | Utilisateurs (lien d'activation) | `app:user:create` (mot de passe saisi sur le serveur) |
 | Changer le mot de passe d'un utilisateur | — | `app:user:set-password` |
-| Réinitialiser l'application d'authentification | Utilisateurs | `app:user:reset-2fa` |
+| Réinitialiser le TOTP (application d'authentification) | Utilisateurs | `app:user:reset-2fa` |
 | Suspendre, réactiver, supprimer un utilisateur | Utilisateurs | — |
 | Changer un réglage fonctionnel | Réglages | fichier d'environnement ([Réglages](reglages.md)) |
 | Changer un secret, l'adresse du site, le proxy | — | fichier d'environnement ([Réglages](reglages.md)) |

@@ -58,13 +58,16 @@ is in
 
 | Project | Role | License |
 |---|---|---|
-| [GitLab](https://about.gitlab.com/) | repository, CI, registry, Pages | MIT (community edition) |
+| [GitLab](https://about.gitlab.com/) | repository, CI, registry | MIT (community edition) |
+| [GitHub](https://github.com/) | public copy of the repository, documentation site (GitHub Pages), CodeQL, secret and Dependabot alerts | service |
+| [Docker Hub](https://hub.docker.com/) | public container image | service |
 | [Renovate](https://docs.renovatebot.com/) | dependency updates | AGPL-3.0 |
 | [Buildah](https://buildah.io/) | image building | Apache-2.0 |
 | [hadolint](https://github.com/hadolint/hadolint) | Dockerfile analysis | GPL-3.0 |
 | [Trivy](https://trivy.dev/) | vulnerabilities of the dependencies and of the image | Apache-2.0 |
 | [Semgrep](https://semgrep.dev/) | security analysis of the code | LGPL-2.1 |
 | [Gitleaks](https://gitleaks.io/) | secrets in the repository | MIT |
+| [OSV.dev](https://osv.dev/) | known vulnerabilities and malware, for the dependency audit | service (Apache-2.0 software) |
 | [SonarQube](https://www.sonarsource.com/products/sonarqube/) and [SonarScanner](https://github.com/SonarSource/sonar-scanner-cli) | code quality and quality gate | LGPL-3.0 (Community Build) |
 | [ZAP](https://www.zaproxy.org/) and [Nuclei](https://projectdiscovery.io/nuclei) | security tests of the application | Apache-2.0, MIT |
 | [vacuum](https://quobix.com/vacuum/) | analysis of the API description (OpenAPI and OWASP rules) | MIT |

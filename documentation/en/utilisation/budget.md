@@ -5,6 +5,9 @@ everyday life, leisure and household savings), paid into the **joint account**. 
 expenses and savings** from what they have left. The budget is read alongside the **net worth of the same month** and
 compared with the **50/30/20 rule**: 50% of income for needs, 30% for wants, 20% for savings.
 
+Indicative benchmarks, to adapt to your situation: this is not investment advice. The 50/30/20 rule is a common
+convention, not an instruction; the page says so under the table of the rule.
+
 ![Household budget](../captures/budget-ordinateur.png)
 
 A single Patrimeter account manages the whole household: you enter everyone's income and expenses, your partner

@@ -3,7 +3,8 @@
 Ce que fait un développeur, de la branche à la version publiée, sans outil d'assistance : le flux git, les
 pipelines GitLab et leurs variables, la publication d'une version (étiquette, Release, image) et les mises à jour
 des dépendances proposées chaque jour par Renovate. La CI elle-même est décrite dans [ci.md](ci.md) ; les règles du
-code dans [AGENTS.md](https://gitlab.example.org/kartzone/patrimeter/-/blob/main/AGENTS.md).
+code dans [AGENTS.md](https://gitlab.example.org/kartzone/patrimeter/-/blob/main/AGENTS.md), et leur détail par
+domaine au [§ 9](#9-regles-par-domaine).
 
 ## 1. Principes
 
@@ -178,3 +179,117 @@ tout de suite (*Access tokens > Revoke*).
 | Job bloqué en « canceling » | `curl --request POST --header "PRIVATE-TOKEN: <jeton>" ".../api/v4/projects/56/jobs/<id>/cancel?force=true"` |
 | Disque du runner presque plein (`composer` échoue tôt) | nettoyer le runner, puis relancer le pipeline |
 | Pipeline de MR inutile pendant un pipeline complet | l'annuler (*Cancel*) : un seul pipeline à la fois |
+
+## 9. Règles par domaine
+
+Le détail des règles que [AGENTS.md](https://gitlab.example.org/kartzone/patrimeter/-/blob/main/AGENTS.md) résume :
+à lire avant de toucher à l'un de ces domaines.
+
+### 9.1 Tests
+
+- La base SQLite de test est recréée par les migrations à chaque exécution ; chaque test tourne dans une transaction
+  annulée à la fin ; l'horloge est figée au 15/11/2026 12:00 (`config/services.yaml`, `when@test`). Suites et rôle de
+  chacune : [architecture](architecture.md#tests).
+- Utilisateurs de test : `Support\TestUsers` (TOTP au secret connu) ; `logIn()` fait la connexion complète, mot de
+  passe puis code. Un même code TOTP ne sert qu'une fois : avancer l'horloge de 30 s avant une seconde connexion du
+  même utilisateur.
+- E-mails : assertions Mailer de Symfony, qui ne voient que la dernière requête.
+- Robots de sécurité, qui lisent la catégorie de chaque route dans `tests/Support/RouteCatalog.php` :
+  `AccessControlTest` (accès selon la catégorie), `IsolationTest` (un intrus essaie chaque route de `OWNED_DATA` sur
+  les données d'un autre), `ApiIsolationTest` (même chose avec le jeton d'un intrus) et `AdminAccessTest` (routes
+  `ADMIN`). Une route non classée les fait échouer.
+- Captures de la documentation d'utilisation : `tests/e2e/captures/captures.spec.mjs`, prises dans chaque langue sur
+  les données de `tests/e2e/seed.php` (comptes aux noms anglais pour l'anglais), refaites à chaque pipeline de `main`.
+- Après un changement de gabarit, vider `var/cache/test` avant de relancer les tests hors mode debug. Le cache de
+  Symfony dépend aussi de la version de PHP (objets paresseux natifs à partir de 8.4) : le vider en changeant de
+  version, sinon des dépréciations parasites apparaissent.
+
+### 9.2 Administration
+
+Le compte d'administration est distinct des utilisateurs et n'a pas de patrimoine
+([administration.md](administration.md)).
+
+- Code dans `src/Security/Admin/` ; pare-feu `admin` sur `^/admin`, `ROLE_ADMIN` seul ; connexion en deux étapes,
+  identifiant et mot de passe puis code TOTP (`AdminLoginAuthenticator`). Le compte se crée par l'assistant
+  `/installation`, avec le code que donne `app:admin:setup-code`.
+- Route d'administration : catégorie `ADMIN` de `RouteCatalog` (robot `AdminAccessTest`), jamais dans
+  `DemoGuard::ALLOWED_ROUTES`. Chaque action s'inscrit dans `AdminJournal`.
+- Réglage modifiable dans l'administration : l'ajouter à `InstanceSettings::DEFINITIONS` et le lire par
+  `%env(setting:NOM)%` ; la valeur de l'interface l'emporte sur l'environnement. Jamais un secret, l'adresse du site
+  ni une adresse que le serveur interroge.
+
+### 9.3 API et MCP
+
+- Ce que propose Symfony d'abord (`access_token`, `access_control`, `Request::toArray()`, `#[MapQueryParameter]`,
+  `symfony/mcp-bundle`) ; prévenir avant toute autre bibliothèque.
+- Lectures et écritures dans `PortfolioService`, que partagent l'API et le MCP ; routes `stateless: true`.
+- Toute route ou tout champ de l'API se décrit dans `docs/openapi.yaml` et sa traduction `docs/openapi.en.yaml`
+  (`OpenApiTest`, et vacuum dans le job `openapi-lint` : règles OpenAPI et OWASP, exceptions justifiées dans
+  `ci/vacuum/`) ; la page « Référence de l'API » en est générée.
+- Jetons au préfixe `patrimeter_` : `ApiTokens::PATTERN` est aussi la règle de `.gitleaks.toml` (`ApiTest`).
+- Origine des requêtes MCP vérifiée avant le pare-feu par `ApiSubscriber` : l'adresse du site ou l'une des origines
+  de `MCP_ALLOWED_ORIGINS`.
+- Fonctionnement : [api.md](api.md) ; parcours OAuth : [auth-flows.md](auth-flows.md#api-et-service-mcp).
+
+### 9.4 CI
+
+La CI est décrite dans [ci.md](ci.md). Avant de la modifier :
+
+- Branches et merge requests : pipeline rapide (lint, analyse, tests, couverture, W3C, Gitleaks, documentation).
+  Pipeline complet sur `main`, ou sur une branche avec `FULL_PIPELINE=1` ([§ 3](#3-une-branche-une-merge-request)).
+- **Versions de PHP** : PHPStan analyse pour 8.3 à 8.5 (`phpVersion` de `phpstan.dist.neon`) ; chaque pipeline de
+  `main` contrôle la syntaxe et fait tourner toutes les suites sur 8.3, 8.4 et 8.5 (`PhpVersionsCiTest`).
+- **Un seul pipeline à la fois** sur le runner : sous la charge d'un autre, k6 échoue, et les jobs `deployment` et
+  `playwright`, qui partagent déjà le disque lent du runner avec infection et les captures, ralentissent.
+- **Nouveau job** : il reçoit la règle `.not-renovate`, car le pipeline quotidien de Renovate ne lance que lui
+  (`RenovatePipelineTest`), et la règle `.not-tag`, qui réduit le pipeline d'étiquette, sauf s'il sert la livraison
+  (liste de `TagPipelineTest`).
+- **Image CI** `ci-php` (`ci/php/Dockerfile`) : les jobs PHP partent d'elle, et le job `ci-php-image` la construit si
+  son étiquette manque au registre. Modifier ce Dockerfile, `ci/install-php.sh`, `ci/install-composer.sh` ou la clé
+  de Surý change l'étiquette attendue dans `CI_PHP_IMAGE` : `CiPhpImageTest` donne la nouvelle.
+- **Chaque jour** : à 3 h, Renovate seul (`RENOVATE=1`, `renovate.json`, jeton `DEPENDENCY_BOT_TOKEN`,
+  [Renovate](ci.md#renovate)) ; à 6 h (`SECURITY_SCAN=1`), analyses de sécurité, image de la dernière version
+  reconstruite et republiée, et Nuclei sur l'instance déployée (`nuclei-production`, `PRODUCTION_URL`)
+  ([§ 6](#6-chaque-jour)). Nuclei (`ci/run-nuclei.sh`) passe aussi sur l'application de chaque pipeline complet, pour
+  la barrière de sécurité.
+- OpenSSF Scorecard tourne dans chaque pipeline de `main` (`SCORECARD_TOKEN` en lecture seule) ; son badge est le
+  dernier artefact de `main` ([OpenSSF Scorecard](ci.md#openssf-scorecard)).
+- Markdown : markdownlint (`.markdownlint-cli2.jsonc`, `make js`), lignes de 120 caractères au plus, listes
+  imbriquées à 4 espaces ; ancres de Zensical vérifiées par `DocumentationLinksTest`.
+
+### 9.5 Commandes de la documentation
+
+Les blocs `sh` précédés d'un commentaire `<!-- ci:… -->` dans [installation.md](installation.md),
+[backup.md](backup.md) et [mise-a-jour.md](mise-a-jour.md) sont exécutés par le job `deployment`
+(`ci/check-deployment.sh`, [déploiement](ci.md#deploiement)) :
+
+- les garder sans indentation, et identiques dans la traduction anglaise (seuls les commentaires se traduisent) ;
+- tout changement de nginx, de php-fpm, des paquets ou de `.env.local` passe par ces pages ;
+- le `fastcgi_params` de Debian retire le port de l'en-tête `Host` : les redirections absolues ne fonctionnent que
+  sur les ports 80 et 443.
+
+### 9.6 Arborescence
+
+```text
+assets/        CSS, JavaScript, Chart.js (assets/vendor/)
+bin/console    console Symfony
+ci/            scripts de la CI : PHP de Surý, Composer et outils (k6, Nuclei, vacuum, SonarScanner), image CI (php/),
+               déploiement réel, archive et image de livraison, audits, publications sur GitHub et Docker Hub
+config/        configuration Symfony (services.yaml et packages/rate_limiter.yaml : paramètres fonctionnels)
+docker/        image de conteneur : Dockerfile, compose.yaml, point d'entrée, nginx, console, modèle de patrimeter.env
+docs/          documentation d'exploitation et technique : installation, conteneur, mise à jour, sauvegarde, CI…
+documentation/ documentation d'utilisation (Zensical, docs.patrimeter.fr) : pages fr/ et en/, pages de docs/ reprises
+migrations/    migrations Doctrine (SQL explicite)
+public/        racine web unique (index.php, favicon)
+security/      exclusions justifiées et datées de la barrière de sécurité
+src/           Domain/, Application/, Infrastructure/ (tout le SQL dans Persistence/), Security/, Http/, Controller/,
+               Command/, Twig/
+templates/     gabarits Twig
+tests/         Unit/, Integration/, Functional/, Regression/, Architecture/, Support/, Fixtures/, js/ (Vitest),
+               e2e/, perf/, dast/, deployment/
+tools/         seuils de couverture, barrière de sécurité, rapport du pipeline, licences tierces, règle PHPStan
+               (PHPStan/), routeur de make serve
+var/           base SQLite, sessions, cache, journaux (seul dossier inscriptible par www-data)
+```
+
+Couches de `src/` et rôle de chacune : [architecture](architecture.md#couches).

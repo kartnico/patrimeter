@@ -40,7 +40,7 @@ Detailed format of the file: [export and import](../exploitation/export.md).
 
 ## Resetting your portfolio
 
-Under **My account → Profile**, below the **Your data** box, open **Reset my portfolio data** to restart at **First
+Under **My account > Profile**, below the **Your data** box, open **Reset my portfolio data** to restart at **First
 accounts**. First export anything you want to keep. Enter your password, tick the box, then **Erase and return to First
 accounts**: your accounts, balances, properties, budgets, goals, indicators, challenges, simulation scenarios, monthly
 reminder, Carbure link and family members are permanently erased. Your account, sign-in methods, sessions and API tokens

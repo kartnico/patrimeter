@@ -280,6 +280,14 @@ can take over (one commit per step, branch `feat/administration`).
   everybody (forest colour, comfortable density): the Appearance page is removed. Block titles opened by a short bar in
   the accent colour.
 
+## 4.0.1 — Fixes after the 4.0.0 release (shipped, 2026-12-14)
+
+- [x] Notice under the 50/30/20 rule of the budget page (benchmark, not investment advice); documentation checked
+  against the code (class names, Twig layer, services in use, administration labels).
+- [x] AGENTS.md halved, details by domain in `docs/developpement.md` § 9.
+- [x] The six screenshots taken by the pipeline but shown by no page are in the user guide.
+- [x] Artifacts of the 4.0.0 release job kept; `stable` realigned.
+
 ## 5.0.0 — Framework, PHP and screens
 
 - [ ] **Symfony 8.4 LTS** (November 2027) with PHP 8.4 minimum; Rector (new development dependency, to be approved)

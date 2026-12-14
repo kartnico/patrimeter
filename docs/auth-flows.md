@@ -38,7 +38,7 @@ durée de vie) ni un compte sans adresse. L'adresse redevient libre.
 ## Première connexion : configuration du TOTP
 
 Obligatoire : tant qu'elle n'est pas faite, toute autre page renvoie vers elle
-(`EnrollmentRequiredSubscriber`) et les dépôts refusent l'utilisateur (`CurrentUser`).
+(`AccountGateSubscriber`) et les dépôts refusent l'utilisateur (`CurrentUser`).
 
 ```mermaid
 sequenceDiagram

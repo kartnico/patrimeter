@@ -83,12 +83,15 @@ flowchart LR
   alerte d'un service en échec (`app:alert`).
 - **`src/Controller/`** : contrôleurs minces, un par écran ; ils lisent la requête, appellent le
   domaine et les dépôts, et rendent un gabarit.
-- **`src/Twig/`** : rendu SVG de la pyramide, des flux du budget (`BudgetSankeySvg`), de la jauge de l'épargne
-  de précaution (`PrecautionGaugeSvg`) et du graphique de projection d'un objectif (`GoalChartSvg`), données du
-  sélecteur de mois, filtres de format, navigation (`NavigationExtension` ; `EntryDueExtension` met en évidence la
-  saisie du mois non faite), démonstration (`DemoExtension`) et lien vers la documentation (`DocumentationExtension`).
-  Le périmètre d'un compte
-  famille est retenu en session (`Http\PerimeterSelection`).
+- **`src/Twig/`** : dessins SVG faits sur le serveur, sans bibliothèque ni style en ligne : pyramide (`PyramidSvg`),
+  flux du budget (`BudgetSankeySvg`), jauge de l'épargne de précaution (`PrecautionGaugeSvg`), projection à long terme
+  (`ProjectionSvg`), réserves et bandes des scénarios de la simulation (`SimulationSvg`), QR code du TOTP
+  (`QrCodeSvg`) et icônes (`Icons`). Jauge et données du graphique d'un objectif (`GoalVisuals`, graphique tracé par
+  Chart.js), données du sélecteur de mois (`MonthPicker`), formats de la langue (`AppExtension`), navigation
+  (`NavigationExtension` ; `EntryDueExtension` met en évidence la saisie du mois non faite), défis (`GameExtension`),
+  démonstration et visite guidée (`DemoExtension`), version en pied de page (`VersionExtension`) et lien vers la
+  documentation (`DocumentationExtension`). Le périmètre d'un compte famille est retenu en session
+  (`Http\PerimeterSelection`).
 
 ## Cycle d'une requête
 
@@ -103,7 +106,8 @@ flowchart LR
    pare-feu, sans session ; l'API et le MCP ont leur propre pare-feu, à jeton porteur. Entre le mot de passe et le code,
    seul le formulaire du code est
    accessible (scheb/2fa-bundle).
-5. `CsrfProtectionSubscriber` refuse tout POST sans jeton valide, avant le contrôleur.
+5. `CsrfProtectionSubscriber` refuse tout POST sans jeton valide, avant le contrôleur : retour à la page du formulaire
+   avec un message (même adresse en GET, ou page nommée par `_csrf_return` sur la route), sinon une erreur 400.
 6. `AccountGateSubscriber` impose les étapes manquantes : configurer le TOTP, déverrouiller les
    données, noter la clé de récupération. Pour un compte de démonstration (`DEMO_MODE`), `DemoGuard` le remplace :
    seules les pages du patrimoine, de la saisie, des comptes, des biens, du budget et de l'export répondent, les

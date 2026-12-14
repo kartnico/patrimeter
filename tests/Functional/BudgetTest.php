@@ -476,6 +476,18 @@ final class BudgetTest extends FunctionalTestCase
         self::assertCount(3, array_filter($categories, static fn(BudgetCategory $category): bool => $category->adult === 2));
     }
 
+    public function testTheRuleIsGivenAsAnIndicativeBenchmarkNotAsAdvice(): void
+    {
+        $lines = $this->givenAHousehold();
+        $this->submit('/budget/saisie', ['mois' => '2026-11', 'incomes' => [1 => '2000', 2 => '3000'], 'amounts' => [$lines['rent'] => '1500']], '/budget/saisie');
+
+        $crawler = $this->client->request('GET', '/budget?mois=2026-11');
+
+        self::assertResponseIsSuccessful();
+        $rule = self::plain($crawler->filter('#budget-rule-title')->ancestors()->first()->text());
+        self::assertStringContainsString('Repères indicatifs, à adapter à votre situation : ce n\'est pas un conseil en investissement.', $rule);
+    }
+
     public function testBudgetIsReadWithTheNetWorthOfTheSameMonth(): void
     {
         $lines = $this->givenAHousehold();

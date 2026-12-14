@@ -1,7 +1,7 @@
 # Choix techniques
 
 Toutes les briques de Patrimeter, avec les alternatives envisagées et la raison de chaque choix.
-Versions au 10/11/2026 (v2.0.0). Le fonctionnement d'ensemble est décrit dans
+Versions au 14/12/2026 (v4.0.0). Le fonctionnement d'ensemble est décrit dans
 [architecture.md](architecture.md), avec l'état des bonnes pratiques de Symfony.
 
 Contraintes qui guident presque tous ces choix :
@@ -20,7 +20,7 @@ Contraintes qui guident presque tous ces choix :
 | Besoin | Retenu | Alternatives | Pourquoi ce choix |
 |---|---|---|---|
 | Système | Linux, avec l'archive d'une version ([installation.md](installation.md)), ou image de conteneur sur Debian ([docker.md](docker.md)) | Hébergement mutualisé ou PaaS | Toute distribution avec PHP, nginx et systemd convient ; l'image part de Debian, stable, sobre et bien outillé, comme la CI |
-| Langage | PHP 8.5 (8.3 à 8.5 pris en charge) | Node.js, Python | Continuité avec la v1 ; 8.3 est le minimum de PHPUnit 12 et de DBAL 4.3 ; 8.5 recommandée |
+| Langage | PHP 8.5 (8.3 à 8.5 pris en charge) | Node.js, Python | Continuité avec la v1 ; 8.3 est le minimum de PHPUnit 12 ; 8.5 recommandée |
 | Source des paquets PHP | Dépôt d'Ondřej Surý (packages.sury.org) | Paquets de Debian (souvent en retard sur PHP), images Docker `php:*` officielles, compilation | Versions récentes et correctifs de sécurité rapides, mêmes paquets en production et en CI ; images officielles exclues par choix du projet |
 | Serveur web | nginx + php-fpm (pool dédié, socket Unix) | Apache + mod_php, Caddy, FrankenPHP, RoadRunner | Couple standard, documenté et éprouvé sur Debian ; le pool isole l'application (`open_basedir`, fonctions d'exécution coupées) |
 | HTTPS | Proxy inverse existant qui porte le certificat (ou TLS sur le serveur) | Certificat sur chaque service, Let's Encrypt en HTTP | Le réseau a déjà un proxy avec un certificat générique ; WebAuthn exige HTTPS |

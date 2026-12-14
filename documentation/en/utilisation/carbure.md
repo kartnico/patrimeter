@@ -18,6 +18,8 @@ token is encrypted with your key and never shown again (only its last four chara
 without changing the token, leave the token field empty. To change the address, paste the token again: the saved
 token is never sent to any other address than its own.
 
+![Link with Carbure](../captures/budget-carbure-ordinateur.png)
+
 ## Mapping the categories
 
 Each top-level Carbure expense category (its subcategories included) counts towards **one budget category**, or is

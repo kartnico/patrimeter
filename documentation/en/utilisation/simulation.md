@@ -42,6 +42,7 @@ asks for the kind: **Hard knock** creates one from the first ready-made scenario
 as a starting point.
 
 ![Scenarios entry](../captures/saisie-scenarios-ordinateur.png)
+![New scenario](../captures/saisie-scenario-nouveau-ordinateur.png)
 
 | Setting | Role |
 |---|---|
@@ -109,6 +110,7 @@ minus 1.5 point), the set shown (the **Starting values**, without return, or a s
 low and high ones shift your own returns: they are not forecasts.
 
 ![Long-term simulation](../captures/simulation-long-terme-ordinateur.png)
+![Long-term assumptions](../captures/saisie-scenario-long-terme-ordinateur.png)
 
 **Manage the scenarios** leads to **Monthly update**, **Scenarios** tab: **+ New scenario** asks whether it is a
 **hard knock** or a **long term** scenario; the **Long-term scenarios** list opens the settings of each one, and **See

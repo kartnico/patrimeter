@@ -4,6 +4,19 @@ All notable changes to Patrimeter are recorded here (English translation of `CHA
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); numbering:
 [semantic versioning](https://semver.org/).
 
+## [4.0.1] - 2026-12-14
+
+### Fixed
+
+- **Demonstration**: a sign-in page opened before the session expired (or before an update) led, on **Try the
+  demo**, to a dead-end "Error 400"; it now comes back to the sign-in page, with the message "The form has expired",
+  and the demonstration starts again.
+- **Budget**: the 50/30/20 rule, given as a benchmark, now reminds, like the other screens of benchmarks, that this
+  is not investment advice.
+- **Documentation**: class names and administration labels up to date, Twig layer of the architecture, services in
+  use (GitHub, Docker Hub, OSV.dev; no GitLab Pages), versions of the technical choices dated from 4.0.0;
+  six more screenshots (express entry, scenarios, And tomorrow?, Carbure, AI agents).
+
 ## [4.0.0] - 2026-12-14
 
 ### Added

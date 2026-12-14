@@ -45,6 +45,7 @@ prêt, **Long terme** ouvre les [hypothèses à long terme](#a-long-terme) ; **P
 propose les trois coups durs prêts comme point de départ.
 
 ![Saisie des scénarios](../captures/saisie-scenarios-ordinateur.png)
+![Nouveau scénario](../captures/saisie-scenario-nouveau-ordinateur.png)
 
 | Réglage | Rôle |
 |---|---|
@@ -115,6 +116,7 @@ largeur, les résultats de la carte choisie. Les basses et les hautes décalent 
 des prévisions.
 
 ![Simulation à long terme](../captures/simulation-long-terme-ordinateur.png)
+![Hypothèses du long terme](../captures/saisie-scenario-long-terme-ordinateur.png)
 
 **Gérer les scénarios** mène à **Saisie du mois**, onglet **Scénarios** : **+ Nouveau scénario** demande s'il s'agit
 d'un scénario **coup dur** ou **long terme** ; la liste **Scénarios à long terme** ouvre les réglages de chacun, et

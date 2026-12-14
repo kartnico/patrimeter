@@ -33,6 +33,8 @@ your data.
 These formats are those documented by each publisher in December 2026; any MCP client that supports OAuth 2.1 or a
 bearer token works too.
 
+![My account, AI agents tab](../captures/securite-agents-ia-ordinateur.png)
+
 ### Claude
 
 Claude Code, with approval in the browser, then the `/mcp` command in Claude Code:

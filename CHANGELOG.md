@@ -4,6 +4,19 @@ Toutes les évolutions notables de Patrimeter sont consignées ici. Format :
 [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ; numérotation :
 [versionnage sémantique](https://semver.org/lang/fr/).
 
+## [4.0.1] - 2026-12-14
+
+### Corrigé
+
+- **Démonstration** : une page de connexion ouverte avant l'expiration de la session (ou avant une mise à jour)
+  menait, sur **Essayer la démo**, à une « Erreur 400 » sans issue ; elle revient maintenant à la page de connexion,
+  avec le message « Le formulaire a expiré », et la démonstration se relance.
+- **Budget** : la règle 50/30/20, présentée comme un repère, rappelle désormais, comme les autres écrans de repères,
+  que ce n'est pas un conseil en investissement.
+- **Documentation** : noms de classes et libellés de l'administration à jour, couche Twig de l'architecture, services
+  utilisés (GitHub, Docker Hub, OSV.dev ; pas de GitLab Pages), versions des choix techniques datées de la 4.0.0 ;
+  six captures d'écran de plus (saisie express, scénarios, Et demain ?, Carbure, agents IA).
+
 ## [4.0.0] - 2026-12-14
 
 ### Ajouté

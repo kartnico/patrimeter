@@ -18,6 +18,8 @@ instance ; le jeton est chiffré avec votre clé et n'est jamais réaffiché (se
 Pour relire les catégories sans changer de jeton, laissez le champ du jeton vide. Pour changer d'adresse, collez
 à nouveau le jeton : le jeton enregistré n'est jamais envoyé à une autre adresse que la sienne.
 
+![Lien avec Carbure](../captures/budget-carbure-ordinateur.png)
+
 ## Rapprocher les catégories
 
 Chaque catégorie de dépenses de premier niveau de Carbure (ses sous-catégories comprises) compte pour **une catégorie du

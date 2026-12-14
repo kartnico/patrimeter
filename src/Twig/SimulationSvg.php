@@ -13,7 +13,8 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  * Drawings of the Simulation page, in SVG (no inline style: colours through CSS classes, both themes):
  * - the chart of the reserves over the horizon: emergency savings, euro funds and investments stacked, and below the
  *   axis a mark for each month that no reserve covers any more;
- * - the strip of a scenario card: one cell per month, in the colour of the deepest reserve used that month.
+ * - the strip of a scenario card: the months on a neutral track, those no reserve covers in red, a notch at the end of
+ *   each year.
  * The page says the same in words and in a table: colour never carries the information alone.
  */
 final class SimulationSvg

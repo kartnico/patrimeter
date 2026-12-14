@@ -124,7 +124,8 @@ sign-in, the user sets up their authenticator app, as any new account.
 
 - **Suspend**: the user can no longer sign in nor use an API token until reactivated; their open sessions end and
   their data is kept.
-- **Reset the authenticator app**: the app and the backup codes are removed; a new app is asked at the next sign-in.
+- **Reset the TOTP**: the authenticator app and the backup codes are removed; a new app is asked at the next
+  sign-in.
 - **Delete**: the account and all its data are deleted **at once**, with no way back. A window asks for the account's
   identifier again.
 
@@ -140,7 +141,7 @@ told to the user by email.
 | List the users | Users | `app:user:list` |
 | Create a user | Users (activation link) | `app:user:create` (password typed on the server) |
 | Change a user's password | — | `app:user:set-password` |
-| Reset the authenticator app | Users | `app:user:reset-2fa` |
+| Reset the TOTP (authenticator app) | Users | `app:user:reset-2fa` |
 | Suspend, reactivate, delete a user | Users | — |
 | Change a functional setting | Settings | environment file ([Settings](reglages.en.md)) |
 | Change a secret, the site address, the proxy | — | environment file ([Settings](reglages.en.md)) |

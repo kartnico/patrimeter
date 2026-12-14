@@ -182,3 +182,5 @@ your assumptions saved last (dotted), and the area between the low and high assu
 1.5 point), in today's euros, up to the chosen horizon. The main residence keeps its net value of today there. The
 table gives the values every five years. Indicative benchmarks, to adapt to your situation: this is not investment
 advice; before tax and social contributions.
+
+![History, And tomorrow? period](../captures/patrimoine-demain-ordinateur.png)

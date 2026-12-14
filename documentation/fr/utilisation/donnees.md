@@ -41,7 +41,7 @@ Format détaillé du fichier : [export et import](../exploitation/export.md).
 
 ## Réinitialiser le patrimoine
 
-Dans **Mon compte → Profil**, sous le cadre **Vos données**, ouvrez **Réinitialiser mes données patrimoniales** pour
+Dans **Mon compte > Profil**, sous le cadre **Vos données**, ouvrez **Réinitialiser mes données patrimoniales** pour
 repartir de **Premiers comptes**. Exportez d'abord ce que vous souhaitez conserver. Saisissez votre mot de passe, cochez
 la case, puis **Effacer et revenir à Premiers comptes** : vos comptes, relevés, biens, budgets, objectifs, indicateurs,
 défis, scénarios de simulation, rappel mensuel, lien Carbure et membres de la famille sont effacés définitivement. Votre

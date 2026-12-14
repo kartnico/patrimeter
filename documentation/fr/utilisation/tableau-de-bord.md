@@ -182,3 +182,5 @@ vos dernières hypothèses enregistrées (pointillés), et la zone entre les hyp
 moins et plus 1,5 point), en euros d'aujourd'hui, jusqu'à l'horizon choisi. La résidence principale y garde sa valeur
 nette actuelle. Le tableau donne les valeurs tous les cinq ans. Repères indicatifs, à adapter à votre situation : ce
 n'est pas un conseil en investissement ; avant impôts et prélèvements sociaux.
+
+![Historique, période Et demain ?](../captures/patrimoine-demain-ordinateur.png)

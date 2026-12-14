@@ -20,7 +20,8 @@ use Symfony\Component\Routing\Attribute\Route;
 /** "Try the demo" button of the sign-in page (DEMO_MODE): temporary account, signed in at once, and its guided tour. */
 final class DemoController extends AbstractController
 {
-    #[Route('/demo', name: 'app_demo_start', methods: ['POST'])]
+    /** An expired sign-in page (_csrf_return) leads back to it, with a message, rather than to an error. */
+    #[Route('/demo', name: 'app_demo_start', methods: ['POST'], defaults: ['_csrf_return' => 'app_login'])]
     public function start(Request $request, DemoAccounts $demo, DemoTour $tour, Security $security): Response
     {
         if (!$demo->isEnabled()) {

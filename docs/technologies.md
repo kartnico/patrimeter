@@ -58,13 +58,16 @@ version, est dans
 
 | Projet | Rôle | Licence |
 |---|---|---|
-| [GitLab](https://about.gitlab.com/) | dépôt, CI, registre, Pages | MIT (édition communautaire) |
+| [GitLab](https://about.gitlab.com/) | dépôt, CI, registre | MIT (édition communautaire) |
+| [GitHub](https://github.com/) | copie publique du dépôt, site de la documentation (GitHub Pages), alertes CodeQL, secrets et Dependabot | service |
+| [Docker Hub](https://hub.docker.com/) | image publique du conteneur | service |
 | [Renovate](https://docs.renovatebot.com/) | mises à jour des dépendances | AGPL-3.0 |
 | [Buildah](https://buildah.io/) | construction de l'image | Apache-2.0 |
 | [hadolint](https://github.com/hadolint/hadolint) | analyse du Dockerfile | GPL-3.0 |
 | [Trivy](https://trivy.dev/) | vulnérabilités des dépendances et de l'image | Apache-2.0 |
 | [Semgrep](https://semgrep.dev/) | analyse de sécurité du code | LGPL-2.1 |
 | [Gitleaks](https://gitleaks.io/) | secrets dans le dépôt | MIT |
+| [OSV.dev](https://osv.dev/) | vulnérabilités et logiciels malveillants connus, pour l'audit des dépendances | service (logiciel Apache-2.0) |
 | [SonarQube](https://www.sonarsource.com/products/sonarqube/) et [SonarScanner](https://github.com/SonarSource/sonar-scanner-cli) | qualité du code et barrière de qualité | LGPL-3.0 (Community Build) |
 | [ZAP](https://www.zaproxy.org/) et [Nuclei](https://projectdiscovery.io/nuclei) | tests de sécurité de l'application | Apache-2.0, MIT |
 | [vacuum](https://quobix.com/vacuum/) | analyse de la description de l'API (règles OpenAPI et OWASP) | MIT |

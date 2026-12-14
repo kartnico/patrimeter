@@ -23,8 +23,8 @@ use function Symfony\Component\Translation\t;
 /**
  * Central check of the CSRF token of every POST, before any controller.
  *
- * Missing or invalid token: nothing runs. If the same address exists in GET (form page), back to that
- * page with a message; otherwise a 400 error.
+ * Missing or invalid token: nothing runs. If the same address exists in GET (form page), or if the route names its
+ * form's page (_csrf_return default), back to that page with a message; otherwise a 400 error.
  * Signing in and out are checked by the Security component itself.
  */
 final class CsrfProtectionSubscriber implements EventSubscriberInterface
@@ -58,11 +58,16 @@ final class CsrfProtectionSubscriber implements EventSubscriberInterface
             return;
         }
 
-        if (!$this->existsAsPage($request->getPathInfo())) {
-            throw new BadRequestHttpException('Jeton CSRF absent ou invalide.');
-        }
+        // Back to the form's page: the same address in GET, or the page the route names (_csrf_return) when the form
+        // only posts there (the demo button of the sign-in page).
+        $return = $request->attributes->getString('_csrf_return');
+        $page = match (true) {
+            $this->existsAsPage($request->getPathInfo()) => $request->getPathInfo(),
+            $return !== '' => $this->router->generate($return),
+            default => throw new BadRequestHttpException('Jeton CSRF absent ou invalide.'),
+        };
         Flash::add($request, 'error', t('Le formulaire a expiré : rien n\'a été enregistré. Veuillez réessayer.'));
-        $event->setResponse(new RedirectResponse($request->getPathInfo(), Response::HTTP_SEE_OTHER));
+        $event->setResponse(new RedirectResponse($page, Response::HTTP_SEE_OTHER));
     }
 
     /** True if the address also matches a page that can be viewed with GET. */

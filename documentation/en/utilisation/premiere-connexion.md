@@ -143,6 +143,7 @@ from the Net worth page (**Accounts**, **Real estate**).
 
 ![Build my pyramid](../captures/bienvenue-pyramide-mobile.png)
 ![Answer a few questions](../captures/bienvenue-questions-mobile.png)
+![Express entry of the first accounts](../captures/saisie-express-mobile.png)
 
 Then, the **First steps** card guides you until you see your whole net worth ([challenges and stars](defis.md)). If the
 challenges are turned off, a **Complete your net worth** box offers what is still missing, a property or an account,

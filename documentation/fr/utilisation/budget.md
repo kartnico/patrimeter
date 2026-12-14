@@ -5,6 +5,9 @@ Menu **Budget** : le budget mensuel du foyer. Les revenus de chaque adulte paien
 **dépenses et son épargne propres** sur ce qui lui reste. Le budget se lit avec le **patrimoine du même mois** et se
 compare à la **règle 50/30/20** : 50 % des revenus pour les besoins, 30 % pour les envies, 20 % pour l'épargne.
 
+Repères indicatifs, à adapter à votre situation : ce n'est pas un conseil en investissement. La règle 50/30/20 est une
+convention courante, pas une consigne ; la page le rappelle sous le tableau de la règle.
+
 ![Budget du foyer](../captures/budget-ordinateur.png)
 
 Un seul compte Patrimeter gère tout le foyer : vous saisissez les revenus et les dépenses de chacun, votre conjoint

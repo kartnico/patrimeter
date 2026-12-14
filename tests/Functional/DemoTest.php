@@ -384,6 +384,18 @@ final class DemoTest extends FunctionalTestCase
         self::assertGreaterThan(0, $crawler->filter('.floor-panel.is-shown .challenge-row')->count(), 'and leave a floor to build, with its challenges');
     }
 
+    public function testAnExpiredSignInPageLeadsBackToItInsteadOfAnError(): void
+    {
+        // Sign-in page opened before the session expired (or before an update): its token is no longer valid.
+        $this->client->request('POST', '/demo', ['_csrf' => 'expired']);
+
+        self::assertResponseRedirects('/connexion', Response::HTTP_SEE_OTHER);
+        $crawler = $this->client->followRedirect();
+        self::assertStringContainsString('Le formulaire a expiré', $crawler->filter('.flash-error')->text());
+        self::assertCount(1, $crawler->filter('.demo-offer form[action="/demo"] button'), 'the demo can be tried again');
+        self::assertSame(0, self::queryInt('SELECT COUNT(*) FROM demo_accounts'));
+    }
+
     private function startDemo(): void
     {
         $this->submit('/demo', [], '/connexion');

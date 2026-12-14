@@ -33,6 +33,8 @@ ni dans un dépôt Git : qui le détient lit vos données.
 Ces formats sont ceux que documente chaque éditeur en décembre 2026 ; tout client MCP compatible avec OAuth 2.1 ou un
 jeton porteur convient aussi.
 
+![Mon compte, onglet Agents IA](../captures/securite-agents-ia-ordinateur.png)
+
 ### Claude
 
 Claude Code, avec l'accord dans le navigateur, puis la commande `/mcp` dans Claude Code :

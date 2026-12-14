@@ -148,6 +148,7 @@ rattachés : ajoutez-les ensuite depuis la page Patrimoine (**Comptes**, **Biens
 
 ![Construire ma pyramide](../captures/bienvenue-pyramide-mobile.png)
 ![Répondre à quelques questions](../captures/bienvenue-questions-mobile.png)
+![Saisie express des premiers comptes](../captures/saisie-express-mobile.png)
 
 Ensuite, la carte **Premiers pas** guide jusqu'à voir tout votre patrimoine ([défis et étoiles](defis.md)). Si les
 défis sont désactivés, un cadre **Complétez votre patrimoine** propose ce qui manque encore, un bien immobilier ou un
