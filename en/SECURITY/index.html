@@ -1760,7 +1760,7 @@ Authentication flows: <a href="https://docs.patrimeter.fr/fr/exploitation/auth-f
 <tr>
 <td>Compromised password</td>
 <td>Mandatory TOTP second factor (RFC 6238, 6 digits, 30 s, tolerance ± 15 s); code already used refused (replay); 5 wrong codes lock the account for 15 min; no page reachable before the code</td>
-<td>scheb/2fa-bundle, <code>AuthenticationSubscriber</code>, <code>EnrollmentRequiredSubscriber</code></td>
+<td>scheb/2fa-bundle, <code>AuthenticationSubscriber</code>, <code>AccountGateSubscriber</code></td>
 </tr>
 <tr>
 <td>Lost phone</td>
