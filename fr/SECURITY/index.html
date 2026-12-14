@@ -1,4 +1,6 @@
 
+
+
 <!doctype html>
 <html lang="fr" class="no-js">
   <head>
@@ -14,6 +16,7 @@
       
       
       
+      
         <link rel="prev" href="../CHANGELOG/">
       
       
@@ -26,7 +29,7 @@
       
       
       <link rel="icon" href="../assets/favicon.svg">
-      <meta name="generator" content="zensical-0.1.1">
+      <meta name="generator" content="zensical-0.1.4">
     
     
       
@@ -37,12 +40,13 @@
       
         
       
-      <link rel="stylesheet" href="../assets/stylesheets/modern/main.ebb7f775.min.css">
+      <link rel="stylesheet" href="../assets/stylesheets/modern/main.5cb9f1ba.min.css">
       
         
           
         
         <link rel="stylesheet" href="../assets/stylesheets/modern/palette.b60ce83d.min.css">
+      
       
       
 
@@ -1917,12 +1921,12 @@ Parcours d'authentification : <a href="../exploitation/auth-flows/">docs/auth-fl
 </tr>
 <tr>
 <td>Secrets dans le dépôt</td>
-<td>Secrets uniquement dans <code>.env.local</code> (non versionné, 0640) ; clé de développement (nulle) refusée en production ; Gitleaks sur tout l'historique en CI</td>
+<td>Secrets uniquement dans <code>.env.local</code> (non versionné, 0640) ; clé de développement (nulle) refusée en production ; Gitleaks sur tout l'historique dans chaque pipeline ; détection de secrets de GitLab ; Trivy sur les couches de l'image publiée ; détection de secrets et protection des push sur le dépôt GitHub public</td>
 <td><code>.env.example</code>, <code>AuthSecrets</code>, CI</td>
 </tr>
 <tr>
-<td>Dépendances vulnérables</td>
-<td><code>composer audit</code> en CI ; <strong>pipeline de sécurité chaque lundi à 6 h</strong> (<code>composer audit</code>, <code>npm audit</code>, Trivy, Semgrep, Gitleaks, SAST et détection de secrets de GitLab, ZAP, Nuclei, et Nuclei sur l'instance déployée), même sans nouveau code, échec signalé par e-mail par GitLab ; <strong>Renovate chaque jour</strong> : merge requests de mise à jour (PHP, Node, images et outils de la CI, image du conteneur), versions publiées depuis 14 jours, une faille connue sans attendre ; pratiques du projet notées par <strong>OpenSSF Scorecard</strong> dans chaque pipeline de <code>main</code> ; images CI épinglées par empreinte ; Chart.js copié avec empreinte vérifiée</td>
+<td>Dépendances vulnérables ou malveillantes</td>
+<td><strong>Audits obligatoires dans chaque merge request</strong> : <code>composer audit</code>, <code>npm audit signatures</code> (paquets npm altérés), audit OSV.dev de chaque dépendance verrouillée (vulnérabilités et logiciels malveillants) et revue des licences des dépendances ajoutées ; <strong>pipeline de sécurité chaque jour à 6 h</strong> (les mêmes audits, <code>npm audit</code>, Trivy, Semgrep, Gitleaks, SAST et détection de secrets de GitLab, ZAP, Nuclei, Nuclei sur l'instance déployée, et les alertes du dépôt GitHub public : CodeQL, secrets, Dependabot), même sans nouveau code, échec signalé par e-mail par GitLab ; <strong>Renovate chaque jour</strong> : merge requests de mise à jour (PHP, Node, images et outils de la CI, image du conteneur), versions publiées depuis 14 jours, une faille connue sans attendre ; pratiques du projet notées par <strong>OpenSSF Scorecard</strong> dans chaque pipeline de <code>main</code> ; images CI épinglées par empreinte ; Chart.js copié avec empreinte vérifiée</td>
 <td>CI (<code>docs/ci.md</code>), <code>assets/vendor/chart.js/README.md</code></td>
 </tr>
 <tr>
@@ -1949,8 +1953,9 @@ type, la réussite, l'adresse IP, le navigateur et la date sont enregistrés, ja
   ouvertes et navigateurs de confiance (adresse IP, navigateur, dates). La commande <code>app:user:list</code> en montre une partie
   (adresses, dates, nombre de comptes, dernière connexion), sans rien déchiffrer.</li>
 <li><strong>Carbure</strong> : l'adresse de l'instance vient de l'utilisateur. Patrimeter n'appelle que <code>…/api/mcp</code>, en POST, sans
-  redirection, avec délai et taille bornés, ne renvoie jamais la réponse, et limite les appels par utilisateur ;
-  <code>CARBURE_ALLOWED_HOSTS</code> restreint les hôtes sur une instance ouverte au public.</li>
+  redirection, avec délai et taille bornés, ne renvoie jamais la réponse, et limite les appels par utilisateur ; il
+  n'appelle jamais la machine qui l'héberge ni une adresse locale au lien (métadonnées d'un hébergeur), même derrière
+  un nom, sauf hôte nommé par <code>CARBURE_ALLOWED_HOSTS</code>, qui restreint aussi les hôtes sur une instance ouverte au public.</li>
 <li><strong>Mot de passe perdu sans clé de récupération</strong> : les données sont définitivement perdues.</li>
 <li><strong>Mode démonstration</strong> : désactivé par défaut ; activé (<code>DEMO_MODE=true</code>), il laisse quiconque atteint la page de
   connexion créer un compte temporaire. Ne l'activez que sur une instance consacrée à la démonstration
@@ -2044,7 +2049,8 @@ type, la réussite, l'adresse IP, le navigateur et la date sont enregistrés, ja
       <script id="__config" type="application/json">{"annotate":null,"base":"..","features":["navigation.instant","navigation.tracking","navigation.tabs","navigation.sections","navigation.top","navigation.path","toc.follow","search.highlight","content.code.copy"],"redirect":null,"search":"../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copié dans le presse-papier","clipboard.copy":"Copier dans le presse-papier","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 de plus sur cette page","search.result.more.other":"# de plus sur cette page","search.result.none":"Aucun document trouvé","search.result.one":"1 document trouvé","search.result.other":"# documents trouvés","search.result.placeholder":"Taper pour démarrer la recherche","search.result.term.missing":"Non trouvé","select.version":"Sélectionner la version"},"version":null}</script>
     
     
-      <script src="../assets/javascripts/bundle.3cb411a8.min.js"></script>
+      <script src="../assets/javascripts/bundle.ef37db6d.min.js"></script>
+      
       
     
   </body>

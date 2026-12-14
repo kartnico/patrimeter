@@ -1,4 +1,6 @@
 
+
+
 <!doctype html>
 <html lang="en" class="no-js">
   <head>
@@ -14,6 +16,7 @@
       
       
       
+      
         <link rel="prev" href="../CHANGELOG/">
       
       
@@ -26,7 +29,7 @@
       
       
       <link rel="icon" href="../assets/favicon.svg">
-      <meta name="generator" content="zensical-0.1.1">
+      <meta name="generator" content="zensical-0.1.4">
     
     
       
@@ -37,12 +40,13 @@
       
         
       
-      <link rel="stylesheet" href="../assets/stylesheets/modern/main.ebb7f775.min.css">
+      <link rel="stylesheet" href="../assets/stylesheets/modern/main.5cb9f1ba.min.css">
       
         
           
         
         <link rel="stylesheet" href="../assets/stylesheets/modern/palette.b60ce83d.min.css">
+      
       
       
 
@@ -1915,12 +1919,12 @@ Authentication flows: <a href="https://docs.patrimeter.fr/fr/exploitation/auth-f
 </tr>
 <tr>
 <td>Secrets in the repository</td>
-<td>Secrets only in <code>.env.local</code> (not versioned, 0640); (null) development key refused in production; Gitleaks on the whole history in the CI</td>
+<td>Secrets only in <code>.env.local</code> (not versioned, 0640); (null) development key refused in production; Gitleaks on the whole history in every pipeline; GitLab secret detection; Trivy on the layers of the published image; secret scanning and push protection on the public GitHub repository</td>
 <td><code>.env.example</code>, <code>AuthSecrets</code>, CI</td>
 </tr>
 <tr>
-<td>Vulnerable dependencies</td>
-<td><code>composer audit</code> in the CI; <strong>security pipeline every Monday at 6 am</strong> (<code>composer audit</code>, <code>npm audit</code>, Trivy, Semgrep, Gitleaks, GitLab SAST and secret detection, ZAP, Nuclei, and Nuclei against the deployed instance), even without new code, failure reported by email by GitLab; <strong>Renovate every day</strong>: update merge requests (PHP, Node, images and tools of the CI, container image), versions published for 14 days, a known flaw without waiting; project practices rated by <strong>OpenSSF Scorecard</strong> in every pipeline of <code>main</code>; CI images pinned by digest; Chart.js copied with its hash checked</td>
+<td>Vulnerable or malicious dependencies</td>
+<td><strong>Required audits in every merge request</strong>: <code>composer audit</code>, <code>npm audit signatures</code> (tampered npm packages), OSV.dev audit of every locked dependency (vulnerabilities and malware) and licence review of the dependencies added; <strong>security pipeline every day at 6 am</strong> (the same audits, <code>npm audit</code>, Trivy, Semgrep, Gitleaks, GitLab SAST and secret detection, ZAP, Nuclei, Nuclei against the deployed instance, and the alerts of the public GitHub repository: CodeQL, secrets, Dependabot), even without new code, failure reported by email by GitLab; <strong>Renovate every day</strong>: update merge requests (PHP, Node, images and tools of the CI, container image), versions published for 14 days, a known flaw without waiting; project practices rated by <strong>OpenSSF Scorecard</strong> in every pipeline of <code>main</code>; CI images pinned by digest; Chart.js copied with its hash checked</td>
 <td>CI (<code>docs/ci.md</code>), <code>assets/vendor/chart.js/README.md</code></td>
 </tr>
 <tr>
@@ -1945,8 +1949,9 @@ Only the type, the success, the IP address, the browser and the date are recorde
   address, browser, dates) and trusted browsers. The <code>app:user:list</code> command shows part of it (addresses, dates,
   number of accounts, last sign-in), without decrypting anything.</li>
 <li><strong>Carbure</strong>: the instance address comes from the user. Patrimeter only calls <code>…/api/mcp</code>, with POST, without
-  redirects, with a bounded delay and size, never sends back the response, and limits calls per user;
-  <code>CARBURE_ALLOWED_HOSTS</code> restricts the hosts on an instance open to the public.</li>
+  redirects, with a bounded delay and size, never sends back the response, and limits calls per user; it never
+  calls the machine that hosts it nor a link-local address (a hosting provider's metadata), even behind a name, unless
+  <code>CARBURE_ALLOWED_HOSTS</code> names the host, which also restricts the hosts on an instance open to the public.</li>
 <li><strong>Password lost without a recovery key</strong>: the data is permanently lost.</li>
 <li><strong>Demo mode</strong>: off by default; turned on (<code>DEMO_MODE=true</code>), it lets anyone who reaches the sign-in page create a
   temporary account. Only turn it on for an instance dedicated to the demo (<a href="../exploitation/reglages/">settings</a>).</li>
@@ -2036,7 +2041,8 @@ Only the type, the success, the IP address, the browser and the date are recorde
       <script id="__config" type="application/json">{"annotate":null,"base":"..","features":["navigation.instant","navigation.tracking","navigation.tabs","navigation.sections","navigation.top","navigation.path","toc.follow","search.highlight","content.code.copy"],"redirect":null,"search":"../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":null}</script>
     
     
-      <script src="../assets/javascripts/bundle.3cb411a8.min.js"></script>
+      <script src="../assets/javascripts/bundle.ef37db6d.min.js"></script>
+      
       
     
   </body>

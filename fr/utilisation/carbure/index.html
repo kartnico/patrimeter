@@ -1,4 +1,6 @@
 
+
+
 <!doctype html>
 <html lang="fr" class="no-js">
   <head>
@@ -11,6 +13,7 @@
       
       
         <link rel="canonical" href="https://docs.patrimeter.fr/fr/utilisation/carbure/">
+      
       
       
       
@@ -28,7 +31,7 @@
       
       
       <link rel="icon" href="../../assets/favicon.svg">
-      <meta name="generator" content="zensical-0.1.1">
+      <meta name="generator" content="zensical-0.1.4">
     
     
       
@@ -39,12 +42,13 @@
       
         
       
-      <link rel="stylesheet" href="../../assets/stylesheets/modern/main.ebb7f775.min.css">
+      <link rel="stylesheet" href="../../assets/stylesheets/modern/main.5cb9f1ba.min.css">
       
         
           
         
         <link rel="stylesheet" href="../../assets/stylesheets/modern/palette.b60ce83d.min.css">
+      
       
       
 
@@ -1690,11 +1694,14 @@ Patrimeter lit les <strong>dépenses réelles</strong> de chaque mois et les com
 </ol>
 <p>Patrimeter lit alors vos catégories de dépenses : la page indique leur nombre. Chaque utilisateur relie sa propre
 instance ; le jeton est chiffré avec votre clé et n'est jamais réaffiché (seuls ses quatre derniers caractères).
-Pour changer d'adresse sans changer de jeton, laissez le champ du jeton vide.</p>
+Pour relire les catégories sans changer de jeton, laissez le champ du jeton vide. Pour changer d'adresse, collez
+à nouveau le jeton : le jeton enregistré n'est jamais envoyé à une autre adresse que la sienne.</p>
 <h2 id="rapprocher-les-categories">Rapprocher les catégories<a class="headerlink" href="#rapprocher-les-categories" title="Permanent link">&para;</a></h2>
-<p>Chaque catégorie de dépenses de premier niveau de Carbure (ses sous-catégories comprises) compte pour <strong>une
-catégorie du budget</strong>, ou est <strong>ignorée</strong>. Les catégories de même nom sont rapprochées d'office ; les autres se
-choisissent dans <strong>Correspondance des catégories</strong>. Les catégories de revenus de Carbure ne sont pas reprises.</p>
+<p>Chaque catégorie de dépenses de premier niveau de Carbure (ses sous-catégories comprises) compte pour <strong>une catégorie du
+budget</strong>, ou est <strong>ignorée</strong>. Les catégories de même nom sont rapprochées d'office ; les autres se choisissent dans
+<strong>Correspondance des catégories</strong>. Les catégories de revenus de Carbure ne sont pas reprises. La correspondance faite
+est gardée quand vous reliez de nouveau la même instance ; une autre instance repart des seuls rapprochements par le
+nom, ses catégories n'étant pas les mêmes.</p>
 <h2 id="le-prevu-et-le-reel">Le prévu et le réel<a class="headerlink" href="#le-prevu-et-le-reel" title="Permanent link">&para;</a></h2>
 <p>La page du budget ajoute la section <strong>Prévu et réel</strong> : pour chaque catégorie rapprochée, le montant prévu, la
 dépense réelle du mois dans Carbure et l'écart (réel moins prévu : positif, la dépense dépasse le budget), avec deux
@@ -1709,6 +1716,9 @@ quand même. Le message distingue un jeton refusé (à recréer dans Carbure) d'
 <li>Les appels sont limités par utilisateur (une rafale de 30, puis un toutes les 10 secondes).</li>
 <li>L'administrateur de Patrimeter peut restreindre les instances autorisées (<code>CARBURE_ALLOWED_HOSTS</code>, voir
   <a href="../../exploitation/installation/#3-configurer">l'installation</a>).</li>
+<li>Le réseau local reste joignable (Carbure tourne souvent sur un NAS), mais jamais la machine qui héberge Patrimeter
+  (<code>localhost</code>, <code>127.0.0.1</code>…) ni une adresse locale au lien (<code>169.254.…</code>), même derrière un nom : si Carbure est
+  installé sur la même machine, l'administrateur nomme son hôte dans <code>CARBURE_ALLOWED_HOSTS</code>.</li>
 <li><strong>Supprimer le lien</strong> efface l'adresse, le jeton et la correspondance de Patrimeter ; révoquez aussi le jeton dans
   Carbure.</li>
 </ul>
@@ -1780,7 +1790,8 @@ quand même. Le message distingue un jeton refusé (à recréer dans Carbure) d'
       <script id="__config" type="application/json">{"annotate":null,"base":"../..","features":["navigation.instant","navigation.tracking","navigation.tabs","navigation.sections","navigation.top","navigation.path","toc.follow","search.highlight","content.code.copy"],"redirect":null,"search":"../../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copié dans le presse-papier","clipboard.copy":"Copier dans le presse-papier","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 de plus sur cette page","search.result.more.other":"# de plus sur cette page","search.result.none":"Aucun document trouvé","search.result.one":"1 document trouvé","search.result.other":"# documents trouvés","search.result.placeholder":"Taper pour démarrer la recherche","search.result.term.missing":"Non trouvé","select.version":"Sélectionner la version"},"version":null}</script>
     
     
-      <script src="../../assets/javascripts/bundle.3cb411a8.min.js"></script>
+      <script src="../../assets/javascripts/bundle.ef37db6d.min.js"></script>
+      
       
     
   </body>

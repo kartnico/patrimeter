@@ -1,4 +1,6 @@
 
+
+
 <!doctype html>
 <html lang="en" class="no-js">
   <head>
@@ -11,6 +13,7 @@
       
       
         <link rel="canonical" href="https://docs.patrimeter.fr/en/utilisation/carbure/">
+      
       
       
       
@@ -28,7 +31,7 @@
       
       
       <link rel="icon" href="../../assets/favicon.svg">
-      <meta name="generator" content="zensical-0.1.1">
+      <meta name="generator" content="zensical-0.1.4">
     
     
       
@@ -39,12 +42,13 @@
       
         
       
-      <link rel="stylesheet" href="../../assets/stylesheets/modern/main.ebb7f775.min.css">
+      <link rel="stylesheet" href="../../assets/stylesheets/modern/main.5cb9f1ba.min.css">
       
         
           
         
         <link rel="stylesheet" href="../../assets/stylesheets/modern/palette.b60ce83d.min.css">
+      
       
       
 
@@ -1689,12 +1693,14 @@ transactions and sorts them into categories. Linked to <strong>your</strong> Car
    shows (<code>https://carbure.maison.lan/api/mcp</code>) will do too.</li>
 </ol>
 <p>Patrimeter then reads your expense categories: the page shows how many. Each user links their own instance; the
-token is encrypted with your key and never shown again (only its last four characters). To change the address
-without changing the token, leave the token field empty.</p>
+token is encrypted with your key and never shown again (only its last four characters). To read the categories again
+without changing the token, leave the token field empty. To change the address, paste the token again: the saved
+token is never sent to any other address than its own.</p>
 <h2 id="mapping-the-categories">Mapping the categories<a class="headerlink" href="#mapping-the-categories" title="Permanent link">&para;</a></h2>
 <p>Each top-level Carbure expense category (its subcategories included) counts towards <strong>one budget category</strong>, or is
 <strong>ignored</strong>. Categories with the same name are mapped automatically; the others are chosen in <strong>Category mapping</strong>.
-Carbure's income categories are not used.</p>
+Carbure's income categories are not used. The mapping made is kept when you link the same instance again; another
+instance starts again from the matches by name only, its categories not being the same.</p>
 <h2 id="planned-and-actual">Planned and actual<a class="headerlink" href="#planned-and-actual" title="Permanent link">&para;</a></h2>
 <p>The budget page adds the <strong>Planned and actual</strong> section: for each mapped category, the planned amount, the month's
 actual spending in Carbure and the gap (actual minus planned: when positive, spending exceeds the budget), with two
@@ -1709,6 +1715,9 @@ service (wrong address, or MCP server disabled).</p>
 <li>Calls are limited per user (a burst of 30, then one every 10 seconds).</li>
 <li>The Patrimeter administrator can restrict the allowed instances (<code>CARBURE_ALLOWED_HOSTS</code>, see
   <a href="../../exploitation/installation/#3-configuring">the installation</a>).</li>
+<li>The local network stays reachable (Carbure often runs on a NAS), but never the machine that hosts Patrimeter
+  (<code>localhost</code>, <code>127.0.0.1</code>…) nor a link-local address (<code>169.254.…</code>), even behind a name: if Carbure is installed on
+  the same machine, the administrator names its host in <code>CARBURE_ALLOWED_HOSTS</code>.</li>
 <li><strong>Delete the link</strong> erases the address, the token and the mapping from Patrimeter; revoke the token in Carbure
   too.</li>
 </ul>
@@ -1780,7 +1789,8 @@ service (wrong address, or MCP server disabled).</p>
       <script id="__config" type="application/json">{"annotate":null,"base":"../..","features":["navigation.instant","navigation.tracking","navigation.tabs","navigation.sections","navigation.top","navigation.path","toc.follow","search.highlight","content.code.copy"],"redirect":null,"search":"../../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":null}</script>
     
     
-      <script src="../../assets/javascripts/bundle.3cb411a8.min.js"></script>
+      <script src="../../assets/javascripts/bundle.ef37db6d.min.js"></script>
+      
       
     
   </body>
