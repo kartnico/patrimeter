@@ -7,6 +7,7 @@ namespace Patrimeter\Security\WebAuthn;
 use Patrimeter\Http\Flash;
 use Patrimeter\Http\InternalPath;
 use Patrimeter\Http\Sentences;
+use Patrimeter\Security\AccountSuspendedException;
 use Patrimeter\Security\PasswordLoginAuthenticator;
 use Patrimeter\Security\RetryDelay;
 use Patrimeter\Security\Throttle\AuthThrottle;
@@ -99,9 +100,12 @@ final class PasskeyAuthenticator extends AbstractAuthenticator
     {
         /** @var mixed $wait waiting time sent with the refusal, in seconds */
         $wait = $exception->getMessageData()['wait'] ?? 0;
-        Flash::add($request, 'error', $exception instanceof CustomUserMessageAuthenticationException
-            ? Sentences::of(t($exception->getMessageKey()), is_int($wait) && $wait > 0 ? RetryDelay::sentence($wait) : null)
-            : t('Connexion par passkey (FIDO2) refusée.'));
+        Flash::add($request, 'error', match (true) {
+            $exception instanceof CustomUserMessageAuthenticationException => Sentences::of(t($exception->getMessageKey()), is_int($wait) && $wait > 0 ? RetryDelay::sentence($wait) : null),
+            // Told, as with the password, only to whoever holds the passkey: the device proved it.
+            $exception instanceof AccountSuspendedException => t($exception->getMessageKey()),
+            default => t('Connexion par passkey (FIDO2) refusée.'),
+        });
 
         return new RedirectResponse($this->urls->generate(PasswordLoginAuthenticator::LOGIN_ROUTE), Response::HTTP_SEE_OTHER);
     }

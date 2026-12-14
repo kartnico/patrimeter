@@ -19,11 +19,11 @@ final class TagPipelineTest extends TestCase
     private const array ON_TAG = [
         'ci-php-image', 'composer', 'container-image', 'container-smoke', 'trivy-image', 'npm-audit', 'semgrep',
         'semgrep-sast', 'secret_detection', 'trivy', 'zap', 'nuclei', 'security-gate', 'pipeline-report', 'release',
-        'container-publish', 'github-publish', 'captures', 'npm',
+        'container-publish', 'github-publish', 'captures', 'npm', 'dependency-audit',
     ];
 
-    /** Jobs that never run on a tag by their own rules (main only, or Mondays only). */
-    private const array NEVER_ON_TAG = ['scorecard', 'renovate', 'nuclei-production'];
+    /** Jobs that never run on a tag by their own rules (main only, or the daily security scan only). */
+    private const array NEVER_ON_TAG = ['scorecard', 'renovate', 'nuclei-production', 'github-security'];
 
     public function testOnlyThePublicationJobsRunOnATag(): void
     {

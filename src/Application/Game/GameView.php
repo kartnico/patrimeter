@@ -5,10 +5,11 @@ declare(strict_types=1);
 namespace Patrimeter\Application\Game;
 
 use Patrimeter\Domain\Game\Challenge;
-use Patrimeter\Domain\Game\ChallengeFamily;
 use Patrimeter\Domain\Game\ChallengeResult;
+use Patrimeter\Domain\Game\EntryYear;
 use Patrimeter\Domain\Game\FirstStep;
 use Patrimeter\Domain\Game\GameFacts;
+use Patrimeter\Domain\Game\HabitPyramid;
 use Patrimeter\Domain\Game\SaverLevel;
 use Patrimeter\Domain\Game\SaverStage;
 use Patrimeter\Domain\Game\SaverStyle;
@@ -16,7 +17,7 @@ use Patrimeter\Domain\Game\Streak;
 
 /**
  * The game of a user this month: each challenge measured now, the best stars ever reached (kept, never lowered), the
- * level they give, the stage of the saver profile and the declared style.
+ * pyramid of habits (its floors and the one to work on), the entry streak and the declared style.
  */
 final class GameView
 {
@@ -30,6 +31,7 @@ final class GameView
         private readonly array $best,
         public readonly ?SaverStyle $style,
         public readonly bool $firstStepsHidden,
+        public readonly HabitPyramid $pyramid,
     ) {}
 
     /** Stars shown for a challenge: the best ever reached, at most what the challenge gives now. */
@@ -56,22 +58,16 @@ final class GameView
         return SaverLevel::maxStars();
     }
 
+    /** Level the stars give: read by the API only, the screens show the pyramid. */
     public function level(): SaverLevel
     {
         return SaverLevel::of($this->totalStars());
     }
 
+    /** Highest floor of the pyramid standing this month, or null before the first month entered. */
     public function stage(): ?SaverStage
     {
-        return SaverStage::of($this->facts);
-    }
-
-    /** Whether this rung of the profile is reached (it and every rung below it). */
-    public function reaches(SaverStage $stage): bool
-    {
-        $current = $this->stage();
-
-        return $current !== null && array_search($stage, SaverStage::cases(), true) <= array_search($current, SaverStage::cases(), true);
+        return $this->pyramid->reached();
     }
 
     public function streak(): Streak
@@ -79,27 +75,21 @@ final class GameView
         return $this->facts->streak();
     }
 
-    /** Stars still to earn, out of maxStars(). */
-    public function remainingStars(): int
+    /** Stars kept and stars possible on a floor of the pyramid. */
+    public function floorStars(SaverStage $floor): int
     {
-        return max(0, $this->maxStars() - $this->totalStars());
+        return array_sum(array_map($this->stars(...), $floor->challenges()));
     }
 
-    /** @return list<array{family: ChallengeFamily, stars: int, max: int}> stars kept and stars possible, by family */
-    public function families(): array
+    public function floorMaxStars(SaverStage $floor): int
     {
-        return array_map(function (ChallengeFamily $family): array {
-            $stars = 0;
-            $max = 0;
-            foreach ($this->results as $result) {
-                if ($result->challenge->family() === $family) {
-                    $stars += $this->stars($result->challenge);
-                    $max += $result->maxStars();
-                }
-            }
+        return array_sum(array_map(static fn(ChallengeResult $result): int => $result->maxStars(), $this->floorResults($floor)));
+    }
 
-            return ['family' => $family, 'stars' => $stars, 'max' => $max];
-        }, ChallengeFamily::cases());
+    /** @return list<ChallengeResult> the challenges of a floor, in the order of the style */
+    public function floorResults(SaverStage $floor): array
+    {
+        return array_values(array_filter($this->results, static fn(ChallengeResult $result): bool => in_array($result->challenge, $floor->challenges(), true)));
     }
 
     /** The card of a challenge: its kept stars, its rail and what is missing for the next star. */
@@ -112,42 +102,15 @@ final class GameView
         return new ChallengeCard($result, $this->stars($result->challenge), $remaining);
     }
 
-    /** Rank of the stage reached, from 1 (Discovery), or null before the first month entered. */
-    public function stageNumber(): ?int
+    /** The months of a calendar year, as the entry streak sees them. */
+    public function entryYear(int $year): EntryYear
     {
-        $stage = $this->stage();
-        foreach (SaverStage::cases() as $index => $case) {
-            if ($case === $stage) {
-                return $index + 1;
-            }
-        }
-
-        return null;
+        return EntryYear::of($this->facts->enteredMonths, $this->facts->month, $year);
     }
 
-    /** The stage after the one reached (Discovery before the first month entered), or null at the last one. */
-    public function nextStage(): ?SaverStage
+    /** First year with balances entered, this year without any. */
+    public function firstYear(): int
     {
-        $stage = $this->stage();
-
-        return $stage === null ? SaverStage::Discovery : $stage->next();
-    }
-
-    /** @return array{value: int, target: int}|null how far the next stage is, when it can be counted */
-    public function nextStageMeasure(): ?array
-    {
-        return $this->nextStage()?->measure($this->facts);
-    }
-
-    /** @return list<ChallengeResult> challenges whose stars are not all earned yet */
-    public function inProgress(): array
-    {
-        return array_values(array_filter($this->results, fn(ChallengeResult $result): bool => $this->stars($result->challenge) < $result->maxStars()));
-    }
-
-    /** @return list<ChallengeResult> challenges with all their stars */
-    public function completed(): array
-    {
-        return array_values(array_filter($this->results, fn(ChallengeResult $result): bool => $this->stars($result->challenge) >= $result->maxStars()));
+        return ($this->facts->enteredMonths[0] ?? $this->facts->month)->year;
     }
 }

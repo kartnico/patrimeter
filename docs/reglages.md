@@ -83,7 +83,7 @@ docker compose exec app patrimeter-console app:alert 'Essai'
 | `DEMO_MODE` | `false` | bouton « Essayer la démo » |
 | `GAMIFICATION` | `true` | défis et étoiles (chacun peut aussi les masquer pour lui) |
 | `API_ENABLED`, `MCP_ENABLED` | `false` | API REST et service MCP pour les agents IA ([API](api.md)) |
-| `CARBURE_ALLOWED_HOSTS` | vide | instances Carbure autorisées (vide : toutes) |
+| `CARBURE_ALLOWED_HOSTS` | vide | instances Carbure autorisées (vide : toutes, sauf cette machine) |
 | `DOCUMENTATION_URL`, `DOCUMENTATION_ON_LOGIN` | site de la documentation, `true` | lien vers cette documentation |
 | `SHOW_VERSION` | `true` | version au pied des pages |
 | `UPDATE_CHECK_URL`, `UPDATE_CHECK_TOKEN` | vide | vérification quotidienne des nouvelles versions ([supervision](supervision.md)) |
@@ -126,8 +126,10 @@ Désactivez **Activer les envois d'e-mails (SMTP)** (`SMTP_ENABLED`) pour masque
 Enregistrer coupe tous les envois, y compris les réinitialisations de mot de passe. Les réglages et le mot de passe
 SMTP sont conservés. Pour reprendre les envois, réactivez SMTP et enregistrez.
 
-Sans serveur SMTP configuré ou si SMTP est désactivé, les inscriptions ouvertes se font par identifiant. Le champ
-`REGISTRATION_ALLOWED_DOMAINS` est masqué ; sa liste est conservée pour la reprise des inscriptions par e-mail.
+Sans serveur SMTP configuré ou si SMTP est désactivé, les inscriptions ouvertes se font par identifiant, sans adresse
+à vérifier. Une restriction de domaines (`REGISTRATION_ALLOWED_DOMAINS`) ne peut alors pas s'appliquer : tant que la
+liste n'est pas vide, les inscriptions restent **fermées**, plutôt qu'ouvertes à tous. Elles reprennent par e-mail avec
+les envois ; videz la liste pour les ouvrir à tous par identifiant.
 
 Les tableaux **Inscription et démonstration**, **API et MCP** et **Affichage** présentent, dans l'ordre, la variable
 d'environnement, la configuration, la description et la valeur par défaut du système (.env).

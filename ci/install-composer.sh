@@ -4,8 +4,8 @@
 # Usage: sh ci/install-composer.sh
 set -eu
 
-version=2.11.2
-sha256=dd158c0afd41d15fac89e1b4e47b5d42911fe316c3687cd5edac98319b25d028
+version=2.11.3
+sha256=04f8b003da4e3a2459056591fbfebd02b4dc3e5adeb158616b90cf55a65113ec
 
 # Already there with the expected checksum (CI image): nothing to download.
 if [ -x /usr/local/bin/composer ] && echo "$sha256  /usr/local/bin/composer" | sha256sum -c - > /dev/null 2>&1; then

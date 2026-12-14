@@ -4,13 +4,12 @@ declare(strict_types=1);
 
 namespace Patrimeter\Tests\Architecture;
 
-use Patrimeter\Http\Accent;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
- * Colour accessibility, checked on app.css in both themes and for each accent colour (user documentation,
- * Accessibility page):
+ * Colour accessibility, checked on app.css in both themes, for each accent colour (user documentation, Accessibility
+ * page):
  * - WCAG 2.2 contrasts: 4.5:1 for text (1.4.3), 3:1 for field borders, focus and graphical elements (1.4.11);
  * - pyramid levels, budget groups (50/30/20 rule) and the reserves of the Simulation page, distinct two by two for
  *   normal vision and for the three colour blindnesses (simulation by Machado, Oliveira and Fernandes, 2009), gap
@@ -36,10 +35,15 @@ final class ColorAccessibilityTest extends TestCase
 
     /** Text on background: [text, background]. */
     private const array TEXT_PAIRS = [
-        ['text', 'bg'], ['text', 'surface'], ['text', 'surface-2'], ['text', 'info-soft'],
+        ['text', 'bg'], ['text', 'surface'], ['text', 'surface-2'],
         ['muted', 'bg'], ['muted', 'surface'], ['muted', 'surface-2'],
+        // Stronger shade of the secondary text, wherever it may sit.
+        ['muted-strong', 'bg'], ['muted-strong', 'surface'], ['muted-strong', 'surface-2'], ['muted-strong', 'primary-soft'],
+        ['muted-strong', 'star-soft'],
         // primary, danger and carried on their soft background: also the status pills of the goals.
         ['primary', 'surface'], ['primary', 'primary-soft'], ['primary-text', 'primary'],
+        // Links under the pointer.
+        ['primary-hover', 'bg'], ['primary-hover', 'surface'], ['primary-hover', 'surface-2'],
         ['danger', 'surface'], ['danger', 'danger-soft'],
         ['positive', 'surface'], ['negative', 'surface'],
         ['carried', 'surface'], ['carried', 'carried-soft'],
@@ -50,8 +54,17 @@ final class ColorAccessibilityTest extends TestCase
         ['star', 'surface'], ['star', 'star-soft'], ['text', 'star-soft'],
         // Défis page: thresholds on the rail of a card, captions of the two statuses on their tinted background.
         ['star', 'surface-2'], ['muted', 'star-soft'], ['muted', 'primary-soft'],
+        // Pyramid of habits: floors to rebuild (hatched with the surface), the part built of the floor under construction,
+        // upcoming floors.
+        ['rebuild', 'rebuild-soft'], ['rebuild', 'surface'], ['text', 'floor-fill'], ['text', 'primary-soft'],
+        ['muted-strong', 'surface-2'],
         // Family account: a member file to update, under the perimeter choice (page background).
         ['carried', 'bg'],
+        // Admonitions in the colours of Material for MkDocs: the text keeps --text on their tint.
+        ['text', 'adm-note-soft'], ['text', 'adm-success-soft'], ['text', 'adm-warning-soft'], ['text', 'adm-danger-soft'],
+        ['muted', 'adm-note-soft'], ['muted', 'adm-warning-soft'],
+        // Warnings outside the admonitions: goal to watch, stale family file, simulation chip.
+        ['warning', 'surface'], ['warning', 'bg'], ['warning', 'surface-2'], ['warning', 'adm-warning-soft'],
     ];
 
     /** Components and graphical elements: [element, background]. */
@@ -60,9 +73,12 @@ final class ColorAccessibilityTest extends TestCase
         ['focus', 'surface'], ['focus', 'bg'],
         ['primary', 'surface-2'],
         // Emergency savings gauge and bars of the savings payments: bar on its track.
-        ['danger', 'surface-2'], ['carried', 'surface-2'], ['grp-savings', 'surface-2'],
-        // Progress bars of the challenges: stars bar on its track.
-        ['star', 'surface-2'],
+        ['danger', 'surface-2'], ['carried', 'surface-2'], ['warning', 'surface-2'], ['grp-savings', 'surface-2'],
+        ['warning', 'adm-warning-soft'],
+        // Stars drawn (icons, earned stars), on the cards and on the star total; the forgiven month of the year.
+        ['star-fill', 'surface'], ['star-fill', 'star-soft'], ['star-fill', 'bg'],
+        // Pyramid of habits: the missed months of the year, the floors.
+        ['rebuild', 'surface'], ['primary', 'surface'],
     ];
 
     /** Simulation matrices (severity 1), on linear RGB. */
@@ -82,27 +98,21 @@ final class ColorAccessibilityTest extends TestCase
         $darkExplicit = self::variables(self::block($css, ':root[data-theme="dark"] {'));
         $darkSystem = self::variables(self::block($css, ':root:not([data-theme="light"]) {'));
         self::assertSame($darkExplicit, $darkSystem, 'le jeu sombre est défini deux fois dans app.css : modifier les deux');
-        // The dark theme gives each accent its dark shades; the primary colour keeps pointing to the chosen accent.
+        // The dark theme gives the accent its dark shades; the primary colour keeps pointing to it.
         self::assertArrayNotHasKey('primary', $darkExplicit, 'le thème sombre redéfinit les --accent-*, pas --primary');
 
-        foreach (['thème clair' => $light, 'thème sombre' => array_merge($light, $darkExplicit)] as $theme => $colors) {
-            foreach (Accent::cases() as $accent) {
-                // The default accent has no data-accent attribute: the primary colour of :root.
-                $accented = $accent === Accent::DEFAULT
-                    ? $colors
-                    : array_merge($colors, self::variables(self::block($css, sprintf(':root[data-accent="%s"] {', $accent->value))));
-                yield "$theme, accent {$accent->value}" => [self::resolved($accented)];
-            }
-        }
+        yield 'thème clair' => [self::resolved($light)];
+        yield 'thème sombre' => [self::resolved(array_merge($light, $darkExplicit))];
     }
 
-    /** The browser's bar on a phone (meta theme-color) takes the light shade of the accent chosen. */
-    public function testThemeColorOfEachAccentIsItsLightShade(): void
+    /** The browser's bar on a phone (meta theme-color) takes the light shade of the forest accent, the only one. */
+    public function testThemeColorIsTheLightShadeOfTheAccent(): void
     {
         $light = self::variables(self::block((string) file_get_contents(self::CSS), ':root {'));
-        foreach (Accent::cases() as $accent) {
-            self::assertSame($light["accent-{$accent->value}"] ?? null, $accent->themeColor(), $accent->value);
-        }
+        $base = (string) file_get_contents(__DIR__ . '/../../templates/base.html.twig');
+        self::assertStringContainsString(sprintf('<meta name="theme-color" content="%s">', $light['accent-forest'] ?? ''), $base);
+        self::assertStringNotContainsString('data-accent', (string) file_get_contents(self::CSS), 'one accent, no choice');
+        self::assertStringNotContainsString('data-density', (string) file_get_contents(self::CSS), 'one density, no choice');
     }
 
     /** @param array<string, string> $colors */

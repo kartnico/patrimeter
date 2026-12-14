@@ -8,18 +8,16 @@ use Doctrine\DBAL\Connection;
 use Patrimeter\Application\Game\ChallengeCard;
 use Patrimeter\Domain\Budget\BudgetGroup;
 use Patrimeter\Domain\Game\Challenge;
-use Patrimeter\Domain\Game\ChallengeFamily;
 use Patrimeter\Domain\Game\ChallengeResult;
+use Patrimeter\Domain\Game\EntryMonthState;
 use Patrimeter\Domain\Game\FirstStep;
-use Patrimeter\Domain\Game\SaverLevel;
+use Patrimeter\Domain\Game\FloorState;
 use Patrimeter\Domain\Game\SaverStage;
 use Patrimeter\Domain\Goal\GoalScope;
 use Patrimeter\Domain\Goal\GoalStatus;
 use Patrimeter\Domain\Level;
 use Patrimeter\Domain\WealthDistribution;
 use Patrimeter\Domain\WorldWealthDistribution;
-use Patrimeter\Http\Accent;
-use Patrimeter\Http\Density;
 use Patrimeter\Http\HistoryChart;
 use Patrimeter\Security\AuthJournal;
 use Symfony\Bundle\FrameworkBundle\Console\Application;
@@ -74,6 +72,33 @@ final class TranslationCompletenessTest extends KernelTestCase
         }
     }
 
+    /**
+     * The messages of ValidationFailed are translated on display: one built with a name or a number (concatenation,
+     * "$variable") would miss its translation; what varies goes in its parameters. Each message written in the code
+     * has its English translation.
+     */
+    public function testValidationMessagesAreTranslatedAndNeverComputed(): void
+    {
+        $catalogue = $this->catalogue();
+        $finder = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator(\dirname(__DIR__, 2) . '/src', \FilesystemIterator::SKIP_DOTS));
+        $checked = 0;
+        foreach ($finder as $file) {
+            self::assertInstanceOf(\SplFileInfo::class, $file);
+            $content = (string) file_get_contents($file->getPathname());
+            preg_match_all('/new ValidationFailed\(\[(.*?)\]/s', $content, $calls);
+            foreach ($calls[1] as $errors) {
+                self::assertDoesNotMatchRegularExpression('/=>\s*(?:"[^"]*\$|\'(?:[^\'\\\\]|\\\\.)*\'\s*\.)/', $errors, $file->getPathname());
+                preg_match_all('/=>\s*\'((?:[^\'\\\\]|\\\\.)*)\'/', $errors, $messages);
+                foreach ($messages[1] as $message) {
+                    $message = str_replace("\\'", "'", $message);
+                    self::assertTrue($catalogue->defines($message) || $catalogue->defines($message, 'validators'), $file->getFilename() . ' : ' . $message);
+                    ++$checked;
+                }
+            }
+        }
+        self::assertGreaterThan(30, $checked);
+    }
+
     public function testRuntimeLabelsHaveAnEnglishTranslation(): void
     {
         $catalogue = $this->catalogue();
@@ -97,9 +122,6 @@ final class TranslationCompletenessTest extends KernelTestCase
             WealthDistribution::SOURCE, WealthDistribution::REFERENCE,
             WorldWealthDistribution::SOURCE, WorldWealthDistribution::REFERENCE,
             ...self::gameLabels(),
-            ...array_map(static fn(Accent $accent): string => $accent->label(), Accent::cases()),
-            ...array_map(static fn(Density $density): string => $density->label(), Density::cases()),
-            ...array_map(static fn(Density $density): string => $density->description(), Density::cases()),
         ];
         foreach ($labels as $label) {
             self::assertTrue($catalogue->defines($label), $label);
@@ -130,7 +152,7 @@ final class TranslationCompletenessTest extends KernelTestCase
     {
         $labels = [];
         foreach (Challenge::cases() as $challenge) {
-            array_push($labels, $challenge->title(), $challenge->description(), $challenge->progressLabel(), $challenge->thresholdLabel(), $challenge->stepLabel(), $challenge->missingLabel());
+            array_push($labels, $challenge->title(), $challenge->description(), $challenge->progressLabel(), $challenge->missingLabel());
             $unavailable = $challenge->unavailableLabel();
             if ($unavailable !== null) {
                 $labels[] = $unavailable;
@@ -150,9 +172,9 @@ final class TranslationCompletenessTest extends KernelTestCase
 
         return [
             ...$labels,
-            ...array_map(static fn(ChallengeFamily $family): string => $family->label(), ChallengeFamily::cases()),
+            ...array_map(static fn(FloorState $state): string => $state->label(), FloorState::cases()),
+            ...array_map(static fn(EntryMonthState $state): string => $state->label(), EntryMonthState::cases()),
             ...array_map(static fn(FirstStep $step): string => $step->label(), FirstStep::cases()),
-            ...array_column(SaverLevel::ladder(), 'name'),
         ];
     }
 

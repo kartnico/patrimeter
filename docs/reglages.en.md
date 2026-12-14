@@ -83,7 +83,7 @@ docker compose exec app patrimeter-console app:alert 'Test'
 | `DEMO_MODE` | `false` | "Try the demo" button |
 | `GAMIFICATION` | `true` | challenges and stars (each user can also hide them) |
 | `API_ENABLED`, `MCP_ENABLED` | `false` | REST API and MCP service for AI agents ([API](api.en.md)) |
-| `CARBURE_ALLOWED_HOSTS` | empty | Carbure instances allowed (empty: all) |
+| `CARBURE_ALLOWED_HOSTS` | empty | Carbure instances allowed (empty: all but this machine) |
 | `DOCUMENTATION_URL`, `DOCUMENTATION_ON_LOGIN` | documentation site, `true` | link to this documentation |
 | `SHOW_VERSION` | `true` | version at the bottom of the pages |
 | `UPDATE_CHECK_URL`, `UPDATE_CHECK_TOKEN` | empty | daily check for new versions ([monitoring](supervision.en.md)) |
@@ -125,8 +125,10 @@ Switch off **Enable outgoing email (SMTP)** (`SMTP_ENABLED`) to hide the fields 
 Saving disables all outgoing email, including password resets. The settings and SMTP password are kept.
 Switch SMTP back on and save to resume sending.
 
-If no SMTP server is configured or SMTP is disabled, open registration uses a username. The
-`REGISTRATION_ALLOWED_DOMAINS` field is hidden; its list is kept for when email registration resumes.
+If no SMTP server is configured or SMTP is disabled, open registration uses a username, with no address to verify. A
+domain restriction (`REGISTRATION_ALLOWED_DOMAINS`) cannot apply then: while the list is not empty, registration stays
+**closed**, rather than open to everyone. It resumes by email when sending does; clear the list to open it to everyone
+by username.
 
 The **Registration and demonstration**, **API and MCP** and **Display** tables show the environment variable,
 configuration, description and system default (.env), in that order.

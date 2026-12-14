@@ -4,6 +4,105 @@ All notable changes to Patrimeter are recorded here (English translation of `CHA
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); numbering:
 [semantic versioning](https://semver.org/).
 
+## [4.0.0] - 2026-12-14
+
+### Added
+
+- **New look, made for one hand on a phone** (kept among five proposals tried on the recette): the monthly update in the
+  middle of the bottom bar, four entries and **More** for the other pages, the menus opened from the bottom of the
+  screen, larger targets, without shadows or capitals; the monthly update shows each account across the whole width,
+  without cutting the names ([on a phone](https://docs.patrimeter.fr/en/utilisation/securite/#on-a-phone)). Links take a
+  slightly different shade under the pointer; the boxes (demonstration banner, messages, findings, warnings) take the
+  colours of the admonitions of Material for MkDocs, those of the documentation: a border in the colour of the kind
+  (blue for a note, green for a success, orange for a warning, red for an error), its tint as background and an icon;
+  carried balances turn neutral grey; the title of each block starts with a short bar in the accent colour, to tell the
+  blocks apart at a glance. One look for everybody, the forest colour and the comfortable density: the choice of the
+  accent colour and of the display density leaves My account.
+
+### Changed
+
+- **Challenges: a pyramid of habits** instead of a level and a profile side by side. Five floors built from the base
+  (**Take stock**, **Find the rhythm**, **Build a safety net**, **Lighten your loans**, **Build**) are worked out again
+  every month: as with the wealth pyramid, a floor under the mouse (or touched on a phone) shows its state, its
+  condition and its challenges alongside, the floor under construction first; a floor already reached that no longer
+  holds becomes **to rebuild** (the stars stay earned). A lighter page: the star total at the top, the number of each
+  floor on the pyramid and on its details, and for each challenge two separate boxes, **Where you stand** and **What is
+  left to do**. The year of entries shows each month entered, forgiven or missed, and a click on a month opens its
+  entry. The labels speak plainly ("Emergency savings", "Months entered in a row", one missed month
+  forgiven a year instead of the joker) and the stars turn from blue to gold. After the monthly entry, a single card
+  brings together the streak, the pyramid and the new stars, instead of one message per star. The dashboard and the
+  report picture give the floor reached; the API adds `floors`
+  ([challenges](https://docs.patrimeter.fr/en/utilisation/defis/#the-pyramid-of-habits)).
+- **Easier to read scenario cards**: the strip of the 36 months stays grey as long as the reserves cover the
+  shortfall, and only the months nothing covers any more are red, instead of three blues without a key; a mark ends
+  each year, with "1 year", "2 years", "3 years" written below ([scenarios](https://docs.patrimeter.fr/en/utilisation/simulation/#the-scenarios)).
+- **Net worth page**: the last labels that spoke of the "dashboard" name it (**See my net worth**, "First steps"
+  card).
+- **Dependencies up to date**, published for at least 14 days as Renovate requires: Symfony 7.4.25, Doctrine
+  Migrations 3.10, Chart.js 4.6.2; for the tools, Node.js 26 (LTS) in the CI, Zensical 0.1.4 for the documentation,
+  Psalm 7.24, Stylelint 18, markdownlint-cli2 0.24.2, images and tools of the CI up to date. `composer.json` declares
+  the `dom` and `filter` PHP extensions, already in use.
+
+### Security
+
+- **Required dependency audits in every merge request**: `composer audit`, `npm audit signatures` (registry
+  signature and provenance attestation of every installed npm package), and a new audit of every locked dependency
+  (Composer, npm, Python tools of the CI) against OSV.dev: **known vulnerabilities and malware** (OpenSSF malicious
+  packages list). A merge request that adds a dependency also reviews it: a licence outside the allowed lists blocks,
+  an install script is reported. The same audits run every day
+  ([CI, supply chain](docs/ci.md#chaine-dapprovisionnement), in French).
+- **Alerts of the public GitHub repository** read every day: **CodeQL** analysis, **secret scanning** and
+  **Dependabot** vulnerability and malware alerts, with a read-only token. CodeQL cannot run in the GitLab pipeline:
+  its terms keep free automated use for code hosted and maintained on GitHub.com
+  ([CodeQL and the alerts of the public repository](docs/ci.md#codeql-et-alertes-du-depot-public), in French).
+- **Secrets looked for in the layers of the published image** (Trivy), on top of Gitleaks and GitLab secret detection
+  on the repository; a secret found blocks the publication.
+- **Registration closed without email sending while domains are allowed**: without SMTP, a registration uses a login,
+  with no address to verify; the `REGISTRATION_ALLOWED_DOMAINS` list could therefore no longer be enforced.
+  Registration stays closed until the administrator empties the list or turns sending on
+  ([settings](docs/reglages.en.md)).
+- **Carbure**: the saved API token is never sent to another address any more (changing the address asks to paste the
+  token again), and Patrimeter no longer calls the machine that hosts it nor a link-local address (a hosting
+  provider's metadata), even behind a name, unless `CARBURE_ALLOWED_HOSTS` names the host.
+- **Stricter review of the dependencies of a merge request**: the SPDX licence expression is read with its parentheses
+  ("(MIT OR ISC) AND GPL-3.0-only" passed for shipped code) and refused when it cannot be read; each locked version
+  counts, so a second npm version of a package (with an install script or another licence) no longer escapes the review.
+- **Dependencies updated for the security advisories** published on 4 and 5 December: `spomky-labs/pki-framework`
+  1.6.4, `spomky-labs/otphp` 11.6.0, `spomky-labs/cbor-php` 3.5.0 and `web-auth/webauthn-lib` 5.3.19 (passkeys and
+  one-time codes), `colinodell/json5` 3.1.1.
+- **OAuth authorization without open redirect**: clients register freely (RFC 7591), so an invalid request sent the
+  signed-in user straight to the address chosen by any registered client. A page now explains the error and offers to
+  go back to the displayed host, without going there on its own (RFC 9700, § 4.11.2).
+
+### Fixed
+
+- **Import of an export**: a file where two accounts share a reference is refused (loans, budget, goals and
+  indicators could point to the wrong account), as is a loan linked to a property missing from the file (it was
+  imported without its property) and two budget items or children under one reference.
+- **CSV import**: names written in another alphabet (Cyrillic, Greek, Chinese…) are no longer mistaken for one
+  another; a loan could be attached to the wrong property.
+- **Email sending**: an SMTP server given by its IPv6 address is reachable; an absent `SMTP_ENABLED` reads as on
+  everywhere (the administration's switch and status included), an empty `SMTP_ENABLED` as off.
+- **Passkey**: a suspended account is told so at sign-in, as with the password.
+- **Administration**: suspending an account already suspended or reactivating an active one no longer logs anything
+  nor sends an email.
+- **Pages wider than the screen**: from 1,024 pixels, the budget (and any page with a block scrolling in its own
+  frame) overflowed the screen; on a tablet, the "Balances" tile of the summary left its card. The tiles go under the
+  total while the width cannot hold them beside it.
+- **English interface**: no more space before colons ("For the 1st star:", other ways to start on the empty
+  dashboard).
+- **Smoother guided tour**: a step on the same page (net worth, budget) changes the card without loading the page
+  again; on another page, the tour lands straight on the element shown instead of scrolling from the top.
+- **Carbure**: linking another instance no longer keeps the category mapping made for the previous one, whose
+  identifiers may name other categories there (spending landed in the wrong item).
+- **Guided tour**: after a lost request (network), "Next" towards another page no longer goes back to a step already
+  seen.
+- **Import of an export in English**: the reasons of a refusal ("Account “Livret”: unknown account type.") are
+  translated; they stayed in French, as did seven other messages of the import.
+- **First start**: the five steps recalled at the top of the screens fit on one line, without cutting a word ("First
+  accounts" went to the next line, and a French label was cut in two); "Let's draw your pyramid" bears, like the other
+  block titles, the coloured bar.
+
 ## [3.14.0] - 2026-12-04
 
 ### Added
@@ -1841,6 +1940,7 @@ First version: native PHP, SQLite, single user.
 - Authentication with a single password (Argon2id), limited attempts, hardened sessions, CSRF token, security
   headers including a strict CSP.
 
+[4.0.0]: https://github.com/kartnico/patrimeter/compare/v3.14.0...v4.0.0
 [3.14.0]: https://github.com/kartnico/patrimeter/compare/v3.13.0...v3.14.0
 [3.13.0]: https://github.com/kartnico/patrimeter/compare/v3.12.0...v3.13.0
 [3.12.0]: https://github.com/kartnico/patrimeter/compare/v3.11.0...v3.12.0

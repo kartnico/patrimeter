@@ -7,7 +7,7 @@
 <section class="card login-card">
     <h1>{{ 'Créer un compte'|trans }}</h1>
     {% if not open %}
-    <p class="flash flash-error" role="alert">{{ 'Les inscriptions sont fermées sur ce serveur. Demandez un compte à son administrateur.'|trans }}</p>
+    <p class="flash flash-error" role="alert">{{ icon('alert') }}{{ 'Les inscriptions sont fermées sur ce serveur. Demandez un compte à son administrateur.'|trans }}</p>
     {% else %}
     <form method="post" action="{{ path('app_register_submit') }}" class="form" novalidate>
         <input type="hidden" name="_csrf" value="{{ csrf_token('patrimeter') }}">

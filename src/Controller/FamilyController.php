@@ -104,7 +104,7 @@ final class FamilyController extends AbstractController
         } catch (NotFound) {
             throw $this->createNotFoundException();
         } catch (ValidationFailed $failure) {
-            $this->addFlash('error', Sentences::of(t('Rien n\'a été importé.'), ...array_values($failure->errors)));
+            $this->addFlash('error', Sentences::of(t('Rien n\'a été importé.'), ...$failure->messages()));
         }
 
         return $this->redirectToRoute('app_family', status: Response::HTTP_SEE_OTHER);

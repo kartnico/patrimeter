@@ -17,8 +17,8 @@ final class PerformancePipelineTest extends TestCase
     /** Stages whose jobs k6 waits for. */
     private const array BEFORE_K6 = ['test', 'e2e', 'security'];
 
-    /** Jobs never in the same pipeline as k6 (Monday scan of the deployed instance, where k6 does not run). */
-    private const array NEVER_WITH_K6 = ['nuclei-production'];
+    /** Jobs never in the same pipeline as k6 (daily security scan, where k6 does not run). */
+    private const array NEVER_WITH_K6 = ['nuclei-production', 'github-security'];
 
     public function testK6WaitsForEveryJobThatLoadsTheRunner(): void
     {

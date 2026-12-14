@@ -3,9 +3,10 @@
 ## Net worth
 
 The **Net worth** page, first menu and home page, shows the **month's net worth** and its **pyramid**. The net worth
-box also shows your **level** of the [challenges](defis.md) and your number of stars, with a link to them; the
-**Accounts** and **Real estate** buttons, at the top, lead to what it is made of, and **Indicators** to your own
-totals ([indicators](indicateurs.md)).
+box also shows the floors built of your pyramid of habits ([challenges](defis.md)) and your number of stars, with a
+link to them; right after the monthly entry, a card shows your months entered in a row, this pyramid and the new
+stars. The **Accounts** and **Real estate** buttons, at the top, lead to what it is made of, and **Indicators** to
+your own totals ([indicators](indicateurs.md)).
 
 | Level | Examples |
 |---|---|
@@ -63,8 +64,9 @@ assets and the liabilities. On a phone, it fills the whole screen: a **screensho
 - The report only shows the **levels** of the pyramid, never the names of your accounts or your banks.
 - **Hide amounts** only keeps the **percentages**: the breakdown and the change, without revealing the sums.
   **Show amounts** brings them back.
-- **Show my stars** adds, under the pyramid, your stars and your level of the [challenges](defis.md) ("★ 15 stars ·
-  level 4: Far-sighted"), on the card and on the picture; never an amount. Offered only for your own net worth, with
+- **Show my stars** adds, under the pyramid, the floor reached of your pyramid of habits and your stars
+  ([challenges](defis.md): "★ Pyramid of habits: floor 3 of 5, Build a safety net, 15 stars"), on the card and on the
+  picture; never an amount. Offered only for your own net worth, with
   the challenges on; **Hide my stars** removes them.
 - The report follows the month chosen on the Net worth page, and the light or dark theme of the screen.
 - Patrimeter publishes and sends nothing: the page stays private to your account, only the picture you share

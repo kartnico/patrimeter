@@ -14,14 +14,16 @@ transactions and sorts them into categories. Linked to **your** Carbure instance
    shows (`https://carbure.maison.lan/api/mcp`) will do too.
 
 Patrimeter then reads your expense categories: the page shows how many. Each user links their own instance; the
-token is encrypted with your key and never shown again (only its last four characters). To change the address
-without changing the token, leave the token field empty.
+token is encrypted with your key and never shown again (only its last four characters). To read the categories again
+without changing the token, leave the token field empty. To change the address, paste the token again: the saved
+token is never sent to any other address than its own.
 
 ## Mapping the categories
 
 Each top-level Carbure expense category (its subcategories included) counts towards **one budget category**, or is
 **ignored**. Categories with the same name are mapped automatically; the others are chosen in **Category mapping**.
-Carbure's income categories are not used.
+Carbure's income categories are not used. The mapping made is kept when you link the same instance again; another
+instance starts again from the matches by name only, its categories not being the same.
 
 ## Planned and actual
 
@@ -40,5 +42,8 @@ service (wrong address, or MCP server disabled).
 - Calls are limited per user (a burst of 30, then one every 10 seconds).
 - The Patrimeter administrator can restrict the allowed instances (`CARBURE_ALLOWED_HOSTS`, see
   [the installation](../exploitation/installation.md#3-configuring)).
+- The local network stays reachable (Carbure often runs on a NAS), but never the machine that hosts Patrimeter
+  (`localhost`, `127.0.0.1`…) nor a link-local address (`169.254.…`), even behind a name: if Carbure is installed on
+  the same machine, the administrator names its host in `CARBURE_ALLOWED_HOSTS`.
 - **Delete the link** erases the address, the token and the mapping from Patrimeter; revoke the token in Carbure
   too.

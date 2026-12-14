@@ -106,11 +106,6 @@ final class IncomeLossScenario
         return new self($id, $this->name, $this->adult, $this->periods, $this->afterCents, $this->pauseSavings, $this->wantsCutPercent);
     }
 
-    public function withName(string $name): self
-    {
-        return new self($this->id, $name, $this->adult, $this->periods, $this->afterCents, $this->pauseSavings, $this->wantsCutPercent);
-    }
-
     /** Same scenario with the same settings (the name and the identifier aside). */
     public function sameSettingsAs(self $other): bool
     {

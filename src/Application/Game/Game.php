@@ -8,7 +8,8 @@ use Patrimeter\Application\Calendar;
 use Patrimeter\Domain\Game\Challenge;
 use Patrimeter\Domain\Game\ChallengeResult;
 use Patrimeter\Domain\Game\FirstStep;
-use Patrimeter\Domain\Game\SaverLevel;
+use Patrimeter\Domain\Game\HabitPyramid;
+use Patrimeter\Domain\Game\SaverStage;
 use Patrimeter\Domain\Game\SaverStyle;
 use Patrimeter\Domain\Game\StreakNudge;
 use Patrimeter\Domain\Month;
@@ -18,14 +19,18 @@ use Patrimeter\Infrastructure\Persistence\StatementRepository;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 /**
- * Challenges and stars: measures the challenges this month, keeps the best stars of each one (never lowered) and gives
- * the stars just earned, to announce them after the monthly entry. Off for the whole instance with GAMIFICATION=false,
+ * Challenges and stars: measures the challenges this month, keeps the best stars of each one (never lowered) and the
+ * floors of the pyramid of habits (standing now, highest ever reached), and gives the stars just earned, to announce them
+ * after the monthly entry. Off for the whole instance with GAMIFICATION=false,
  * or for a user who turned it off.
  */
 final class Game
 {
     /** Savings rates offered for the savings rate challenge, in percent: the user's choice, none is suggested. */
     public const array SAVINGS_RATES = [5, 10, 15, 20, 25, 30, 40, 50];
+
+    /** Session key set by the monthly entry: the dashboard shows the moment once, then removes it. */
+    public const string MOMENT = 'game_moment';
 
     public function __construct(
         private readonly GameFactsBuilder $facts,
@@ -48,42 +53,24 @@ final class Game
     }
 
     /**
-     * Measures this entry and claims all outstanding announcements, including records reached on earlier visits.
+     * Pyramid of habits as kept at the last measure (no challenge measured again: cheap enough for every dashboard): the
+     * floor standing then, null before the first measure or the first month entered, and the stars kept. Null when the
+     * challenges are off.
      *
-     * @return list<array{challenge: Challenge, stars: int, max: int}>
+     * @return array{floor: ?SaverStage, stars: int}|null
      */
-    public function claimEntryAnnouncements(UserId $owner): array
+    public function keptPyramid(UserId $owner): ?array
     {
-        if (!$this->isEnabled($owner)) {
-            return [];
-        }
-        $view = $this->view($owner);
-        $pending = $this->repository->claimAnnouncements($owner);
-        $announcements = [];
-        foreach ($view->results as $result) {
-            $stars = $pending[$result->challenge->value] ?? null;
-            if ($stars !== null) {
-                $announcements[] = ['challenge' => $result->challenge, 'stars' => $stars, 'max' => $result->maxStars()];
-            }
-        }
-
-        return $announcements;
-    }
-
-    /**
-     * Level reached, from the stars already kept (no challenge measured again: cheap enough for every dashboard);
-     * null when the challenges are off.
-     *
-     * @return array{level: SaverLevel, stars: int}|null
-     */
-    public function keptLevel(UserId $owner): ?array
-    {
-        if (!$this->isEnabled($owner)) {
+        if (!$this->instanceEnabled) {
             return null;
         }
-        $stars = array_sum($this->repository->stars($owner));
+        // One reading of the settings: this runs on every page of the net worth.
+        $settings = $this->repository->settings($owner);
+        if (!$settings['enabled']) {
+            return null;
+        }
 
-        return ['level' => SaverLevel::of($stars), 'stars' => $stars];
+        return ['floor' => $settings['floor'], 'stars' => array_sum($this->repository->stars($owner))];
     }
 
     /**
@@ -109,6 +96,30 @@ final class Game
         }
 
         return $done < $total ? $steps : null;
+    }
+
+    /**
+     * What the dashboard shows once after the monthly entry: the game measured now, and the stars earned since the last
+     * announcement, claimed (records reached on earlier visits included). Null when the challenges are off.
+     *
+     * @return array{game: GameView, stars: list<array{challenge: Challenge, stars: int, max: int}>}|null
+     */
+    public function moment(UserId $owner): ?array
+    {
+        if (!$this->isEnabled($owner)) {
+            return null;
+        }
+        $view = $this->view($owner);
+        $pending = $this->repository->claimAnnouncements($owner);
+        $stars = [];
+        foreach ($view->results as $result) {
+            $earned = $pending[$result->challenge->value] ?? null;
+            if ($earned !== null) {
+                $stars[] = ['challenge' => $result->challenge, 'stars' => $earned, 'max' => $result->maxStars()];
+            }
+        }
+
+        return ['game' => $view, 'stars' => $stars];
     }
 
     /**
@@ -157,7 +168,7 @@ final class Game
         $this->repository->saveFirstStepsHidden($owner, $hidden);
     }
 
-    /** Measures the challenges and keeps new records without claiming their announcements. */
+    /** Measures the challenges, keeps new records and the floors of the pyramid, without claiming the announcements. */
     public function view(UserId $owner): GameView
     {
         $settings = $this->repository->settings($owner);
@@ -173,11 +184,15 @@ final class Game
                 $best[$challenge->value] = $stars;
             }
         }
+        $pyramid = HabitPyramid::of($facts, $settings['best_floor']);
+        if ($pyramid->reached() !== $settings['floor'] || $pyramid->best() !== $settings['best_floor']) {
+            $this->repository->saveFloors($owner, $pyramid->reached(), $pyramid->best());
+        }
         $order = $settings['style']?->order() ?? SaverStyle::defaultOrder();
         $firstSteps = $results[Challenge::FirstSteps->value];
         $ordered = array_map(static fn(Challenge $challenge): ChallengeResult => $results[$challenge->value], $order);
         $ordered = ($best[Challenge::FirstSteps->value] ?? 0) < $firstSteps->maxStars() ? [$firstSteps, ...$ordered] : [...$ordered, $firstSteps];
 
-        return new GameView($facts, $ordered, $best, $settings['style'], $settings['first_steps_hidden']);
+        return new GameView($facts, $ordered, $best, $settings['style'], $settings['first_steps_hidden'], $pyramid);
     }
 }

@@ -8,6 +8,7 @@ use Doctrine\DBAL\Connection;
 use Patrimeter\Domain\Budget\BudgetGroup;
 use Patrimeter\Domain\Budget\Household;
 use Patrimeter\Domain\Budget\MonthlyBudget;
+use Patrimeter\Domain\Game\SaverStage;
 use Patrimeter\Domain\Month;
 use Patrimeter\Infrastructure\Persistence\BudgetRepository;
 use Patrimeter\Infrastructure\Persistence\GameRepository;
@@ -40,40 +41,34 @@ final class ChallengesTest extends FunctionalTestCase
     {
         $this->submit('/saisie', ['mois' => '2026-11', 'amounts' => [$this->livret => '5 100']], '/saisie');
         self::assertResponseRedirects('/?mois=2026-11', Response::HTTP_SEE_OTHER);
-        $this->client->followRedirect();
-        self::assertStringContainsString('Nouvelle étoile, défi « Série de saisies » : 1 sur 3.', $this->flashes());
+        $crawler = $this->client->followRedirect();
+        self::assertStringNotContainsString('étoile', $this->flashes(), 'the stars are announced in the moment, not one message each');
+        // Right after the entry, once: the streak, the pyramid of habits and the stars just earned.
+        self::assertStringContainsString('Mois saisis de suite : 1 sur 3', $crawler->filter('.moment-stars')->text());
+        self::assertSame('3 mois saisis de suite', $crawler->filter('#game-moment-title')->text());
+        self::assertCount(5, $crawler->filter('.game-moment .habit-floor'));
+        self::assertSame('/defis', $crawler->filter('.game-moment .actions a')->attr('href'));
+        $this->client->request('GET', '/?mois=2026-11');
+        self::assertSelectorNotExists('.game-moment', 'shown once');
 
         $crawler = $this->client->request('GET', '/defis');
         self::assertResponseIsSuccessful();
         self::assertSelectorExists('nav.nav a[aria-current="page"][href="/defis"]');
-        $streak = $crawler->filter('.challenge')->reduce(static fn($card): bool => str_contains($card->filter('h3')->text(), 'Série de saisies'));
-        self::assertSame('1 étoile acquise sur 3', $streak->filter('.medal-score')->text());
-        self::assertStringContainsString('Mois de suite : 3', $streak->filter('.fact')->text());
-        // The rail of its thresholds: the first one earned, the next one flagged; short name for the eye, full sentence
-        // and state for screen readers.
-        $steps = $streak->filter('.rail li');
-        self::assertSame(['earned', 'next', 'later'], $steps->each(static fn($step): string => (string) $step->attr('class')));
-        self::assertSame('6 mois', $steps->eq(1)->filter('b')->text());
-        self::assertSame('6 mois de suite saisis', $steps->eq(1)->filter('.visually-hidden')->text());
-        self::assertSame('Suivante', $steps->eq(1)->filter('small')->text());
-        // What is missing for the next star, from this month's streak.
-        self::assertSame('Pour la 2ᵉ étoile', $streak->filter('.delta b')->text());
-        self::assertSame('Encore 3 mois de saisie de suite.', $streak->filter('.delta p')->text());
-        // The stars by family add up to the total; the six levels, folded, with the stars each needs.
-        $families = $crawler->filter('.score-panel .bar-item');
-        self::assertSame(['Premiers pas', 'Saisie des soldes', 'Budget et objectifs', 'Coussin et crédit', 'Sécurité du compte'], $families->each(static fn($family): string => $family->filter('span')->text()));
-        self::assertSame('sur 28 étoiles', $crawler->filter('.dial p > span')->text());
-        self::assertCount(6, $crawler->filter('.game-level details .level-ladder li'));
+        $streak = $crawler->filter('.challenge-row')->reduce(static fn(Crawler $row): bool => $row->filter('h3')->text() === 'Mois saisis de suite');
+        self::assertSame('1 étoile sur 3', $streak->filter('.stars .visually-hidden')->text());
+        // Two separate boxes: where the user stands this month, then what is missing for the next star.
+        self::assertSame(['Où vous en êtes', 'Ce qu\'il reste à faire'], $streak->filter('.challenge-box-title')->each(static fn(Crawler $title): string => $title->text()));
+        self::assertSame('Mois de suite : 3', $streak->filter('.challenge-box.is-now p')->eq(1)->text());
+        self::assertSame('Pour la 2ᵉ étoile : Encore 3 mois de saisie de suite.', $streak->filter('.challenge-box.is-next p')->eq(1)->text());
         self::assertStringContainsString('sur 28', $crawler->filter('.star-total')->text());
         self::assertStringContainsString('Repères indicatifs, à adapter à votre situation : ce n\'est pas un conseil en investissement.', $crawler->filter('.notice')->text());
 
         // November deleted: the streak falls to two months, the star stays.
         self::service(StatementRepository::class)->delete(self::owner(), $this->livret, Month::fromString('2026-11'));
         $crawler = $this->client->request('GET', '/defis');
-        $streak = $crawler->filter('.challenge')->reduce(static fn($card): bool => str_contains($card->filter('h3')->text(), 'Série de saisies'));
-        self::assertSame('1 étoile acquise sur 3', $streak->filter('.medal-score')->text());
-        self::assertStringContainsString('Mois de suite : 2', $streak->text());
-        self::assertSame('Encore 4 mois de saisie de suite.', $streak->filter('.delta p')->text(), 'still the second star, from two months');
+        $streak = $crawler->filter('.challenge-row')->reduce(static fn(Crawler $row): bool => $row->filter('h3')->text() === 'Mois saisis de suite');
+        self::assertSame('1 étoile sur 3', $streak->filter('.stars .visually-hidden')->text());
+        self::assertSame('Pour la 2ᵉ étoile : Encore 4 mois de saisie de suite.', $streak->filter('.challenge-box.is-next p')->eq(1)->text(), 'still the second star, from two months');
         self::assertSame(1, self::queryInt("SELECT stars FROM game_stars WHERE user_id = ? AND challenge = 'streak'", [self::owner()->value]));
     }
 
@@ -92,39 +87,102 @@ final class ChallengesTest extends FunctionalTestCase
         self::assertResponseRedirects('/?mois=2026-10', Response::HTTP_SEE_OTHER);
         $this->client->followRedirect();
         self::assertStringContainsString('enregistrée', $this->flashes());
-        self::assertStringNotContainsString('Nouvelle étoile', $this->flashes());
+        self::assertSelectorNotExists('.game-moment', 'challenges off');
         self::assertSelectorNotExists('.first-steps');
         self::assertSelectorNotExists('.summary-level');
 
         $this->submit('/defis/reglages', ['action' => 'enable'], '/defis');
         $this->submit('/saisie', $entry, '/saisie');
-        $this->client->followRedirect();
-        self::assertStringContainsString('Nouvelle étoile, défi « Série de saisies » : 1 sur 3.', $this->flashes());
+        $crawler = $this->client->followRedirect();
+        self::assertStringContainsString('Mois saisis de suite : 1 sur 3', $crawler->filter('.moment-stars')->text());
         $this->client->request('GET', '/defis');
         $this->submit('/saisie', $entry, '/saisie');
         $this->client->followRedirect();
-        self::assertStringNotContainsString('Nouvelle étoile', $this->flashes());
+        self::assertSelectorExists('.game-moment');
+        self::assertSelectorNotExists('.moment-stars', 'announced once');
         self::assertSame(1, self::service(GameRepository::class)->stars(self::owner())['streak']);
     }
 
-    public function testTheProfileShowsTheStageAndTheLevel(): void
+    public function testThePyramidShowsTheFloorsAndTheOneToWorkOn(): void
     {
         $crawler = $this->client->request('GET', '/defis');
 
-        self::assertSame('Découverte', $crawler->filter('.stage-ladder li.is-current strong')->text(), 'two months entered');
-        self::assertCount(5, $crawler->filter('.stage-ladder li'));
-        // The two statuses at the top, each a link to its card.
-        self::assertSame(['#game-level-title', '#game-profile-title'], $crawler->filter('.status-pair a')->each(static fn($link): string => (string) $link->attr('href')));
-        self::assertStringContainsString('Stade 1 sur 5', $crawler->filter('.status-pair')->text());
-        self::assertStringContainsString('Mon niveau · ', $crawler->filter('#game-level-title')->text());
-        self::assertMatchesRegularExpression('/^Encore \d+ étoiles? pour passer au niveau /', $crawler->filter('.game-level .takeaway')->text());
-        // The next stage, with how far it is.
-        self::assertSame('Mon profil · Découverte', $crawler->filter('#game-profile-title')->text());
-        self::assertStringContainsString('Prochain stade : Organisé', $crawler->filter('.game-profile .route')->text());
-        self::assertStringContainsString('Mois où tous les comptes sont saisis', $crawler->filter('.game-profile .bar-item')->text());
-        self::assertStringContainsString('Renseignez votre foyer et votre budget pour mesurer ce coussin.', $crawler->filter('.challenge-list')->text());
-        self::assertStringContainsString('Avant de commencer', $crawler->filter('.challenge-list')->text());
-        self::assertStringContainsString('Fixez un objectif d\'épargne pour relever ce défi.', $crawler->filter('.challenge-list')->text());
+        // Two months entered: the base holds, "Prendre le rythme" is under construction, each state said in words.
+        $floors = $crawler->filter('.habit-floor');
+        self::assertCount(5, $floors);
+        self::assertSame(['is-built', 'is-building', 'is-upcoming', 'is-upcoming', 'is-upcoming'], $floors->each(static fn(Crawler $floor): string => (string) preg_replace('/.*(is-(?:built|building|rebuild|upcoming)).*/', '$1', (string) $floor->attr('class'))));
+        self::assertSame('1Faire le point Construit', $floors->first()->filter('a')->text(), 'its number (as on its panel), its name, its state');
+        self::assertSame('true', $floors->first()->filter('.habit-floor-number')->attr('aria-hidden'));
+        // Each floor leads to its panel; the one to work on is in view (is-shown), on the pyramid and beside it.
+        self::assertSame('#etage-organized', $floors->eq(1)->filter('a')->attr('href'));
+        self::assertSame('etage-protected', $floors->eq(2)->filter('a')->attr('aria-controls'));
+        self::assertSame(['organized'], $crawler->filter('.habit-floor.is-shown')->each(static fn(Crawler $floor): string => (string) $floor->attr('data-floor')));
+        self::assertSame(['etage-discovery', 'etage-organized', 'etage-protected', 'etage-serene', 'etage-builder'], $crawler->filter('.floor-panel')->each(static fn(Crawler $panel): string => (string) $panel->attr('id')));
+        $shown = $crawler->filter('.floor-panel.is-shown');
+        self::assertCount(1, $shown);
+        self::assertSame('Prendre le rythme', $shown->filter('h2')->text());
+        self::assertSame('Étage 2 sur 5, en construction', $shown->filter('.floor-rank')->text());
+        self::assertSame('2', $shown->filter('.floor-badge')->text());
+        self::assertStringContainsString('Mois où tous les comptes sont saisis', $shown->filter('.bar-item')->text());
+        self::assertSame(['Mois saisis de suite', 'Budget saisi', 'Patrimoine à jour'], $shown->filter('.challenge-row h3')->each(static fn(Crawler $title): string => $title->text()));
+        self::assertSame(['Étage 1 sur 5, construit', 'Étage 2 sur 5, en construction', 'Étage 3 sur 5, à venir', 'Étage 4 sur 5, à venir', 'Étage 5 sur 5, à venir'], $crawler->filter('.floor-panel .floor-rank')->each(static fn(Crawler $rank): string => $rank->text()));
+        // The other floors, with what to do first when a challenge cannot be measured yet.
+        self::assertStringContainsString('Renseignez votre foyer et votre budget pour mesurer cette épargne.', $crawler->filter('#etage-protected')->text());
+        self::assertStringContainsString('Fixez un objectif d\'épargne pour relever ce défi.', $crawler->filter('#etage-builder')->text());
+        // The year of entries: twelve months, this one due, the next one later.
+        self::assertSame('Votre année 2026', $crawler->filter('#entry-year-title')->text());
+        self::assertCount(12, $crawler->filter('.year-months li'));
+        self::assertSame(['is-due', 'is-later'], $crawler->filter('.year-months li')->slice(10)->each(static fn(Crawler $month): string => (string) $month->attr('class')));
+        // A month up to the current one opens its monthly entry; a month to come is not a link.
+        self::assertSame('/saisie?mois=2026-03', $crawler->filter('.year-months li')->eq(2)->filter('a')->attr('href'));
+        self::assertSame('/saisie?mois=2026-11', $crawler->filter('.year-months li.is-due a')->attr('href'));
+        self::assertCount(0, $crawler->filter('.year-months li.is-later a'));
+        self::assertCount(11, $crawler->filter('.year-months a'));
+        self::assertSame('discovery', self::service(Connection::class)->fetchOne('SELECT best_floor FROM game_settings WHERE user_id = ?', [self::owner()->value]), 'the highest floor reached, kept');
+    }
+
+    public function testTheNextStarReadsWithTheColonOfTheLanguage(): void
+    {
+        $this->client->request('POST', '/langue', ['_csrf' => $this->csrfToken('/defis'), 'locale' => 'en', '_return' => '/defis']);
+        $crawler = $this->client->request('GET', '/defis');
+
+        // "For the 1st star:" in English, never the French space before the colon.
+        $labels = $crawler->filter('.challenge-row p strong')->each(static fn(Crawler $label): string => $label->text());
+        self::assertNotSame([], $labels);
+        foreach ($labels as $label) {
+            self::assertMatchesRegularExpression('/^For the \d+(st|nd|rd|th) star:$/', $label);
+        }
+    }
+
+    public function testAFloorThatHeldBeforeIsToRebuild(): void
+    {
+        // "Alléger ses crédits" was reached on an earlier month: the floors from "Prendre le rythme" up no longer hold.
+        self::service(GameRepository::class)->saveFloors(self::owner(), SaverStage::Serene, SaverStage::Serene);
+
+        $crawler = $this->client->request('GET', '/defis');
+
+        self::assertSelectorExists('.floor-panel.is-shown.is-rebuild');
+        self::assertSame('Étage 2 sur 5, à reconstruire', $crawler->filter('.floor-panel.is-shown .floor-rank')->text());
+        self::assertStringContainsString('Vos étoiles restent acquises', $crawler->filter('.floor-panel.is-shown .floor-warning')->text());
+        self::assertSame(['is-built', 'is-rebuild', 'is-rebuild', 'is-rebuild', 'is-upcoming'], $crawler->filter('.habit-floor')->each(static fn(Crawler $floor): string => (string) preg_replace('/.*(is-(?:built|building|rebuild|upcoming)).*/', '$1', (string) $floor->attr('class'))));
+        $settings = self::service(GameRepository::class)->settings(self::owner());
+        self::assertSame(SaverStage::Discovery, $settings['floor'], 'the floor standing now');
+        self::assertSame(SaverStage::Serene, $settings['best_floor'], 'the highest floor ever reached is kept');
+    }
+
+    public function testTheYearOfEntriesGoesBackToTheFirstYearOnly(): void
+    {
+        self::service(StatementRepository::class)->save(self::owner(), $this->livret, Month::fromString('2025-12'), 400_000);
+
+        $crawler = $this->client->request('GET', '/defis?annee=2025');
+        self::assertSame('Bilan 2025', $crawler->filter('#entry-year-title')->text());
+        self::assertSame('1 mois saisi', $crawler->filter('.entry-year-head p')->text());
+        self::assertSame(['Votre année 2026'], $crawler->filter('.entry-year-nav a')->each(static fn(Crawler $link): string => $link->text()), 'no year before the first entry');
+
+        $crawler = $this->client->request('GET', '/defis?annee=1990');
+        self::assertSame('Bilan 2025', $crawler->filter('#entry-year-title')->text(), 'out of range: the nearest year');
+        $crawler = $this->client->request('GET', '/defis?annee=2999');
+        self::assertSame('Votre année 2026', $crawler->filter('#entry-year-title')->text());
     }
 
     public function testTheStyleChangesTheOrderOfTheChallenges(): void
@@ -139,8 +197,8 @@ final class ChallengesTest extends FunctionalTestCase
         self::assertSame('project', $crawler->filter('input[name="style"][checked]')->attr('value'));
         // "Premiers pas" first while it is not complete, then the goal first for a project saver.
         $crawler = $this->client->request('GET', '/defis');
-        self::assertSelectorTextContains('.game-profile', 'Style : Projet');
-        self::assertSame(['Premiers pas', 'Objectif en route'], array_slice($crawler->filter('.challenge h3')->each(static fn($title): string => $title->text()), 0, 2));
+        // The style orders the challenges of each floor: the budget first for a project saver.
+        self::assertSame(['Budget saisi', 'Mois saisis de suite', 'Patrimoine à jour'], $crawler->filter('.floor-panel.is-shown .challenge-row h3')->each(static fn($title): string => $title->text()));
 
         $this->submit('/defis/style', ['style' => 'jackpot'], '/defis');
         $this->client->followRedirect();
@@ -187,7 +245,7 @@ final class ChallengesTest extends FunctionalTestCase
     public function testTheSavingsRateChallengeFollowsTheRateTheUserChose(): void
     {
         $crawler = $this->client->request('GET', '/defis');
-        $card = static fn(Crawler $page): Crawler => $page->filter('.challenge')->reduce(static fn(Crawler $item): bool => str_contains($item->filter('h3')->text(), 'Taux d\'épargne tenu'));
+        $card = static fn(Crawler $page): Crawler => $page->filter('.challenge-row')->reduce(static fn(Crawler $item): bool => str_contains($item->filter('h3')->text(), 'Taux d\'épargne tenu'));
         self::assertStringContainsString('Choisissez le taux d\'épargne que vous visez', $card($crawler)->text(), 'no default rate');
         self::assertCount(0, $card($crawler)->filter('#savings-rate option[selected]'), 'none chosen');
 
@@ -203,8 +261,8 @@ final class ChallengesTest extends FunctionalTestCase
         $crawler = $this->client->followRedirect();
         self::assertStringContainsString('Taux d\'épargne visé : 15 %.', $this->flashes());
         self::assertSame('15', $card($crawler)->filter('#savings-rate option[selected]')->attr('value'));
-        self::assertStringContainsString('Mois de suite à 15 % ou plus : 2', $card($crawler)->text(), 'October, and November carried over');
-        self::assertSame('1 étoile acquise sur 3', $card($crawler)->filter('.medal-score')->text());
+        self::assertStringContainsString('Encore 1 mois de suite dont le budget prévoit au moins 15 %', $card($crawler)->text(), 'October, and November carried over: two of the three months');
+        self::assertSame('1 étoile sur 3', $card($crawler)->filter('.stars .visually-hidden')->text());
 
         // A rate that is not offered is not kept.
         $this->submit('/defis/reglages', ['action' => 'savings_rate', 'taux' => '12', '_return' => '/defis'], '/defis');
@@ -229,18 +287,23 @@ final class ChallengesTest extends FunctionalTestCase
         self::assertSame(1, self::queryInt($stars, [self::owner()->value, 'streak']));
     }
 
-    public function testTheNetWorthCardShowsTheLevelWithALinkToTheChallenges(): void
+    public function testTheNetWorthCardShowsTheFloorsWithALinkToTheChallenges(): void
     {
         self::service(\Doctrine\DBAL\Connection::class)->executeStatement(
             "INSERT INTO game_stars (user_id, challenge, stars, earned_on) VALUES (?, 'streak', 3, '2026-11-01'), (?, 'budget', 2, '2026-11-01')",
             [self::owner()->value, self::owner()->value],
         );
 
+        // Before any measure of the pyramid (Défis page, monthly entry): the stars alone.
+        $crawler = $this->client->request('GET', '/');
+        self::assertSame('6 étoiles', trim($crawler->filter('.summary .summary-level a')->text()));
+        self::service(GameRepository::class)->saveFloors(self::owner(), SaverStage::Organized, SaverStage::Organized);
+
         $crawler = $this->client->request('GET', '/');
 
         $level = $crawler->filter('.summary .summary-level a');
         self::assertSame('/defis', $level->attr('href'));
-        self::assertStringContainsString('Niveau 2 : Attentif', $level->text());
+        self::assertStringContainsString('2 étages construits sur 5', $level->text(), 'the floor kept at the last measure');
         self::assertStringContainsString('6 étoiles', $level->text(), 'five kept, plus the first step of the account created');
 
         self::service(\Patrimeter\Application\Game\Game::class)->setEnabled(self::owner(), false);

@@ -261,7 +261,26 @@ can take over (one commit per step, branch `feat/administration`).
   to configure (environment file and interface) and to administer (console and interface); installation with the setup
   code (Debian and Docker); CHANGELOG.
 
-## 4.0.0 — Framework, PHP and screens
+## 4.0.0 — Supply chain, designs on trial and the pyramid of habits (shipped, 2026-12-14)
+
+- [x] **Supply chain checks in every merge request**: Composer and npm audits (registry signatures and provenance),
+  OSV.dev audit of every locked dependency (vulnerabilities and malware), review of added dependencies; daily reading
+  of the public GitHub mirror's CodeQL, secret scanning and Dependabot alerts; secrets searched in the image layers.
+- [x] **Review fixes**: ambiguous import references refused, Carbure token never sent elsewhere nor to a local
+  address, registration closed without email while domains are restricted. Second review: SPDX grouping and every
+  locked version in the dependency review, Carbure mapping kept for the same instance only, tour steps by number,
+  import refusals translated.
+- [x] **Five designs on trial** (Classic, Passbook, Thumb, Desk, Legible), switched from the foot of every page and on
+  the Appearance page; a "More" menu on a phone; pages kept within the screen from 390 to 1500 px.
+- [x] **Pyramid of habits** on the Challenges page: five floors recomputed every month, a floor to rebuild when it no
+  longer holds, the year of entries, one card after the monthly entry; plain labels and gold stars.
+- [x] **One design kept** after the trial on the recette: Thumb, the monthly update in the middle of the phone bar and
+  menus opened from the bottom; the others removed. Links shaded under the pointer; notes and warnings in the colours of
+  the Material for MkDocs admonitions; the Challenges pyramid shows a floor's details under the pointer. One look for
+  everybody (forest colour, comfortable density): the Appearance page is removed. Block titles opened by a short bar in
+  the accent colour.
+
+## 5.0.0 — Framework, PHP and screens
 
 - [ ] **Symfony 8.4 LTS** (November 2027) with PHP 8.4 minimum; Rector (new development dependency, to be approved)
   to automate part of the migration.

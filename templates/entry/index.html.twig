@@ -62,7 +62,7 @@
 </form>
 
 {% if copy_from %}
-<p class="flash flash-info" role="status">{{ copied_count > 0
+<p class="flash flash-info" role="status">{{ icon('info') }}{{ copied_count > 0
     ? 'Soldes %of_source% copiés (%count% compte) : vérifiez-les, puis validez la saisie %of_month%. Rien n\'est encore enregistré.|Soldes %of_source% copiés (%count% comptes) : vérifiez-les, puis validez la saisie %of_month%. Rien n\'est encore enregistré.'|trans({'%count%': copied_count, '%of_source%': copy_from|month_of, '%of_month%': month|month_of})
     : 'Aucun solde connu en %month% pour les comptes de ce mois : rien n\'a été copié.'|trans({'%month%': copy_from|month_label}) }}
     {% if advance_count > 0 %}
@@ -74,7 +74,7 @@
 {% if account_count > 0 %}
 
 {% if has_errors %}
-<p class="flash flash-error" role="alert">{{ 'Certains montants sont invalides : rien n\'a été enregistré. Corrigez les champs signalés.'|trans }}</p>
+<p class="flash flash-error" role="alert">{{ icon('alert') }}{{ 'Certains montants sont invalides : rien n\'a été enregistré. Corrigez les champs signalés.'|trans }}</p>
 {% endif %}
 
 {#- Legend of the statuses; the rest of the help (shortcuts, loans, emptied field) folds behind "?". -#}

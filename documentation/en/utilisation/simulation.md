@@ -28,11 +28,10 @@ At the top of the **Simulation** page, one card per scenario:
   [export](donnees.md).
 
 Each card gives the status (**Covered**, **Tight** or **Critical**, with an icon and the word), the lowest household
-income, the monthly shortfall, a strip of the 36 months and the month the reserves run out. On the strip, each month
-takes the shade of the reserve drawn on, in one blue, darker and darker (lighter in the dark theme) from the emergency
-savings to the investments: they are told apart by their intensity, whatever your colour vision. A month nothing covers
-is red, a month with nothing to draw on stays grey. A click on a card shows its results, on the whole width, under the
-cards. **Manage the scenarios** leads to the entry of your scenarios.
+income, the monthly shortfall, a strip of the 36 months and the month the reserves run out. The strip stays grey as
+long as your reserves cover the shortfall; the months nothing covers any more are red on it. A mark ends each year,
+with "1 year", "2 years" and "3 years" written below. A click on a card shows
+its results, on the whole width, under the cards. **Manage the scenarios** leads to the entry of your scenarios.
 
 ## Creating and setting a scenario
 
@@ -69,7 +68,7 @@ confirmation). Once saved, the list of your scenarios is shown; the Simulation p
 - **Lowest household income** (over the 36 months), **Shortfall in the worst month** and **Holding without selling
   anything**: the number of months the emergency savings and the guaranteed funds cover.
 - **Savings available, month by month**: the emergency savings, the guaranteed funds, then the equities and alternative
-  assets, stacked, in the three shades of blue of the cards' strip; a red mark below the axis shows each month that no
+  assets, stacked, in three shades of blue; a red mark below the axis shows each month that no
   financial reserve covers any more. **See the figures month by month** opens the table of the 36 months.
 
 The calculation, every month: the incomes of the budget, the one of the adult concerned replaced by the scenario's,

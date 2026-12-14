@@ -12,7 +12,7 @@
     <a href="https://github.com/ltoinel/Carbure" rel="noopener noreferrer external">github.com/ltoinel/Carbure</a></p>
 
 {% if errors is not empty %}
-<p class="flash flash-error" role="alert">{{ 'Certains champs sont invalides. Corrigez les champs signalés.'|trans }}</p>
+<p class="flash flash-error" role="alert">{{ icon('alert') }}{{ 'Certains champs sont invalides. Corrigez les champs signalés.'|trans }}</p>
 {% endif %}
 
 <section class="sheet" aria-labelledby="carbure-link-title">
@@ -33,7 +33,7 @@
             <label for="carbure-token">{{ 'Jeton d\'API de Carbure'|trans }}</label>
             <input type="password" id="carbure-token" name="token" autocomplete="off" spellcheck="false" aria-describedby="carbure-token-hint
                    {%- if errors.token is defined %} err-token{% endif %}"{% if errors.token is defined %} aria-invalid="true"{% endif %}>
-            <p class="hint" id="carbure-token-hint">{{ 'Dans Carbure : Réglages, Jetons d\'API, puis Créer (une durée limitée est préférable). Le serveur MCP de Carbure doit être activé par son administrateur. Laissez vide pour garder le jeton enregistré.'|trans }}</p>
+            <p class="hint" id="carbure-token-hint">{{ 'Dans Carbure : Réglages, Jetons d\'API, puis Créer (une durée limitée est préférable). Le serveur MCP de Carbure doit être activé par son administrateur. Laissez vide pour garder le jeton enregistré, à la même adresse.'|trans }}</p>
             {% if errors.token is defined %}<p class="field-error" id="err-token">{{ errors.token|trans }}</p>{% endif %}
         </div>
         <div class="actions">

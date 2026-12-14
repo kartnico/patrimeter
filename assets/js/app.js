@@ -115,13 +115,87 @@
         });
 
         // Guided tour of the demonstration: highlights the element the step talks about and brings it to the top of the
-        // screen, above the card kept at the bottom.
-        const tourCard = document.querySelector('[data-tour-target]');
-        const tourTarget = tourCard ? document.querySelector(tourCard.dataset.tourTarget) : null;
-        if (tourTarget) {
-            tourTarget.classList.add('tour-highlight');
+        // screen, above the card kept at the bottom. On a new page, straight to it (no scrolling from the top); a step
+        // of the same page replaces the card without loading the page again, the server told of the step ("go").
+        const tourCard = document.querySelector('.tour-card');
+        if (tourCard) {
             const still = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
-            tourTarget.scrollIntoView({ block: 'start', behavior: still ? 'auto' : 'smooth' });
+            const highlight = (selector, smooth) => {
+                document
+                    .querySelectorAll('.tour-highlight')
+                    .forEach((element) => element.classList.remove('tour-highlight'));
+                const target = selector ? document.querySelector(selector) : null;
+                if (target) {
+                    target.classList.add('tour-highlight');
+                    target.scrollIntoView({ block: 'start', behavior: smooth && !still ? 'smooth' : 'auto' });
+                }
+            };
+            highlight(tourCard.dataset.tourTarget, false);
+
+            let steps = [];
+            try {
+                steps = JSON.parse(tourCard.querySelector('[data-tour-steps]')?.textContent ?? '[]');
+            } catch {
+                steps = [];
+            }
+            let index = Number(tourCard.dataset.tourStep) - 1;
+            const form = tourCard.querySelector('form');
+            form?.addEventListener('submit', (event) => {
+                const offset = { next: 1, previous: -1 }[event.submitter?.value];
+                const target = offset === undefined ? undefined : index + offset;
+                const step = target === undefined ? undefined : steps[target];
+                // Start, stop or no step that way: the form goes on as without JavaScript.
+                if (step === undefined) {
+                    return;
+                }
+                event.preventDefault();
+                const data = new FormData(form);
+                data.set('action', 'go');
+                data.set('step', String(target));
+                // getAttribute: form.action would be the buttons named "action".
+                const address = form.getAttribute('action');
+                if (step.path !== window.location.pathname || target === steps.length - 1) {
+                    // Another page, or the last step (its buttons differ): that very step is loaded, by its number,
+                    // not "next" from the step the server knows, which a request lost on this page may have left
+                    // behind. A form of its own, so that this one stays as it is (back button).
+                    const jump = document.createElement('form');
+                    jump.method = 'post';
+                    jump.action = address;
+                    jump.hidden = true;
+                    for (const [name, value] of data) {
+                        const input = document.createElement('input');
+                        input.type = 'hidden';
+                        input.name = name;
+                        input.value = value;
+                        jump.append(input);
+                    }
+                    document.body.append(jump);
+                    jump.submit();
+                    return;
+                }
+                index = target;
+                // Unsent (network): the next click sends its own step again.
+                fetch(address, {
+                    method: 'POST',
+                    body: data,
+                    redirect: 'manual',
+                    credentials: 'same-origin',
+                }).catch(() => {});
+                tourCard.dataset.tourStep = String(index + 1);
+                if (step.target) {
+                    tourCard.dataset.tourTarget = step.target;
+                } else {
+                    delete tourCard.dataset.tourTarget;
+                }
+                tourCard.querySelector('.tour-step').textContent = step.label;
+                tourCard.querySelector('#tour-title').textContent = step.title;
+                tourCard.querySelector('.tour-text').textContent = step.text;
+                const previous = form.querySelector('button[value="previous"]');
+                if (previous) {
+                    previous.disabled = index === 0;
+                }
+                highlight(step.target, true);
+            });
         }
 
         // Confirmation before destructive actions: <form data-confirm="Message">.
@@ -160,6 +234,7 @@
         document.querySelectorAll('[data-theme-toggle]').forEach(initThemeToggle);
         document.querySelectorAll('[data-locale-menu], [data-dropdown]').forEach(initDropdown);
         document.querySelectorAll('[data-level-highlight]').forEach(initLevelHighlight);
+        document.querySelectorAll('[data-floor-board]').forEach(initFloorBoard);
         document.querySelectorAll('select[data-household-count]').forEach(initHouseholdCount);
         document.querySelectorAll('[data-month-field]').forEach(initMonthField);
         document.querySelectorAll('[data-password-meter]').forEach(initPasswordMeter);
@@ -1219,6 +1294,85 @@
             if (event.key === 'Escape' && pinned !== null) {
                 pinned = null;
                 show(null);
+            }
+        });
+    }
+
+    /**
+     * Challenges page: the panel of one floor beside the pyramid of habits, as the levels of the wealth pyramid. A
+     * floor hovered or focused shows its panel while the pointer or the focus stays on it; touched or clicked, it keeps
+     * it (and brings it into view when it sits below the pyramid, on a phone). A link to #etage-<floor> opens with that
+     * floor. Without JavaScript every panel follows the pyramid and the floors are links to them.
+     */
+    function initFloorBoard(board) {
+        const panels = board.querySelector('.floor-panels');
+        const floors = Array.from(board.querySelectorAll('.habit-floor[data-floor]'));
+        if (!panels || floors.length === 0) {
+            return;
+        }
+        const still = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+        const panelOf = (floor) => panels.querySelector(`.floor-panel[data-floor="${floor}"]`);
+        let kept = panels.querySelector('.floor-panel.is-shown')?.dataset.floor ?? floors[0].dataset.floor;
+        const floorInAddress = () => {
+            const floor = window.location.hash.match(/^#etage-([a-z_]+)$/)?.[1];
+            return floor && panelOf(floor) ? floor : null;
+        };
+        kept = floorInAddress() ?? kept;
+        const show = (floor) => {
+            panels.querySelectorAll('.floor-panel').forEach((panel) => {
+                panel.classList.toggle('is-shown', panel.dataset.floor === floor);
+            });
+            floors.forEach((item) => {
+                item.classList.toggle('is-shown', item.dataset.floor === floor);
+                item.querySelector('a')?.setAttribute('aria-expanded', String(item.dataset.floor === floor));
+            });
+        };
+        panels.classList.add('is-interactive');
+        board.classList.add('has-floor-panels');
+        show(kept);
+        // A link to another floor on this very page (the pyramid of the dashboard card, a bookmark).
+        window.addEventListener('hashchange', () => {
+            kept = floorInAddress() ?? kept;
+            show(kept);
+        });
+
+        const floorOf = (target) => target?.closest?.('.habit-floor[data-floor]')?.dataset.floor ?? null;
+        const pyramid = floors[0].closest('ol');
+        pyramid.addEventListener('mouseover', (event) => {
+            const floor = floorOf(event.target);
+            if (floor !== null) {
+                board.classList.add('is-pointing');
+                show(floor);
+            }
+        });
+        pyramid.addEventListener('mouseleave', () => {
+            board.classList.remove('is-pointing');
+            show(kept);
+        });
+        pyramid.addEventListener('focusin', (event) => {
+            const floor = floorOf(event.target);
+            if (floor !== null) {
+                show(floor);
+            }
+        });
+        pyramid.addEventListener('focusout', (event) => {
+            if (floorOf(event.relatedTarget) === null) {
+                show(kept);
+            }
+        });
+        pyramid.addEventListener('click', (event) => {
+            const floor = floorOf(event.target);
+            if (floor === null) {
+                return;
+            }
+            event.preventDefault();
+            kept = floor;
+            show(floor);
+            history.replaceState(null, '', `#etage-${floor}`);
+            // On a phone the panel sits under the pyramid: brought into view, its top just under the header.
+            const panel = panelOf(floor);
+            if (panel && panel.getBoundingClientRect().top > window.innerHeight * 0.6) {
+                panel.scrollIntoView({ block: 'start', behavior: still ? 'auto' : 'smooth' });
             }
         });
     }

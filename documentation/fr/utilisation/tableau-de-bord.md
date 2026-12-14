@@ -3,9 +3,10 @@
 ## Patrimoine
 
 La page **Patrimoine**, premier menu et page d'accueil, montre le **patrimoine net du mois** et sa **pyramide**. Le
-cadre du patrimoine net rappelle aussi votre **niveau** des [défis](defis.md) et votre nombre d'étoiles, avec un lien
-vers eux ; les boutons **Comptes** et **Biens immobiliers**, en haut, mènent à ce qui le compose, et
-**Indicateurs** à vos propres totaux ([indicateurs](indicateurs.md)).
+cadre du patrimoine net rappelle aussi les étages construits de votre pyramide d'habitudes ([défis](defis.md)) et votre
+nombre d'étoiles, avec un lien vers eux ; juste après la saisie du mois, une carte montre vos mois saisis de suite,
+cette pyramide et les nouvelles étoiles. Les boutons **Comptes** et **Biens immobiliers**, en haut, mènent à ce qui le
+compose, et **Indicateurs** à vos propres totaux ([indicateurs](indicateurs.md)).
 
 | Niveau | Exemples |
 |---|---|
@@ -63,8 +64,9 @@ les passifs. Sur téléphone, elle occupe tout l'écran : une **capture d'écran
 - Le rapport ne montre que les **niveaux** de la pyramide, jamais le nom de vos comptes ni de vos banques.
 - **Masquer les montants** ne garde que les **pourcentages** : la répartition et l'évolution, sans dévoiler les
   sommes. **Afficher les montants** les remet.
-- **Afficher mes étoiles** ajoute, sous la pyramide, vos étoiles et votre niveau des [défis](defis.md)
-  (« ★ 15 étoiles · niveau 4 : Prévoyant »), sur la carte et sur l'image ; jamais un montant. Proposé seulement pour
+- **Afficher mes étoiles** ajoute, sous la pyramide, l'étage atteint de votre pyramide d'habitudes et vos étoiles
+  ([défis](defis.md) : « ★ Pyramide d'habitudes : étage 3 sur 5, Se protéger, 15 étoiles »), sur la carte et sur
+  l'image ; jamais un montant. Proposé seulement pour
   votre propre patrimoine, défis activés ; **Masquer mes étoiles** les retire.
 - Le rapport suit le mois choisi sur la page Patrimoine, et le thème clair ou sombre de l'écran.
 - Rien n'est publié ni envoyé par Patrimeter : la page reste réservée à votre compte, seule l'image que vous

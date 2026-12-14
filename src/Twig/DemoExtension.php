@@ -40,7 +40,7 @@ final class DemoExtension extends AbstractExtension
 
     /**
      * @return array{active: bool, number: int, total: int, here: bool, first: bool, last: bool, target: ?string,
-     *     title: TranslatableMessage, text: TranslatableMessage}|null
+     *     title: TranslatableMessage, text: TranslatableMessage, steps_json: string}|null
      */
     private function tour(): ?array
     {

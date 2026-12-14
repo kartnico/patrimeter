@@ -73,8 +73,8 @@ Authentication flows: [docs/auth-flows.md](docs/auth-flows.md) (in French). Back
 | Interception (with HTTPS) | One-year HSTS | headers |
 | File exposure | Only `public/` is served; hidden files and PHP scripts other than the front controller refused by nginx; `open_basedir` and command execution functions disabled in php-fpm | `docs/nginx`, `docs/php-fpm` |
 | Overly detailed error messages | Generic error pages in production, details only in `var/log/prod.log`; failure to send an email logged without the content of the message | `templates/bundles/TwigBundle/Exception/`, `AccountMailer` |
-| Secrets in the repository | Secrets only in `.env.local` (not versioned, 0640); (null) development key refused in production; Gitleaks on the whole history in the CI | `.env.example`, `AuthSecrets`, CI |
-| Vulnerable dependencies | `composer audit` in the CI; **security pipeline every Monday at 6 am** (`composer audit`, `npm audit`, Trivy, Semgrep, Gitleaks, GitLab SAST and secret detection, ZAP, Nuclei, and Nuclei against the deployed instance), even without new code, failure reported by email by GitLab; **Renovate every day**: update merge requests (PHP, Node, images and tools of the CI, container image), versions published for 14 days, a known flaw without waiting; project practices rated by **OpenSSF Scorecard** in every pipeline of `main`; CI images pinned by digest; Chart.js copied with its hash checked | CI (`docs/ci.md`), `assets/vendor/chart.js/README.md` |
+| Secrets in the repository | Secrets only in `.env.local` (not versioned, 0640); (null) development key refused in production; Gitleaks on the whole history in every pipeline; GitLab secret detection; Trivy on the layers of the published image; secret scanning and push protection on the public GitHub repository | `.env.example`, `AuthSecrets`, CI |
+| Vulnerable or malicious dependencies | **Required audits in every merge request**: `composer audit`, `npm audit signatures` (tampered npm packages), OSV.dev audit of every locked dependency (vulnerabilities and malware) and licence review of the dependencies added; **security pipeline every day at 6 am** (the same audits, `npm audit`, Trivy, Semgrep, Gitleaks, GitLab SAST and secret detection, ZAP, Nuclei, Nuclei against the deployed instance, and the alerts of the public GitHub repository: CodeQL, secrets, Dependabot), even without new code, failure reported by email by GitLab; **Renovate every day**: update merge requests (PHP, Node, images and tools of the CI, container image), versions published for 14 days, a known flaw without waiting; project practices rated by **OpenSSF Scorecard** in every pipeline of `main`; CI images pinned by digest; Chart.js copied with its hash checked | CI (`docs/ci.md`), `assets/vendor/chart.js/README.md` |
 | Code changed without review | `main` branch protected: no direct or forced push, merge through a merge request only | GitLab project settings |
 
 ## Sign-in log
@@ -94,8 +94,9 @@ Only the type, the success, the IP address, the browser and the date are recorde
   address, browser, dates) and trusted browsers. The `app:user:list` command shows part of it (addresses, dates,
   number of accounts, last sign-in), without decrypting anything.
 - **Carbure**: the instance address comes from the user. Patrimeter only calls `…/api/mcp`, with POST, without
-  redirects, with a bounded delay and size, never sends back the response, and limits calls per user;
-  `CARBURE_ALLOWED_HOSTS` restricts the hosts on an instance open to the public.
+  redirects, with a bounded delay and size, never sends back the response, and limits calls per user; it never
+  calls the machine that hosts it nor a link-local address (a hosting provider's metadata), even behind a name, unless
+  `CARBURE_ALLOWED_HOSTS` names the host, which also restricts the hosts on an instance open to the public.
 - **Password lost without a recovery key**: the data is permanently lost.
 - **Demo mode**: off by default; turned on (`DEMO_MODE=true`), it lets anyone who reaches the sign-in page create a
   temporary account. Only turn it on for an instance dedicated to the demo ([settings](docs/reglages.en.md)).

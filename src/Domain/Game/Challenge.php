@@ -29,12 +29,12 @@ enum Challenge: string
     {
         return match ($this) {
             self::FirstSteps => 'Premiers pas',
-            self::Streak => 'Série de saisies',
+            self::Streak => 'Mois saisis de suite',
             self::UpToDate => 'Patrimoine à jour',
-            self::Precaution => 'Coussin de sécurité',
+            self::Precaution => 'Épargne de précaution',
             self::NoConsumerCredit => 'Sans crédit à la consommation',
-            self::Goal => 'Objectif en route',
-            self::Budget => 'Budget tenu à jour',
+            self::Goal => 'Objectif d\'épargne',
+            self::Budget => 'Budget saisi',
             self::Security => 'Compte protégé',
             self::SavingsRate => 'Taux d\'épargne tenu',
         };
@@ -73,36 +73,6 @@ enum Challenge: string
     }
 
     /**
-     * What a threshold asks, with %count% (the threshold) and %rate% (savings rate aimed at): the steps of the ladder
-     * of the challenge's stars.
-     */
-    public function thresholdLabel(): string
-    {
-        return match ($this) {
-            self::FirstSteps => '%count% étape faite|%count% étapes faites',
-            self::Streak => '%count% mois de suite saisis|%count% mois de suite saisis',
-            self::UpToDate => '%count% mois où tous les comptes sont saisis|%count% mois où tous les comptes sont saisis',
-            self::Precaution => '%count% mois de dépenses de côté|%count% mois de dépenses de côté',
-            self::NoConsumerCredit => '%count% mois de suite sans crédit à la consommation|%count% mois de suite sans crédit à la consommation',
-            self::Goal => 'Objectif atteint à %count% %|Objectif atteint à %count% %',
-            self::Budget => '%count% mois de budget saisi|%count% mois de budget saisis',
-            self::Security => '%count% clé d\'accès enregistrée|%count% clés d\'accès enregistrées',
-            self::SavingsRate => '%count% mois de suite à %rate% % d\'épargne ou plus|%count% mois de suite à %rate% % d\'épargne ou plus',
-        };
-    }
-
-    /** Short name of a threshold, under its star on the rail of the card: %count% (the threshold). */
-    public function stepLabel(): string
-    {
-        return match ($this) {
-            self::FirstSteps => '%count% étape|%count% étapes',
-            self::Goal => '%count% %',
-            self::Security => '%count% clé|%count% clés',
-            default => '%count% mois|%count% mois',
-        };
-    }
-
-    /**
      * What is still missing for the next star: %count% (difference between the next threshold and the value
      * measured), %next% (that threshold), %rate% (savings rate aimed at), %name% (goal).
      */
@@ -121,22 +91,12 @@ enum Challenge: string
         };
     }
 
-    public function family(): ChallengeFamily
-    {
-        return match ($this) {
-            self::FirstSteps => ChallengeFamily::FirstSteps,
-            self::Streak, self::UpToDate => ChallengeFamily::Entries,
-            self::Goal, self::Budget, self::SavingsRate => ChallengeFamily::BudgetAndGoals,
-            self::Precaution, self::NoConsumerCredit => ChallengeFamily::CushionAndCredit,
-            self::Security => ChallengeFamily::Security,
-        };
-    }
 
     /** What to do first when the data needed is missing; null if the challenge can always be measured. */
     public function unavailableLabel(): ?string
     {
         return match ($this) {
-            self::Precaution => 'Renseignez votre foyer et votre budget pour mesurer ce coussin.',
+            self::Precaution => 'Renseignez votre foyer et votre budget pour mesurer cette épargne.',
             self::Goal => 'Fixez un objectif d\'épargne pour relever ce défi.',
             self::SavingsRate => 'Choisissez le taux d\'épargne que vous visez, et saisissez votre budget, pour relever ce défi.',
             default => null,

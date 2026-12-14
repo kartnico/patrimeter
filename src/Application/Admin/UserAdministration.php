@@ -96,6 +96,10 @@ final class UserAdministration
         if ($identifier === null) {
             return false;
         }
+        // Already suspended (a form sent twice): the date of the suspension stays, nothing to record nor to tell.
+        if ($this->users->isSuspended($id)) {
+            return true;
+        }
         $this->users->setSuspended($id, $this->calendar->timestamp());
         $this->sessions->revokeOthers(null, $id);
         $this->journal->record(AdminJournal::USER_SUSPENDED, $identifier);
@@ -109,6 +113,10 @@ final class UserAdministration
         $identifier = $this->identifierOf($id);
         if ($identifier === null) {
             return false;
+        }
+        // Not suspended: no "account reactivated" email to someone who was never told of a suspension.
+        if (!$this->users->isSuspended($id)) {
+            return true;
         }
         $this->users->setSuspended($id, null);
         $this->journal->record(AdminJournal::USER_REACTIVATED, $identifier);

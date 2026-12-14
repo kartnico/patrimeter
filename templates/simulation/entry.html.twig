@@ -68,7 +68,7 @@
 </section>
 {% endif %}
 {% endif %}
-{% if full %}<p class="flash">{{ 'Vous avez atteint le maximum de %count% scénarios.'|trans({'%count%': max}) }}</p>{% endif %}
+{% if full %}<p class="flash">{{ icon('info') }}{{ 'Vous avez atteint le maximum de %count% scénarios.'|trans({'%count%': max}) }}</p>{% endif %}
 
 {#- Long term: the user's long-term scenarios, each opening its settings; the results in Simulation › Long term. -#}
 <section class="sheet" aria-labelledby="projection-list-title">

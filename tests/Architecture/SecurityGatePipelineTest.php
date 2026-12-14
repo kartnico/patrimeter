@@ -16,7 +16,7 @@ use Symfony\Component\Yaml\Yaml;
 final class SecurityGatePipelineTest extends TestCase
 {
     /** Jobs whose reports the gate reads. */
-    private const array REPORTS = ['npm-audit', 'semgrep', 'trivy', 'zap', 'nuclei', 'semgrep-sast', 'secret_detection', 'trivy-image'];
+    private const array REPORTS = ['npm-audit', 'semgrep', 'trivy', 'zap', 'nuclei', 'semgrep-sast', 'secret_detection', 'trivy-image', 'dependency-audit'];
 
     public function testTheGateWaitsForThePreviousStagesInsteadOfItsNeeds(): void
     {

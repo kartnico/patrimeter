@@ -11,6 +11,7 @@ use Patrimeter\Domain\LoanMode;
 use Patrimeter\Domain\Month;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
+use Symfony\Component\Translation\TranslatableMessage;
 
 /**
  * In-memory reading of an export file (family account): same rules as the import into an empty account, without
@@ -61,8 +62,8 @@ final class ExportReaderTest extends KernelTestCase
         yield 'relevé décimal' => [0, 'statements', [['month' => '2026-01', 'amount_cents' => 1.5]], 'relevé invalide'];
         yield 'part d\'un crédit' => [1, 'shares', [['month' => '2026-01', 'share_millionths' => 500_000]], 'part invalide'];
         yield 'part nulle' => [0, 'shares', [['month' => '2026-01', 'share_millionths' => 0]], 'part invalide'];
-        yield 'crédit lié à un crédit' => [1, 'linked_asset_ref', 'pret', 'Choisissez un bien'];
-        yield 'bien lié à un bien' => [0, 'linked_asset_ref', 'maison', 'Choisissez un bien'];
+        yield 'crédit lié à un crédit' => [1, 'linked_asset_ref', 'pret', 'choisissez un bien'];
+        yield 'bien lié à un bien' => [0, 'linked_asset_ref', 'maison', 'choisissez un bien'];
         yield 'compte illisible' => [null, '', 'x', 'Compte n° 3 illisible'];
     }
 
@@ -77,7 +78,8 @@ final class ExportReaderTest extends KernelTestCase
             self::reader()->read($accounts, null, 1);
             self::fail('Fichier accepté');
         } catch (ValidationFailed $failure) {
-            self::assertStringContainsString($message, implode(' ', $failure->errors));
+            // The messages as shown, with their parameters (the account's name, its number).
+            self::assertStringContainsString($message, implode(' ', array_map(static fn(TranslatableMessage $shown): string => strtr($shown->getMessage(), $shown->getParameters()), $failure->messages())));
         }
     }
 

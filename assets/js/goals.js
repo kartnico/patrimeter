@@ -120,7 +120,7 @@ const renderGoalChart = (canvas, data) => {
                 primary,
                 muted,
                 text: cssVar('--text'),
-                growth: cssVar('--accent-ocean'),
+                growth: cssVar('--goal-growth'),
                 surface: cssVar('--surface'),
                 area,
             }),

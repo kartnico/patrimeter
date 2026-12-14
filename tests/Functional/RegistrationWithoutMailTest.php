@@ -60,6 +60,25 @@ final class RegistrationWithoutMailTest extends FunctionalTestCase
         self::assertResponseRedirects('/', Response::HTTP_SEE_OTHER);
     }
 
+    /**
+     * Registration limited to some domains: without email, nobody can prove an address, so a login-based registration
+     * would let anyone in. It stays closed instead (regression: SMTP paused turned a domain restriction into an open
+     * registration).
+     */
+    public function testARestrictionToSomeDomainsKeepsRegistrationClosedWithoutEmail(): void
+    {
+        self::assertNull(self::service(InstanceSettings::class)->save('REGISTRATION_ALLOWED_DOMAINS', 'example.test'));
+
+        $crawler = $this->client->request('GET', '/inscription');
+        self::assertCount(0, $crawler->filter('form[action="/inscription"]'), 'no form offered');
+        $this->submit('/inscription', ['email' => 'mallory', 'password' => self::NEW_PASSWORD, 'password_confirmation' => self::NEW_PASSWORD], '/connexion');
+
+        self::assertResponseStatusCodeSame(Response::HTTP_FORBIDDEN);
+        self::assertNull(self::service(UserRepository::class)->findByEmail('mallory'));
+        $crawler = $this->client->request('GET', '/connexion');
+        self::assertCount(0, $crawler->filter('a[href="/inscription"]'), 'no registration link on the sign-in page');
+    }
+
     public function testTheForgottenPasswordPageSendsToTheAdministrator(): void
     {
         $this->client->request('GET', '/mot-de-passe-oublie');

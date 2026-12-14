@@ -84,7 +84,7 @@ final class DataTransferController extends AbstractController
 
             return $this->redirectToRoute('app_accounts', status: Response::HTTP_SEE_OTHER);
         } catch (ValidationFailed $failure) {
-            $this->addFlash('error', Sentences::of(t('Rien n\'a été importé.'), ...$failure->errors));
+            $this->addFlash('error', Sentences::of(t('Rien n\'a été importé.'), ...$failure->messages()));
 
             return $this->redirectToRoute('app_data', status: Response::HTTP_SEE_OTHER);
         }

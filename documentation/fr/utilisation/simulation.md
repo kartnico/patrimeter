@@ -31,11 +31,10 @@ En haut de la page **Simulation**, une carte par scénario :
   l'[export](donnees.md).
 
 Chaque carte donne le statut (**Couverte**, **Tendue** ou **Critique**, avec une icône et le mot), les revenus du foyer
-au plus bas, le manque mensuel, une bande des 36 mois et le mois où les réserves s'épuisent. Sur la bande, chaque mois
-prend la teinte de la réserve entamée, d'un même bleu, de plus en plus foncé (plus clair en thème sombre) de l'épargne
-de précaution aux placements : on les distingue à leur intensité, quelle que soit la vision des couleurs. Un mois que
-rien ne couvre est rouge, un mois sans rien à puiser reste gris. Un clic sur une carte affiche ses résultats, sur toute
-la largeur, sous les cartes. **Gérer les scénarios** mène à la saisie de vos scénarios.
+au plus bas, le manque mensuel, une bande des 36 mois et le mois où les réserves s'épuisent. La bande reste grise tant
+que vos réserves couvrent le manque ; les mois que plus rien ne couvre y sont en rouge. Un repère marque la fin de
+chaque année, « 1 an », « 2 ans » et « 3 ans » écrits dessous. Un clic sur une carte affiche
+ses résultats, sur toute la largeur, sous les cartes. **Gérer les scénarios** mène à la saisie de vos scénarios.
 
 ## Créer et régler un scénario
 
@@ -73,7 +72,7 @@ la page Simulation le montre parmi les autres.
 - **Revenus du foyer au plus bas** (sur les 36 mois), **Manque au pire mois** et **Tenir sans rien vendre** : le nombre
   de mois que l'épargne de précaution et le fonds euros couvrent.
 - **Épargne disponible, mois par mois** : l'épargne de précaution, le fonds euros, puis les actions et placements
-  exotiques, empilés, dans les trois intensités de bleu de la bande des cartes ; un repère rouge sous l'axe marque
+  exotiques, empilés, dans trois intensités de bleu ; un repère rouge sous l'axe marque
   chaque mois que plus aucune réserve financière ne couvre. **Voir les chiffres mois par mois** ouvre le tableau des 36
   mois.
 

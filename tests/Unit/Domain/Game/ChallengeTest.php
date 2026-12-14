@@ -110,10 +110,11 @@ final class ChallengeTest extends TestCase
     {
         self::assertSame(28, SaverLevel::maxStars(), 'five first steps, seven challenges of three stars, two passkeys');
         $level = SaverLevel::of(15);
-        self::assertSame([4, 'Prévoyant', 18, 3, 40], [$level->number, $level->name, $level->next, $level->missing(), $level->percent()]);
+        self::assertSame([4, 18], [$level->number, $level->next]);
         $last = SaverLevel::of(SaverLevel::maxStars());
-        self::assertSame([SaverLevel::count(), null, null, 100], [$last->number, $last->next, $last->missing(), $last->percent()]);
-        self::assertSame(1, SaverLevel::of(0)->number);
+        self::assertSame([SaverLevel::count(), null], [$last->number, $last->next]);
+        self::assertSame([1, 4], [SaverLevel::of(0)->number, SaverLevel::of(0)->next]);
+        self::assertSame(2, SaverLevel::of(4)->number);
     }
 
     public function testEveryStyleOrdersEveryChallengeButTheFirstSteps(): void

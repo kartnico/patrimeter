@@ -46,8 +46,14 @@ services:
         tags: [{ name: doctrine.middleware, priority: 200 }]
 
     # Each user's Carbure instance: Symfony's HttpClient. The local network is allowed (Carbure often runs on a
-    # NAS); CARBURE_ALLOWED_HOSTS restricts the hosts (Patrimeter\Application\Carbure\CarbureBudget).
+    # NAS), not this machine nor the link-local addresses, even through a name (CarbureClient::LOCAL_SUBNETS);
+    # CARBURE_ALLOWED_HOSTS restricts the hosts (Patrimeter\Application\Carbure\CarbureBudget), and a host it names
+    # goes through the plain client, so that Carbure can run on the same machine.
     patrimeter.carbure_http_client:
+        class: Symfony\Component\HttpClient\NoPrivateNetworkHttpClient
+        arguments: ['@http_client', !php/const Patrimeter\Infrastructure\Carbure\CarbureClient::LOCAL_SUBNETS]
+
+    patrimeter.carbure_trusted_http_client:
         alias: http_client
 
     # Latest version check (LatestVersionCheck): Symfony's HttpClient, towards the address set by the administrator.
@@ -79,6 +85,9 @@ when@test:
         patrimeter.carbure_http_client:
             class: Symfony\Component\HttpClient\MockHttpClient
             arguments: ['@Patrimeter\Tests\Support\FakeCarbure']
+
+        patrimeter.carbure_trusted_http_client:
+            alias: patrimeter.carbure_http_client
 
         Patrimeter\Tests\Support\FakeCarbure:
             public: true

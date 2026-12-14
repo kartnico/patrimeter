@@ -69,6 +69,14 @@ final class SimulationTest extends FunctionalTestCase
         self::assertStringContainsString('Revenu de Camille réduit de 40 % pendant un an', $cards->eq(0)->text());
         self::assertSame('true', $cards->eq(0)->attr('aria-current'), 'the first one is shown by default');
         self::assertStringContainsString('Critique', $cards->eq(2)->text());
+        // The strip of a card: a neutral track, and in red only the months nothing covers (no shades of the reserves).
+        self::assertCount(0, $cards->eq(0)->filter('.sim-strip .sim-gap'), 'a covered scenario has no red month');
+        self::assertGreaterThan(0, $cards->eq(2)->filter('.sim-strip .sim-gap')->count(), 'the critical one shows its uncovered months');
+        self::assertCount(3, $crawler->filter('.sim-strip .sim-track'));
+        self::assertCount(0, $crawler->filter('.sim-strip rect:not(.sim-track):not(.sim-gap):not(.sim-tick)'));
+        // Time markers: a notch at the end of the first and second years, the three years written under the strip.
+        self::assertCount(2, $cards->eq(0)->filter('.sim-strip .sim-tick'));
+        self::assertSame(['1 an', '2 ans', '3 ans'], $cards->eq(0)->filter('.sim-years span')->each(static fn($year): string => $year->text()));
         self::assertSelectorTextContains('.sim-selected-title', 'Revenu de Camille réduit de 40 % pendant un an');
         self::assertSelectorTextContains('#sim-outlook-title', 'Situation couverte');
         self::assertSelectorExists('svg.sim-chart[role="img"][aria-label]');

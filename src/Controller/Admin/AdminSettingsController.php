@@ -40,9 +40,6 @@ final class AdminSettingsController extends AbstractController
         }
         $mailConfigured = $delivery->isConfigured();
         foreach (InstanceSettings::DEFINITIONS as $name => $definition) {
-            if ($name === 'REGISTRATION_ALLOWED_DOMAINS' && !$mailConfigured) {
-                continue;
-            }
             $value = $this->settings->configuredValue($name);
             $environment = InstanceSettings::environment($name);
             $groups[$definition['group']]['settings'][] = [
@@ -51,7 +48,8 @@ final class AdminSettingsController extends AbstractController
                 'type' => $definition['type'],
                 'value' => $definition['type'] === 'secret' ? '' : (string) $value,
                 'is_set' => $value !== null && $value !== '',
-                'checked' => self::isOn($value),
+                // The switch of SMTP_ENABLED shows the state in force, on when the variable is absent.
+                'checked' => $name === 'SMTP_ENABLED' ? $this->settings->smtpEnabled() : self::isOn($value),
                 'from_interface' => $this->settings->override($name) !== null,
                 // Value of the environment file, shown as the default (never a secret's).
                 'environment' => $definition['type'] === 'secret' ? null : $environment,

@@ -327,6 +327,49 @@ describe('visite guidée de la démonstration', () => {
 
         expect(document.querySelector('.tour-highlight')).toBeNull();
     });
+
+    // Regression: a step of the same page saved in the background and lost (network), then "Next" towards another
+    // page sent "next", which the server counted from the step it knew: the tour went back to a step already seen.
+    test("après une requête perdue, le changement de page demande l'étape exacte", async () => {
+        const sent = [];
+        const submitted = [];
+        const fetchBefore = globalThis.fetch;
+        const submitBefore = HTMLFormElement.prototype.submit;
+        globalThis.fetch = (url, options) => {
+            sent.push([url, options.body.get('action'), options.body.get('step')]);
+            return Promise.reject(new TypeError('offline'));
+        };
+        HTMLFormElement.prototype.submit = function () {
+            submitted.push([this.getAttribute('action'), Object.fromEntries(new FormData(this))]);
+        };
+        try {
+            const steps = [
+                { path: '/', title: 'Un', text: 'un', label: '1 sur 4' },
+                { path: '/', title: 'Deux', text: 'deux', label: '2 sur 4' },
+                { path: '/budget', title: 'Trois', text: 'trois', label: '3 sur 4' },
+                { path: '/budget', title: 'Quatre', text: 'quatre', label: '4 sur 4' },
+            ];
+            start(`<aside class="tour-card" data-tour-step="1">
+                <p class="tour-step"></p><h2 id="tour-title"></h2><p class="tour-text"></p>
+                <form method="post" action="/demo/visite"><input type="hidden" name="_csrf" value="jeton">
+                    <button type="submit" name="action" value="previous" disabled>Précédent</button>
+                    <button type="submit" name="action" value="next">Suivant</button>
+                    <button type="submit" name="action" value="stop">Arrêter</button></form>
+                <script type="application/json" data-tour-steps>${JSON.stringify(steps)}</script></aside>`);
+            const next = document.querySelector('button[value="next"]');
+
+            next.click();
+            await Promise.resolve();
+            expect(document.getElementById('tour-title').textContent).toBe('Deux');
+            next.click();
+
+            expect(sent).toEqual([['/demo/visite', 'go', '1']]);
+            expect(submitted).toEqual([['/demo/visite', { _csrf: 'jeton', action: 'go', step: '2' }]]);
+        } finally {
+            globalThis.fetch = fetchBefore;
+            HTMLFormElement.prototype.submit = submitBefore;
+        }
+    });
 });
 
 describe('boutons de copie des adresses (onglet Agents IA)', () => {

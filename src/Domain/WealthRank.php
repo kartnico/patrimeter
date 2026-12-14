@@ -29,10 +29,4 @@ final readonly class WealthRank
     {
         return $this->percentile >= 99.0;
     }
-
-    /** Below the first published decile. */
-    public function isBottomDecile(): bool
-    {
-        return $this->percentile < 10.0;
-    }
 }

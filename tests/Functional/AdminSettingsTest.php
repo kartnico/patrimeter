@@ -98,22 +98,48 @@ final class AdminSettingsTest extends FunctionalTestCase
         self::assertNotContains('SMTP_HOST', array_column(self::service(\Patrimeter\Security\Admin\AdminJournal::class)->latest(), 'target'));
     }
 
-    public function testRegistrationDomainListIsKeptUntilEmailRegistrationResumes(): void
+    /** Without email, the domain list stays editable: clearing it is the way to open a login-based registration. */
+    public function testRegistrationDomainListStaysEditableWithoutEmail(): void
     {
         $url = '/admin/reglages';
         $this->submit($url, ['group' => 'mail', 'settings' => ['SMTP_HOST' => 'smtp.example.test']], $url);
         $this->submit($url, ['group' => 'registration', 'settings' => ['REGISTRATION_ALLOWED_DOMAINS' => 'example.test']], $url);
         $this->submit($url, ['group' => 'mail', 'settings' => ['SMTP_ENABLED' => '0']], $url);
         $this->client->followRedirect();
-        self::assertSelectorNotExists('#setting-REGISTRATION_ALLOWED_DOMAINS');
-        self::assertSelectorTextContains('section[aria-labelledby="settings-registration"]', 'sans restriction de domaine');
-        $this->submit($url, ['group' => 'registration', 'settings' => ['REGISTRATION_ENABLED' => '1']], $url);
+        self::assertSelectorExists('#setting-REGISTRATION_ALLOWED_DOMAINS[value="example.test"]');
+        self::assertSelectorTextContains('section[aria-labelledby="settings-registration"]', 'elle reste fermée tant que des domaines sont autorisés');
         $this->submit($url, ['group' => 'mail', 'settings' => ['SMTP_ENABLED' => '1', 'SMTP_HOST' => '']], $url);
         $this->client->followRedirect();
-        self::assertSelectorNotExists('#setting-REGISTRATION_ALLOWED_DOMAINS', 'SMTP enabled but no host');
+        self::assertSelectorExists('#setting-REGISTRATION_ALLOWED_DOMAINS[value="example.test"]', 'SMTP enabled but no host');
         $this->submit($url, ['group' => 'mail', 'settings' => ['SMTP_HOST' => 'smtp.example.test']], $url);
         $this->client->followRedirect();
         self::assertSelectorExists('#setting-REGISTRATION_ALLOWED_DOMAINS[value="example.test"]');
+        self::assertSelectorNotExists('section[aria-labelledby="settings-registration"] .hint');
+    }
+
+    /** Without SMTP_ENABLED in the environment, sending is on: the switch and the status page say so. */
+    public function testAbsentSmtpEnabledShowsSendingOn(): void
+    {
+        $saved = [$_SERVER['SMTP_ENABLED'] ?? null, $_ENV['SMTP_ENABLED'] ?? null, getenv('SMTP_ENABLED')];
+        unset($_SERVER['SMTP_ENABLED'], $_ENV['SMTP_ENABLED']);
+        putenv('SMTP_ENABLED');
+        try {
+            self::assertTrue(self::service(InstanceSettings::class)->smtpEnabled());
+            $this->client->request('GET', '/admin/reglages');
+            self::assertSelectorExists('#setting-SMTP_ENABLED:checked');
+            self::assertSame('true', self::service(InstanceSettings::class)->overview('https://patrimeter.example')['SMTP_ENABLED']['value']);
+        } finally {
+            [$server, $env, $process] = $saved;
+            if ($server !== null) {
+                $_SERVER['SMTP_ENABLED'] = $server;
+            }
+            if ($env !== null) {
+                $_ENV['SMTP_ENABLED'] = $env;
+            }
+            if (is_string($process)) {
+                putenv('SMTP_ENABLED=' . $process);
+            }
+        }
     }
 
     public function testDisablingSmtpPreservesMailSettingsAndPreventsDelivery(): void
@@ -130,7 +156,8 @@ final class AdminSettingsTest extends FunctionalTestCase
         self::assertNull($settings->override('SMTP_PORT'));
         self::assertSelectorExists('#setting-SMTP_HOST[value="smtp.example.test"]');
         $this->client->request('GET', '/admin');
-        self::assertSelectorNotExists('a[href$="#setting-SMTP_HOST"], a[href$="#setting-REGISTRATION_ALLOWED_DOMAINS"]');
+        self::assertSelectorNotExists('a[href$="#setting-SMTP_HOST"]', 'a paused mail field is not editable');
+        self::assertSelectorExists('a[href$="#setting-REGISTRATION_ALLOWED_DOMAINS"]', 'the domain list stays editable without email');
         self::assertSelectorTextContains('.admin-config', 'smtp.example.test');
         $this->submit('/admin/reglages/e-mail-de-test', ['test_to' => 'test@example.test'], '/admin/reglages');
         self::assertEmailCount(0);

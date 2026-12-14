@@ -8,6 +8,7 @@ use Doctrine\DBAL\Connection;
 use Patrimeter\Domain\UserId;
 use Patrimeter\Http\PublicUrl;
 use Patrimeter\Infrastructure\Mail\AccountMailer;
+use Patrimeter\Infrastructure\Mail\MailDelivery;
 use Patrimeter\Infrastructure\Persistence\UserRepository;
 use Patrimeter\Security\OneTimeTokens;
 use Patrimeter\Security\Throttle\AuthThrottle;
@@ -48,6 +49,7 @@ final class Registration
         private readonly bool $enabled,
         #[Autowire('%env(setting:REGISTRATION_ALLOWED_DOMAINS)%')]
         private readonly string $allowedDomains,
+        private readonly MailDelivery $mail,
     ) {}
 
     /**
@@ -63,9 +65,14 @@ final class Registration
         );
     }
 
+    /**
+     * Open when enabled. Without email (no SMTP, or SMTP paused), an account is created with a login whose address
+     * nobody verifies: a restriction to some domains cannot be enforced then, so registration stays closed rather
+     * than open to everyone, until email resumes or the administrator clears the list.
+     */
     public function isOpen(): bool
     {
-        return $this->enabled;
+        return $this->enabled && ($this->allowedDomains() === [] || $this->mail->isConfigured());
     }
 
     /** @return list<string> allowed domains (empty: all) */

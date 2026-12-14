@@ -40,7 +40,6 @@ final class WealthDistributionTest extends TestCase
         $poor = WealthDistribution::rank(-1);
         self::assertSame(1, $poor->percent(), 'jamais « 0 % »');
         self::assertSame(1, $poor->decile());
-        self::assertTrue($poor->isBottomDecile());
 
         $rich = WealthDistribution::rank(300_000_000);
         self::assertSame(99, $rich->percent());

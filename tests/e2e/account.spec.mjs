@@ -44,6 +44,12 @@ test("inscription, confirmation de l'adresse, TOTP, clé de récupération puis 
     await page.getByRole('button', { name: 'Confirmer' }).click();
     const secret = await finishEnrollment(page, email);
 
+    // Last step of the first start: under the steps, its title opens with the bar of the block titles, like any other.
+    await page.goto('/');
+    const welcomeTitle = page.getByRole('heading', { name: 'Dessinons votre pyramide' });
+    await expect(welcomeTitle).toBeVisible();
+    expect(await welcomeTitle.evaluate((title) => getComputedStyle(title, '::before').width)).toBe('4px');
+
     await logOut(page);
     await logIn(page, email, password, secret);
     await expect(page).toHaveURL(/\/$/);
@@ -105,13 +111,15 @@ test('langue : la langue en cours est affichée, le menu passe en anglais puis r
     const english = page.getByRole('button', { name: 'English' });
     await expect(toggle).toContainText('FR');
 
-    // The menu closes with Escape, then with a click elsewhere.
+    // The menu closes with Escape, then with a tap elsewhere: on a phone, the open menu lays a scrim over the page
+    // (Phone ergonomics in app.css), so the tap lands on the scrim above the title, which closes the menu.
     await toggle.click();
     await expect(english).toBeVisible();
     await page.keyboard.press('Escape');
     await expect(english).toBeHidden();
     await toggle.click();
-    await page.locator('h1').click();
+    const title = await page.locator('h1').boundingBox();
+    await page.mouse.click(title.x + 10, title.y + title.height / 2);
     await expect(english).toBeHidden();
 
     await toggle.click();

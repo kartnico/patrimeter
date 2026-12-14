@@ -83,6 +83,31 @@ final class CsvImportTest extends FunctionalTestCase
         }
     }
 
+    public function testNamesInAnotherScriptAreNeverTakenForOneAnother(): void
+    {
+        self::createAccount('Дача', 'residence_secondaire');
+        $this->logIn();
+        // Before 4.0.0, both names lost all their letters: "Квартира" was refused as a second "Дача", and the loan
+        // of a property missing from the file went to the property already entered.
+        $this->import(<<<'CSV'
+            Nom;Type;Ouverture;Bien;Mode crédit
+            Квартира;Location nue;2018-06-01;;
+            Ипотека;credit_immo_locatif;2018-06-01;Квартира;own
+            CSV);
+
+        self::assertResponseRedirects('/comptes', Response::HTTP_SEE_OTHER);
+        $accounts = $this->accountsByName();
+        self::assertSame($accounts['Квартира']['id'], $accounts['Ипотека']['linked_asset_id']);
+
+        $this->import(<<<'CSV'
+            Nom;Type;Ouverture;Bien
+            Кредит;credit_immo_rs;2018-06-01;Вилла
+            CSV);
+        $this->client->followRedirect();
+        self::assertStringContainsString('Rien n\'a été importé. Ligne 2 : Bien « Вилла » introuvable', $this->flashes());
+        self::assertSame(3, self::queryInt('SELECT COUNT(*) FROM accounts'));
+    }
+
     public function testTheModelCanBeImportedAsIs(): void
     {
         $this->logIn();

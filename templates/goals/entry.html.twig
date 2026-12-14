@@ -44,5 +44,5 @@
     </table>
 </section>
 {% endif %}
-{% if full %}<p class="flash">{{ 'Vous avez atteint le maximum de %count% objectifs.'|trans({'%count%': max}) }}</p>{% endif %}
+{% if full %}<p class="flash">{{ icon('info') }}{{ 'Vous avez atteint le maximum de %count% objectifs.'|trans({'%count%': max}) }}</p>{% endif %}
 {% endblock %}

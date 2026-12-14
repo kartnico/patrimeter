@@ -101,7 +101,7 @@ curl -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' -X PU
 | `GET /api/v1/history?from=&to=` | Patrimoine net mois par mois |
 | `GET /api/v1/properties?month=` | Biens : valeur, part, crédits, valeur nette |
 | `GET /api/v1/goals?month=` | Objectifs d'épargne : valeur atteinte, effort nécessaire, rythme, statut, mois projeté |
-| `GET /api/v1/challenges` | Défis et étoiles du mois : étoiles et niveau, stade et style d'épargnant, série de saisies, chaque défi avec ses paliers ; avec le rappel « pas un conseil en investissement » |
+| `GET /api/v1/challenges` | Défis et étoiles du mois : étoiles et niveau, étages de la pyramide d'habitudes, style d'épargnant, série de saisies, chaque défi avec ses paliers ; avec le rappel « pas un conseil en investissement » |
 | `GET /api/v1/projection?set=` | Projection à long terme du patrimoine hors résidence principale, en euros d'aujourd'hui, avec un jeu d'hypothèses enregistré (`set`, liste dans `sets`) ou les valeurs de départ (aucun rendement) : cible et année d'indépendance financière, variantes (hypothèses basses et hautes, sans épargne, un point de moins, sans pensions), chaque année jusqu'à l'horizon ; avec le rappel « pas un conseil en investissement » |
 | `GET /api/v1/budget?month=` | Budget du foyer en vigueur : totaux, catégories et postes avec leur montant |
 | `GET`, `POST /api/v1/accounts` | Liste, création (`name`, `type_id`, `opened_on`, et facultatifs `level`, `nature`, `initial_amount_cents`) |

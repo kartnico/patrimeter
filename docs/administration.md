@@ -111,7 +111,7 @@ cumulent ; refermer une recherche efface uniquement son filtre.
 
 Sur petit écran, les informations et les actions sont regroupées sous chaque identifiant, sans défilement horizontal.
 
-Les états restent libellés : vert pour actif, jaune pour à activer, rouge pour suspendu et gris pour démonstration.
+Les états restent libellés : vert pour actif, rouge pour suspendu, gris pour à activer et pour démonstration.
 
 ### Créer un utilisateur
 

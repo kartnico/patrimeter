@@ -38,7 +38,7 @@
 <section class="card settings-group" aria-labelledby="settings-{{ group_name }}">
     <h2 id="settings-{{ group_name }}">{{ group.title|trans }}</h2>
     {% if group_name == 'registration' and not mail_configured %}
-    <p class="hint">{{ 'Sans SMTP, les inscriptions ouvertes se font par identifiant, sans restriction de domaine.'|trans }}</p>
+    <p class="hint">{{ 'Sans SMTP, une inscription se fait par identifiant, sans adresse à vérifier : elle reste fermée tant que des domaines sont autorisés. Videz la liste des domaines pour l\'ouvrir à tous.'|trans }}</p>
     {% endif %}
     <form method="post" action="{{ path('app_admin_settings_save') }}"{% if group_name == 'mail' %} class="settings-form" novalidate{% endif %}>
         <input type="hidden" name="_csrf" value="{{ csrf_token('patrimeter') }}">

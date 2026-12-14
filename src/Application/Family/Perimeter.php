@@ -35,17 +35,6 @@ final class Perimeter
         return new self(self::MEMBER_PREFIX . $id, $id);
     }
 
-    /** Perimeter of a received key; null if malformed (whether it exists is checked separately). */
-    public static function fromKey(string $key): ?self
-    {
-        return match (true) {
-            $key === self::OWN => self::own(),
-            $key === self::FAMILY => self::family(),
-            preg_match('/\A' . self::MEMBER_PREFIX . '([1-9]\d{0,17})\z/', $key, $m) === 1 => self::member((int) $m[1]),
-            default => null,
-        };
-    }
-
     public function isOwn(): bool
     {
         return $this->key === self::OWN;

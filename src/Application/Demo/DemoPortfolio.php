@@ -138,20 +138,20 @@ final class DemoPortfolio
         foreach ($this->types->all() as $type) {
             $types[$type['code']] = $type;
         }
-        $ids = [];
-        foreach (self::ACCOUNTS as $key => [$code, $french, $englishName]) {
+        // array_map keeps the keys: every account of ACCOUNTS is known to have its identifier.
+        $ids = array_map(function (array $account) use ($owner, $english, $first, $types): int {
+            [$code, $french, $englishName] = $account;
             $type = $types[$code];
-            $ids[$key] = $this->accounts->create($owner, [
+
+            return $this->accounts->create($owner, [
                 'name' => $english ? $englishName : $french,
                 'type_id' => $type['id'],
                 'level_code' => $type['default_level'],
                 'nature' => $type['nature'],
                 'opened_on' => $first->toString() . '-01',
             ]);
-        }
-        if (isset($ids['loan'], $ids['house'])) {
-            $this->accounts->linkLoan($owner, $ids['loan'], $ids['house'], LoanMode::Prorata);
-        }
+        }, self::ACCOUNTS);
+        $this->accounts->linkLoan($owner, $ids['loan'], $ids['house'], LoanMode::Prorata);
 
         return $ids;
     }

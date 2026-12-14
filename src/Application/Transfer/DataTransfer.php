@@ -145,13 +145,20 @@ final class DataTransfer
         $projections = $data['projections'];
 
         return $this->connection->transactional(function () use ($owner, $accounts, $types, $budget, $goals, $indicators, $scenarios, $projections): int {
+            /** @var array<string, int> $ids identifier of each account created, by reference in the file */
             $ids = [];
             foreach (array_keys($accounts) as $index) {
                 $account = self::record($accounts[$index], $index);
                 $label = self::name($account, $index);
                 $type = $types[self::text($account['type'] ?? null)] ?? null;
                 if (!is_int($type)) {
-                    throw new ValidationFailed(['file' => "Compte « $label » : type de compte inconnu."]);
+                    throw new ValidationFailed(['file' => 'Compte « %name% » : type de compte inconnu.'], ['file' => ['%name%' => $label]]);
+                }
+                // Links, closings, budget lines, goals and indicators find their account by this reference: two
+                // accounts sharing it would send them to the wrong one.
+                $ref = FileReference::key($account['ref'] ?? $index);
+                if ($ref === '' || isset($ids[$ref])) {
+                    throw new ValidationFailed(['file' => 'Compte « %name% » : référence illisible ou déjà prise par un autre compte du fichier.'], ['file' => ['%name%' => $label]]);
                 }
                 $created = $this->guard($label, fn(): array => $this->portfolio->createAccount($owner, new AccountPayload(
                     name: self::text($account['name'] ?? null),
@@ -161,7 +168,7 @@ final class DataTransfer
                     opened_on: self::text($account['opened_on'] ?? null),
                 )));
                 $id = self::int($created['id'] ?? null);
-                $ids[self::key($account['ref'] ?? $index)] = $id;
+                $ids[$ref] = $id;
                 foreach (self::rows($account['statements'] ?? [], $label) as $row) {
                     $this->guard($label, fn() => $this->portfolio->saveStatement($owner, $id, self::text($row['month'] ?? null), new StatementPayload($row['amount_cents'] ?? null)));
                 }
@@ -173,9 +180,11 @@ final class DataTransfer
             foreach (array_keys($accounts) as $index) {
                 $account = self::record($accounts[$index], $index);
                 $label = self::name($account, $index);
-                $id = $ids[self::key($account['ref'] ?? $index)];
+                $id = $ids[FileReference::key($account['ref'] ?? $index)];
                 if (($account['linked_asset_ref'] ?? null) !== null) {
-                    $asset = $ids[self::key($account['linked_asset_ref'])] ?? null;
+                    // A reference to no account of the file would import the loan without its property.
+                    $asset = $ids[FileReference::key($account['linked_asset_ref'])]
+                        ?? throw new ValidationFailed(['file' => 'Compte « %name% » : le bien lié à ce crédit manque dans le fichier.'], ['file' => ['%name%' => $label]]);
                     $this->guard($label, fn() => $this->portfolio->linkLoan($owner, $id, new LoanLinkPayload($asset, self::nullableText($account['loan_mode'] ?? null))));
                 }
                 $closed = self::nullableText($account['closed_on'] ?? null);
@@ -215,7 +224,7 @@ final class DataTransfer
         try {
             return $operation();
         } catch (ValidationFailed $failure) {
-            throw new ValidationFailed(['file' => "Compte « $label » : " . implode(' ', $failure->errors)]);
+            throw new ValidationFailed(['file' => 'Compte « %name% » :'] + $failure->errors, ['file' => ['%name%' => $label]] + $failure->parameters);
         }
     }
 
@@ -223,7 +232,7 @@ final class DataTransfer
     private static function record(mixed $account, int $index): array
     {
         if (!is_array($account)) {
-            throw new ValidationFailed(['file' => 'Compte n° ' . ($index + 1) . ' illisible.']);
+            throw new ValidationFailed(['file' => 'Compte n° %number% illisible.'], ['file' => ['%number%' => (string) ($index + 1)]]);
         }
 
         return $account;
@@ -241,22 +250,17 @@ final class DataTransfer
     private static function rows(mixed $rows, string $label): array
     {
         if (!is_array($rows) || !array_is_list($rows) || count($rows) > self::MAX_ROWS_PER_ACCOUNT) {
-            throw new ValidationFailed(['file' => "Compte « $label » : relevés ou parts illisibles."]);
+            throw new ValidationFailed(['file' => 'Compte « %name% » : relevés ou parts illisibles.'], ['file' => ['%name%' => $label]]);
         }
         $checked = [];
         foreach ($rows as $row) {
             if (!is_array($row)) {
-                throw new ValidationFailed(['file' => "Compte « $label » : relevés ou parts illisibles."]);
+                throw new ValidationFailed(['file' => 'Compte « %name% » : relevés ou parts illisibles.'], ['file' => ['%name%' => $label]]);
             }
             $checked[] = $row;
         }
 
         return $checked;
-    }
-
-    private static function key(mixed $ref): string
-    {
-        return is_int($ref) || is_string($ref) ? (string) $ref : '';
     }
 
     /**
@@ -383,7 +387,7 @@ final class DataTransfer
         }
         $accounts = [];
         foreach (array_keys($refs) as $key) {
-            $accounts[] = $ids[self::key($refs[$key])] ?? throw new ValidationFailed(['file' => sprintf('Objectif %d : compte inconnu du fichier.', $index + 1)]);
+            $accounts[] = $ids[FileReference::key($refs[$key])] ?? throw new ValidationFailed(['file' => sprintf('Objectif %d : compte inconnu du fichier.', $index + 1)]);
         }
 
         return $accounts;

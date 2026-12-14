@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Patrimeter\Tests\Functional;
 
+use Patrimeter\Infrastructure\Persistence\UserRepository;
 use Patrimeter\Tests\Support\FunctionalTestCase;
 use Patrimeter\Tests\Support\TestUsers;
 use Patrimeter\Tests\Support\VirtualAuthenticator;
@@ -29,6 +30,39 @@ final class WebAuthnTest extends FunctionalTestCase
         self::assertResponseIsSuccessful();
         self::assertStringContainsString(self::MARKER, $this->body());
         self::assertSame(2, self::queryInt("SELECT COUNT(*) FROM auth_events WHERE type = 'login'"));
+    }
+
+    public function testPasskeyLoginRenewsTheFormTokens(): void
+    {
+        $this->logIn();
+        $passkey = $this->addCredential('passkey', self::PRF);
+        $this->submit('/deconnexion');
+        $beforeLogin = $this->csrfToken('/connexion');
+
+        $this->loginWithPasskey($passkey, self::PRF);
+        // A token read before the sign-in (by whoever shared the browser, for instance) no longer works: Symfony's
+        // session strategy renews them at every sign-in, passkey included.
+        $this->client->request('POST', '/comptes/nouveau', ['_csrf' => $beforeLogin, 'name' => 'Planté']);
+        self::assertResponseRedirects('/comptes/nouveau', Response::HTTP_SEE_OTHER);
+        $this->client->followRedirect();
+        self::assertStringContainsString('Le formulaire a expiré', $this->flashes());
+        self::assertSame(0, self::queryInt('SELECT COUNT(*) FROM accounts'));
+    }
+
+    public function testASuspendedAccountIsToldWhyItsPasskeyIsRefused(): void
+    {
+        $this->logIn();
+        $passkey = $this->addCredential('passkey', self::PRF);
+        $this->submit('/deconnexion');
+        self::service(UserRepository::class)->setSuspended(self::owner(), '2026-11-15 12:00:00');
+
+        $options = $this->loginOptions();
+        $this->client->request('POST', '/connexion/passkey', ['_csrf' => $this->csrfToken('/connexion'), 'credential' => $passkey->authenticate($options)]);
+        self::assertResponseRedirects('/connexion', Response::HTTP_SEE_OTHER);
+        $this->client->followRedirect();
+        self::assertStringContainsString('Ce compte est suspendu : adressez-vous à l\'administrateur du serveur.', $this->flashes());
+        $this->client->request('GET', '/comptes');
+        self::assertResponseRedirects('/connexion', Response::HTTP_SEE_OTHER, 'not signed in');
     }
 
     public function testPasskeyWithoutPrfRequiresThePasswordToUnlock(): void

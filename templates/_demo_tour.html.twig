@@ -1,10 +1,12 @@
 {#- Guided tour of a demonstration account (Patrimeter\Http\DemoTour): card of the current step, on its page, kept at
-    the bottom of the screen; app.js highlights the element given by data-tour-target. Buttons in a form: works
-    without JavaScript. -#}
-<aside class="tour-card" aria-labelledby="tour-title"{% if tour.target is not null %} data-tour-target="{{ tour.target }}"{% endif %}>
-    <p class="tour-step">{{ 'Visite guidée · étape %number% sur %total%'|trans({'%number%': tour.number, '%total%': tour.total}) }}</p>
-    <h2 id="tour-title">{{ tour.title|trans }}</h2>
-    <p>{{ tour.text|trans }}</p>
+    the bottom of the screen; app.js highlights the element given by data-tour-target, and moves to a step of the same
+    page without loading it again (data-tour-steps). Buttons in a form: works without JavaScript. -#}
+<aside class="tour-card" aria-labelledby="tour-title" data-tour-step="{{ tour.number }}"{% if tour.target is not null %} data-tour-target="{{ tour.target }}"{% endif %}>
+    <div class="tour-words" aria-live="polite">
+        <p class="tour-step">{{ 'Visite guidée · étape %number% sur %total%'|trans({'%number%': tour.number, '%total%': tour.total}) }}</p>
+        <h2 id="tour-title">{{ tour.title|trans }}</h2>
+        <p class="tour-text">{{ tour.text|trans }}</p>
+    </div>
     <form method="post" action="{{ path('app_demo_tour') }}" class="tour-actions">
         <input type="hidden" name="_csrf" value="{{ csrf_token('patrimeter') }}">
         {#- Always there (disabled at the first step): "Next" stays at the same place from one step to the next. -#}
@@ -16,4 +18,5 @@
         <button type="submit" name="action" value="stop" class="btn-link">{{ 'Arrêter la visite'|trans }}</button>
         {% endif %}
     </form>
+    <script type="application/json" data-tour-steps>{{ tour.steps_json|raw }}</script>
 </aside>

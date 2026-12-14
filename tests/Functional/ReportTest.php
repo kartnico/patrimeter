@@ -96,7 +96,7 @@ final class ReportTest extends FunctionalTestCase
         self::assertStringNotContainsString('€', $crawler->filter('[data-report-share]')->attr('data-share-text') ?? '');
     }
 
-    public function testTheStarsAndTheLevelAreAddedOnRequestWithoutAnyAmount(): void
+    public function testTheStarsAndTheFloorAreAddedOnRequestWithoutAnyAmount(): void
     {
         $this->givenBalances();
 
@@ -107,7 +107,7 @@ final class ReportTest extends FunctionalTestCase
 
         $crawler = $this->client->request('GET', '/rapport?montants=0&etoiles=1');
         self::assertResponseIsSuccessful();
-        self::assertMatchesRegularExpression('/^★ \d+ étoiles? · niveau \d : \S/u', $crawler->filter('.report-stars')->text());
+        self::assertMatchesRegularExpression('/^★ Pyramide d\'habitudes : étage \d sur 5, \S.*, \d+ étoiles?$/u', $crawler->filter('.report-stars')->text());
         self::assertStringNotContainsString('€', $crawler->filter('.report-card')->html(), 'still no amount');
         self::assertSame('/rapport?mois=2026-11&montants=1&etoiles=1', $crawler->filter('.report-tools a')->first()->attr('href'), 'showing the amounts keeps the stars');
         self::assertSame('Masquer mes étoiles', $crawler->filter('.report-tools a')->eq(1)->text());

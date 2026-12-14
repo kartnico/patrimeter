@@ -1,26 +1,4 @@
 {
-    "description": "Exclusions de la barrière de sécurité (tools/security-gate.php). Chacune : tool, id, path facultatif, reason obligatoire, expires (AAAA-MM-JJ). Passée sa date, l'exclusion ne s'applique plus.",
-    "exclusions": [
-        {
-            "tool": "gitlab",
-            "id": "Password in URL",
-            "path": "tests/Functional/OAuthServerTest.php",
-            "reason": "Faux positif : adresse factice avec identifiant et mot de passe, qu'un test d'inscription OAuth devait voir refusée. Retirée du fichier (commit 5005a41), elle reste dans le commit 669c290 de la branche feat/api-mcp, que la détection de secrets d'une merge request relit. Aucun vrai secret.",
-            "expires": "2026-12-31"
-        },
-        {
-            "tool": "gitlab",
-            "id": "Password in URL",
-            "path": "security/exclusions.json",
-            "reason": "Faux positif : la première version de l'exclusion ci-dessus (commit 058006a) citait cette même adresse factice. Le texte ne la contient plus ; l'historique de la branche, si. Aucun vrai secret.",
-            "expires": "2026-12-31"
-        },
-        {
-            "tool": "gitlab",
-            "id": "Password in URL",
-            "path": "tests/Unit/Application/CarbureLinkTest.php",
-            "reason": "Faux positif : adresse factice avec identifiant et mot de passe, qu'un test de CarbureLink doit voir refusée. Assemblée par sprintf depuis le commit qui ajoute cette exclusion ; l'adresse littérale reste dans le commit 17225b8, que la détection de secrets d'une merge request relit. Aucun vrai secret.",
-            "expires": "2026-12-31"
-        }
-    ]
+    "description": "Exclusions de la barrière de sécurité (tools/security-gate.php). Chacune : tool, id, path facultatif, reason obligatoire, expires (AAAA-MM-JJ). Passée sa date, l'exclusion ne s'applique plus. Outils : npm-audit, trivy, semgrep, zap, nuclei, gitlab, dependency-audit (id : l'avis, path : le paquet), dependency-review (id : écosystème:paquet), github (alertes du dépôt public : id : règle, type de secret ou avis ; path : fichier ou paquet).",
+    "exclusions": []
 }

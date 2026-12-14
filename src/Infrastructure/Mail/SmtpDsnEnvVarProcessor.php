@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Patrimeter\Infrastructure\Mail;
 
 use Symfony\Component\DependencyInjection\EnvVarProcessorInterface;
+use Symfony\Component\DependencyInjection\Exception\EnvNotFoundException;
 use Symfony\Component\DependencyInjection\Exception\RuntimeException;
 
 /**
@@ -23,8 +24,9 @@ final class SmtpDsnEnvVarProcessor implements EnvVarProcessorInterface
     #[\Override]
     public function getEnv(string $prefix, string $name, \Closure $getEnv): string
     {
-        $enabled = self::read($getEnv, 'SMTP_ENABLED');
-        if ($enabled !== '' && !filter_var($enabled, FILTER_VALIDATE_BOOL)) {
+        // Same reading as InstanceSettings::smtpEnabled(): absent, sending is on; empty or "false", it is off.
+        $enabled = self::enabled($getEnv);
+        if ($enabled !== null && !filter_var($enabled, FILTER_VALIDATE_BOOL)) {
             return 'null://null';
         }
 
@@ -53,7 +55,7 @@ final class SmtpDsnEnvVarProcessor implements EnvVarProcessorInterface
             '%s://%s%s:%s%s',
             $encryption === 'tls' ? 'smtps' : 'smtp',
             $credentials,
-            rawurlencode($host),
+            self::host($host),
             $port === '' ? self::DEFAULT_PORTS[$encryption] : $port,
             match ($encryption) {
                 'starttls' => '?require_tls=true',
@@ -63,11 +65,39 @@ final class SmtpDsnEnvVarProcessor implements EnvVarProcessorInterface
         );
     }
 
+    /**
+     * Host of the DSN: an IPv6 address between brackets, as written in an address (Symfony's Dsn does not decode the
+     * host: an encoded one could never be reached); an IPv4 address as is; any other name percent-encoded, so that a
+     * value of the environment file cannot change the structure of the DSN.
+     */
+    private static function host(string $host): string
+    {
+        $bare = str_starts_with($host, '[') && str_ends_with($host, ']') ? substr($host, 1, -1) : $host;
+        if (filter_var($bare, FILTER_VALIDATE_IP, FILTER_FLAG_IPV6) !== false) {
+            return '[' . $bare . ']';
+        }
+
+        return filter_var($host, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4) !== false ? $host : rawurlencode($host);
+    }
+
     /** @return array<string, string> */
     #[\Override]
     public static function getProvidedTypes(): array
     {
         return ['smtp_dsn' => 'string'];
+    }
+
+    /** SMTP_ENABLED as written, null when the environment does not define it. */
+    private static function enabled(\Closure $getEnv): ?string
+    {
+        try {
+            /** @var mixed $value any value of the environment */
+            $value = $getEnv('SMTP_ENABLED');
+        } catch (EnvNotFoundException) {
+            return null;
+        }
+
+        return $value === null ? null : self::text($value);
     }
 
     private static function read(\Closure $getEnv, string $name): string

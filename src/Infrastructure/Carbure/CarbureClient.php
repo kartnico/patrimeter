@@ -7,6 +7,7 @@ namespace Patrimeter\Infrastructure\Carbure;
 use Patrimeter\Application\Carbure\CarbureLink;
 use Patrimeter\Application\Carbure\CarbureUnavailable;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use Symfony\Component\HttpFoundation\IpUtils;
 use Symfony\Contracts\HttpClient\Exception\ExceptionInterface;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 
@@ -17,17 +18,40 @@ use Symfony\Contracts\HttpClient\HttpClientInterface;
  *
  * Defences against requests forged towards the inside (the address comes from the user): a single path called
  * (/api/mcp), with POST, without redirection, bounded delay and answer size, and never the answer sent back as is
- * (CarbureUnavailable only carries fixed reasons). Host restrictions: CarbureBudget.
+ * (CarbureUnavailable only carries fixed reasons). The local network stays allowed (Carbure often runs on a NAS), but
+ * not this machine nor the link-local addresses (cloud metadata), even through a name: only a host that
+ * CARBURE_ALLOWED_HOSTS names reaches them. Host restrictions: CarbureBudget.
  */
 final class CarbureClient
 {
+    /**
+     * Addresses never called for a host that CARBURE_ALLOWED_HOSTS does not name: this machine, unspecified and
+     * link-local addresses (169.254.169.254 serves the metadata of cloud instances), IPv4-mapped forms included.
+     */
+    public const array LOCAL_SUBNETS = [
+        '127.0.0.0/8', '0.0.0.0/8', '169.254.0.0/16',
+        '::1/128', '::/128', 'fe80::/10', '::ffff:127.0.0.0/104', '::ffff:0.0.0.0/104', '::ffff:169.254.0.0/112', 'fd00:ec2::254/128',
+    ];
     private const int MAX_BYTES = 1_048_576;
     private const string PROTOCOL_VERSION = '2025-06-18';
 
+    /** @var list<string> */
+    private readonly array $namedHosts;
+
+    /**
+     * @param HttpClientInterface $http    client refusing the LOCAL_SUBNETS, after name resolution as well
+     * @param HttpClientInterface $trusted client without restriction, for the hosts named by the administrator
+     */
     public function __construct(
         #[Autowire(service: 'patrimeter.carbure_http_client')]
         private readonly HttpClientInterface $http,
-    ) {}
+        #[Autowire(service: 'patrimeter.carbure_trusted_http_client')]
+        private readonly HttpClientInterface $trusted,
+        #[Autowire('%env(CARBURE_ALLOWED_HOSTS)%')]
+        string $allowedHosts,
+    ) {
+        $this->namedHosts = CarbureLink::allowedHosts($allowedHosts);
+    }
 
     /**
      * Result of a Carbure MCP tool, decoded (Carbure sends it as JSON in a text content).
@@ -40,8 +64,17 @@ final class CarbureClient
      */
     public function call(CarbureLink $link, string $tool, array $arguments = []): array
     {
+        $named = in_array($link->host(), $this->namedHosts, true);
+        if (!$named && self::isLocal($link->host())) {
+            throw new CarbureUnavailable(CarbureUnavailable::HOST_NOT_ALLOWED);
+        }
+        $http = $named ? $this->trusted : $this->http;
         try {
-            $response = $this->http->request('POST', self::endpoint($link), [
+            // Request to an address the user chose on purpose (their Carbure instance), hence the taint left aside:
+            // $http refuses this machine and the link-local addresses even after name resolution (LOCAL_SUBNETS),
+            // and only a host the administrator names in CARBURE_ALLOWED_HOSTS goes through $trusted.
+            /** @psalm-suppress TaintedInput */
+            $response = $http->request('POST', self::endpoint($link), [
                 'timeout' => 5,
                 'max_duration' => 10,
                 'max_redirects' => 0,
@@ -63,7 +96,7 @@ final class CarbureClient
                 throw new CarbureUnavailable(CarbureUnavailable::UNREACHABLE);
             }
             $body = '';
-            foreach ($this->http->stream($response) as $chunk) {
+            foreach ($http->stream($response) as $chunk) {
                 $body .= $chunk->getContent();
                 if (strlen($body) > self::MAX_BYTES) {
                     $response->cancel();
@@ -76,6 +109,20 @@ final class CarbureClient
         }
 
         return self::result($body);
+    }
+
+    /**
+     * Host written as an address of this machine or a link-local one ("localhost", "127.0.0.1", "[::1]"…): refused
+     * before any request, with a clear reason. A name that resolves to such an address is refused by the client.
+     */
+    private static function isLocal(string $host): bool
+    {
+        if ($host === 'localhost' || str_ends_with($host, '.localhost')) {
+            return true;
+        }
+        $address = trim($host, '[]');
+
+        return filter_var($address, FILTER_VALIDATE_IP) !== false && IpUtils::checkIp($address, self::LOCAL_SUBNETS);
     }
 
     /**

@@ -124,6 +124,7 @@ final class InstanceSettings implements ResetInterface
         return $name !== 'SMTP_ENABLED' && (self::DEFINITIONS[$name]['group'] ?? null) === 'mail';
     }
 
+    /** Sending on unless SMTP_ENABLED says otherwise: absent, it is on; empty or "false", it is off. */
     public function smtpEnabled(): bool
     {
         return filter_var($this->override('SMTP_ENABLED') ?? self::environment('SMTP_ENABLED') ?? 'true', FILTER_VALIDATE_BOOL);
@@ -133,7 +134,7 @@ final class InstanceSettings implements ResetInterface
      * Effective configuration shown to the administrator; never pass a secret value to the template.
      * @return array<string, array{value: string, masked: bool, modified: bool, editable: bool}>
      */
-    public function overview(string $defaultUri, bool $mailConfigured): array
+    public function overview(string $defaultUri): array
     {
         $rows = ['DEFAULT_URI' => ['value' => $defaultUri, 'masked' => false, 'modified' => false, 'editable' => false]];
         foreach (self::DEFINITIONS as $name => $definition) {
@@ -143,12 +144,12 @@ final class InstanceSettings implements ResetInterface
             $rows[$name] = [
                 'value' => match ($definition['type']) {
                     'secret' => '',
-                    'bool' => filter_var($value, FILTER_VALIDATE_BOOL) ? 'true' : 'false',
+                    'bool' => ($name === 'SMTP_ENABLED' ? $this->smtpEnabled() : filter_var($value, FILTER_VALIDATE_BOOL)) ? 'true' : 'false',
                     default => $value,
                 },
                 'masked' => $secret && $value !== '',
                 'modified' => $override !== null,
-                'editable' => (!self::isMailField($name) || $this->smtpEnabled()) && ($name !== 'REGISTRATION_ALLOWED_DOMAINS' || $mailConfigured),
+                'editable' => !self::isMailField($name) || $this->smtpEnabled(),
             ];
         }
 

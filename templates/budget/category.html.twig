@@ -12,7 +12,7 @@
 <p class="sheet-lead">{{ 'Catégorie du budget : %count% poste.|Catégorie du budget : %count% postes.'|trans({'%count%': line_count}) }}</p>
 
 {% if form %}
-<p class="flash flash-error" role="alert">{{ 'Certains champs sont invalides : rien n\'a été enregistré. Corrigez les champs signalés.'|trans }}</p>
+<p class="flash flash-error" role="alert">{{ icon('alert') }}{{ 'Certains champs sont invalides : rien n\'a été enregistré. Corrigez les champs signalés.'|trans }}</p>
 {% endif %}
 
 <section class="sheet" aria-labelledby="category-edit-title">

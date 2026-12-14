@@ -132,8 +132,8 @@ final class ApiTest extends ApiTestCase
         self::assertSame(200, $this->api('GET', '/api/v1/challenges', $token)->getStatusCode());
         $this->logIn();
         $this->submit('/saisie', ['mois' => '2026-11', 'amounts' => [$account => '1000']], '/saisie');
-        $this->client->followRedirect();
-        self::assertStringContainsString('Nouvelle étoile, défi « Série de saisies » : 1 sur 3.', $this->flashes());
+        $crawler = $this->client->followRedirect();
+        self::assertStringContainsString('Mois saisis de suite : 1 sur 3', $crawler->filter('.moment-stars')->text());
     }
 
     public function testAccountLifecycleWithAWriteToken(): void

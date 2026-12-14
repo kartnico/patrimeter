@@ -41,13 +41,13 @@
 </form>
 
 {% if errors is not empty %}
-<p class="flash flash-error" role="alert">{{ 'Certains montants sont invalides : rien n\'a été enregistré. Corrigez les champs signalés.'|trans }}</p>
+<p class="flash flash-error" role="alert">{{ icon('alert') }}{{ 'Certains montants sont invalides : rien n\'a été enregistré. Corrigez les champs signalés.'|trans }}</p>
 {% elseif copy_from %}
-<p class="flash flash-info" role="status">{{ copied
+<p class="flash flash-info" role="status">{{ icon('info') }}{{ copied
     ? 'Budget %of_source% copié : vérifiez les montants, puis enregistrez le budget %of_month%. Rien n\'est encore enregistré.'|trans({'%of_source%': copy_from|month_of, '%of_month%': month|month_of})
     : 'Aucun budget en %month% : rien n\'a été copié.'|trans({'%month%': copy_from|month_label}) }}</p>
 {% elseif view.isCarried %}
-<p class="flash flash-info" role="status">{{ 'Montants repris du budget %of_source% : modifiez ce qui change, puis enregistrez le budget %of_month%. Ils vaudront pour les mois suivants.'|trans({'%of_source%': view.budget.month|month_of, '%of_month%': month|month_of}) }}</p>
+<p class="flash flash-info" role="status">{{ icon('info') }}{{ 'Montants repris du budget %of_source% : modifiez ce qui change, puis enregistrez le budget %of_month%. Ils vaudront pour les mois suivants.'|trans({'%of_source%': view.budget.month|month_of, '%of_month%': month|month_of}) }}</p>
 {% elseif view.budget is null %}
 <p class="sheet-lead">{{ 'Saisissez les revenus nets du mois et le montant de chaque poste ; un champ vide vaut 0. Ces montants vaudront pour les mois suivants, jusqu\'à ce que vous les changiez.'|trans }}</p>
 {% endif %}

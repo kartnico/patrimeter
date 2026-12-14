@@ -28,7 +28,7 @@
 {% endif %}
 
 {% if not is_new and account.isArchived %}
-<p class="flash">{{ 'Compte archivé depuis le %date% : il n\'apparaît plus dans la saisie ni dans le patrimoine à partir de ce mois-là.'|trans({'%date%': account.closedOn|date_fr}) }}</p>
+<p class="flash">{{ icon('info') }}{{ 'Compte archivé depuis le %date% : il n\'apparaît plus dans la saisie ni dans le patrimoine à partir de ce mois-là.'|trans({'%date%': account.closedOn|date_fr}) }}</p>
 {% endif %}
 
 <section class="sheet">
@@ -126,7 +126,7 @@
     {#- Statement read from a bank file (readStatementFile): the form below is filled in, nothing is saved yet. -#}
     {%- set proposal = statement_proposal ?? null -%}
     {% if proposal %}
-    <p class="flash flash-success" role="status">{{ 'Relevé lu : solde de %amount% au %date%. Vérifiez le mois et le montant, puis enregistrez.'|trans({'%amount%': proposal.cents|money, '%date%': proposal.date|date_fr}) }}</p>
+    <p class="flash flash-success" role="status">{{ icon('good') }}{{ 'Relevé lu : solde de %amount% au %date%. Vérifiez le mois et le montant, puis enregistrez.'|trans({'%amount%': proposal.cents|money, '%date%': proposal.date|date_fr}) }}</p>
     {% endif %}
     <form method="post" action="{{ path('app_statement_save', {id: account.id}) }}" class="form statement-form">
         <input type="hidden" name="_csrf" value="{{ csrf_token('patrimeter') }}">

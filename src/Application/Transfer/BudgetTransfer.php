@@ -120,7 +120,7 @@ final class BudgetTransfer
             $childYears = [];
             foreach (self::rows($budget['children'] ?? [], Household::MAX_CHILDREN) as $index => $child) {
                 $children[$index + 1] = self::text($child['name'] ?? null);
-                $childIds[self::key($child['ref'] ?? null)] = $index + 1;
+                self::assign($childIds, $child['ref'] ?? null, $index + 1);
                 if (($child['birth_year'] ?? null) !== null) {
                     $childYears[$index + 1] = self::int($child['birth_year']);
                 }
@@ -158,7 +158,7 @@ final class BudgetTransfer
                     $account = ($line['account_ref'] ?? null) === null || $group !== BudgetGroup::Savings ? null : self::mapped($accounts, $line['account_ref']);
                     $lineId = $idBase + count($lines) + 1;
                     $lines[] = new BudgetLine($lineId, $categoryId, $name, $child, $account);
-                    $lineIds[self::key($line['ref'] ?? null)] = $lineId;
+                    self::assign($lineIds, $line['ref'] ?? null, $lineId);
                 }
             }
 
@@ -258,12 +258,25 @@ final class BudgetTransfer
     /** @param array<string, int> $map */
     private static function mapped(array $map, mixed $ref): int
     {
-        return $map[self::key($ref)] ?? throw new \UnexpectedValueException('Référence inconnue.');
+        return $map[FileReference::key($ref)] ?? throw new \UnexpectedValueException('Référence inconnue.');
     }
 
-    private static function key(mixed $ref): string
+    /**
+     * Records the identifier of a child or a line under its reference in the file: a reference given twice would send
+     * the amounts of one to the other. Without a reference, nothing in the file can point to it.
+     *
+     * @param array<string, int> $map
+     */
+    private static function assign(array &$map, mixed $ref, int $id): void
     {
-        return is_int($ref) || is_string($ref) ? (string) $ref : '';
+        $key = FileReference::key($ref);
+        if ($key === '') {
+            return;
+        }
+        if (array_key_exists($key, $map)) {
+            throw new \UnexpectedValueException('Référence en double.');
+        }
+        $map[$key] = $id;
     }
 
     private static function text(mixed $value): string

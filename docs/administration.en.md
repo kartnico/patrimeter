@@ -108,7 +108,7 @@ closing a search clears only that filter.
 
 On small screens, details and actions are grouped under each account name, without horizontal scrolling.
 
-Account statuses are labelled: green for active, yellow for pending activation, red for suspended and grey for demo
+Account statuses are labelled: green for active, red for suspended, grey for pending activation and for demo
 accounts.
 
 ### Creating a user

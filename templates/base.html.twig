@@ -10,26 +10,23 @@
 ] -%}
 {#- Simulation of an income loss, once the account is ready. -#}
 {%- if account_ready() -%}
-{%- set nav = nav|merge([{section: 'simulation', href: path('app_simulation'), label: 'Scénarios'|trans, short: 'Scénarios'|trans, icon: 'simulation'}]) -%}
+{%- set nav = nav|merge([{section: 'simulation', href: path('app_simulation'), label: 'Scénarios'|trans, short: 'Scénarios'|trans, icon: 'simulation', more: true}]) -%}
 {%- endif -%}
 {#- Challenges and stars, when the instance and the user keep them on (GameExtension). -#}
 {%- if account_ready() and game_enabled() -%}
-{%- set nav = nav|merge([{section: 'challenges', href: path('app_challenges'), label: 'Défis'|trans, short: 'Défis'|trans, icon: 'star'}]) -%}
+{%- set nav = nav|merge([{section: 'challenges', href: path('app_challenges'), label: 'Défis'|trans, short: 'Défis'|trans, icon: 'star', more: true}]) -%}
 {%- endif -%}
 {%- set current_path = app.request.pathInfo -%}
 {%- set current_section = nav_section(current_path) -%}
 {%- set theme = theme_preference(app.request) -%}
-{#- Accent colour and density chosen for this browser: attributes of the root element, read by app.css (default look left out). -#}
-{%- set layout_appearance = appearance(app.request) -%}
-{%- set layout_look = layout_appearance.attributes -%}
 {%- set ready = account_ready() -%}
 <!doctype html>
-<html lang="{{ app.request.locale }}"{% if theme %} data-theme="{{ theme }}"{% endif %}{% if layout_look.accent is defined %} data-accent="{{ layout_look.accent }}"{% endif %}{% if layout_look.density is defined %} data-density="{{ layout_look.density }}"{% endif %}>
+<html lang="{{ app.request.locale }}"{% if theme %} data-theme="{{ theme }}"{% endif %}>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<meta name="theme-color" content="{{ layout_appearance.accent.themeColor }}">
+<meta name="theme-color" content="#2f6f5e">
 <meta name="robots" content="noindex, nofollow">
 <title>{% block title %}Patrimeter{% endblock %} · Patrimeter</title>
 <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
@@ -51,6 +48,21 @@
         {% for item in nav|filter(nav_item => nav_item.section != 'entry') %}
         {{ include('_nav_item.html.twig', {item: item, current_section: current_section, current_path: current_path, due: false}, with_context = false) }}
         {% endfor %}
+        {#- On a phone, four entries stay in the bar and the others go behind "Plus", with the accounts and the
+            properties (hidden on a larger screen). -#}
+        {%- set layout_more = nav|filter(nav_item => (nav_item.more ?? false)) -%}
+        <details class="nav-more" data-dropdown>
+            <summary{% if current_section in layout_more|map(nav_item => nav_item.section) or current_path in ['/comptes', '/biens'] %} data-current{% endif %}>
+                {{ icon('more') }}<span>{{ 'Plus'|trans }}</span>
+            </summary>
+            <div class="nav-more-items">
+                {% for item in layout_more %}
+                <a href="{{ item.href }}"{% if item.section == current_section %} aria-current="page"{% endif %}>{{ icon(item.icon) }}{{ item.label }}</a>
+                {% endfor %}
+                <a href="{{ path('app_accounts') }}"{% if current_path == '/comptes' %} aria-current="page"{% endif %}>{{ icon('accounts') }}{{ 'Comptes'|trans }}</a>
+                <a href="{{ path('app_properties') }}"{% if current_path == '/biens' %} aria-current="page"{% endif %}>{{ icon('property') }}{{ 'Biens immobiliers'|trans }}</a>
+            </div>
+        </details>
         {#- Monthly entry: last, on the right of every entry. -#}
         {% for item in nav|filter(nav_item => nav_item.section == 'entry') %}
         {{ include('_nav_item.html.twig', {item: item, current_section: current_section, current_path: current_path, due: layout_entry_due}, with_context = false) }}
@@ -149,8 +161,10 @@
 {%- set layout_demo_end = demo_end_time() -%}
 {%- set layout_tour = demo_tour() -%}
 {% if layout_demo_end is not null %}
-<div class="demo-banner">
-    <p><strong>{{ 'Démonstration'|trans }}</strong> · {{ 'Données fictives, compte supprimé à %time% ou à la déconnexion. N\'y saisissez aucune donnée réelle.'|trans({'%time%': layout_demo_end}) }}</p>
+<div class="demo-banner" role="note" aria-labelledby="demo-banner-title">
+    <p class="adm-title" id="demo-banner-title">{{ icon('warning') }}{{ 'Démonstration'|trans }}</p>
+    <div class="demo-banner-body">
+    <p>{{ 'Données fictives, compte supprimé à %time% ou à la déconnexion. N\'y saisissez aucune donnée réelle.'|trans({'%time%': layout_demo_end}) }}</p>
     {#- Guided tour: started again when stopped, resumed from another page than its step's. -#}
     {% if layout_tour is not null and not layout_tour.here %}
     <form method="post" action="{{ path('app_demo_tour') }}">
@@ -162,11 +176,12 @@
         {% endif %}
     </form>
     {% endif %}
+    </div>
 </div>
 {% endif %}
 {% for type, messages in app.flashes %}
 {% for message in messages %}
-    <p class="flash flash-{{ type }}" role="{{ type == 'error' ? 'alert' : 'status' }}">{{ message|trans }}</p>
+    <p class="flash flash-{{ type }}" role="{{ type == 'error' ? 'alert' : 'status' }}">{{ icon(type == 'error' ? 'alert' : (type == 'success' ? 'good' : 'info')) }}{{ message|trans }}</p>
 {% endfor %}
 {% endfor %}
 {% block body %}{% endblock %}

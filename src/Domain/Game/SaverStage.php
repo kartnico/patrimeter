@@ -5,9 +5,10 @@ declare(strict_types=1);
 namespace Patrimeter\Domain\Game;
 
 /**
- * Stage of the saver profile, computed each month: the highest rung whose condition is met along with those of every
- * rung below. Built on habits and safety only, never on the split between the levels nor on risk; it describes where
- * the user stands and is not a suitability test.
+ * Floor of the pyramid of habits (the saver profile of version 3), computed each month: the highest floor whose
+ * condition is met along with those of every floor below. Built on habits and safety only, never on the split between
+ * the levels nor on risk; it describes where the user stands and is not a suitability test. The values stay those of
+ * the saver stages, read by the API.
  */
 enum SaverStage: string
 {
@@ -20,22 +21,44 @@ enum SaverStage: string
     public function label(): string
     {
         return match ($this) {
-            self::Discovery => 'Découverte',
-            self::Organized => 'Organisé',
-            self::Protected => 'Protégé',
-            self::Serene => 'Serein',
-            self::Builder => 'Bâtisseur',
+            self::Discovery => 'Faire le point',
+            self::Organized => 'Prendre le rythme',
+            self::Protected => 'Se protéger',
+            self::Serene => 'Alléger ses crédits',
+            self::Builder => 'Construire',
+        };
+    }
+
+    /** Rank of the floor, from 1 (the base). */
+    public function number(): int
+    {
+        return (int) array_search($this, self::cases(), true) + 1;
+    }
+
+    /**
+     * Challenges that belong to this floor: those that build its habit. Each challenge belongs to exactly one floor.
+     *
+     * @return list<Challenge>
+     */
+    public function challenges(): array
+    {
+        return match ($this) {
+            self::Discovery => [Challenge::FirstSteps],
+            self::Organized => [Challenge::Streak, Challenge::UpToDate, Challenge::Budget],
+            self::Protected => [Challenge::Precaution, Challenge::Security],
+            self::Serene => [Challenge::NoConsumerCredit],
+            self::Builder => [Challenge::Goal, Challenge::SavingsRate],
         };
     }
 
     public function requirement(): string
     {
         return match ($this) {
-            self::Discovery => 'Un premier mois saisi.',
-            self::Organized => 'Trois mois où tous les comptes ont leur solde saisi.',
-            self::Protected => 'Une épargne de précaution qui atteint votre cible, en mois de dépenses du budget.',
-            self::Serene => 'Aucun crédit à la consommation à rembourser.',
-            self::Builder => 'Un objectif d\'épargne atteint et douze mois de saisie de suite.',
+            self::Discovery => 'Saisir les soldes d\'un premier mois.',
+            self::Organized => 'Saisir le solde de tous vos comptes pendant trois mois.',
+            self::Protected => 'Avoir sur l\'épargne de précaution autant de mois de dépenses que votre cible.',
+            self::Serene => 'N\'avoir plus aucun crédit à la consommation à rembourser.',
+            self::Builder => 'Atteindre un objectif d\'épargne et saisir douze mois de suite.',
         };
     }
 
@@ -81,7 +104,7 @@ enum SaverStage: string
         };
     }
 
-    /** The stage reached, or null before the first month entered. */
+    /** The floor reached (built with every floor below it), or null before the first month entered. */
     public static function of(GameFacts $facts): ?self
     {
         $reached = null;

@@ -69,6 +69,9 @@ final class ClientMetadataDocuments
     private function download(string $url): ?array
     {
         try {
+            // The client_id is an address by design (MCP specification), hence the taint left aside: $this->http
+            // refuses the private networks and the loopback even after name resolution (NoPrivateNetworkHttpClient).
+            /** @psalm-suppress TaintedInput */
             $response = $this->http->request('GET', $url, [
                 'timeout' => 5,
                 'max_duration' => 10,

@@ -219,7 +219,7 @@ paths:
       tags: [Défis]
       operationId: getChallenges
       summary: Défis et étoiles
-      description: "Défis et étoiles du mois en cours : total des étoiles et niveau, stade du profil d'épargnant, style déclaré, série de saisies, et pour chaque défi ses meilleures étoiles (jamais baissées), la valeur mesurée et ses paliers. Des habitudes et de la sécurité, jamais un rendement ni une part de niveau. Défis désactivés (instance ou utilisateur) : `enabled` vaut `false` et rien d'autre n'est donné."
+      description: "Défis et étoiles du mois en cours : total des étoiles et niveau, étages de la pyramide d'habitudes, style déclaré, série de saisies, et pour chaque défi ses meilleures étoiles (jamais baissées), la valeur mesurée et ses paliers. Des habitudes et de la sécurité, jamais un rendement ni une part de niveau. Défis désactivés (instance ou utilisateur) : `enabled` vaut `false` et rien d'autre n'est donné."
       responses:
         "200":
           description: Défis du mois.
@@ -229,7 +229,7 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Challenges" }
-              example: {"enabled": true, "notice": "Repères indicatifs, à adapter à votre situation : ce n'est pas un conseil en investissement.", "month": "2026-11", "stars": 9, "max_stars": 28, "level": {"number": 3, "levels": 6, "next_at": 13}, "stage": "protected", "style": "ant", "streak": {"months": 7, "joker_available": true}, "challenges": [{"id": "streak", "stars": 2, "max_stars": 3, "value": 7, "thresholds": [3, 6, 12], "available": true}]}
+              example: {"enabled": true, "notice": "Repères indicatifs, à adapter à votre situation : ce n'est pas un conseil en investissement.", "month": "2026-11", "stars": 9, "max_stars": 28, "level": {"number": 3, "levels": 6, "next_at": 13}, "stage": "organized", "floors": [{"id": "discovery", "state": "built"}, {"id": "organized", "state": "built"}, {"id": "protected", "state": "building"}, {"id": "serene", "state": "upcoming"}, {"id": "builder", "state": "upcoming"}], "style": "ant", "streak": {"months": 7, "joker_available": true}, "challenges": [{"id": "streak", "stars": 2, "max_stars": 3, "value": 7, "thresholds": [3, 6, 12], "available": true}]}
         "401": { $ref: "#/components/responses/Unauthorized" }
         "429": { $ref: "#/components/responses/TooManyRequests" }
         "500": { $ref: "#/components/responses/InternalError" }
@@ -942,7 +942,18 @@ components:
             number: { type: integer, format: int32, minimum: 1, maximum: 20 }
             levels: { type: integer, format: int32, minimum: 1, maximum: 20 }
             next_at: { type: [integer, "null"], format: int32, minimum: 1, maximum: 100 }
-        stage: { type: [string, "null"], enum: [discovery, organized, protected, serene, builder, null], description: "Stade du profil d'épargnant, `null` avant le premier mois saisi." }
+        stage: { type: [string, "null"], enum: [discovery, organized, protected, serene, builder, null], description: "Plus haut étage de la pyramide d'habitudes qui tient ce mois-ci (avec tous ceux du dessous), `null` avant le premier mois saisi." }
+        floors:
+          type: array
+          description: "Les cinq étages de la pyramide d'habitudes, de la base au sommet, et leur état ce mois-ci : construit, en construction (le premier qui ne tient pas), à reconstruire (il a déjà tenu) ou à venir."
+          minItems: 5
+          maxItems: 5
+          items:
+            type: object
+            required: [id, state]
+            properties:
+              id: { type: string, enum: [discovery, organized, protected, serene, builder], description: "Étage." }
+              state: { type: string, enum: [built, building, rebuild, upcoming], description: "État de l'étage." }
         style: { type: [string, "null"], enum: [ant, project, home, horizon, null], description: "Style déclaré, `null` sans style." }
         streak:
           type: object

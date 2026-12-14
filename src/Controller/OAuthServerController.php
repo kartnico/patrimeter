@@ -13,7 +13,6 @@ use Patrimeter\Security\PasswordLoginAuthenticator;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Exception\JsonException;
 use Symfony\Component\HttpFoundation\JsonResponse;
-use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -77,7 +76,14 @@ final class OAuthServerController extends AbstractController
         }
         $problem = $authorization->problem($this->resources);
         if ($problem !== null) {
-            return new RedirectResponse($this->server->returnUrl($authorization, ['error' => $problem]), Response::HTTP_SEE_OTHER);
+            // Anyone may register a client (RFC 7591): sending an invalid request back on its own would make this
+            // site an open redirector (RFC 9700, § 4.11.2). The user sees where the error goes and decides.
+            return $this->render('oauth/authorize_error.html.twig', [
+                'client_name' => $client['client_name'],
+                'error' => $problem,
+                'return_url' => $this->server->returnUrl($authorization, ['error' => $problem]),
+                'redirect_host' => (string) parse_url($authorization->redirectUri, PHP_URL_HOST),
+            ], new Response(status: Response::HTTP_BAD_REQUEST));
         }
 
         return $this->render('oauth/authorize.html.twig', [

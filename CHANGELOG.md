@@ -4,6 +4,109 @@ Toutes les évolutions notables de Patrimeter sont consignées ici. Format :
 [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ; numérotation :
 [versionnage sémantique](https://semver.org/lang/fr/).
 
+## [4.0.0] - 2026-12-14
+
+### Ajouté
+
+- **Nouvel habillage, pensé pour une main sur un téléphone** (retenu parmi cinq propositions essayées sur la recette) :
+  la saisie du mois au centre de la barre du bas, quatre entrées et **Plus** pour les autres pages, les menus ouverts
+  depuis le bas de l'écran, des cibles plus grandes, sans ombres ni capitales ; la saisie du mois montre chaque compte
+  sur toute la largeur, sans couper les noms ([sur un
+  téléphone](https://docs.patrimeter.fr/fr/utilisation/securite/#sur-un-telephone)). Les liens changent légèrement de
+  teinte au survol ; les encadrés (bandeau de démonstration, messages, repères, avertissements) prennent les couleurs
+  des encadrés de Material for MkDocs, celles de la documentation : un filet de la couleur du genre (bleu pour une note,
+  vert pour une réussite, orange pour un avertissement, rouge pour une erreur), sa teinte en fond et une icône ; les
+  soldes reportés passent en gris neutre ; le titre de chaque bloc commence par un trait court de la couleur d'accent,
+  pour repérer les blocs d'un coup d'œil. Une seule apparence pour tous, la couleur forêt et la densité confortable : le
+  choix de la couleur d'accent et de la densité d'affichage disparaît de Mon compte.
+
+### Modifié
+
+- **Défis : une pyramide d'habitudes** au lieu d'un niveau et d'un profil côte à côte. Cinq étages construits par la
+  base (**Faire le point**, **Prendre le rythme**, **Se protéger**, **Alléger ses crédits**, **Construire**) se
+  recalculent chaque mois : comme la pyramide du patrimoine, un étage survolé (ou touché sur un téléphone) affiche à
+  côté son état, sa condition et ses défis, d'abord l'étage en construction ; un étage déjà atteint qui ne tient plus
+  devient **à reconstruire** (les étoiles restent acquises). Une page plus aérée : le total des étoiles en tête, le
+  numéro de chaque étage sur la pyramide et sur son détail, et pour chaque défi deux encadrés distincts, **Où vous en
+  êtes** et **Ce qu'il reste à faire**. L'année des saisies montre chaque mois saisi, pardonné ou oublié, et un clic sur
+  un mois ouvre sa saisie. Les intitulés parlent clair (« Épargne de précaution », « Mois saisis de suite », un mois
+  oublié pardonné par an au lieu du joker) et les étoiles passent du bleu à l'or. Après la saisie du mois, une seule
+  carte réunit la série, la pyramide et les nouvelles étoiles, au lieu d'un message par étoile. Le tableau de bord et
+  l'image du rapport donnent l'étage atteint ; l'API ajoute `floors`
+  ([défis](https://docs.patrimeter.fr/fr/utilisation/defis/#la-pyramide-dhabitudes)).
+- **Cartes des scénarios plus lisibles** : la bande des 36 mois reste grise tant que les réserves couvrent le manque, et
+  seuls les mois que plus rien ne couvre sont en rouge, au lieu de trois bleus sans légende ; un repère marque la fin de
+  chaque année, « 1 an », « 2 ans », « 3 ans » écrits dessous
+  ([scénarios](https://docs.patrimeter.fr/fr/utilisation/simulation/#les-scenarios)).
+- **Page Patrimoine** : les derniers libellés qui parlaient du « tableau de bord » la nomment (**Voir mon patrimoine**,
+  carte « Premiers pas »).
+- **Dépendances à jour**, publiées depuis au moins 14 jours comme le veut Renovate : Symfony 7.4.25, Doctrine
+  Migrations 3.10, Chart.js 4.6.2 ; pour les outils, Node.js 26 (LTS) dans la CI, Zensical 0.1.4 pour la
+  documentation, Psalm 7.24, Stylelint 18, markdownlint-cli2 0.24.2, images et outils de la CI à jour. `composer.json`
+  déclare les extensions PHP `dom` et `filter`, déjà utilisées.
+
+### Sécurité
+
+- **Audits de dépendances obligatoires dans chaque merge request** : `composer audit`, `npm audit signatures`
+  (signature du registre et attestation de provenance de chaque paquet npm installé), et un nouvel audit de chaque
+  dépendance verrouillée (Composer, npm, outils Python de la CI) auprès d'OSV.dev : **vulnérabilités connues et
+  logiciels malveillants** (liste OpenSSF des paquets malveillants). Une merge request qui ajoute une dépendance en
+  fait aussi la revue : licence hors des listes autorisées bloquante, script d'installation signalé. Les mêmes audits
+  tournent chaque jour ([CI, chaîne d'approvisionnement](docs/ci.md#chaine-dapprovisionnement)).
+- **Alertes du dépôt GitHub public** relues chaque jour : analyse **CodeQL**, **détection de secrets** et alertes
+  **Dependabot** de vulnérabilités et de logiciels malveillants, avec un jeton en lecture seule. CodeQL ne peut tourner
+  dans le pipeline GitLab : ses conditions d'utilisation réservent l'usage automatisé gratuit au code hébergé et maintenu
+  sur GitHub.com ([CodeQL et alertes du dépôt public](docs/ci.md#codeql-et-alertes-du-depot-public)).
+- **Secrets cherchés dans les couches de l'image publiée** (Trivy), en plus de Gitleaks et de la détection de secrets
+  de GitLab sur le dépôt ; un secret trouvé bloque la publication.
+- **Inscription fermée sans envoi d'e-mails tant que des domaines sont autorisés** : sans SMTP, une inscription se
+  fait par identifiant, sans adresse à vérifier ; la liste `REGISTRATION_ALLOWED_DOMAINS` ne pouvait donc plus être
+  respectée. L'inscription reste fermée jusqu'à ce que l'administrateur vide la liste ou active l'envoi
+  ([réglages](docs/reglages.md)).
+- **Carbure** : le jeton d'API enregistré n'est plus jamais envoyé à une autre adresse (changer d'adresse demande de
+  coller le jeton à nouveau), et Patrimeter n'appelle plus la machine qui l'héberge ni une adresse locale au lien
+  (métadonnées d'un hébergeur), même derrière un nom, sauf hôte nommé par `CARBURE_ALLOWED_HOSTS`.
+- **Revue des dépendances d'une merge request plus stricte** : l'expression de licence SPDX est lue avec ses parenthèses
+  (« (MIT OR ISC) AND GPL-3.0-only » passait pour du code livré) et refusée si elle est illisible ; chaque version
+  verrouillée compte, si bien qu'une seconde version npm d'un paquet (avec un script d'installation ou une autre
+  licence) n'échappe plus à la revue.
+- **Dépendances à jour des alertes de sécurité** publiées les 4 et 5 décembre : `spomky-labs/pki-framework` 1.6.4,
+  `spomky-labs/otphp` 11.6.0, `spomky-labs/cbor-php` 3.5.0 et `web-auth/webauthn-lib` 5.3.19 (passkeys et codes à
+  usage unique), `colinodell/json5` 3.1.1.
+- **Autorisation OAuth sans redirection ouverte** : l'inscription des clients est libre (RFC 7591), si bien qu'une
+  demande invalide envoyait l'utilisateur connecté tout droit vers l'adresse choisie par n'importe quel client
+  inscrit. Une page explique désormais l'erreur et propose de revenir vers l'hôte affiché, sans y aller seule
+  (RFC 9700, § 4.11.2).
+
+### Corrigé
+
+- **Import d'un export** : un fichier où deux comptes partagent une référence est refusé (crédits, budget, objectifs
+  et indicateurs pouvaient viser le mauvais compte), de même qu'un crédit lié à un bien absent du fichier (il était
+  importé sans son bien) et deux postes ou enfants du budget sous une même référence.
+- **Import CSV** : des noms écrits dans un autre alphabet (cyrillique, grec, chinois…) ne se confondent plus ; un
+  crédit pouvait être rattaché au mauvais bien.
+- **Envoi des e-mails** : un serveur SMTP donné par son adresse IPv6 est joignable ; un `SMTP_ENABLED` absent se lit
+  partout comme activé (interrupteur et état de l'administration compris), un `SMTP_ENABLED` vide comme désactivé.
+- **Passkey** : un compte suspendu en est informé à la connexion, comme avec le mot de passe.
+- **Administration** : suspendre un compte déjà suspendu ou réactiver un compte actif ne journalise plus rien et
+  n'envoie plus d'e-mail.
+- **Pages plus larges que l'écran** : à partir de 1 024 pixels, le budget (et toute page dont un bloc défile dans son
+  cadre) débordait de l'écran ; sur une tablette, la case « Soldes » de la synthèse sortait de sa carte. Les cases
+  passent sous le total tant que la largeur ne les tient pas à côté.
+- **Interface en anglais** : plus d'espace avant les deux-points (« For the 1st star: », autres façons de commencer
+  sur le tableau de bord vide).
+- **Visite guidée plus fluide** : une étape de la même page (patrimoine, budget) change la carte sans recharger la
+  page ; sur une autre page, la visite arrive directement sur l'élément présenté au lieu de défiler depuis le haut.
+- **Carbure** : relier une autre instance ne reprend plus la correspondance des catégories faite pour la précédente,
+  dont les mêmes identifiants peuvent désigner d'autres catégories (des dépenses tombaient dans le mauvais poste).
+- **Visite guidée** : après une requête perdue (réseau), « Suivant » vers une autre page ne revient plus sur une étape
+  déjà vue.
+- **Import d'un export en anglais** : les raisons d'un refus (« Account “Livret”: unknown account type. ») sont
+  traduites ; elles restaient en français, comme sept autres messages de l'import.
+- **Premier démarrage** : les cinq étapes rappelées en haut des écrans tiennent sur une ligne, sans couper de mot
+  (« Organisation » se coupait et « Premiers comptes » passait à la ligne) ; « Dessinons votre pyramide » porte, comme
+  les autres titres de bloc, le trait de couleur.
+
 ## [3.14.0] - 2026-12-04
 
 ### Ajouté
@@ -1903,6 +2006,7 @@ Première version : PHP natif, SQLite, mono-utilisateur.
 - Authentification par mot de passe unique (Argon2id), limitation des tentatives, sessions
   durcies, jeton CSRF, en-têtes de sécurité dont une CSP stricte.
 
+[4.0.0]: https://github.com/kartnico/patrimeter/compare/v3.14.0...v4.0.0
 [3.14.0]: https://github.com/kartnico/patrimeter/compare/v3.13.0...v3.14.0
 [3.13.0]: https://github.com/kartnico/patrimeter/compare/v3.12.0...v3.13.0
 [3.12.0]: https://github.com/kartnico/patrimeter/compare/v3.11.0...v3.12.0

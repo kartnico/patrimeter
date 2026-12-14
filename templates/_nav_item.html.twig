@@ -2,7 +2,9 @@
     current month is entered, it is also flagged as due (dot and hidden text, not only a colour).
     Variables: item, current_section, current_path, due. -#}
 {%- set nav_entry = item.section == 'entry' -%}
-<a href="{{ item.href }}"{% if nav_entry %} class="nav-entry{{ due ? ' needs-entry' }}"{% if due %} title="{{ 'Saisir les soldes du mois'|trans }}"{% endif %}{% endif %}{% if item.section == current_section %} aria-current="{{ item.href == current_path ? 'page' : 'true' }}"{% endif %}>
+{#- data-section and nav-secondary: on a phone, the bar orders the entries by section and sends the secondary ones
+    behind "Plus". -#}
+<a href="{{ item.href }}" data-section="{{ item.section }}"{% if nav_entry %} class="nav-entry{{ due ? ' needs-entry' }}"{% if due %} title="{{ 'Saisir les soldes du mois'|trans }}"{% endif %}{% elseif item.more ?? false %} class="nav-secondary"{% endif %}{% if item.section == current_section %} aria-current="{{ item.href == current_path ? 'page' : 'true' }}"{% endif %}>
     {{ icon(item.icon) }}
     <span class="nav-long">{{ item.label }}</span><span class="nav-short">{{ item.short }}</span>
     {%- if nav_entry and due %}<span class="nav-due" aria-hidden="true"></span><span class="visually-hidden"> ({{ 'mois à saisir'|trans }})</span>{% endif %}

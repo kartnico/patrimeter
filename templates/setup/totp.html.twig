@@ -9,7 +9,7 @@
     <h1>{{ 'Protégez le compte d\'administration'|trans }}</h1>
     <p>{{ 'À chaque connexion à l\'administration, Patrimeter demandera l\'identifiant, le mot de passe et un code à 6 chiffres de cette application.'|trans }}</p>
     {% if error %}
-    <p class="flash flash-error" role="alert">{{ error|trans }}</p>
+    <p class="flash flash-error" role="alert">{{ icon('alert') }}{{ error|trans }}</p>
     {% endif %}
     {{ include('setup/_checks.html.twig', {checks: checks}, with_context = false) }}
     <ol class="setup-steps">

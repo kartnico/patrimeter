@@ -25,12 +25,14 @@ use Patrimeter\Tests\Support\FakeCarbure;
 use Patrimeter\Tests\Support\FunctionalTestCase;
 use Patrimeter\Tests\Support\TestUsers;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\Mime\Email;
 
 /**
- * Renders the main pages (signed in, anonymous and error) as in production and, if the HTML_SNAPSHOT_DIR variable is
- * set, saves them for the W3C validator ("w3c" CI job).
+ * Renders the main pages (signed in, anonymous and error) as in production, checks that their headings never skip a
+ * level (an error of the W3C validator) and, if the HTML_SNAPSHOT_DIR variable is set, saves them for the W3C
+ * validator ("w3c" CI job).
  */
 final class PageSnapshotTest extends FunctionalTestCase
 {
@@ -470,6 +472,7 @@ final class PageSnapshotTest extends FunctionalTestCase
 
     private function saveSnapshot(string $name): void
     {
+        $this->assertHeadingsDoNotSkipLevels($name);
         $directory = getenv('HTML_SNAPSHOT_DIR');
         if (!is_string($directory) || $directory === '') {
             return;
@@ -478,5 +481,16 @@ final class PageSnapshotTest extends FunctionalTestCase
             throw new \RuntimeException("Impossible de créer $directory");
         }
         file_put_contents("$directory/$name.html", $this->body());
+    }
+
+    /** A heading follows the previous one at most one level deeper, as the W3C validator requires ("h4 follows h2"). */
+    private function assertHeadingsDoNotSkipLevels(string $name): void
+    {
+        $previous = 0;
+        foreach ((new Crawler($this->body()))->filter('h1, h2, h3, h4, h5, h6') as $heading) {
+            $level = (int) substr($heading->nodeName, 1);
+            self::assertTrue($previous === 0 || $level <= $previous + 1, "$name : h$level après h$previous (« " . trim($heading->textContent) . ' »)');
+            $previous = $level;
+        }
     }
 }

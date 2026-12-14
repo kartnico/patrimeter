@@ -54,6 +54,7 @@ final class DemoController extends AbstractController
             'resume' => $tour->resume($request),
             'next' => $tour->move($request, 1),
             'previous' => $tour->move($request, -1),
+            'go' => $tour->goTo($request, $request->request->getString('step')),
             'stop' => $tour->stop($request),
             default => throw new BadRequestHttpException(),
         };

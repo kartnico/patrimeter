@@ -7,16 +7,16 @@ namespace Patrimeter\Tests\Unit\Application\Game;
 use Patrimeter\Application\Game\ChallengeCard;
 use Patrimeter\Application\Game\GameView;
 use Patrimeter\Domain\Game\Challenge;
-use Patrimeter\Domain\Game\ChallengeFamily;
 use Patrimeter\Domain\Game\ChallengeResult;
 use Patrimeter\Domain\Game\FirstStep;
 use Patrimeter\Domain\Game\GameFacts;
+use Patrimeter\Domain\Game\HabitPyramid;
 use Patrimeter\Domain\Game\SaverLevel;
 use Patrimeter\Domain\Game\SaverStage;
 use Patrimeter\Domain\Month;
 use PHPUnit\Framework\TestCase;
 
-/** The Défis page as GameView prepares it: cards of the challenges, stars by family, the next stage. */
+/** The Défis page as GameView prepares it: cards of the challenges, stars by floor, the floor to work on. */
 final class ChallengeCardTest extends TestCase
 {
     public function testTheRailAndWhatIsMissingFollowTheKeptStars(): void
@@ -61,32 +61,35 @@ final class ChallengeCardTest extends TestCase
         self::assertSame([FirstStep::MonthEntered, FirstStep::Property, FirstStep::Goal], $card->remainingSteps);
     }
 
-    public function testStarsByFamilyAddUpToTheTotal(): void
+    public function testEachChallengeBelongsToOneFloorAndTheFloorsAddUpToTheTotal(): void
     {
         $facts = new GameFacts(Month::fromString('2026-11'));
         $view = self::view($facts, ['streak' => 2, 'up_to_date' => 1, 'security' => 1]);
 
-        $families = $view->families();
-        self::assertSame(ChallengeFamily::cases(), array_column($families, 'family'));
-        self::assertSame([5, 6, 9, 6, 2], array_column($families, 'max'));
-        self::assertSame(SaverLevel::maxStars(), array_sum(array_column($families, 'max')));
-        self::assertSame([0, 3, 0, 0, 1], array_column($families, 'stars'));
-        self::assertSame($view->totalStars(), array_sum(array_column($families, 'stars')));
-        self::assertSame(SaverLevel::maxStars() - 4, $view->remainingStars());
+        $challenges = array_merge(...array_map(static fn(SaverStage $floor): array => $floor->challenges(), SaverStage::cases()));
+        self::assertEqualsCanonicalizing(Challenge::cases(), $challenges);
+        self::assertCount(count(Challenge::cases()), array_unique(array_map(static fn(Challenge $challenge): string => $challenge->value, $challenges)));
+
+        $max = array_map($view->floorMaxStars(...), SaverStage::cases());
+        self::assertSame([5, 9, 5, 3, 6], $max);
+        self::assertSame(SaverLevel::maxStars(), array_sum($max));
+        self::assertSame([0, 3, 1, 0, 0], array_map($view->floorStars(...), SaverStage::cases()));
+        self::assertSame($view->totalStars(), array_sum(array_map($view->floorStars(...), SaverStage::cases())));
     }
 
-    public function testTheNextStageAndHowFarItIs(): void
+    public function testTheFloorToWorkOnAndHowFarItIs(): void
     {
         $none = self::view(new GameFacts(Month::fromString('2026-11')), []);
-        self::assertNull($none->stageNumber());
-        self::assertSame(SaverStage::Discovery, $none->nextStage());
-        self::assertSame(['value' => 0, 'target' => 1], $none->nextStageMeasure());
+        self::assertNull($none->stage());
+        self::assertSame(SaverStage::Discovery, $none->pyramid->current());
+        self::assertSame(['value' => 0, 'target' => 1], $none->pyramid->measure());
 
         $month = Month::fromString('2026-11');
         $organized = self::view(new GameFacts($month, enteredMonths: [Month::fromString('2026-10'), $month], completeMonths: 4, precautionMonths: 2, precautionTarget: 6), []);
-        self::assertSame(2, $organized->stageNumber());
-        self::assertSame(SaverStage::Protected, $organized->nextStage());
-        self::assertSame(['value' => 2, 'target' => 6], $organized->nextStageMeasure());
+        self::assertSame(SaverStage::Organized, $organized->stage());
+        self::assertSame(2, $organized->pyramid->builtCount());
+        self::assertSame(SaverStage::Protected, $organized->pyramid->current());
+        self::assertSame(['value' => 2, 'target' => 6], $organized->pyramid->measure());
         self::assertNull(SaverStage::Serene->measure(new GameFacts($month)), 'a yes or no condition has no bar');
         self::assertNull(SaverStage::Protected->measure(new GameFacts($month)), 'no budget: nothing to count yet');
     }
@@ -96,6 +99,6 @@ final class ChallengeCardTest extends TestCase
     {
         $results = array_map(static fn(Challenge $challenge): ChallengeResult => $challenge->evaluate($facts), Challenge::cases());
 
-        return new GameView($facts, $results, $best, null, false);
+        return new GameView($facts, $results, $best, null, false, HabitPyramid::of($facts, null));
     }
 }

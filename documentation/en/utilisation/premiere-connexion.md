@@ -100,12 +100,15 @@ the budget, otherwise on the Net worth page. On its own, a month is written with
 
 ## Menus
 
-In a sidebar on the left on a computer (from 1,024 pixels wide), at the top on a tablet, at the bottom on a phone: **Net
-worth**, **Budget**, **Goals**, **Scenarios** ([simulation of an income loss](simulation.md)), **Challenges**
-([challenges and stars](defis.md), unless you turned them off), then, always put forward last, **Monthly update**. Your
-**Accounts** and your **Real estate** open from the Net worth page (buttons at the top), your **Tax household and
-categories** from the Budget page. **My account**, at the bottom of the sidebar (on the right of the top bar), gathers
-the profile, the security and the AI agents; in the sidebar, its menu and the language one open upwards.
+In a sidebar on the left on a computer (from 1,024 pixels wide), at the top on a tablet: **Net worth**, **Budget**,
+**Goals**, **Scenarios** ([simulation of an income loss](simulation.md)), **Challenges** ([challenges and
+stars](defis.md), unless you turned them off), then, always put forward last, **Monthly update**. Your **Accounts** and
+your **Real estate** open from the Net worth page (buttons at the top), your **Tax household and categories** from the
+Budget page. **My account**, at the bottom of the sidebar (on the right of the top bar), gathers the profile, the
+security and the AI agents; in the sidebar, its menu and the language one open upwards.
+
+On a phone, the bottom bar keeps four entries within thumb's reach, with **Update** in the middle, and puts the others
+under **More**; the menus open from the bottom of the screen ([on a phone](securite.md#on-a-phone)).
 
 ## First accounts
 
@@ -115,7 +118,7 @@ first start, to draw your pyramid (**Let's draw your pyramid**):
 - **Answer a few questions** (recommended): one question at a time, in everyday words ("Do you have money put
   aside, available right away?"), answered by a range ("from €1,000 to €5,000"), an exact amount or "No, or I don't
   know". **Why this question?** says which level of the pyramid it is about. A range counts for its middle. The last
-  question, optional, chooses your saver style ([challenges](defis.md#saver-profile)). **Create my accounts** creates
+  question, optional, chooses your saver style ([challenges](defis.md#saver-style)). **Create my accounts** creates
   the accounts answered at once;
 - **Build my pyramid**, if you know your accounts: the empty pyramid, and its six levels from the base to the top.
   **Fill** opens a level with its common accounts (current account, Livret A, LDDS, LEP, PEA, life insurance…): enter
@@ -125,6 +128,9 @@ first start, to draw your pyramid (**Let's draw your pyramid**):
     - **Express entry**: all these accounts on a single page, created at once with **Create my accounts**;
     - **Import a CSV file**: accounts, loans and properties from a spreadsheet ([CSV import](import-csv.md));
     - **Create account by account**, with every setting: level, nature, opening date ([accounts](comptes.md)).
+
+Do you own a home or a rental property? Under these choices, **Create a property** adds it, with your share and its
+loans ([real estate](biens.md)).
 
 A family account is not filled in: under **Is this account for a family?**, **Bring a family together** leads to the
 [family members](famille.md).
@@ -145,8 +151,7 @@ until both exist.
 ## Theme
 
 The theme button, at the bottom of the sidebar on a computer and at the top of the page otherwise, switches between
-the light and dark themes; without a choice, the system theme applies. The accent colour and the display density are
-chosen in My account ([appearance](securite.md#appearance)).
+the light and dark themes; without a choice, the system theme applies.
 
 ![Net worth page in the dark theme](../captures/tableau-de-bord-sombre.png)
 

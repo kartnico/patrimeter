@@ -42,7 +42,8 @@ final class NavigationTest extends FunctionalTestCase
 
         self::createAccount('Livret A', 'livret_a', '2020-01-01');
         $crawler = $this->client->request('GET', '/');
-        self::assertSelectorNotExists('nav.nav details');
+        // No assets menu: the only menu of the navigation is "More", on a phone.
+        self::assertSelectorNotExists('nav.nav details:not(.nav-more)');
         $links = $crawler->filter('.page-head .page-head-links a.btn-small');
         self::assertSame(['/comptes', '/biens', '/indicateurs'], $links->each(static fn($link): ?string => $link->attr('href')));
         self::assertSame(['Comptes', 'Biens immobiliers', 'Indicateurs'], $links->each(static fn($link): string => $link->text()));

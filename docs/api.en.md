@@ -99,7 +99,7 @@ curl -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' -X PU
 | `GET /api/v1/history?from=&to=` | Net worth month by month |
 | `GET /api/v1/properties?month=` | Properties: value, share, loans, net value |
 | `GET /api/v1/goals?month=` | Savings goals: value reached, effort needed, pace, status, projected month |
-| `GET /api/v1/challenges` | Challenges and stars of the month: stars and level, saver stage and style, entry streak, each challenge with its thresholds; with the "not investment advice" notice |
+| `GET /api/v1/challenges` | Challenges and stars of the month: stars and level, floors of the pyramid of habits, saver style, entry streak, each challenge with its thresholds; with the "not investment advice" notice |
 | `GET /api/v1/projection?set=` | Long-term projection of the net worth without the main residence, in today's euros, with a saved set of assumptions (`set`, listed in `sets`) or the starting values (no return): financial independence target and year, variants (low and high assumptions, no saving, one point less, without pensions), each year up to the horizon; with the "not investment advice" notice |
 | `GET /api/v1/budget?month=` | Household budget in force: totals, categories and items with their amount |
 | `GET`, `POST /api/v1/accounts` | List, creation (`name`, `type_id`, `opened_on`, and optional `level`, `nature`, `initial_amount_cents`) |

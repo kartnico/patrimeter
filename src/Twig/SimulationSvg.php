@@ -6,7 +6,6 @@ namespace Patrimeter\Twig;
 
 use Patrimeter\Domain\Money;
 use Patrimeter\Domain\Simulation\IncomeLossScenario;
-use Patrimeter\Domain\Simulation\ProjectionMonth;
 use Patrimeter\Domain\Simulation\SimulationResult;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
@@ -76,33 +75,45 @@ final class SimulationSvg
         );
     }
 
-    /** Strip of a scenario card: decorative, the card says the same in words. */
+    /**
+     * Strip of a scenario card: the 36 months on a neutral track, the months no reserve covers in red, a notch and a
+     * label at the end of each year. Decorative, the card says the same in words ("Plus aucune réserve financière au
+     * mois 30").
+     */
     public function strip(SimulationResult $result): string
     {
-        $cells = [];
-        $previous = [$result->situation->precaution, $result->situation->fondsEuros, $result->situation->actions + $result->situation->exotique];
-        foreach ($result->months as $month) {
-            $cells[] = sprintf('<rect class="sim-cell %s" x="%d" y="0" width="9" height="10"/>', self::source($month, $previous), ($month->number - 1) * 10);
-            $previous = [$month->precaution, $month->fondsEuros, $month->investments];
+        $gaps = [];
+        $start = null;
+        $count = count($result->months);
+        foreach ($result->months as $index => $month) {
+            if ($month->uncovered > 0) {
+                $start ??= $index;
+            } elseif ($start !== null) {
+                $gaps[] = sprintf('<rect class="sim-gap" x="%d" y="0" width="%d" height="1"/>', $start, $index - $start);
+                $start = null;
+            }
+        }
+        if ($start !== null) {
+            $gaps[] = sprintf('<rect class="sim-gap" x="%d" y="0" width="%d" height="1"/>', $start, $count - $start);
         }
 
-        return '<svg class="sim-strip" viewBox="0 0 359 10" preserveAspectRatio="none" aria-hidden="true">' . implode('', $cells) . '</svg>';
-    }
+        // Time markers: a notch at the end of each year, and the years written under the strip.
+        $ticks = [];
+        $years = [];
+        for ($months = 12; $months <= $count; $months += 12) {
+            if ($months < $count) {
+                $ticks[] = sprintf('<rect class="sim-tick" x="%.2F" y="0" width="0.24" height="1"/>', (float) $months - 0.12);
+            }
+            $years[] = '<span>' . htmlspecialchars($this->translator->trans('%count% an|%count% ans', ['%count%' => intdiv($months, 12)]), ENT_QUOTES | ENT_HTML5) . '</span>';
+        }
 
-    /**
-     * Deepest reserve used in the month: none, emergency savings, euro funds, investments, or none left.
-     *
-     * @param array{int, int, int} $previous reserves at the end of the month before
-     */
-    private static function source(ProjectionMonth $month, array $previous): string
-    {
-        return match (true) {
-            $month->uncovered > 0 => 'is-uncovered',
-            $month->investments < $previous[2] => 'is-investments',
-            $month->fondsEuros < $previous[1] => 'is-fonds-euros',
-            $month->precaution < $previous[0] => 'is-precaution',
-            default => 'is-none',
-        };
+        return sprintf(
+            '<span class="sim-timeline" aria-hidden="true"><svg class="sim-strip" viewBox="0 0 %1$d 1" preserveAspectRatio="none"><rect class="sim-track" x="0" y="0" width="%1$d" height="1"/>%2$s%3$s</svg><span class="sim-years">%4$s</span></span>',
+            max(1, $count),
+            implode('', $gaps),
+            implode('', $ticks),
+            implode('', $years),
+        );
     }
 
     /** What the chart shows, said in words for screen readers. */

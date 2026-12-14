@@ -104,13 +104,16 @@ saisie du mois et le budget, sinon sur la page Patrimoine. Seul, un mois s'écri
 
 ## Menus
 
-Dans une barre latérale à gauche sur un ordinateur (à partir de 1 024 pixels de large), en haut sur une tablette, en bas
-sur un téléphone : **Patrimoine**, **Budget**, **Objectifs**, **Scénarios** ([simulation d'une perte de
-revenu](simulation.md)), **Défis** ([défis et étoiles](defis.md), si vous ne les avez pas désactivés), puis, toujours
-mis en avant en dernier, **Saisie du mois**. Vos **Comptes** et vos **Biens immobiliers** s'ouvrent depuis la page
-Patrimoine (boutons en haut), votre **Foyer fiscal et catégories** depuis la page Budget. **Mon compte**, en bas de la
-barre latérale (à droite de la barre du haut), réunit le profil, la sécurité et les agents IA ; dans la barre latérale,
-son menu et celui de la langue s'ouvrent vers le haut.
+Dans une barre latérale à gauche sur un ordinateur (à partir de 1 024 pixels de large), en haut sur une tablette :
+**Patrimoine**, **Budget**, **Objectifs**, **Scénarios** ([simulation d'une perte de revenu](simulation.md)), **Défis**
+([défis et étoiles](defis.md), si vous ne les avez pas désactivés), puis, toujours mis en avant en dernier, **Saisie du
+mois**. Vos **Comptes** et vos **Biens immobiliers** s'ouvrent depuis la page Patrimoine (boutons en haut), votre
+**Foyer fiscal et catégories** depuis la page Budget. **Mon compte**, en bas de la barre latérale (à droite de la barre
+du haut), réunit le profil, la sécurité et les agents IA ; dans la barre latérale, son menu et celui de la langue
+s'ouvrent vers le haut.
+
+Sur un téléphone, la barre du bas garde quatre entrées à portée du pouce, dont **Saisie** au centre, et range les
+autres sous **Plus** ; les menus s'ouvrent depuis le bas de l'écran ([sur un téléphone](securite.md#sur-un-telephone)).
 
 ## Premiers comptes
 
@@ -121,7 +124,7 @@ premier démarrage, de dessiner votre pyramide (**Dessinons votre pyramide**) :
   de côté, disponible tout de suite ? »), avec une réponse par tranche (« de 1 000 € à 5 000 € »), un montant exact
   ou « Non, ou je ne sais pas ». **Pourquoi cette question ?** dit à quel niveau de la pyramide elle correspond. Une
   tranche compte pour son milieu. La dernière question, facultative, choisit votre style d'épargnant
-  ([défis](defis.md#profil-depargnant)). **Créer mes comptes** crée d'un coup les comptes répondus ;
+  ([défis](defis.md#style-depargnant)). **Créer mes comptes** crée d'un coup les comptes répondus ;
 - **Construire ma pyramide**, si vous connaissez vos comptes : la pyramide vide, et ses six niveaux de la base au
   sommet. **Remplir** ouvre un niveau avec ses comptes courants (compte courant, Livret A, LDDS, LEP, PEA,
   assurance-vie…) : indiquez le solde d'aujourd'hui de ce que vous détenez, laissez vide le reste, puis **Valider ce
@@ -130,6 +133,9 @@ premier démarrage, de dessiner votre pyramide (**Dessinons votre pyramide**) :
     - **Saisie express** : tous ces comptes sur une seule page, créés d'un coup avec **Créer mes comptes** ;
     - **Importer un fichier CSV** : comptes, crédits et biens depuis un tableur ([import CSV](import-csv.md)) ;
     - **Créer compte par compte**, avec tous les réglages : niveau, nature, date d'ouverture ([comptes](comptes.md)).
+
+Propriétaire d'un logement ou d'un bien locatif ? Sous ces choix, **Créer un bien immobilier** l'ajoute, avec votre
+part et ses crédits ([biens immobiliers](biens.md)).
 
 Un compte famille ne se remplit pas : sous **Ce compte est pour une famille ?**, **Réunir une famille** mène aux
 [membres de la famille](famille.md).
@@ -150,8 +156,7 @@ compte, jusqu'à ce que les deux existent.
 ## Thème
 
 Le bouton du thème, en bas de la barre latérale sur un ordinateur et en haut de la page sinon, bascule entre thème
-clair et sombre ; sans choix, le thème du système s'applique. La couleur d'accent et la densité d'affichage se
-choisissent dans Mon compte ([apparence](securite.md#apparence)).
+clair et sombre ; sans choix, le thème du système s'applique.
 
 ![Page Patrimoine en thème sombre](../captures/tableau-de-bord-sombre.png)
 

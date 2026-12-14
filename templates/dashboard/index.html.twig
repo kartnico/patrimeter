@@ -35,6 +35,7 @@
     {% endif %}
 </div>
 {{ include('_perimeter.html.twig') }}
+{% if game_moment %}{{ include('challenges/_moment.html.twig', {game: game_moment.game, stars: game_moment.stars}, with_context = false) }}{% endif %}
 
 {% if not has_accounts and not own %}
 <div class="card empty-state">
@@ -67,9 +68,9 @@
     <details class="welcome-more">
         <summary>{{ 'Autres façons de commencer'|trans }}</summary>
         <ul>
-            <li><a href="{{ path('app_welcome_express') }}">{{ 'Saisie express'|trans }}</a> : {{ 'tous vos comptes et leurs soldes sur une seule page'|trans }}</li>
-            <li><a href="{{ path('app_data', {_fragment: 'csv'}) }}">{{ 'Importer un fichier CSV'|trans }}</a> : {{ 'comptes, crédits et biens depuis un tableur'|trans }}</li>
-            <li><a href="{{ path('app_account_new') }}">{{ 'Créer compte par compte'|trans }}</a> : {{ 'avec tous les réglages, niveau, nature, date d\'ouverture'|trans }}</li>
+            <li><a href="{{ path('app_welcome_express') }}">{{ 'Saisie express'|trans }}</a><br><span class="muted small">{{ 'Tous vos comptes et leurs soldes sur une seule page'|trans }}</span></li>
+            <li><a href="{{ path('app_data', {_fragment: 'csv'}) }}">{{ 'Importer un fichier CSV'|trans }}</a><br><span class="muted small">{{ 'Comptes, crédits et biens depuis un tableur'|trans }}</span></li>
+            <li><a href="{{ path('app_account_new') }}">{{ 'Créer compte par compte'|trans }}</a><br><span class="muted small">{{ 'Tous les réglages : niveau, nature, date d\'ouverture'|trans }}</span></li>
         </ul>
     </details>
     <p class="muted small">{{ 'Propriétaire d\'un logement ou d\'un bien locatif ? Créez-le comme bien immobilier, avec votre part et ses crédits.'|trans }}
@@ -146,7 +147,7 @@
 {% else %}
 
 {% if entry_due %}
-<p class="flash entry-due">{{ 'Les soldes de %month% ne sont pas encore saisis.'|trans({'%month%': month|month_label}) }} <a href="{{ path('app_entry') }}">{{ 'Saisir le mois'|trans }}</a></p>
+<p class="flash entry-due">{{ icon('info') }}{{ 'Les soldes de %month% ne sont pas encore saisis.'|trans({'%month%': month|month_label}) }} <a href="{{ path('app_entry') }}">{{ 'Saisir le mois'|trans }}</a></p>
 {% endif %}
 
 <section class="card summary" aria-label="{{ 'Synthèse'|trans }}">
@@ -166,10 +167,13 @@
         <p class="summary-variation muted">{{ 'Pas de donnée pour %month%.'|trans({'%month%': comparison.month|month_label}) }}</p>
         {% endif %}
         {% endfor %}
-        {% if saver_level %}
-        <p class="summary-level"><a href="{{ path('app_challenges') }}"><span class="summary-level-star" aria-hidden="true">★</span>
-            {{ 'Niveau %number% : %name%'|trans({'%number%': saver_level.level.number, '%name%': saver_level.level.name|trans}) }}
-            <span class="muted">· {{ '%count% étoile|%count% étoiles'|trans({'%count%': saver_level.stars}) }}</span></a></p>
+        {% if saver_pyramid %}
+        <p class="summary-level"><a href="{{ path('app_challenges') }}">{{ include('challenges/_star.html.twig', with_context = false) }}
+            {%- if saver_pyramid.floor %}
+            {{ '%count% étage construit sur 5|%count% étages construits sur 5'|trans({'%count%': saver_pyramid.floor.number}) }}<span class="muted">, {{ '%count% étoile|%count% étoiles'|trans({'%count%': saver_pyramid.stars}) }}</span>
+            {%- else %}
+            {{ '%count% étoile|%count% étoiles'|trans({'%count%': saver_pyramid.stars}) }}
+            {%- endif %}</a></p>
         {% endif %}
     </div>
     <dl class="summary-figures">

@@ -135,15 +135,17 @@ final class CarbureTest extends FunctionalTestCase
     public function testTokenIsKeptWhenLeftEmptyAndTheLinkCanBeDeleted(): void
     {
         $this->submit('/budget/carbure', ['url' => FakeCarbure::URL, 'token' => FakeCarbure::TOKEN], '/budget/carbure');
-        $this->submit('/budget/carbure', ['url' => 'https://carbure2.maison.test', 'token' => ''], '/budget/carbure');
+        $this->submit('/budget/carbure', ['url' => FakeCarbure::URL . '/', 'token' => ''], '/budget/carbure');
 
+        self::assertResponseRedirects('/budget/carbure', Response::HTTP_SEE_OTHER);
+        $requests = self::fake()->requests;
+        self::assertSame('Bearer ' . FakeCarbure::TOKEN, end($requests)['authorization'] ?? null, 'same instance: the saved token');
         $link = self::service(CarbureLinkRepository::class)->find(self::owner());
-        self::assertSame('https://carbure2.maison.test', $link?->url);
-        self::assertSame(FakeCarbure::TOKEN, $link->token);
+        self::assertSame(FakeCarbure::TOKEN, $link?->token);
 
         $rows = self::service(Connection::class)->fetchAllAssociative('SELECT * FROM carbure_links');
         $dump = json_encode($rows, JSON_THROW_ON_ERROR);
-        foreach ([FakeCarbure::TOKEN, 'carbure2', 'Logement'] as $clear) {
+        foreach ([FakeCarbure::TOKEN, 'carbure.maison', 'Logement'] as $clear) {
             self::assertStringNotContainsString($clear, $dump);
         }
 
@@ -153,6 +155,38 @@ final class CarbureTest extends FunctionalTestCase
         $this->submit('/budget/carbure/correspondances', ['mapping' => [1 => '0']], '/budget/carbure');
         $this->client->followRedirect();
         self::assertStringContainsString('Reliez d\'abord votre instance Carbure.', $this->flashes());
+    }
+
+    /** Regression: an empty token field on a new address sent the saved token to that address. */
+    public function testTheSavedTokenIsNeverSentToAnotherAddress(): void
+    {
+        $this->submit('/budget/carbure', ['url' => FakeCarbure::URL, 'token' => FakeCarbure::TOKEN], '/budget/carbure');
+        $sent = count(self::fake()->requests);
+
+        $this->submit('/budget/carbure', ['url' => 'https://attaquant.example.test', 'token' => ''], '/budget/carbure');
+
+        self::assertResponseStatusCodeSame(Response::HTTP_UNPROCESSABLE_ENTITY);
+        self::assertSelectorTextContains('#err-token', 'Collez à nouveau le jeton');
+        self::assertCount($sent, self::fake()->requests, 'no request to the new address');
+        self::assertSame(FakeCarbure::URL, self::service(CarbureLinkRepository::class)->find(self::owner())?->url);
+    }
+
+    /**
+     * Regression: linking another instance kept the mapping made for the previous one, whose category identifiers may
+     * name other categories there, so spending landed in the wrong budget line without a word.
+     */
+    public function testTheMappingIsKeptForTheSameInstanceOnly(): void
+    {
+        $budget = self::createBudget(self::owner(), 'Alex', 'Logement', 'Loyer', 130_000, '2026-11');
+        $carbure = self::service(CarbureBudget::class);
+        $link = $carbure->connect(self::owner(), FakeCarbure::URL, FakeCarbure::TOKEN);
+        $carbure->saveMapping(self::owner(), $link, [1 => (string) $budget['category'], 2 => (string) $budget['category']]);
+
+        $same = $carbure->connect(self::owner(), FakeCarbure::URL . '/', '');
+        self::assertSame([1 => $budget['category'], 2 => $budget['category']], $same->mapping, 'same instance: the mapping made is kept');
+
+        $other = $carbure->connect(self::owner(), 'https://carbure.autre.test', FakeCarbure::TOKEN);
+        self::assertSame([1 => $budget['category']], $other->mapping, 'another instance: matched again by name only');
     }
 
     public function testAdministratorCanRestrictHosts(): void

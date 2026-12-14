@@ -117,6 +117,15 @@ final class FamilyTest extends FunctionalTestCase
         $this->import(null, '', self::memberExport('Livret E', 100_000));
         $this->client->followRedirect();
         self::assertStringContainsString('Indiquez un nom de 1 à 40 caractères.', $this->flashes());
+        // Two accounts under one reference: the budget line saving into account 1 would land on either.
+        $export = self::memberExport('Livret F', 100_000, 300_000);
+        self::assertIsArray($export['accounts']);
+        $first = $export['accounts'][0] ?? null;
+        self::assertIsArray($first);
+        $export['accounts'][] = ['ref' => 1, 'name' => 'Livret G'] + $first;
+        $this->import(null, 'Fred', $export);
+        $this->client->followRedirect();
+        self::assertStringContainsString('Compte « Livret G » : référence illisible ou déjà prise par un autre compte du fichier.', $this->flashes());
         $this->client->request('POST', '/famille/membres', ['_csrf' => $this->csrfToken('/famille'), 'name' => 'Eve']);
         $this->client->followRedirect();
         self::assertStringContainsString('Choisissez un fichier d\'export de Patrimeter', $this->flashes());

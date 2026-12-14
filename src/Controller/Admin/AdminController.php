@@ -6,7 +6,6 @@ namespace Patrimeter\Controller\Admin;
 
 use Patrimeter\Application\Settings\InstanceSettings;
 use Patrimeter\Http\SecurityHeadersSubscriber;
-use Patrimeter\Infrastructure\Mail\MailDelivery;
 use Patrimeter\Infrastructure\Persistence\DatabaseMaintenance;
 use Patrimeter\Infrastructure\Persistence\UserRepository;
 use Patrimeter\Security\Admin\AdminAccounts;
@@ -70,7 +69,6 @@ final class AdminController extends AbstractController
     #[Route('/admin', name: 'app_admin', methods: ['GET'])]
     public function status(
         InstanceSettings $settings,
-        MailDelivery $delivery,
         #[Autowire('%env(DEFAULT_URI)%')]
         string $defaultUri,
         UserRepository $users,
@@ -86,7 +84,7 @@ final class AdminController extends AbstractController
 
         return $this->render('admin/status.html.twig', [
             'admin_section' => 'status',
-            'configuration' => $settings->overview($defaultUri, $delivery->isConfigured()),
+            'configuration' => $settings->overview($defaultUri),
             'version' => $version->version(),
             'revision' => $version->revision(),
             // Set by the container image (docker/Dockerfile); otherwise the archive installed on Linux.

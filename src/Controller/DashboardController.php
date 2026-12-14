@@ -98,8 +98,11 @@ final class DashboardController extends AbstractController
             'has_accounts' => $portfolio->accounts !== [],
             // First-steps card: own wealth, accounts created, challenges on and steps left (Game).
             'first_steps' => $perimeter->isOwn() && $portfolio->accounts !== [] ? $this->game->firstSteps($owner) : null,
-            // Level of the challenges in the net worth card, with a link to them (own net worth, challenges on).
-            'saver_level' => $perimeter->isOwn() ? $this->game->keptLevel($owner) : null,
+            // Floors of the pyramid of habits in the net worth card, with a link to them (own net worth, challenges on).
+            'saver_pyramid' => $perimeter->isOwn() ? $this->game->keptPyramid($owner) : null,
+            // Right after the monthly entry, once: the streak, the pyramid of habits and the stars just earned (own net
+            // worth, challenges on).
+            'game_moment' => $perimeter->isOwn() && $request->getSession()->remove(Game::MOMENT) !== null ? $this->game->moment($owner) : null,
             // The user's custom indicators this month, from the net worth computed above (own wealth only).
             'indicators' => $perimeter->isOwn() ? $this->indicators->valuesIn($owner, $snapshot, $previous) : [],
             // Guidance while the user has not both a property and another account (an account or a loan).

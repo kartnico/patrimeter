@@ -1,152 +1,111 @@
 {% extends 'base.html.twig' %}
 
-{#- Challenges and stars: the two statuses (level, saver profile), the stars by family, the entry streak, the challenges
-    in progress and completed, settings. Every value is prepared by GameView. -#}
+{#- Challenges and stars: the pyramid of habits (five floors built from the base) beside the panel of one floor, its
+    condition and its challenges (the floor to work on, another one hovered or touched), the year of entries, settings.
+    Every value is prepared by GameView. -#}
 {% block title %}{{ 'Défis'|trans }}{% endblock %}
 
 {% block body %}
-{%- set saver_level = game.level -%}
-{%- set saver_stage = game.stage -%}
-{%- set saver_next_stage = game.nextStage -%}
-{%- set saver_stage_measure = game.nextStageMeasure -%}
-{%- set saver_streak = game.streak -%}
-{%- set saver_stage_name = saver_stage ? saver_stage.label|trans : 'pas encore de stade'|trans -%}
-{%- set saver_stage_rank = game.stageNumber ? 'Stade %number% sur %total%'|trans({'%number%': game.stageNumber, '%total%': stages|length}) : 'Aucun mois saisi'|trans -%}
+{%- set game_pyramid = game.pyramid -%}
+{%- set game_current = game_pyramid.current -%}
+{%- set game_measure = game_pyramid.measure -%}
+{%- set game_streak = game.streak -%}
+{#- Floor shown beside the pyramid: the one to work on, the top one when the five hold. -#}
+{%- set game_shown = game_current ?? (game_pyramid.floors|last).floor -%}
 <div class="page-head">
     <h1>{{ 'Défis'|trans }}</h1>
-    <p class="star-total"><span aria-hidden="true">★</span> {{ '%count% étoile sur %total%|%count% étoiles sur %total%'|trans({'%count%': game.totalStars, '%total%': game.maxStars}) }}</p>
+    <p class="star-total">{{ include('challenges/_star.html.twig', with_context = false) }}<strong>{{ game.totalStars }}</strong> <span>{{ 'étoile sur %total%|étoiles sur %total%'|trans({'%count%': game.totalStars, '%total%': game.maxStars}) }}</span></p>
 </div>
-<p class="page-intro">{{ 'Des étoiles pour de bonnes habitudes : saisir vos soldes, tenir votre budget, garder une épargne de précaution, avancer vers vos objectifs. Jamais pour un rendement ni pour plus de risque. Une étoile gagnée ne se perd jamais.'|trans }}</p>
 
-<nav class="status-pair" aria-label="{{ 'Mon niveau et mon profil'|trans }}">
-    <a href="#game-level-title"><span>{{ 'Mon niveau'|trans }}</span><strong>{{ saver_level.name|trans }}</strong>
-        <small>{{ 'Niveau %number% sur %total%'|trans({'%number%': saver_level.number, '%total%': levels|length}) }}</small></a>
-    <a href="#game-profile-title"><span>{{ 'Mon profil'|trans }}</span><strong>{{ saver_stage_name }}</strong>
-        <small>{{ saver_stage_rank }}</small></a>
-</nav>
-<p class="caption">{{ game.facts.month|month_label }}</p>
+{#- Hovered, focused or touched, a floor of the pyramid shows its panel beside it, as the levels of the wealth pyramid
+    do (app.js, data-floor-board); without JavaScript every panel follows the pyramid. -#}
+<div class="pyramid-board" data-floor-board>
+    <section class="card habit-pyramid" aria-labelledby="pyramid-title">
+        <h2 id="pyramid-title">{{ 'Votre pyramide d\'habitudes'|trans }}</h2>
+        <p class="caption">{{ '%count% étage construit sur 5, %month%|%count% étages construits sur 5, %month%'|trans({'%count%': game_pyramid.builtCount, '%month%': game.facts.month|month_label}) }}</p>
+        {{ include('challenges/_pyramid.html.twig', {pyramid: game_pyramid, link_base: '', shown: game_shown}, with_context = false) }}
+        {% if game_current is null %}
+        <p class="floor-complete">{{ 'Les cinq étages tiennent ce mois-ci.'|trans }}</p>
+        {% endif %}
+    </section>
 
-<div class="board">
-    <section class="card score-panel" aria-labelledby="game-stars-title">
-        <h2 id="game-stars-title">{{ 'Mes étoiles'|trans }}</h2>
-        <p class="caption">{{ 'Gagnées depuis vos premiers pas'|trans }}</p>
-        {#- Dial: the arc, drawn clockwise from the top, is the share of the stars earned, said in clear inside it. -#}
-        <div class="dial">
-            <svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="51"/>
-                {%- if game.totalStars > 0 %}<path class="arc" d="M60 9a51 51 0 1 1 0 102a51 51 0 1 1 0-102" pathLength="{{ game.maxStars }}" stroke-dasharray="{{ game.totalStars }} {{ game.remainingStars }}"/>{% endif %}</svg>
-            <p><strong>{{ game.totalStars }} <span aria-hidden="true">★</span></strong><span>{{ 'sur %total% étoiles'|trans({'%total%': game.maxStars}) }}</span></p>
-        </div>
-        <p class="score-note">{{ '%count% étoile acquise, %remaining% à découvrir.|%count% étoiles acquises, %remaining% à découvrir.'|trans({'%count%': game.totalStars, '%remaining%': game.remainingStars}) }}<br>{{ 'Une étoile gagnée ne se perd jamais.'|trans }}</p>
-        <h3>{{ 'D\'où viennent mes étoiles ?'|trans }}</h3>
-        {% for saver_family in game.families %}
-        <div class="bar-item"><span>{{ saver_family.family.label|trans }}</span><b>{{ '%count% sur %total%'|trans({'%count%': saver_family.stars, '%total%': saver_family.max}) }}</b>
-            <progress class="game-bar game-bar-stars" value="{{ saver_family.stars }}" max="{{ saver_family.max }}" aria-label="{{ '%name% : %count% étoile sur %total%|%name% : %count% étoiles sur %total%'|trans({'%name%': saver_family.family.label|trans, '%count%': saver_family.stars, '%total%': saver_family.max}) }}"></progress></div>
+    <div class="floor-panels">
+        {% for game_floor in game_pyramid.floors %}
+        {%- set game_state = game_floor.state.value -%}
+        {%- set game_value = game_floor.floor.value -%}
+        <section id="etage-{{ game_value }}" class="card floor-panel is-{{ game_state }}{{ game_floor.floor == game_shown ? ' is-shown' }}" data-floor="{{ game_value }}" aria-labelledby="etage-{{ game_value }}-title">
+            <div class="floor-panel-head">
+                <span class="floor-badge" aria-hidden="true">{{ game_floor.floor.number }}</span>
+                <div class="floor-panel-name">
+                    <h2 id="etage-{{ game_value }}-title">{{ game_floor.floor.label|trans }}</h2>
+                    <p class="floor-rank">{{ {
+                        built: 'Étage %number% sur 5, construit',
+                        building: 'Étage %number% sur 5, en construction',
+                        rebuild: 'Étage %number% sur 5, à reconstruire',
+                        upcoming: 'Étage %number% sur 5, à venir',
+                    }[game_state]|trans({'%number%': game_floor.floor.number}) }}</p>
+                </div>
+                {{ include('challenges/_stars.html.twig', {earned: game.floorStars(game_floor.floor), total: game.floorMaxStars(game_floor.floor)}, with_context = false) }}
+            </div>
+            <p class="floor-requirement">{{ game_floor.floor.requirement|trans }}</p>
+            {% if game_floor.floor == game_current and game_measure %}
+            <div class="bar-item"><span>{{ game_current.measureLabel|trans }}</span><b>{{ '%count% sur %total%'|trans({'%count%': game_measure.value, '%total%': game_measure.target}) }}</b>
+                <progress class="game-bar" value="{{ game_measure.value }}" max="{{ game_measure.target }}" aria-label="{{ '%name% : %count% sur %total%'|trans({'%name%': game_current.measureLabel|trans, '%count%': game_measure.value, '%total%': game_measure.target}) }}"></progress></div>
+            {% endif %}
+            {% if game_state == 'rebuild' %}
+            <p class="floor-warning">{{ icon('warning') }}<span>{{ 'Cet étage tenait déjà : il redevient solide dès que sa condition est remplie. Vos étoiles restent acquises.'|trans }}</span></p>
+            {% endif %}
+            <ul class="challenge-rows">
+                {% for result in game.floorResults(game_floor.floor) %}{{ include('challenges/_challenge.html.twig', {card: game.card(result), savings_rates: savings_rates, savings_rate_target: game.facts.savingsRateTarget}, with_context = false) }}{% endfor %}
+            </ul>
+        </section>
         {% endfor %}
-        <p><a href="#challenges-progress">{{ 'Voir les %count% défis'|trans({'%count%': game.results|length}) }}</a></p>
-    </section>
-
-    <section class="card game-level" aria-labelledby="game-level-title">
-        <h2 id="game-level-title">{{ 'Mon niveau · %name%'|trans({'%name%': saver_level.name|trans}) }}</h2>
-        <p class="caption">{{ 'Niveau %number% sur %total% · calculé avec vos étoiles'|trans({'%number%': saver_level.number, '%total%': levels|length}) }}</p>
-        {% if saver_level.next is not null %}
-        <div class="ruler">
-            <p class="pointer"><b>{{ saver_level.stars }} <span aria-hidden="true">★</span></b></p>
-            <progress class="game-bar game-bar-stars" value="{{ saver_level.stars - saver_level.from }}" max="{{ saver_level.next - saver_level.from }}" aria-label="{{ 'Vers le niveau suivant'|trans }}"></progress>
-            <p class="ends"><span>{{ '%count% ★ · %name%'|trans({'%count%': saver_level.from, '%name%': saver_level.name|trans}) }}</span><span>{{ '%count% ★ · %name%'|trans({'%count%': saver_level.next, '%name%': saver_level.nextName|trans}) }}</span></p>
-        </div>
-        <p class="takeaway">{{ 'Encore %count% étoile pour passer au niveau %name%.|Encore %count% étoiles pour passer au niveau %name%.'|trans({'%count%': saver_level.missing, '%name%': saver_level.nextName|trans}) }}</p>
-        {% else %}
-        <p class="takeaway">{{ 'Vous avez atteint le niveau le plus haut.'|trans }}</p>
-        {% endif %}
-        <details>
-            <summary>{{ 'Voir les %count% niveaux'|trans({'%count%': levels|length}) }}</summary>
-            {#- The six levels, from the first, with the stars each one needs. -#}
-            <ol class="level-ladder">
-                {% for step in levels %}
-                <li class="{{ step.number <= saver_level.number ? 'is-reached' }}{{ step.number == saver_level.number ? ' is-current' }}">
-                    <span class="stage-mark" aria-hidden="true">{{ step.number <= saver_level.number ? '✓' : '' }}</span>
-                    <span><strong>{{ 'Niveau %number% : %name%'|trans({'%number%': step.number, '%name%': step.name|trans}) }}</strong>
-                        {%- if step.number == saver_level.number %} <span class="pill">{{ 'vous êtes ici'|trans }}</span>
-                        {%- elseif step.number == saver_level.number + 1 %} <span class="pill">{{ 'encore %count% étoile|encore %count% étoiles'|trans({'%count%': saver_level.missing}) }}</span>{% endif %}
-                        <br><span class="muted small">{{ 'dès %count% étoile|dès %count% étoiles'|trans({'%count%': step.from}) }}</span></span>
-                </li>
-                {% endfor %}
-            </ol>
-        </details>
-    </section>
-
-    <section class="card game-profile" aria-labelledby="game-profile-title">
-        <h2 id="game-profile-title">{{ 'Mon profil · %name%'|trans({'%name%': saver_stage_name}) }}</h2>
-        <p class="caption">{{ saver_stage_rank }} · {{ 'calculé chaque mois à partir de vos données'|trans }}</p>
-        {% if saver_next_stage %}
-        <p class="route">{% if saver_stage %}<span>{{ saver_stage.label|trans }}</span> <b aria-hidden="true">→</b> {% endif %}<span>{{ 'Prochain stade : %name%'|trans({'%name%': saver_next_stage.label|trans}) }}</span></p>
-        {% if saver_stage_measure %}
-        <div class="bar-item"><span>{{ saver_next_stage.measureLabel|trans }}</span><b>{{ '%count% sur %total%'|trans({'%count%': saver_stage_measure.value, '%total%': saver_stage_measure.target}) }}</b>
-            <progress class="game-bar" value="{{ saver_stage_measure.value }}" max="{{ saver_stage_measure.target }}" aria-label="{{ '%name% : %count% sur %total%'|trans({'%name%': saver_next_stage.measureLabel|trans, '%count%': saver_stage_measure.value, '%total%': saver_stage_measure.target}) }}"></progress></div>
-        {% endif %}
-        <p class="takeaway">{{ saver_next_stage.requirement|trans }}</p>
-        {% else %}
-        <p class="takeaway">{{ 'Vous avez atteint le dernier stade.'|trans }}</p>
-        {% endif %}
-        <details>
-            <summary>{{ 'Voir les %count% stades'|trans({'%count%': stages|length}) }}</summary>
-            <ol class="stage-ladder">
-                {% for stage in stages %}
-                <li class="{{ game.reaches(stage) ? 'is-reached' }}{{ stage == saver_stage ? ' is-current' }}">
-                    <span class="stage-mark" aria-hidden="true">{{ game.reaches(stage) ? '✓' : '' }}</span>
-                    <span><strong>{{ stage.label|trans }}</strong>
-                        {%- if stage == saver_stage %} <span class="pill">{{ 'vous êtes ici'|trans }}</span>{% elseif game.reaches(stage) %}<span class="visually-hidden"> ({{ 'atteint'|trans }})</span>{% endif %}
-                        <br><span class="muted small">{{ stage.requirement|trans }}</span></span>
-                </li>
-                {% endfor %}
-            </ol>
-        </details>
-        <p class="caption">{{ 'Style :'|trans }} <strong>{{ game.style ? game.style.label|trans : 'aucun'|trans }}</strong>
-            · {{ 'Le style change seulement l\'ordre des défis.'|trans }}
-            <a href="{{ path('app_security', {_fragment: 'game-title'}) }}">{{ 'Changer dans Mon profil'|trans }}</a></p>
-    </section>
+    </div>
 </div>
 
-<div class="streak-strip">
-    <b>{{ 'Ma série : %count% mois de suite|Ma série : %count% mois de suite'|trans({'%count%': saver_streak.length}) }}</b>
-    <span>{{ saver_streak.jokerLeftIn(game.facts.month.year)
-        ? 'Joker de %year% disponible : un mois oublié sera pardonné.'|trans({'%year%': game.facts.month.year})
-        : 'Joker de %year% utilisé : le prochain mois oublié arrêtera la série.'|trans({'%year%': game.facts.month.year}) }}</span>
-</div>
-
-{%- set in_progress = game.inProgress -%}
-{%- set completed = game.completed -%}
-<section aria-labelledby="challenges-progress">
-    <h2 id="challenges-progress">{{ 'En cours'|trans }}</h2>
-    {% if in_progress is empty %}
-    <p class="muted">{{ 'Tous les défis sont réussis.'|trans }}</p>
-    {% else %}
-    <ul class="challenge-list">
-        {% for result in in_progress %}{{ include('challenges/_challenge.html.twig', {card: game.card(result), savings_rates: savings_rates, savings_rate_target: game.facts.savingsRateTarget}, with_context = false) }}{% endfor %}
-    </ul>
+{%- set game_year = game.entryYear(year) -%}
+<section class="card entry-year" aria-labelledby="entry-year-title">
+    <div class="entry-year-head">
+        <h2 id="entry-year-title">{{ year == game.facts.month.year ? 'Votre année %year%'|trans({'%year%': year}) : 'Bilan %year%'|trans({'%year%': year}) }}</h2>
+        <p>{{ '%count% mois saisi|%count% mois saisis'|trans({'%count%': game_year.count(constant('Patrimeter\\Domain\\Game\\EntryMonthState::Entered'))}) }}
+            {%- set game_forgiven = game_year.count(constant('Patrimeter\\Domain\\Game\\EntryMonthState::Forgiven')) -%}
+            {%- if game_forgiven > 0 %}, {{ '%count% oubli pardonné|%count% oublis pardonnés'|trans({'%count%': game_forgiven}) }}{% endif %}</p>
+    </div>
+    <ol class="year-months">
+        {% for game_month in game_year.months %}
+        <li class="is-{{ game_month.state.value }}">
+            {%- if game_month.state.value != 'later' %}<a href="{{ path('app_entry', {mois: game_month.month.toString}) }}" title="{{ 'Saisir les soldes %of_month%'|trans({'%of_month%': game_month.month|month_of}) }}">{% endif -%}
+            <span class="year-month-mark" aria-hidden="true">{% if game_month.state.value == 'entered' %}{{ icon('check') }}{% endif %}</span>
+            <span class="year-month-name">{{ game_month.month|month_name }}</span><span class="visually-hidden">{{ game_month.state.label|trans }}</span>
+            {%- if game_month.state.value != 'later' %}</a>{% endif %}</li>
+        {% endfor %}
+    </ol>
+    {% if year == game.facts.month.year %}
+    <p class="entry-year-streak"><strong>{{ '%count% mois saisi de suite|%count% mois saisis de suite'|trans({'%count%': game_streak.length}) }}</strong>
+        <span>{{ game_streak.jokerLeftIn(year)
+            ? 'Un oubli par an est pardonné ; celui de %year% reste disponible.'|trans({'%year%': year})
+            : 'L\'oubli pardonné de %year% est utilisé : le prochain arrêtera la série.'|trans({'%year%': year}) }}</span></p>
+    {% endif %}
+    {% if year > game.firstYear or year < game.facts.month.year %}
+    <p class="entry-year-nav">
+        {%- if year > game.firstYear %}<a href="{{ path('app_challenges', {annee: year - 1, _fragment: 'entry-year-title'}) }}">{{ 'Bilan %year%'|trans({'%year%': year - 1}) }}</a>{% endif %}
+        {%- if year < game.facts.month.year %}<a href="{{ path('app_challenges', {annee: year + 1, _fragment: 'entry-year-title'}) }}">{{ year + 1 == game.facts.month.year ? 'Votre année %year%'|trans({'%year%': year + 1}) : 'Bilan %year%'|trans({'%year%': year + 1}) }}</a>{% endif %}
+    </p>
     {% endif %}
 </section>
-{% if completed is not empty %}
-<section aria-labelledby="challenges-completed">
-    <h2 id="challenges-completed">{{ 'Réussis'|trans }}</h2>
-    <ul class="challenge-list">
-        {% for result in completed %}{{ include('challenges/_challenge.html.twig', {card: game.card(result), savings_rates: savings_rates, savings_rate_target: game.facts.savingsRateTarget}, with_context = false) }}{% endfor %}
-    </ul>
-</section>
-{% endif %}
 
 <p class="notice">{{ 'Repères indicatifs, à adapter à votre situation : ce n\'est pas un conseil en investissement.'|trans }}</p>
 
-<section class="card game-settings" aria-labelledby="game-settings-title">
-    <h2 id="game-settings-title">{{ 'Réglages des défis'|trans }}</h2>
+<section class="game-settings" aria-labelledby="game-settings-title">
+    <h2 id="game-settings-title" class="visually-hidden">{{ 'Réglages des défis'|trans }}</h2>
     <form method="post" action="{{ path('app_challenges_settings') }}" class="actions">
         <input type="hidden" name="_csrf" value="{{ csrf_token('patrimeter') }}">
         <input type="hidden" name="_return" value="{{ path('app_challenges') }}">
         {% if game.firstStepsHidden %}
-        <button type="submit" name="action" value="show_first_steps" class="btn btn-small">{{ 'Afficher la carte « Premiers pas » du tableau de bord'|trans }}</button>
+        <button type="submit" name="action" value="show_first_steps" class="btn btn-small">{{ 'Afficher la carte « Premiers pas » de la page Patrimoine'|trans }}</button>
         {% endif %}
         <button type="submit" name="action" value="disable" class="btn btn-small">{{ 'Désactiver les défis et les étoiles'|trans }}</button>
     </form>
-    <p class="muted small">{{ 'Désactivés, ils disparaissent de la navigation et du tableau de bord ; vos étoiles sont gardées. Vous les réactivez depuis cette page ou depuis Mon profil.'|trans }}</p>
+    <p class="muted small">{{ 'Vos étoiles sont gardées ; les défis se réactivent depuis Mon profil.'|trans }}</p>
 </section>
 {% endblock %}

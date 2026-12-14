@@ -15,13 +15,16 @@ Patrimeter lit les **dépenses réelles** de chaque mois et les compare au [budg
 
 Patrimeter lit alors vos catégories de dépenses : la page indique leur nombre. Chaque utilisateur relie sa propre
 instance ; le jeton est chiffré avec votre clé et n'est jamais réaffiché (seuls ses quatre derniers caractères).
-Pour changer d'adresse sans changer de jeton, laissez le champ du jeton vide.
+Pour relire les catégories sans changer de jeton, laissez le champ du jeton vide. Pour changer d'adresse, collez
+à nouveau le jeton : le jeton enregistré n'est jamais envoyé à une autre adresse que la sienne.
 
 ## Rapprocher les catégories
 
-Chaque catégorie de dépenses de premier niveau de Carbure (ses sous-catégories comprises) compte pour **une
-catégorie du budget**, ou est **ignorée**. Les catégories de même nom sont rapprochées d'office ; les autres se
-choisissent dans **Correspondance des catégories**. Les catégories de revenus de Carbure ne sont pas reprises.
+Chaque catégorie de dépenses de premier niveau de Carbure (ses sous-catégories comprises) compte pour **une catégorie du
+budget**, ou est **ignorée**. Les catégories de même nom sont rapprochées d'office ; les autres se choisissent dans
+**Correspondance des catégories**. Les catégories de revenus de Carbure ne sont pas reprises. La correspondance faite
+est gardée quand vous reliez de nouveau la même instance ; une autre instance repart des seuls rapprochements par le
+nom, ses catégories n'étant pas les mêmes.
 
 ## Le prévu et le réel
 
@@ -40,5 +43,8 @@ quand même. Le message distingue un jeton refusé (à recréer dans Carbure) d'
 - Les appels sont limités par utilisateur (une rafale de 30, puis un toutes les 10 secondes).
 - L'administrateur de Patrimeter peut restreindre les instances autorisées (`CARBURE_ALLOWED_HOSTS`, voir
   [l'installation](../exploitation/installation.md#3-configurer)).
+- Le réseau local reste joignable (Carbure tourne souvent sur un NAS), mais jamais la machine qui héberge Patrimeter
+  (`localhost`, `127.0.0.1`…) ni une adresse locale au lien (`169.254.…`), même derrière un nom : si Carbure est
+  installé sur la même machine, l'administrateur nomme son hôte dans `CARBURE_ALLOWED_HOSTS`.
 - **Supprimer le lien** efface l'adresse, le jeton et la correspondance de Patrimeter ; révoquez aussi le jeton dans
   Carbure.

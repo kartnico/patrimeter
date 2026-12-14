@@ -81,12 +81,6 @@ final class Household
         return $this->isCouple() && !$this->jointAccount;
     }
 
-    /** Same household, with or without a joint account. */
-    public function withJointAccount(bool $jointAccount): self
-    {
-        return new self($this->adults, $this->children, $this->precautionMonths, $this->nextChildId, $this->adultBirthYears, $this->childBirthYears, $jointAccount);
-    }
-
     public static function isValidBirthYear(int $year): bool
     {
         return $year >= self::MIN_BIRTH_YEAR && $year <= self::MAX_BIRTH_YEAR;

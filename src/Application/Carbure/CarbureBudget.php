@@ -36,7 +36,7 @@ final class CarbureBudget
         #[Autowire('%env(CARBURE_ALLOWED_HOSTS)%')]
         string $allowedHosts,
     ) {
-        $this->allowedHosts = array_values(array_filter(array_map(static fn(string $host): string => strtolower(trim($host)), explode(',', $allowedHosts)), static fn(string $host): bool => $host !== ''));
+        $this->allowedHosts = CarbureLink::allowedHosts($allowedHosts);
     }
 
     public function link(UserId $owner): ?CarbureLink
@@ -46,8 +46,9 @@ final class CarbureBudget
 
     /**
      * Saves the user's instance after reading its spending categories (proof that the address and the token work).
-     * Empty token: the one already saved. The categories with the same name as the budget's are matched with them;
-     * the mapping already made is kept.
+     * Empty token: the one already saved, for the same instance only; never sent to another address (someone using
+     * an open session could otherwise send it to their own server). The categories with the same name as the budget's
+     * are matched with them; the mapping already made is kept for the same instance only.
      *
      * @throws ValidationFailed  invalid address or token, refused host
      * @throws CarbureUnavailable
@@ -56,18 +57,23 @@ final class CarbureBudget
     {
         $previous = $this->links->find($owner);
         $normalized = CarbureLink::normalizeUrl($url);
-        $token = trim($token) === '' ? ($previous->token ?? '') : trim($token);
+        $sameInstance = $previous !== null && $normalized !== null && $normalized === (CarbureLink::normalizeUrl($previous->url) ?? $previous->url);
+        $typed = trim($token);
+        $token = $typed === '' && $sameInstance ? $previous->token : $typed;
         $errors = [];
         if ($normalized === null) {
             $errors['url'] = 'Adresse invalide : http:// ou https:// suivi du nom de l\'instance, sans paramètres.';
         }
-        if (!CarbureLink::isValidToken($token)) {
+        if ($typed === '' && $previous !== null && !$sameInstance) {
+            $errors['token'] = 'Collez à nouveau le jeton d\'API : le jeton enregistré n\'est jamais envoyé à une autre adresse.';
+        } elseif (!CarbureLink::isValidToken($token)) {
             $errors['token'] = 'Jeton invalide : collez le jeton d\'API créé dans Carbure (il commence par « cbt_ »).';
         }
         if ($normalized === null || $errors !== []) {
             throw new ValidationFailed($errors);
         }
-        $link = new CarbureLink($normalized, $token, [], $previous->mapping ?? []);
+        // The mapping made is kept for the same instance only: elsewhere, the same identifiers name other categories.
+        $link = new CarbureLink($normalized, $token, [], $sameInstance ? $previous->mapping : []);
         $this->guard($owner, $link);
         $categories = self::expenseCategories($this->client->call($link, 'list_categories'));
         $mapping = array_intersect_key($link->mapping, $categories);

@@ -12,7 +12,7 @@ rm -rf var/e2e var/cache/prod var/cache/seed public/assets
 
 $PHP bin/console doctrine:migrations:migrate --no-interaction --quiet
 $PHP bin/console asset-map:compile --quiet
-$PHP tests/e2e/seed.php "${SEED_USERS:-16}" "${SEED_YEARS:-2}" "${SEED_ENGLISH_USERS:-0}"
+$PHP tests/e2e/seed.php "${SEED_USERS:-20}" "${SEED_YEARS:-2}" "${SEED_ENGLISH_USERS:-0}"
 
 export PHP_CLI_SERVER_WORKERS="${PHP_CLI_SERVER_WORKERS:-4}"
 # Surý's php.ini (variables_order=GPCS) hides the environment from php -S: without this setting, .env wins and the

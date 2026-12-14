@@ -5,22 +5,21 @@ declare(strict_types=1);
 namespace Patrimeter\Controller;
 
 use Patrimeter\Application\Game\Game;
-use Patrimeter\Domain\Game\SaverLevel;
-use Patrimeter\Domain\Game\SaverStage;
 use Patrimeter\Domain\Game\SaverStyle;
 use Patrimeter\Http\InternalPath;
 use Patrimeter\Security\CurrentUser;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Attribute\MapQueryParameter;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 
 use function Symfony\Component\Translation\t;
 
 /**
- * Challenges and stars (Défis page): saver profile (stage and style), level, challenges in progress and completed, and
- * the game settings (style, first-steps card, game on or off). The owner always comes from CurrentUser.
+ * Challenges and stars (Défis page): the pyramid of habits, the challenges of each floor, the year of entries, and the
+ * game settings (style, first-steps card, game on or off). The owner always comes from CurrentUser.
  */
 final class ChallengeController extends AbstractController
 {
@@ -30,18 +29,19 @@ final class ChallengeController extends AbstractController
     ) {}
 
     #[Route('/defis', name: 'app_challenges', methods: ['GET'])]
-    public function index(): Response
+    public function index(#[MapQueryParameter] ?int $annee = null): Response
     {
         $this->assertOffered();
         $owner = $this->currentUser->id();
         if (!$this->game->isEnabled($owner)) {
             return $this->render('challenges/disabled.html.twig');
         }
+        $view = $this->game->view($owner);
 
         return $this->render('challenges/index.html.twig', [
-            'game' => $this->game->view($owner),
-            'stages' => SaverStage::cases(),
-            'levels' => SaverLevel::ladder(),
+            'game' => $view,
+            // Year of entries shown: this one, or an earlier one with entries ("annee" out of range: the nearest).
+            'year' => max($view->firstYear(), min($view->facts->month->year, $annee ?? $view->facts->month->year)),
             'savings_rates' => Game::SAVINGS_RATES,
         ]);
     }
@@ -86,7 +86,7 @@ final class ChallengeController extends AbstractController
                 break;
             case 'show_first_steps':
                 $this->game->setFirstStepsHidden($owner, false);
-                $this->addFlash('success', t('Carte « Premiers pas » affichée sur le tableau de bord.'));
+                $this->addFlash('success', t('Carte « Premiers pas » affichée sur la page Patrimoine.'));
                 break;
             case 'savings_rate':
                 $rate = $request->request->getString('taux');

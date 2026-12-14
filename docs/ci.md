@@ -7,10 +7,10 @@ version de PHP (8.6), qui prévient sans bloquer.
 
 | Pipeline | Quand | Jobs | Durée |
 |---|---|---|---|
-| Rapide | branches et merge requests | `ci-php-image`, `composer`, `php-lint`, `coding-style`, `symfony-lint`, `phpstan`, `psalm`, `phpunit`, `coverage`, `w3c`, `documentation`, `gitleaks` | 15 min environ |
+| Rapide | branches et merge requests | `ci-php-image`, `composer`, `php-lint`, `coding-style`, `symfony-lint`, `phpstan`, `psalm`, `phpunit`, `coverage`, `w3c`, `documentation`, `gitleaks`, et les audits de dépendances obligatoires : `composer-audit`, `npm-audit`, `dependency-audit` ([chaîne d'approvisionnement](#chaine-dapprovisionnement)) | 15 min environ |
 | Complet | `main`, `stable` ou `FULL_PIPELINE=1` | tous, plus `captures`, `release` et `container-image` | 70 min environ |
 | Étiquette | étiquette `vX.Y.Z` | `ci-php-image`, `composer`, l'image et son smoke test, les analyses de sécurité, la barrière, le rapport, `release` et `container-publish` | 30 min environ |
-| Sécurité | planification quotidienne (`SECURITY_SCAN=1`) | analyses de sécurité, barrière et rapport | voir plus bas |
+| Sécurité | planification quotidienne (`SECURITY_SCAN=1`) | analyses de sécurité, alertes du dépôt GitHub public (`github-security`), barrière et rapport | voir plus bas |
 
 Le pipeline complet ajoute les parcours de bout en bout, le déploiement réel, les analyses de sécurité, la
 charge et l'archive de livraison. Pour l'obtenir sur une branche avant de fusionner (changement de
@@ -21,7 +21,7 @@ schedules*) ; une planification sans `SECURITY_SCAN` lancerait le pipeline compl
 ## Environnement des jobs
 
 - **Versions des jobs** : Debian 13 (la version recommandée, comme l'image de conteneur et le job `deployment`),
-  Node 24 (LTS) pour les outils JavaScript, Python 3.14 pour la documentation et Semgrep. Toutes les versions
+  Node 26 (LTS) pour les outils JavaScript, Python 3.14 pour la documentation et Semgrep. Toutes les versions
   épinglées (images, outils, scripts) se mettent à jour avec un recul d'au moins deux semaines sur leur publication.
 - **PHP vient du dépôt d'Ondřej Surý**, installé sur l'image Debian officielle par
   [`ci/install-php.sh`](../ci/install-php.sh), exactement comme en production. Les jobs PHP partent d'une
@@ -72,15 +72,17 @@ schedules*) ; une planification sans `SECURITY_SCAN` lancerait le pipeline compl
 | test | `phpunit-next` | toutes les suites sur la prochaine version de PHP ; échec autorisé |
 | e2e | `playwright` | parcours dans Chromium, application en mode production, Mailpit, authentificateur WebAuthn virtuel avec PRF ; accessibilité de toutes les pages avec axe-core (WCAG 2.2 A et AA, thèmes clair et sombre) |
 | e2e | `deployment` | installation réelle sur Debian, dans sa version recommandée, selon la documentation : nginx et php-fpm du dépôt, proxy inverse et TLS, sauvegarde, restauration, mise à jour |
-| security | `composer-audit` | vulnérabilités connues des dépendances (`composer audit`) |
+| security | `composer-audit` | vulnérabilités connues des dépendances (`composer audit`) ; dans chaque pipeline, merge requests comprises |
 | security | `gitleaks` | secrets dans tout l'historique git ; faux positifs vérifiés dans `.gitleaksignore` |
-| security | `npm-audit` | vulnérabilités des outils Node |
+| security | `npm-audit` | signatures du registre et attestations de provenance de chaque paquet installé (`npm audit signatures`, bloquant), puis vulnérabilités et logiciels malveillants des outils Node (`npm audit`, pour la barrière) ; dans chaque pipeline, merge requests comprises ; installation sans exécuter aucun script de paquet |
+| security | `dependency-audit` | chaque dépendance verrouillée (Composer, npm, outils Python épinglés de la CI) confrontée à OSV.dev : vulnérabilités connues et logiciels malveillants ; dans une merge request, revue des dépendances ajoutées (licence, script d'installation) ; obligatoire dans chaque pipeline, bloquant ([chaîne d'approvisionnement](#chaine-dapprovisionnement)) |
 | security | `semgrep` | règles PHP, OWASP Top 10 et audit de sécurité |
 | security | `trivy` | CVE et licences des dépendances Composer et npm |
-| security | `trivy-image` | CVE corrigées de l'image construite (paquets Debian et PHP compris), transmises à la barrière |
+| security | `trivy-image` | CVE corrigées de l'image construite (paquets Debian et PHP compris) et secrets laissés dans ses couches, transmis à la barrière |
 | security | `semgrep-sast`, `secret_detection` | modèles GitLab SAST et Secret Detection |
 | security | `zap` | ZAP baseline sur une session authentifiée (analyse passive, formulaires non soumis) |
 | security | `nuclei` | Nuclei ([`ci/install-nuclei.sh`](../ci/install-nuclei.sh), version et empreinte figées) sur l'application lancée dans le job : modèles HTTP du jour (CVE connues, mauvaises configurations, fichiers exposés), gravité « low » et plus, sans les modèles intrusifs (déni de service, fuzzing, OSINT), débit limité ; rapport `reports/nuclei.jsonl` transmis à la barrière |
+| security | `github-security` | alertes ouvertes du dépôt GitHub public : analyse CodeQL, détection de secrets, alertes Dependabot de vulnérabilités et de logiciels malveillants ; le jour et à la demande (`GITHUB_SECURITY_SCAN=1`), jamais sur `main` ni sur une étiquette ([chaîne d'approvisionnement](#chaine-dapprovisionnement)) |
 | security | `nuclei-production` | le même scan sur l'instance déployée (`PRODUCTION_URL`), sans compte et à 10 requêtes par seconde : le jour et à la demande (`PRODUCTION_SCAN=1`) ; une trouvaille High ou Critical fait échouer le job, donc l'e-mail du pipeline ; jamais dans un pipeline de `main` ni d'étiquette, il ne bloque aucune livraison |
 | performance | `k6` | charge, coût d'Argon2id, en dernier et seul sur le runner (attend tous les jobs des étapes test, e2e et security ; Pages publie sur tag uniquement : `PerformancePipelineTest`) ; résultats conservés 90 jours |
 | report | `security-gate` | bloque sur toute vulnérabilité High ou Critical non exclue |
@@ -204,10 +206,10 @@ Le script ne tourne qu'en CI (`CI=true`) : il modifie le système. Il n'a pas de
 
 ## Barrière de sécurité
 
-`npm-audit`, `semgrep`, `trivy`, `zap` et les modèles GitLab produisent un rapport sans bloquer.
-[`tools/security-gate.php`](../tools/security-gate.php) les réunit et bloque sur tout résultat High
-ou Critical. Un rapport absent ou illisible bloque aussi : un outil en panne ne vaut pas un résultat
-propre.
+`npm-audit`, `semgrep`, `trivy`, `zap` et les modèles GitLab produisent un rapport sans bloquer ; `dependency-audit`
+bloque déjà par lui-même et transmet aussi le sien. [`tools/security-gate.php`](../tools/security-gate.php) les réunit
+et bloque sur tout résultat High ou Critical, tout logiciel malveillant et tout secret trouvé dans l'image. Un rapport
+absent ou illisible bloque aussi : un outil en panne ne vaut pas un résultat propre.
 
 `security-gate` s'ordonne par stage, sans `needs` (`needs: null` retire celui hérité de `.php`) : il attend tous les
 jobs des stages précédents, `k6` compris, et ne télécharge que les rapports (`dependencies`). Avec des `needs`, GitLab
@@ -218,6 +220,74 @@ lance un job `when: always` dès qu'un seul d'entre eux est sauté : l'échec de
 Une exclusion se versionne dans [`security/exclusions.json`](../security/exclusions.json), avec
 `tool`, `id`, `path` facultatif, `reason` et `expires` (AAAA-MM-JJ). Sans motif ou passée sa date,
 elle ne s'applique pas.
+
+## Chaîne d'approvisionnement
+
+Ce que la chaîne vérifie sur les dépendances, les secrets et le code, et où :
+
+| Vérification | Où | Bloque |
+|---|---|---|
+| Vulnérabilités connues des dépendances | `composer-audit`, `npm-audit`, `dependency-audit` (OSV.dev : avis GitHub, PyPA), `trivy` | chaque merge request ; chaque jour |
+| Logiciels malveillants | `dependency-audit` (liste OpenSSF des paquets malveillants, avis GitHub de type *malware*), `npm-audit` ; alertes Dependabot du dépôt public | chaque merge request ; chaque jour |
+| Paquets npm altérés | `npm audit signatures` : signature du registre et attestation de provenance de chaque paquet | chaque merge request |
+| Revue des dépendances ajoutées | `dependency-audit` dans une merge request : licence de chaque dépendance ou version nouvelle, scripts d'installation signalés | chaque merge request |
+| Secrets | Gitleaks sur tout l'historique, modèle *Secret Detection* de GitLab, Trivy sur les couches de l'image, détection de secrets de GitHub sur le dépôt public | chaque pipeline (Gitleaks) ; pipeline complet ; chaque jour |
+| Analyse du code | Psalm avec analyse de taint (PHP), PHPStan, Semgrep et SAST de GitLab, SonarQube ; CodeQL sur le dépôt public (JavaScript, Python) | chaque pipeline (Psalm, PHPStan) ; pipeline complet ; chaque jour |
+
+**Audits obligatoires.** `composer-audit`, `npm-audit` et `dependency-audit` tournent dans chaque pipeline de branche
+et de merge request, sans échec autorisé : le réglage du projet « les pipelines doivent réussir » les rend obligatoires
+avant toute fusion. Ils tournent aussi chaque jour (planification de sécurité) : une faille ou un paquet malveillant
+publié après la fusion fait échouer le pipeline du jour, et GitLab l'annonce par e-mail. `dependency-audit` ne
+dépend ni de l'image PHP ni des autres jobs : il répond même quand ceux-ci ne peuvent pas démarrer. Il bloque sur tout
+logiciel malveillant et toute vulnérabilité High ou Critical ; un avis sans gravité compte comme High, pour être lu
+avant d'être laissé passer. OSV.dev injoignable : code 75, le job est relancé ; une trouvaille ne l'est jamais. Le
+script ([`ci/dependency-audit.py`](../ci/dependency-audit.py)) est testé hors ligne avant chaque passage
+([`tests/deployment/dependency-audit.py`](../tests/deployment/dependency-audit.py)).
+
+**Revue des dépendances d'une merge request.** Le job liste les dépendances ajoutées, modifiées et retirées par rapport
+à la base de la merge request (`CI_MERGE_REQUEST_DIFF_BASE_SHA`), version par version : un paquet npm peut être
+verrouillé en plusieurs versions à la fois, et une version de plus compte comme un ajout. Une dépendance nouvelle, ou
+une nouvelle version d'une dépendance, doit avoir une licence de la liste autorisée : licences permissives pour le code
+livré (paquets Composer de production : MIT, BSD, Apache-2.0, ISC…), et aussi copyleft faible (MPL-2.0, LGPL, OSL-3.0,
+EPL-2.0) pour les outils de développement, qui ne sont jamais livrés. L'expression SPDX est lue avec ses règles
+(parenthèses, AND prioritaire sur OR, WITH) ; une expression illisible est refusée, pour être lue à la main. Une licence
+hors de la liste bloque, sauf exclusion justifiée (`dependency-review`, id `écosystème:paquet`). Un paquet npm ajouté ou
+modifié qui exécute un script d'installation est signalé dans le journal : l'installation de la CI ne l'exécute pas
+(`--ignore-scripts`), mais un poste de développement, si. Toute nouvelle dépendance reste soumise à l'accord préalable
+de l'utilisateur (`AGENTS.md`, à la racine du dépôt).
+
+**Exclusions.** Comme pour la barrière, dans [`security/exclusions.json`](../security/exclusions.json), avec un motif
+et une date d'expiration : `dependency-audit` (id : l'avis tel que le rapport le nomme, path : le paquet),
+`dependency-review` (id : `écosystème:paquet`), `github` (id : règle, type de secret ou avis ; path : fichier ou
+paquet).
+
+### CodeQL et alertes du dépôt public
+
+CodeQL ne lit pas le PHP, et ses conditions d'utilisation (*GitHub CodeQL Terms and Conditions*) ne permettent son
+usage automatisé (CI) que sur du code open source **hébergé et maintenu sur GitHub.com**, ou avec une licence payante
+GitHub Advanced Security. Le code de Patrimeter est maintenu sur ce GitLab : CodeQL ne tourne donc pas dans ce
+pipeline. Il tourne sur le [dépôt GitHub public](https://github.com/kartnico/patrimeter), qui reçoit chaque version
+publiée, et le job `github-security` ([`ci/github-security.py`](../ci/github-security.py)) en rapporte les résultats
+chaque jour. Pour le PHP, l'analyse de flux équivalente est l'analyse de taint de Psalm (job `psalm`), complétée par
+PHPStan, Semgrep et SonarQube.
+
+À faire une fois sur GitHub, dans *Settings > Advanced Security* du dépôt public (gratuit pour un dépôt public) :
+
+1. *Dependency graph* activé, puis *Dependabot alerts* (vulnérabilités et logiciels malveillants). Pas de *Dependabot
+   security updates* ni de *version updates* : les mises à jour passent par Renovate, sur ce GitLab.
+2. *CodeQL analysis* : *Set up > Default* (JavaScript et Python, sur `main`). Le dépôt public ne contient aucun
+   workflow : la configuration par défaut n'en demande pas.
+3. *Secret Protection* : *Secret scanning* et *Push protection*.
+4. *Private vulnerability reporting* (déjà demandé pour les publications publiques).
+
+Puis créer un jeton *fine-grained* limité à ce dépôt, en lecture seule : *Code scanning alerts*, *Secret scanning
+alerts*, *Dependabot alerts* (et *Metadata*, imposé), et le déclarer dans GitLab comme variable masquée et protégée
+`GITHUB_SECURITY_TOKEN` (portée `*`), à côté de `GITHUB_REPOSITORY`. Le job lit alors les alertes ouvertes et échoue
+sur tout logiciel malveillant, tout secret et toute alerte High ou Critical : l'e-mail du pipeline du jour prévient.
+Une fonction désactivée sur GitHub (réponse 403 ou 404) bloque aussi (`not-enabled:<fonction>`) : une analyse coupée
+ne doit pas passer pour une analyse propre. Sans jeton, le job le dit et réussit, sans rien prétendre. Il ne tourne
+jamais sur `main` ni sur une étiquette : les alertes portent sur la version déjà publiée, elles ne doivent pas bloquer
+la version qui les corrige.
 
 ## Charge
 
@@ -295,9 +365,11 @@ planification (notifications de GitLab). Les autres jobs s'en excluent par la r�
 `.gitlab-ci.yml` ; une planification sans cette variable lancerait le pipeline complet. Deux tâches (les dépendances,
 elles, sont suivies chaque jour par [Renovate](#renovate)) :
 
-1. **Analyses de sécurité** : `composer audit`, `npm audit`, Trivy, Semgrep, Gitleaks, modèles SAST et Secret
-   Detection de GitLab, ZAP, Nuclei, puis la barrière de sécurité et le rapport ; Nuclei analyse aussi l'instance
-   déployée (`nuclei-production`, `PRODUCTION_URL`). Une faille publiée dans une dépendance est
+1. **Analyses de sécurité** : `composer audit`, `npm audit` et les signatures npm, l'audit OSV.dev des dépendances
+   (vulnérabilités et logiciels malveillants), Trivy, Semgrep, Gitleaks, modèles SAST et Secret Detection de GitLab,
+   ZAP, Nuclei, puis la barrière de sécurité et le rapport ; Nuclei analyse aussi l'instance déployée
+   (`nuclei-production`, `PRODUCTION_URL`) ; les alertes du dépôt GitHub public (CodeQL, secrets, Dependabot) sont
+   relues (`github-security`). Une faille publiée dans une dépendance est
    ainsi signalée même sans nouveau code. **OpenSSF Scorecard** y note aussi le projet, comme dans chaque pipeline de
    `main` ([ci-dessous](#openssf-scorecard)).
 2. **Image republiée** : `container-image` reconstruit la **dernière version publiée** (la plus récente étiquette
@@ -336,7 +408,8 @@ synchronisé.
 | `PUBLIC_RELEASE_ENABLED` | `1` après revue du premier tag ; absent ou `0` désactive les publications publiques |
 | `DOCKERHUB_USERNAME`, `DOCKERHUB_TOKEN` | compte de publication et jeton, environnement `public/dockerhub` |
 | `GITHUB_PUBLISH_TOKEN` | jeton du seul dépôt public, environnement `public/github` |
-| `STABLE_RELEASE_ENABLED` | `1` après initialisation de `stable` pour activer Renovate dessus et les tags correctifs |
+| `GITHUB_SECURITY_TOKEN` | jeton en lecture seule des alertes du dépôt public (code scanning, secret scanning, Dependabot), portée `*` ([CodeQL et alertes du dépôt public](#codeql-et-alertes-du-depot-public)) |
+| `STABLE_RELEASE_ENABLED` | `1` après initialisation de `stable` pour activer les tags correctifs ; Renovate suit `stable` dès qu’elle existe (`baseBranchPatterns` de `renovate.json`) |
 | `STABLE_RELEASE_TOKEN` | jeton **de projet GitLab** `write_repository`, environnement `private/stable` ; robot Maintainer autorisé à fusionner une MR vers `stable` et à créer les tags protégés `v*`, sans push direct sur `stable` |
 
 Créer la première version **contenant cette CI** selon la procédure de publication. Après la première publication,

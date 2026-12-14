@@ -344,15 +344,20 @@ final class CsvImport
         }
     }
 
-    /** Lower case, without accents, words joined by "_": "Clôture" => "cloture", "Mode crédit" => "mode_credit". */
+    /**
+     * Lower case, without French accents, words joined by "_": "Clôture" => "cloture", "Mode crédit" => "mode_credit".
+     * Letters and digits of every script are kept, so that "Дача" and "Квартира" stay two names; a text without any
+     * is kept whole ("🏠"), so that it never matches another one.
+     */
     private static function normalize(string $text): string
     {
         $text = strtr(mb_strtolower(trim($text)), [
             'à' => 'a', 'â' => 'a', 'ä' => 'a', 'é' => 'e', 'è' => 'e', 'ê' => 'e', 'ë' => 'e', 'î' => 'i', 'ï' => 'i',
             'ô' => 'o', 'ö' => 'o', 'ù' => 'u', 'û' => 'u', 'ü' => 'u', 'ç' => 'c', 'œ' => 'oe', 'æ' => 'ae',
         ]);
+        $key = trim((string) preg_replace('/[^\p{L}\p{N}]+/u', '_', $text), '_');
 
-        return trim((string) preg_replace('/[^a-z0-9]+/', '_', $text), '_');
+        return $key !== '' ? $key : $text;
     }
 
     /** AAAA-MM-JJ, or JJ/MM/AAAA (also with "-" or "."), as AAAA-MM-JJ; null if invalid. */

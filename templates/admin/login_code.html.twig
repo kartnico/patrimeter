@@ -7,7 +7,7 @@
 <section class="card login-card">
     <h1>{{ 'Code de vérification'|trans }}</h1>
     {% if error %}
-    <p class="flash flash-error" role="alert">{{ error|trans }}</p>
+    <p class="flash flash-error" role="alert">{{ icon('alert') }}{{ error|trans }}</p>
     {% endif %}
     <p>{{ 'Saisissez le code à 6 chiffres affiché par votre application d\'authentification.'|trans }}</p>
     <form method="post" action="{{ path('app_admin_login_code') }}" class="form">

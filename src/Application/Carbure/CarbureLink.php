@@ -47,6 +47,16 @@ final class CarbureLink
         return $url;
     }
 
+    /**
+     * Hosts listed in CARBURE_ALLOWED_HOSTS (separated by commas), in lower case; empty list: every host.
+     *
+     * @return list<string>
+     */
+    public static function allowedHosts(string $setting): array
+    {
+        return array_values(array_filter(array_map(static fn(string $host): string => strtolower(trim($host)), explode(',', $setting)), static fn(string $host): bool => $host !== ''));
+    }
+
     public static function isValidToken(string $token): bool
     {
         return preg_match(self::TOKEN_PATTERN, $token) === 1;

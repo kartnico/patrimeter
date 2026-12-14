@@ -5,22 +5,28 @@ declare(strict_types=1);
 namespace Patrimeter\Http;
 
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Translation\TranslatableMessage;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 use function Symfony\Component\Translation\t;
 
 /**
  * Guided tour of the demonstration accounts: steps across the wealth, entry, accounts, properties, budget, goals,
  * scenarios (hard knock and long term), challenges and report pages. Rendered by the server (a card on the step's page,
- * buttons in forms): it works without JavaScript, which only highlights the element the step talks about. The current step is kept in the session; stopping removes it, the
- * banner of the demonstration starts the tour again or resumes it.
+ * buttons in forms): it works without JavaScript. With it, app.js highlights the element the step talks about and moves
+ * to a step of the same page without loading it again (action "go", from the list of the steps). The current step is
+ * kept in the session; stopping removes it, the banner of the demonstration starts the tour again or resumes it.
  */
 final class DemoTour
 {
     private const string SESSION_KEY = '_patrimeter_demo_tour';
 
-    public function __construct(private readonly UrlGeneratorInterface $urls) {}
+    /** The list of the steps sits in a <script type="application/json">: nothing in it may close the element. */
+    private const int JSON_FLAGS = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_THROW_ON_ERROR;
+
+    public function __construct(private readonly UrlGeneratorInterface $urls, private readonly TranslatorInterface $translator) {}
 
     /**
      * Steps: page (route), element to highlight (CSS selector, null: none), title and text.
@@ -43,7 +49,7 @@ final class DemoTour
             ['route' => 'app_goals', 'target' => '.goal', 'title' => t('Les objectifs d\'épargne'), 'text' => t('Un montant à atteindre à une date : chaque mois, Patrimeter compare votre rythme à l\'effort encore nécessaire et vous dit si vous êtes sur la bonne voie. Ici, la précaution est en retard, l\'apport en avance.')],
             ['route' => 'app_simulation', 'target' => '.sim-scenarios', 'title' => t('Les scénarios : coup dur'), 'text' => t('Et si un revenu du foyer baissait ? Chaque carte est un scénario sur 36 mois : combien de temps le foyer tiendrait et dans quel ordre puiser dans les réserves. Les scénarios se créent dans la saisie du mois.')],
             ['route' => 'app_projection', 'target' => '.sim-scenarios', 'title' => t('Les scénarios : long terme'), 'text' => t('Le patrimoine hors résidence principale sur 10 à 40 ans, selon vos hypothèses (aucun rendement au départ), et l\'année où il couvrirait vos dépenses. Repères indicatifs : ce n\'est pas un conseil en investissement.')],
-            ['route' => 'app_challenges', 'target' => '.score-panel', 'title' => t('Les défis'), 'text' => t('Des étoiles pour les bonnes habitudes : saisir chaque mois, constituer son épargne de précaution, suivre un budget. Des habitudes, jamais un rendement ; les défis se désactivent dans Mon compte.')],
+            ['route' => 'app_challenges', 'target' => '.habit-pyramid', 'title' => t('Les défis'), 'text' => t('Une pyramide d\'habitudes, construite par la base : saisir chaque mois, constituer son épargne de précaution, suivre un budget. Un étage qui ne tient plus est à reconstruire ; les étoiles restent acquises. Des habitudes, jamais un rendement ; les défis se désactivent dans Mon compte.')],
             ['route' => 'app_report', 'target' => '.report-card', 'title' => t('Le rapport à partager'), 'text' => t('Le patrimoine du mois sur une carte, avec ou sans les montants, à garder en image ou à partager.')],
             ['route' => 'app_dashboard', 'target' => null, 'title' => t('À vous de jouer'), 'text' => t('Modifiez les soldes, ajoutez un compte, changez le budget : tout sera supprimé à la fin de la démonstration. La visite se relance depuis le bandeau du haut.')],
         ];
@@ -59,6 +65,17 @@ final class DemoTour
     public function move(Request $request, int $offset): string
     {
         return $this->go($request, ($this->current($request) ?? 0) + $offset);
+    }
+
+    /** Goes to a given step (its index, as app.js sends it); returns the address of its page. */
+    public function goTo(Request $request, string $step): string
+    {
+        $index = ctype_digit($step) ? self::validStep((int) $step) : null;
+        if ($index === null) {
+            throw new BadRequestHttpException();
+        }
+
+        return $this->go($request, $index);
     }
 
     /** Goes back to the page of the current step (the first if the tour is stopped); returns its address. */
@@ -89,7 +106,7 @@ final class DemoTour
      * State of the tour for the templates.
      *
      * @return array{active: bool, number: int, total: int, here: bool, first: bool, last: bool, target: ?string,
-     *     title: TranslatableMessage, text: TranslatableMessage}
+     *     title: TranslatableMessage, text: TranslatableMessage, steps_json: string}
      */
     public function view(Request $request): array
     {
@@ -107,7 +124,27 @@ final class DemoTour
             'target' => $step['target'],
             'title' => $step['title'],
             'text' => $step['text'],
+            'steps_json' => $current !== null ? $this->stepsJson() : '[]',
         ];
+    }
+
+    /** Every step for app.js: page path, element, and its words in the language of the page. */
+    private function stepsJson(): string
+    {
+        $steps = self::steps();
+        $total = count($steps);
+        $list = [];
+        foreach ($steps as $index => $step) {
+            $list[] = [
+                'path' => $this->urls->generate($step['route']),
+                'target' => $step['target'],
+                'label' => $this->translator->trans('Visite guidée · étape %number% sur %total%', ['%number%' => $index + 1, '%total%' => $total]),
+                'title' => $step['title']->trans($this->translator),
+                'text' => $step['text']->trans($this->translator),
+            ];
+        }
+
+        return json_encode($list, self::JSON_FLAGS);
     }
 
     private static function validStep(mixed $step): ?int

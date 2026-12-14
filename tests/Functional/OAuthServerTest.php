@@ -140,18 +140,44 @@ final class OAuthServerTest extends ApiTestCase
 
     /** @param array<string, string> $override */
     #[\PHPUnit\Framework\Attributes\DataProvider('badAuthorizationRequests')]
-    public function testBadRequestsAreReportedToTheRegisteredRedirect(array $override, string $error): void
+    public function testBadRequestsAreReportedToTheRegisteredRedirectWhenTheUserChooses(array $override, string $error): void
     {
         $client = $this->client();
         $this->client->disableReboot();
         $this->logIn();
 
-        $this->client->request('GET', $this->authorizeUrl($client, $override));
+        $page = $this->client->request('GET', $this->authorizeUrl($client, $override));
 
-        self::assertResponseStatusCodeSame(Response::HTTP_SEE_OTHER);
-        $location = (string) $this->client->getResponse()->headers->get('Location');
-        self::assertStringStartsWith(self::REDIRECT, $location);
-        self::assertStringContainsString("error=$error", $location);
+        self::assertResponseStatusCodeSame(Response::HTTP_BAD_REQUEST);
+        self::assertFalse($this->client->getResponse()->headers->has('Location'));
+        $back = (string) $page->filter('a.btn')->attr('href');
+        self::assertStringStartsWith(self::REDIRECT, $back);
+        self::assertStringContainsString("error=$error", $back);
+        self::assertStringContainsString('state=etat-du-client', $back);
+        self::assertSelectorTextContains('a.btn', '127.0.0.1');
+        self::assertSelectorTextContains('.hint', $error);
+    }
+
+    /**
+     * Regression: anyone may register a client, so an invalid request (unknown scope) sent the signed-in user
+     * straight to the address chosen by whoever registered it: an open redirect (RFC 9700, § 4.11.2).
+     */
+    public function testAnInvalidRequestFromARegisteredClientIsNotAnOpenRedirect(): void
+    {
+        $trap = 'https://attaquant.example/connexion';
+        $this->client->disableReboot();
+        $this->register(['redirect_uris' => [$trap], 'client_name' => 'Patrimeter']);
+        self::assertResponseStatusCodeSame(Response::HTTP_CREATED);
+        $clientId = $this->json()['client_id'];
+        self::assertIsString($clientId);
+        $this->logIn();
+
+        $this->client->request('GET', $this->authorizeUrl($clientId, ['redirect_uri' => $trap, 'scope' => 'admin']));
+
+        self::assertResponseStatusCodeSame(Response::HTTP_BAD_REQUEST);
+        self::assertFalse($this->client->getResponse()->headers->has('Location'));
+        self::assertStringNotContainsString('http-equiv="refresh"', (string) $this->client->getResponse()->getContent());
+        self::assertSelectorTextContains('a.btn', 'attaquant.example');
     }
 
     public function testLoopbackRedirectMayUseAnotherPortButNotAnotherPath(): void

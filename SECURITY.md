@@ -75,8 +75,8 @@ Parcours d'authentification : [docs/auth-flows.md](docs/auth-flows.md). Sauvegar
 | Interception (si HTTPS) | HSTS d'un an | en-têtes |
 | Exposition de fichiers | Seul `public/` est servi ; fichiers cachés et scripts PHP autres que le contrôleur frontal refusés par nginx ; `open_basedir` et fonctions d'exécution désactivées dans php-fpm | `docs/nginx`, `docs/php-fpm` |
 | Messages d'erreur trop bavards | Pages d'erreur génériques en production, détails uniquement dans `var/log/prod.log` ; échec d'envoi d'e-mail journalisé sans le contenu du message | `templates/bundles/TwigBundle/Exception/`, `AccountMailer` |
-| Secrets dans le dépôt | Secrets uniquement dans `.env.local` (non versionné, 0640) ; clé de développement (nulle) refusée en production ; Gitleaks sur tout l'historique en CI | `.env.example`, `AuthSecrets`, CI |
-| Dépendances vulnérables | `composer audit` en CI ; **pipeline de sécurité chaque lundi à 6 h** (`composer audit`, `npm audit`, Trivy, Semgrep, Gitleaks, SAST et détection de secrets de GitLab, ZAP, Nuclei, et Nuclei sur l'instance déployée), même sans nouveau code, échec signalé par e-mail par GitLab ; **Renovate chaque jour** : merge requests de mise à jour (PHP, Node, images et outils de la CI, image du conteneur), versions publiées depuis 14 jours, une faille connue sans attendre ; pratiques du projet notées par **OpenSSF Scorecard** dans chaque pipeline de `main` ; images CI épinglées par empreinte ; Chart.js copié avec empreinte vérifiée | CI (`docs/ci.md`), `assets/vendor/chart.js/README.md` |
+| Secrets dans le dépôt | Secrets uniquement dans `.env.local` (non versionné, 0640) ; clé de développement (nulle) refusée en production ; Gitleaks sur tout l'historique dans chaque pipeline ; détection de secrets de GitLab ; Trivy sur les couches de l'image publiée ; détection de secrets et protection des push sur le dépôt GitHub public | `.env.example`, `AuthSecrets`, CI |
+| Dépendances vulnérables ou malveillantes | **Audits obligatoires dans chaque merge request** : `composer audit`, `npm audit signatures` (paquets npm altérés), audit OSV.dev de chaque dépendance verrouillée (vulnérabilités et logiciels malveillants) et revue des licences des dépendances ajoutées ; **pipeline de sécurité chaque jour à 6 h** (les mêmes audits, `npm audit`, Trivy, Semgrep, Gitleaks, SAST et détection de secrets de GitLab, ZAP, Nuclei, Nuclei sur l'instance déployée, et les alertes du dépôt GitHub public : CodeQL, secrets, Dependabot), même sans nouveau code, échec signalé par e-mail par GitLab ; **Renovate chaque jour** : merge requests de mise à jour (PHP, Node, images et outils de la CI, image du conteneur), versions publiées depuis 14 jours, une faille connue sans attendre ; pratiques du projet notées par **OpenSSF Scorecard** dans chaque pipeline de `main` ; images CI épinglées par empreinte ; Chart.js copié avec empreinte vérifiée | CI (`docs/ci.md`), `assets/vendor/chart.js/README.md` |
 | Modification du code hors revue | Branche `main` protégée : aucun push direct ni forcé, fusion par merge request seulement | réglages du projet GitLab |
 
 ## Journal des connexions
@@ -98,8 +98,9 @@ type, la réussite, l'adresse IP, le navigateur et la date sont enregistrés, ja
   ouvertes et navigateurs de confiance (adresse IP, navigateur, dates). La commande `app:user:list` en montre une partie
   (adresses, dates, nombre de comptes, dernière connexion), sans rien déchiffrer.
 - **Carbure** : l'adresse de l'instance vient de l'utilisateur. Patrimeter n'appelle que `…/api/mcp`, en POST, sans
-  redirection, avec délai et taille bornés, ne renvoie jamais la réponse, et limite les appels par utilisateur ;
-  `CARBURE_ALLOWED_HOSTS` restreint les hôtes sur une instance ouverte au public.
+  redirection, avec délai et taille bornés, ne renvoie jamais la réponse, et limite les appels par utilisateur ; il
+  n'appelle jamais la machine qui l'héberge ni une adresse locale au lien (métadonnées d'un hébergeur), même derrière
+  un nom, sauf hôte nommé par `CARBURE_ALLOWED_HOSTS`, qui restreint aussi les hôtes sur une instance ouverte au public.
 - **Mot de passe perdu sans clé de récupération** : les données sont définitivement perdues.
 - **Mode démonstration** : désactivé par défaut ; activé (`DEMO_MODE=true`), il laisse quiconque atteint la page de
   connexion créer un compte temporaire. Ne l'activez que sur une instance consacrée à la démonstration

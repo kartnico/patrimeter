@@ -99,7 +99,9 @@ final class Browser
         curl_setopt_array($curl, [
             CURLOPT_RETURNTRANSFER => true,
             CURLOPT_COOKIEFILE => '',
-            CURLOPT_TIMEOUT => 30,
+            // The deployment job shares the runner and its slow disk with infection, Playwright and the screenshots:
+            // a request of 2 s has taken 28 s there (pipelines 1616 and 1625). A real hang still fails.
+            CURLOPT_TIMEOUT => 90,
             CURLOPT_RESOLVE => array_values(array_filter(explode(',', env('RESOLVE', '')), static fn(string $entry): bool => $entry !== '')),
             CURLOPT_PATH_AS_IS => true,
             CURLOPT_CAINFO => $caFile,

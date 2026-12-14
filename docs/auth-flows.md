@@ -122,6 +122,10 @@ sequenceDiagram
 Le départ vers le client passe par une page, et non une redirection : Chromium applique la CSP
 `form-action` aux redirections qui suivent un formulaire.
 
+Une demande invalide d'un client connu (portée inconnue, PKCE absent…) ne repart pas seule vers lui : l'inscription
+des clients est libre (RFC 7591), et une redirection automatique ferait du site une redirection ouverte (RFC 9700,
+§ 4.11.2). Une page donne l'erreur et l'hôte de retour ; l'utilisateur choisit d'y revenir.
+
 ## Étapes obligatoires après la connexion
 
 `AccountGateSubscriber` les impose dans l'ordre, en redirigeant toute autre requête : configurer le

@@ -62,11 +62,11 @@ final class AppExtensionTest extends TestCase
         $extension = self::extension('fr');
 
         self::assertSame(
-            ['money', 'money_rounded', 'money_input', 'percent', 'sign_class', 'date_fr', 'datetime_fr', 'month_label', 'month_of', 'month_short', 'months_count'],
+            ['money', 'money_rounded', 'money_input', 'percent', 'sign_class', 'date_fr', 'datetime_fr', 'month_label', 'month_of', 'month_short', 'month_name', 'months_count'],
             array_map(static fn(TwigFilter $f): string => $f->getName(), $extension->getFilters()),
         );
         self::assertSame(
-            ['levels', 'household_child_rows', 'value_badge', 'pyramid', 'budget_sankey', 'precaution_gauge', 'budget_groups', 'month_picker', 'theme_preference', 'appearance', 'locales', 'month_names', 'current_month_value', 'current_month', 'qr_code', 'has_security_key', 'share_percent', 'share_percent_label', 'account_ready'],
+            ['levels', 'household_child_rows', 'value_badge', 'pyramid', 'budget_sankey', 'precaution_gauge', 'budget_groups', 'month_picker', 'theme_preference', 'month_names', 'current_month_value', 'current_month', 'qr_code', 'has_security_key', 'share_percent', 'share_percent_label', 'account_ready'],
             array_map(static fn(TwigFunction $f): string => $f->getName(), $extension->getFunctions()),
         );
     }

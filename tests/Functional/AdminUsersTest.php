@@ -143,6 +143,26 @@ final class AdminUsersTest extends FunctionalTestCase
         self::assertFalse(self::service(UserRepository::class)->isSuspended($id));
     }
 
+    public function testSuspendingOrReactivatingTwiceRecordsAndTellsOnce(): void
+    {
+        $id = TestUsers::findOrCreate(static::getContainer());
+        $administration = self::service(\Patrimeter\Application\Admin\UserAdministration::class);
+        $journal = self::service(AdminJournal::class);
+        $entries = count($journal->latest());
+
+        self::assertTrue($administration->reactivate($id), 'an active account stays active');
+        self::assertCount($entries, $journal->latest(), 'nothing recorded for an account that was not suspended');
+        self::assertTrue($administration->suspend($id));
+        $since = self::service(\Doctrine\DBAL\Connection::class)->fetchOne('SELECT suspended_at FROM users WHERE id = ?', [$id->value]);
+        self::clock()->sleep(60);
+        self::assertTrue($administration->suspend($id), 'a form sent twice');
+        self::assertSame($since, self::service(\Doctrine\DBAL\Connection::class)->fetchOne('SELECT suspended_at FROM users WHERE id = ?', [$id->value]), 'the date of the suspension stays');
+        self::assertTrue($administration->reactivate($id));
+        self::assertTrue($administration->reactivate($id));
+        self::assertSame(['Utilisateur réactivé', 'Utilisateur suspendu'], array_slice(array_column($journal->latest(), 'label'), 0, 2));
+        self::assertCount($entries + 2, $journal->latest());
+    }
+
     public function testTheTotpOfAUserCanBeReset(): void
     {
         $id = TestUsers::findOrCreate(static::getContainer());

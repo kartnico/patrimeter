@@ -16,13 +16,33 @@ test('démo : compte temporaire, visite guidée, budgets dépliables, réglages 
     const card = page.locator('.tour-card');
     await expect(card).toContainText('étape 1 sur 16');
     await expect(page.locator('.summary:not(.history-summary)')).toHaveClass(/tour-highlight/);
+    // A step of the same page: the card changes without the page loading again, and the server keeps the step.
+    await page.evaluate(() => {
+        window.tourPageKept = true;
+    });
     await card.getByRole('button', { name: 'Suivant' }).click();
     await expect(card).toContainText('La pyramide');
+    await expect(card).toContainText('étape 2 sur 16');
     await expect(page.locator('.pyramid-card')).toHaveClass(/tour-highlight/);
+    await expect(page.locator('.summary:not(.history-summary)')).not.toHaveClass(/tour-highlight/);
+    await expect(card.getByRole('button', { name: 'Précédent' })).toBeEnabled();
+    expect(await page.evaluate(() => window.tourPageKept)).toBe(true);
+    await expect
+        .poll(async () => {
+            const html = await (await page.request.get('/')).text();
+            return html.includes('data-tour-step="2"');
+        })
+        .toBe(true);
     await card.getByRole('button', { name: 'Arrêter la visite' }).click();
     await expect(card).toHaveCount(0);
     await page.getByRole('button', { name: 'Lancer la visite guidée' }).click();
     await expect(card).toContainText('étape 1 sur 16');
+    // "Next" until a step on another page: that page loads, at the very next step.
+    for (let number = 2; number <= 16 && new URL(page.url()).pathname === '/'; number++) {
+        await card.getByRole('button', { name: 'Suivant' }).click();
+        await expect(card).toContainText(`étape ${number} sur 16`);
+    }
+    expect(new URL(page.url()).pathname).not.toBe('/');
 
     // Collapsible budgets: an arrow that turns when the budget is open.
     await page.goto('/budget');

@@ -127,6 +127,12 @@ final class Month implements \Stringable
         return (in_array($this->month, [4, 8, 10], true) ? 'd’' : 'de ') . $this->label();
     }
 
+    /** "nov.", "Nov" in English: the month alone, abbreviated. */
+    public function shortName(string $locale = 'fr'): string
+    {
+        return ($locale === 'en' ? self::ENGLISH_SHORT_NAMES : self::SHORT_NAMES)[$this->month];
+    }
+
     /** "nov. 2026", "Nov 2026" in English. */
     public function shortLabel(string $locale = 'fr'): string
     {

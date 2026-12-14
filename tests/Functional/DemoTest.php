@@ -254,6 +254,31 @@ final class DemoTest extends FunctionalTestCase
         self::assertResponseStatusCodeSame(Response::HTTP_NOT_FOUND);
     }
 
+    public function testTheTourMovesToAStepOfTheSamePageWithoutLoadingItAgain(): void
+    {
+        // The card carries every step for app.js: page, element and words, safe inside its <script> element.
+        $this->startDemo();
+        $crawler = $this->client->followRedirect();
+        $steps = json_decode($crawler->filter('.tour-card script[type="application/json"][data-tour-steps]')->text(null, false), true, flags: JSON_THROW_ON_ERROR);
+        self::assertIsArray($steps);
+        self::assertCount(count(DemoTour::steps()), $steps);
+        self::assertSame(['path' => '/', 'target' => '.pyramid-card', 'label' => 'Visite guidée · étape 2 sur 16', 'title' => 'La pyramide'], array_slice((array) $steps[1], 0, 4));
+        self::assertSame('/budget', ((array) $steps[7])['path'] ?? null);
+        self::assertSame('1', $crawler->filter('.tour-card')->attr('data-tour-step'));
+
+        // app.js tells the server of the step shown ("go"): the page loaded again later shows it.
+        $this->submit('/demo/visite', ['action' => 'go', 'step' => '2'], '/');
+        self::assertResponseRedirects('/', Response::HTTP_SEE_OTHER);
+        $this->client->request('GET', '/');
+        self::assertSelectorTextContains('.tour-card', 'Le détail par niveau');
+        self::assertSelectorExists('.tour-card[data-tour-step="3"][data-tour-target=".levels-card"]');
+
+        foreach (['16', '-1', 'deux', ''] as $step) {
+            $this->submit('/demo/visite', ['action' => 'go', 'step' => $step], '/');
+            self::assertResponseStatusCodeSame(Response::HTTP_BAD_REQUEST, "step \"$step\"");
+        }
+    }
+
     public function testAnUnknownTourActionIsRefused(): void
     {
         $this->startDemo();
@@ -356,7 +381,7 @@ final class DemoTest extends FunctionalTestCase
         self::assertResponseIsSuccessful();
         self::assertSelectorExists('nav.nav a[href="/defis"]');
         self::assertMatchesRegularExpression('/[1-9]\d* étoiles?/', $crawler->filter('.star-total')->text(), 'three years of example data earn stars');
-        self::assertGreaterThan(0, $crawler->filter('.challenge-list')->first()->filter('.challenge')->count(), 'and leave challenges to take up');
+        self::assertGreaterThan(0, $crawler->filter('.floor-panel.is-shown .challenge-row')->count(), 'and leave a floor to build, with its challenges');
     }
 
     private function startDemo(): void

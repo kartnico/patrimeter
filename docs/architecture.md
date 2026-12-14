@@ -145,23 +145,34 @@ déplacée vers un autre compte ne se déchiffre pas ([encryption.md](encryption
 - Le bouton de l'en-tête est un formulaire (`POST /theme`, `ThemeController`, accessible sans
   connexion, adresse de retour limitée aux chemins internes par `InternalPath`). `app.js`
   l'intercepte pour basculer sans rechargement et prévient le graphique de se redessiner.
+- Encadrés (messages `.flash`, repères `.advice`, bandeau de démonstration, avertissements) : couleurs des admonitions
+  de Material for MkDocs (`--adm-note`, `--adm-success`, `--adm-warning`, `--adm-danger`) pour le filet et l'icône,
+  leur teinte à 10 % rendue opaque (`-soft`) sous le titre ; le texte garde `--text`. Les textes et graphiques
+  d'avertissement hors encadré prennent `--warning` (l'orange assombri pour un contraste de 4,5:1) ; les soldes reportés,
+  `--carried`, restent neutres.
 
 ## Apparence
 
-- **Couleur d'accent** (`Http\Accent` : `forest`, `ocean`, `aurora`, `slate`) et **densité d'affichage**
-  (`Http\Density` : `comfortable`, `compact`), choisies dans Mon compte (`POST /securite/apparence`,
-  `AppearanceController`) et retenues par le navigateur dans les cookies `patrimeter_accent` et `patrimeter_density`
-  (un an, `HttpOnly`, `SameSite=Lax`). `Http\Appearance` les relit ; `base.html.twig` écrit `data-accent` et
-  `data-density` dans `<html>`, seulement pour un choix autre que celui par défaut, et la balise `theme-color` prend
-  la teinte claire de l'accent.
-- Chaque accent a trois variables par thème (`--accent-ocean`, `--accent-ocean-text`, `--accent-ocean-soft`) ;
-  `--primary`, `--primary-text` et `--primary-soft` y renvoient selon `data-accent`. Le thème sombre ne redéfinit que
-  les `--accent-*`. `ColorAccessibilityTest` vérifie les contrastes de chaque accent dans les deux thèmes.
-- La densité règle quelques variables (`--block-gap`, `--card-padding`, `--control-height`, `--row-padding`,
-  `--cell-padding`, `--line-height`) ; la compacte garde des contrôles de 38 pixels de haut.
+- **Une seule apparence** depuis la 4.0, sans réglage : la couleur forêt et la densité confortable pour tous. Les
+  anciens cookies `patrimeter_accent`, `patrimeter_density` et `patrimeter_design` sont ignorés (`OneLookTest`) ; la
+  balise `theme-color` prend la teinte claire de la couleur forêt.
+- **Un seul design** depuis la 4.0 (« Pouce », retenu parmi cinq propositions essayées sur la recette) : cibles de 44 à
+  52 pixels, sans ombres, texte secondaire renforcé (`--muted` = `--muted-strong`), et sur un téléphone une barre de
+  quatre entrées avec la saisie au centre, le menu « Plus » et des menus ouverts depuis le bas de l'écran. Le titre `h2`
+  d'une carte (`.card`) ou d'une feuille (`.sheet`) commence par un trait de `--primary` (« Title of a block » dans
+  `app.css`), sauf un titre masqué, précédé d'une pastille de niveau ou replié dans un `<summary>`. Les règles du
+  téléphone sont à la fin d'`app.css` (« Phone ergonomics »). `tests/e2e/layout.spec.mjs` vérifie qu'aucune page
+  n'est plus large que l'écran, de 390 à 1 500 pixels, et la barre du téléphone.
+- La couleur forêt a trois variables par thème (`--accent-forest`, `--accent-forest-text`, `--accent-forest-soft`) et
+  une teinte de survol des liens (`--accent-forest-hover`) ; `--primary`, `--primary-text`, `--primary-soft` et
+  `--primary-hover` y renvoient. Le thème sombre ne redéfinit que les `--accent-*`. `ColorAccessibilityTest` vérifie les
+  contrastes dans les deux thèmes.
+- La densité tient dans quelques variables (`--block-gap`, `--card-padding`, `--control-height`, `--row-padding`,
+  `--cell-padding`, `--line-height`).
 - **Barre latérale** sur ordinateur, à partir de 1 024 pixels : la barre du haut d'une page connectée devient une
   colonne, en CSS seul (`grid-template`, sélecteur `:has(> .topbar)` : le rapport, sans barre, garde toute la
-  largeur).
+  largeur). Le contenu prend la largeur de sa colonne (`width: 100%`) : avec ses marges automatiques, il prendrait
+  celle de son bloc le plus large, et un bloc qui défile dans son cadre (les flux du budget) élargirait la page.
 - **Micro-animations** : toutes dans un bloc `@media (prefers-reduced-motion: no-preference)` d'`app.css`, ce que
   vérifie `MotionTest` ; les tests de bout en bout et les captures demandent la réduction des animations.
 - **Icônes** : un seul jeu (`Twig\Icons`, fonction Twig `icon()`), des tracés SVG sur une grille de 24 unités avec le

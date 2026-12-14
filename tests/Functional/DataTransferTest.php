@@ -25,6 +25,7 @@ use Patrimeter\Domain\Projection\ProjectionAssumptions;
 use Patrimeter\Domain\Projection\ProjectionScenario;
 use Patrimeter\Domain\Simulation\IncomeLossScenario;
 use Patrimeter\Domain\Simulation\IncomePeriod;
+use Patrimeter\Http\LocalePreference;
 use Patrimeter\Infrastructure\Persistence\BudgetRepository;
 use Patrimeter\Infrastructure\Persistence\CustomIndicatorRepository;
 use Patrimeter\Infrastructure\Persistence\ProjectionScenarioRepository;
@@ -32,6 +33,7 @@ use Patrimeter\Infrastructure\Persistence\SavingsGoalRepository;
 use Patrimeter\Infrastructure\Persistence\SimulationScenarioRepository;
 use Patrimeter\Tests\Support\FunctionalTestCase;
 use Patrimeter\Tests\Support\TestUsers;
+use Symfony\Component\BrowserKit\Cookie;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -288,6 +290,86 @@ final class DataTransferTest extends FunctionalTestCase
         $this->client->followRedirect();
         self::assertStringContainsString('Rien n\'a été importé. Budget du foyer illisible ou invalide.', $this->flashes());
         self::assertSame(0, self::queryInt('SELECT COUNT(*) FROM accounts'), 'tout ou rien, comptes compris');
+        self::assertSame(0, self::queryInt('SELECT COUNT(*) FROM budget_households'));
+    }
+
+    public function testAccountsSharingAReferenceAreRefused(): void
+    {
+        TestUsers::create(static::getContainer(), self::NEWCOMER);
+        $this->logIn(self::NEWCOMER);
+        // The loan's property and the goal's account would otherwise be whichever account came last.
+        $accounts = [
+            ['ref' => 7, 'name' => 'Maison', 'type' => 'residence_principale', 'opened_on' => '2025-01-01', 'statements' => [], 'shares' => []],
+            ['ref' => 7, 'name' => 'Livret', 'type' => 'livret_a', 'opened_on' => '2025-01-01', 'statements' => [], 'shares' => []],
+            ['ref' => 8, 'name' => 'Prêt', 'type' => 'credit_immo_rp', 'opened_on' => '2025-01-01', 'statements' => [], 'shares' => [], 'linked_asset_ref' => 7, 'loan_mode' => 'prorata'],
+        ];
+        $this->import(json_encode(['format' => 'patrimeter', 'version' => 3, 'accounts' => $accounts], JSON_THROW_ON_ERROR));
+
+        $this->client->followRedirect();
+        self::assertStringContainsString('Rien n\'a été importé. Compte « Livret » : référence illisible ou déjà prise par un autre compte du fichier.', $this->flashes());
+        self::assertSame(0, self::queryInt('SELECT COUNT(*) FROM accounts'));
+
+        // An account without a reference takes its position in the file: another account cannot claim it either.
+        unset($accounts[0]['ref']);
+        $accounts[1]['ref'] = 0;
+        $this->import(json_encode(['format' => 'patrimeter', 'version' => 3, 'accounts' => $accounts], JSON_THROW_ON_ERROR));
+
+        $this->client->followRedirect();
+        self::assertStringContainsString('Compte « Livret » : référence illisible ou déjà prise', $this->flashes());
+        self::assertSame(0, self::queryInt('SELECT COUNT(*) FROM accounts'));
+    }
+
+    public function testALoanLinkedToAPropertyMissingFromTheFileIsRefused(): void
+    {
+        TestUsers::create(static::getContainer(), self::NEWCOMER);
+        $this->logIn(self::NEWCOMER);
+        $accounts = [
+            ['ref' => 1, 'name' => 'Prêt', 'type' => 'credit_immo_rp', 'opened_on' => '2025-01-01', 'statements' => [], 'shares' => [], 'linked_asset_ref' => 99, 'loan_mode' => 'prorata'],
+        ];
+        $this->import(json_encode(['format' => 'patrimeter', 'version' => 3, 'accounts' => $accounts], JSON_THROW_ON_ERROR));
+
+        $this->client->followRedirect();
+        self::assertStringContainsString('Rien n\'a été importé. Compte « Prêt » : le bien lié à ce crédit manque dans le fichier.', $this->flashes());
+        self::assertSame(0, self::queryInt('SELECT COUNT(*) FROM accounts'), 'pas de crédit importé sans son bien');
+    }
+
+    /** Regression: the reason of a refused import put the account's name in its message, which stayed in French. */
+    public function testTheReasonOfARefusedImportIsTranslated(): void
+    {
+        TestUsers::create(static::getContainer(), self::NEWCOMER);
+        $this->logIn(self::NEWCOMER);
+        $this->client->getCookieJar()->set(new Cookie(LocalePreference::COOKIE, 'en'));
+        $accounts = [
+            ['ref' => 1, 'name' => 'Livret', 'type' => 'livret_a', 'opened_on' => '2025-01-01', 'statements' => [], 'shares' => []],
+            ['ref' => 2, 'name' => 'Tirelire', 'type' => 'inconnu', 'opened_on' => '2025-01-01', 'statements' => [], 'shares' => []],
+        ];
+        $this->import(json_encode(['format' => 'patrimeter', 'version' => 3, 'accounts' => $accounts], JSON_THROW_ON_ERROR));
+
+        $this->client->followRedirect();
+        self::assertStringContainsString('Nothing was imported. Account “Tirelire”: unknown account type.', $this->flashes());
+
+        $accounts[1] = 'illisible';
+        $this->import(json_encode(['format' => 'patrimeter', 'version' => 3, 'accounts' => $accounts], JSON_THROW_ON_ERROR));
+
+        $this->client->followRedirect();
+        self::assertStringContainsString('Nothing was imported. Account no. 2 unreadable.', $this->flashes());
+        self::assertSame(0, self::queryInt('SELECT COUNT(*) FROM accounts'));
+    }
+
+    public function testBudgetLinesSharingAReferenceAreRefused(): void
+    {
+        TestUsers::create(static::getContainer(), self::NEWCOMER);
+        $this->logIn(self::NEWCOMER);
+        $budget = ['adults' => ['Flo'], 'children' => [], 'precaution_months' => 3, 'categories' => [
+            ['name' => 'Logement', 'group' => 'needs', 'adult' => null, 'lines' => [
+                ['ref' => 1, 'name' => 'Loyer', 'child_ref' => null, 'account_ref' => null],
+                ['ref' => 1, 'name' => 'Charges', 'child_ref' => null, 'account_ref' => null],
+            ]],
+        ], 'months' => [['month' => '2025-02', 'incomes' => [], 'split_rule' => 'income', 'first_adult_share_millionths' => 1000000, 'amounts' => [['line_ref' => 1, 'amount_cents' => 80000]]]]];
+        $this->import(json_encode(['format' => 'patrimeter', 'version' => 2, 'accounts' => [], 'budget' => $budget], JSON_THROW_ON_ERROR));
+
+        $this->client->followRedirect();
+        self::assertStringContainsString('Rien n\'a été importé. Budget du foyer illisible ou invalide.', $this->flashes());
         self::assertSame(0, self::queryInt('SELECT COUNT(*) FROM budget_households'));
     }
 

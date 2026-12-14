@@ -113,7 +113,7 @@ final class ExportReader
         foreach (array_keys($accounts) as $index) {
             $record = self::record($accounts[$index], $index);
             $label = self::label($record, $index);
-            $type = $types[self::text($record['type'] ?? null)] ?? throw new ValidationFailed(['file' => "Compte « $label » : type de compte inconnu."]);
+            $type = $types[self::text($record['type'] ?? null)] ?? throw new ValidationFailed(['file' => 'Compte « %name% » : type de compte inconnu.'], ['file' => ['%name%' => $label]]);
             $name = trim(self::text($record['name'] ?? null));
             $level = Level::tryFrom(self::orDefault($record['level'] ?? null, $type['default_level']));
             $nature = Nature::tryFrom(self::orDefault($record['nature'] ?? null, $type['nature']));
@@ -121,11 +121,16 @@ final class ExportReader
             $closed = $record['closed_on'] ?? null;
             if (preg_match(Account::NAME_PATTERN, $name) !== 1 || $level === null || $nature === null || !DateInput::isValid($opened)
                 || ($closed !== null && (!is_string($closed) || !DateInput::isValid($closed) || $closed < $opened))) {
-                throw new ValidationFailed(['file' => "Compte « $label » : nom, niveau, nature ou dates invalides."]);
+                throw new ValidationFailed(['file' => 'Compte « %name% » : nom, niveau, nature ou dates invalides.'], ['file' => ['%name%' => $label]]);
             }
             $id = -($base + $index + 1);
             $account = new Account($id, $name, $type['id'], $type['label'], $level, $nature, $opened, $closed);
-            $ref = self::key($record['ref'] ?? $index);
+            // Links and budget lines find their account by this reference: two accounts sharing it would send them
+            // to the wrong one.
+            $ref = FileReference::key($record['ref'] ?? $index);
+            if ($ref === '' || isset($byRef[$ref])) {
+                throw new ValidationFailed(['file' => 'Compte « %name% » : référence illisible ou déjà prise par un autre compte du fichier.'], ['file' => ['%name%' => $label]]);
+            }
             $byRef[$ref] = $account;
             $refs[$ref] = $id;
             $records[$index] = [$record, $label, $account];
@@ -134,7 +139,7 @@ final class ExportReader
                 $month = Month::tryFromString(self::text($row['month'] ?? null));
                 $cents = $row['amount_cents'] ?? null;
                 if ($month === null || !$account->isActiveIn($month) || !is_int($cents) || abs($cents) > Money::MAX_CENTS) {
-                    throw new ValidationFailed(['file' => "Compte « $label » : relevé invalide ou hors de la période d'ouverture."]);
+                    throw new ValidationFailed(['file' => 'Compte « %name% » : relevé invalide ou hors de la période d\'ouverture.'], ['file' => ['%name%' => $label]]);
                 }
                 $statements[$id][$month->toString()] = $cents;
             }
@@ -142,7 +147,7 @@ final class ExportReader
                 $month = Month::tryFromString(self::text($row['month'] ?? null));
                 $share = $row['share_millionths'] ?? null;
                 if ($month === null || !PropertyPortfolio::isProperty($account) || !is_int($share) || $share < 1 || $share > OwnershipShares::FULL) {
-                    throw new ValidationFailed(['file' => "Compte « $label » : part invalide (réservée aux biens immobiliers)."]);
+                    throw new ValidationFailed(['file' => 'Compte « %name% » : part invalide (réservée aux biens immobiliers).'], ['file' => ['%name%' => $label]]);
                 }
                 $shares[$id][$month->toString()] = $share;
             }
@@ -155,10 +160,10 @@ final class ExportReader
                 $linked[] = $account;
                 continue;
             }
-            $asset = $byRef[self::key($record['linked_asset_ref'])] ?? null;
+            $asset = $byRef[FileReference::key($record['linked_asset_ref'])] ?? null;
             $mode = LoanMode::tryFrom(self::orDefault($record['loan_mode'] ?? null, LoanMode::Prorata->value));
             if (!$account->isLiability() || $asset === null || !PropertyPortfolio::isProperty($asset) || $mode === null) {
-                throw new ValidationFailed(['file' => "Compte « $label » : Choisissez un bien, pour un crédit."]);
+                throw new ValidationFailed(['file' => 'Compte « %name% » : choisissez un bien, pour un crédit.'], ['file' => ['%name%' => $label]]);
             }
             $linked[] = new Account($account->id, $account->name, $account->typeId, $account->typeLabel, $account->level, $account->nature, $account->openedOn, $account->closedOn, null, $asset->id, $mode);
         }
@@ -169,7 +174,7 @@ final class ExportReader
     /** @return array<mixed> */
     private static function record(mixed $account, int $index): array
     {
-        return is_array($account) ? $account : throw new ValidationFailed(['file' => 'Compte n° ' . ($index + 1) . ' illisible.']);
+        return is_array($account) ? $account : throw new ValidationFailed(['file' => 'Compte n° %number% illisible.'], ['file' => ['%number%' => (string) ($index + 1)]]);
     }
 
     /** @param array<mixed> $record */
@@ -184,17 +189,12 @@ final class ExportReader
     private static function rows(mixed $rows, string $label): array
     {
         if (!is_array($rows) || !array_is_list($rows) || count($rows) > DataTransfer::MAX_ROWS_PER_ACCOUNT) {
-            throw new ValidationFailed(['file' => "Compte « $label » : relevés ou parts illisibles."]);
+            throw new ValidationFailed(['file' => 'Compte « %name% » : relevés ou parts illisibles.'], ['file' => ['%name%' => $label]]);
         }
         return array_map(
-            static fn(mixed $row): array => is_array($row) ? $row : throw new ValidationFailed(['file' => "Compte « $label » : relevés ou parts illisibles."]),
+            static fn(mixed $row): array => is_array($row) ? $row : throw new ValidationFailed(['file' => 'Compte « %name% » : relevés ou parts illisibles.'], ['file' => ['%name%' => $label]]),
             $rows,
         );
-    }
-
-    private static function key(mixed $ref): string
-    {
-        return is_int($ref) || is_string($ref) ? (string) $ref : '';
     }
 
     private static function text(mixed $value): string

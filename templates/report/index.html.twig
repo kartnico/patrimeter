@@ -55,8 +55,10 @@
     {% endif %}
 
     {% if game %}
-    {%- set report_level = game.level -%}
-    <p class="report-stars"><span aria-hidden="true">★</span> {{ '%count% étoile · niveau %level% : %name%|%count% étoiles · niveau %level% : %name%'|trans({'%count%': game.totalStars, '%level%': report_level.number, '%name%': report_level.name|trans}) }}</p>
+    {%- set report_floor = game.pyramid.reached -%}
+    <p class="report-stars"><span aria-hidden="true">★</span> {{ report_floor
+        ? 'Pyramide d\'habitudes : étage %number% sur 5, %name%'|trans({'%number%': report_floor.number, '%name%': report_floor.label|trans})
+        : 'Pyramide d\'habitudes : premier étage à construire'|trans }}, {{ '%count% étoile|%count% étoiles'|trans({'%count%': game.totalStars}) }}</p>
     {% endif %}
 
     <footer class="report-foot">

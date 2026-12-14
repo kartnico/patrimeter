@@ -1,0 +1,31 @@
+{#- Right after the monthly entry, on the dashboard: the entry streak and the pyramid of habits, the floor under
+    construction filling up once (not with reduced motion), and the stars the entry earned. Variables: game (GameView),
+    stars (list of challenge, stars, max). -#}
+{%- set moment_pyramid = game.pyramid -%}
+{%- set moment_current = moment_pyramid.current -%}
+{%- set moment_measure = moment_pyramid.measure -%}
+<section class="card game-moment" aria-labelledby="game-moment-title">
+    <h2 id="game-moment-title">{{ '%count% mois saisi de suite|%count% mois saisis de suite'|trans({'%count%': game.streak.length}) }}</h2>
+    <div class="game-moment-body">
+        {{ include('challenges/_pyramid.html.twig', {pyramid: moment_pyramid, link_base: path('app_challenges')}, with_context = false) }}
+        <div>
+            {% if moment_current %}
+            <p><strong>{{ moment_pyramid.state(moment_current).value == 'rebuild'
+                ? 'Étage %number% sur 5, à reconstruire : %name%'|trans({'%number%': moment_current.number, '%name%': moment_current.label|trans})
+                : 'Étage %number% sur 5 : %name%'|trans({'%number%': moment_current.number, '%name%': moment_current.label|trans}) }}</strong></p>
+            <p>{% if moment_measure %}{{ '%name% : %count% sur %total%.'|trans({'%name%': moment_current.measureLabel|trans, '%count%': moment_measure.value, '%total%': moment_measure.target}) }}{% else %}{{ moment_current.requirement|trans }}{% endif %}</p>
+            {% else %}
+            <p><strong>{{ 'Les cinq étages tiennent'|trans }}</strong></p>
+            {% endif %}
+            {% if stars is not empty %}
+            <h3>{{ 'Nouvelle étoile|Nouvelles étoiles'|trans({'%count%': stars|length}) }}</h3>
+            <ul class="moment-stars">
+                {% for moment_star in stars %}
+                <li>{{ include('challenges/_star.html.twig', with_context = false) }} {{ '%challenge% : %count% sur %max%'|trans({'%challenge%': moment_star.challenge.title|trans, '%count%': moment_star.stars, '%max%': moment_star.max}) }}</li>
+                {% endfor %}
+            </ul>
+            {% endif %}
+            <p class="actions"><a class="btn btn-small" href="{{ path('app_challenges') }}">{{ 'Voir ma pyramide'|trans }}</a></p>
+        </div>
+    </div>
+</section>

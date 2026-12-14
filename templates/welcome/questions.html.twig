@@ -11,7 +11,7 @@
 <p class="page-intro">{{ 'Quelques questions en mots courants pour dessiner votre pyramide. Un ordre de grandeur suffit : ces montants seront marqués « à affiner » dans la saisie du mois.'|trans }}</p>
 
 {% if errors is not empty %}
-<p class="flash flash-error" role="alert">{{ 'Certains montants sont invalides : rien n\'a été créé. Corrigez les questions signalées.'|trans }}</p>
+<p class="flash flash-error" role="alert">{{ icon('alert') }}{{ 'Certains montants sont invalides : rien n\'a été créé. Corrigez les questions signalées.'|trans }}</p>
 {% endif %}
 
 <form method="post" action="{{ path('app_welcome_questions_save') }}" class="card questions-form" novalidate

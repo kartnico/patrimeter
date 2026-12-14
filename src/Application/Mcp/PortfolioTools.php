@@ -68,7 +68,7 @@ final class PortfolioTools
     }
 
     /** @return array<string, mixed> */
-    #[McpTool(name: 'get_challenges', title: 'Défis et étoiles', description: 'Défis et étoiles du mois : total des étoiles et niveau, stade du profil d\'épargnant (discovery, organized, protected, serene, builder), style déclaré (ant, project, home, horizon), série de saisies, et pour chaque défi ses meilleures étoiles, la valeur mesurée et les paliers. Des habitudes, jamais un rendement : repères indicatifs, pas un conseil en investissement.', annotations: new ToolAnnotations(readOnlyHint: true))]
+    #[McpTool(name: 'get_challenges', title: 'Défis et étoiles', description: 'Défis et étoiles du mois : étoiles et niveau, étages de la pyramide d\'habitudes et leur état (built, building, rebuild, upcoming), style déclaré, série de saisies, et pour chaque défi ses meilleures étoiles, la valeur mesurée et les paliers. Des habitudes, jamais un rendement : repères indicatifs, pas un conseil en investissement.', annotations: new ToolAnnotations(readOnlyHint: true))]
     public function challenges(): array
     {
         return $this->guarded('get_challenges', fn(): array => $this->portfolio->challenges($this->currentUser->id()));

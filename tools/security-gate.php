@@ -8,7 +8,8 @@ declare(strict_types=1);
  * blocks too: a tool that broke down is not a happy tool.
  *
  * Usage: php tools/security-gate.php <exclusions.json> <summary.md> <tool>=<report.json>…
- * Tools: npm-audit, trivy, semgrep, zap, gitlab (SAST and Secret Detection).
+ * Tools: npm-audit, trivy (vulnerabilities, licences, secrets), semgrep, zap, nuclei, gitlab (SAST and Secret
+ * Detection), dependency-audit (ci/dependency-audit.py: OSV.dev vulnerabilities and malware, merge request review).
  */
 
 $blockingLevels = ['high', 'critical'];
@@ -102,6 +103,37 @@ function trivy(array $report): array
         foreach (rows($result['Licenses'] ?? null) as $license) {
             $findings[] = finding('license:' . text($license['Name'] ?? ''), $license['PkgName'] ?? '', 'Licence ' . text($license['Name'] ?? '') . ' : ' . text($license['PkgName'] ?? ''), text($license['Severity'] ?? ''));
         }
+        // Secrets found in the scanned files or image layers (rule, file and line, never the secret itself).
+        foreach (rows($result['Secrets'] ?? null) as $secret) {
+            $findings[] = finding('secret:' . text($secret['RuleID'] ?? ''), $result['Target'] ?? '', text($secret['Title'] ?? '') . ' (ligne ' . text($secret['StartLine'] ?? '?') . ')', text($secret['Severity'] ?? ''));
+        }
+    }
+
+    return $findings;
+}
+
+/**
+ * Report of ci/dependency-audit.py: advisories of OSV.dev (malware always critical, an unrated advisory counted as
+ * high) and, in a merge request, the review of the dependencies it adds. Path: the package, as in its exclusions.
+ *
+ * @param array<mixed> $report
+ *
+ * @return list<array{id: string, path: string, title: string, level: string}>
+ */
+function dependencyAudit(array $report): array
+{
+    if (!isset($report['findings'])) {
+        throw new RuntimeException('rapport dependency-audit sans résultats');
+    }
+    $findings = [];
+    foreach (rows($report['findings']) as $advisory) {
+        $level = ($advisory['malware'] ?? false) === true ? 'critical' : text($advisory['severity'] ?? '');
+        $title = text($advisory['package'] ?? '') . '@' . text($advisory['version'] ?? '') . ' : ' . text($advisory['summary'] ?? '');
+        $findings[] = finding($advisory['id'] ?? '', $advisory['package'] ?? '', $title, $level === 'unknown' ? 'high' : $level);
+    }
+    $review = is_array($report['review'] ?? null) ? $report['review'] : [];
+    foreach (rows($review['findings'] ?? null) as $issue) {
+        $findings[] = finding($issue['id'] ?? '', '', $issue['summary'] ?? '', text($issue['severity'] ?? 'high'));
     }
 
     return $findings;
@@ -232,6 +264,7 @@ foreach (array_slice($argv, 3) as $argument) {
             'zap' => zap($report),
             'nuclei' => nuclei($report),
             'gitlab' => gitlab($report),
+            'dependency-audit' => dependencyAudit($report),
             default => throw new RuntimeException("outil inconnu : $tool"),
         };
     } catch (RuntimeException $e) {

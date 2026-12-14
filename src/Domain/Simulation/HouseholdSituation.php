@@ -115,14 +115,6 @@ final class HouseholdSituation
         return $main;
     }
 
-    /** Share of the adult in the household's incomes, from 0 to 1; null without any income. */
-    public function incomeShare(int $adult): ?float
-    {
-        $total = $this->totalIncome();
-
-        return $total > 0 ? $this->income($adult) / $total : null;
-    }
-
     /** Money the household can draw on without selling a property: savings, euro funds and investments. */
     public function financialReserves(): int
     {

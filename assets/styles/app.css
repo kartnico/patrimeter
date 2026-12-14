@@ -5,27 +5,26 @@
     --surface: #ffffff;
     --surface-2: #eef0ec;
     --text: #1d2420;
-    --muted: #5d6862;
+    --muted: var(--muted-strong);
     --border: #d7dcd6;
+    /* Stronger shades, used by the designs on trial (4.0): small text, rules and body text of the legible design. */
+    --muted-strong: #4a544e;
+    --border-strong: #b4bcb5;
     /*
-     * Accent colours (Http\Accent, Appearance section of My profile): main colour, text on it and soft background,
-     * redefined by the dark theme. The primary colour is the forest one, unless <html> carries another data-accent.
+     * The forest accent, the one colour of the interface: main colour, text on it and soft background, redefined by
+     * the dark theme. --primary and its shades refer to it.
      */
     --accent-forest: #2f6f5e;
     --accent-forest-text: #ffffff;
     --accent-forest-soft: #dcefe8;
-    --accent-ocean: #1f5f8b;
-    --accent-ocean-text: #ffffff;
-    --accent-ocean-soft: #dcebf7;
-    --accent-aurora: #a4462b;
-    --accent-aurora-text: #ffffff;
-    --accent-aurora-soft: #f8e3dc;
-    --accent-slate: #3d4a5c;
-    --accent-slate-text: #ffffff;
-    --accent-slate-soft: #e2e7ee;
+    /* Links under the pointer: a slightly deeper shade of the accent. */
+    --accent-forest-hover: #1f5446;
     --primary: var(--accent-forest);
+    --primary-hover: var(--accent-forest-hover);
     --primary-text: var(--accent-forest-text);
     --primary-soft: var(--accent-forest-soft);
+    /* Expected growth of a goal (dotted line of the goals chart). */
+    --goal-growth: #1f5f8b;
     /* Logo of the header and of the report: the favicon's two colours (public/favicon.svg), in both themes. */
     --brand-base: #2f6f5e;
     --brand-tip: #9cd3c0;
@@ -33,27 +32,46 @@
     --danger-soft: #fbe3e1;
     --positive: #1f7a43;
     --negative: #b3261e;
-    --info-soft: #e3edf9;
-    --carried: #7a5f14;
-    --carried-soft: #fbf3dc;
-    /* Stars of the challenges, in the blue of the "À noter" findings (text on surface and on star-soft: WCAG AA). */
-    --star: #2457c5;
-    --star-soft: #e3edf9;
+    /* Admonitions (notes, messages, warnings, demonstration banner): the colours of Material for MkDocs, for their
+       border and icon; the text keeps --text. The -soft shade is Material's 10 % tint, made opaque over the surface. */
+    --adm-note: #448aff;
+    --adm-note-soft: #ecf3ff;
+    --adm-success: #00c853;
+    --adm-success-soft: #e6f9ee;
+    --adm-warning: #ff9100;
+    --adm-warning-soft: #fff4e6;
+    --adm-danger: #ff1744;
+    --adm-danger-soft: #ffe8ec;
+    /* Warning text and graphics (pills, gauges, bars): Material's orange, darkened to reach 4.5:1. */
+    --warning: #a14f00;
+    /* Carried-over balances: neutral, neither a warning nor a highlight. */
+    --carried: var(--muted-strong);
+    --carried-soft: var(--surface-2);
+    /* Stars of the challenges, in old gold: text on surface and on star-soft (WCAG AA), the drawn star at 3:1. */
+    --star: #7a5a06;
+    --star-soft: #eef0ec;
+    --star-fill: #a87a0a;
+    /* Pyramid of habits: the part already built of the floor under construction, and a floor to rebuild. */
+    --floor-fill: #a9d6c6;
+    --rebuild: #9a3f22;
+    --rebuild-soft: #f8e3dc;
     --focus: #1d5fd1;
     /* Border of the input fields: contrast of at least 3:1 with the background (WCAG 1.4.11). */
     --field-border: #78827c;
-    --radius: 10px;
-    --shadow: 0 1px 2px rgb(0 0 0 / 6%), 0 2px 8px rgb(0 0 0 / 4%);
+    --radius: 16px;
+    --shadow: none;
+    /* Shade behind a menu opened from the bottom of the screen (Pouce design). */
+    --scrim: rgb(0 0 0 / 40%);
     --nav-height: 60px;
     /*
-     * Display density (Http\Density): space around and between the blocks, height of the controls and of the table
-     * rows, line spacing. The compact density tightens them (data-density, below).
+     * Display density, the comfortable one for everybody: space around and between the blocks, height of the controls
+     * and of the table rows, line spacing.
      */
     --block-gap: 1rem;
     --card-padding: 1rem;
     --card-padding-wide: 1.25rem 1.5rem;
-    --control-height: 44px;
-    --row-padding: .6rem;
+    --control-height: 48px;
+    --row-padding: .8rem;
     --cell-padding: .5rem;
     --line-height: 1.45;
 
@@ -100,29 +118,36 @@
         --surface: #1b211e;
         --surface-2: #232b27;
         --text: #e5ebe7;
-        --muted: #9aa69f;
+        --muted: var(--muted-strong);
         --border: #34403a;
+        --muted-strong: #b9c4bd;
+        --border-strong: #46534c;
         --accent-forest: #5fb59b;
         --accent-forest-text: #0d1a15;
         --accent-forest-soft: #1f3a31;
-        --accent-ocean: #6cb0e2;
-        --accent-ocean-text: #0a1824;
-        --accent-ocean-soft: #1b2f40;
-        --accent-aurora: #f0956f;
-        --accent-aurora-text: #2a0f06;
-        --accent-aurora-soft: #3e2419;
-        --accent-slate: #a8b7cc;
-        --accent-slate-text: #131922;
-        --accent-slate-soft: #29323e;
+        --accent-forest-hover: #8fd0bc;
+        --goal-growth: #6cb0e2;
         --danger: #ef8a82;
         --danger-soft: #3d1f1d;
         --positive: #6bd296;
         --negative: #ef8a82;
-        --info-soft: #1d2a3b;
-        --carried: #e2c46d;
-        --carried-soft: #3a311a;
-        --star: #86aef5;
-        --star-soft: #1d2a3b;
+        --adm-note: #448aff;
+        --adm-note-soft: #1f2b35;
+        --adm-success: #00c853;
+        --adm-success-soft: #183223;
+        --adm-warning: #ff9100;
+        --adm-warning-soft: #322c1b;
+        --adm-danger: #ff1744;
+        --adm-danger-soft: #322022;
+        --warning: #ffab40;
+        --carried: var(--muted-strong);
+        --carried-soft: var(--surface-2);
+        --star: #f0c75e;
+        --star-soft: #232b27;
+        --star-fill: #e0ad2c;
+        --floor-fill: #2e6a58;
+        --rebuild: #f4a98c;
+        --rebuild-soft: #3d241b;
         --focus: #8ab4ff;
         --field-border: #7c8982;
         --lvl-residence: #9ad7f4;
@@ -140,6 +165,7 @@
         --grp-savings: #6ccf98;
         --grp-available: #a3acb9;
         --shadow: none;
+        --scrim: rgb(0 0 0 / 60%);
     }
 }
 
@@ -149,29 +175,36 @@
     --surface: #1b211e;
     --surface-2: #232b27;
     --text: #e5ebe7;
-    --muted: #9aa69f;
+    --muted: var(--muted-strong);
     --border: #34403a;
+    --muted-strong: #b9c4bd;
+    --border-strong: #46534c;
     --accent-forest: #5fb59b;
     --accent-forest-text: #0d1a15;
     --accent-forest-soft: #1f3a31;
-    --accent-ocean: #6cb0e2;
-    --accent-ocean-text: #0a1824;
-    --accent-ocean-soft: #1b2f40;
-    --accent-aurora: #f0956f;
-    --accent-aurora-text: #2a0f06;
-    --accent-aurora-soft: #3e2419;
-    --accent-slate: #a8b7cc;
-    --accent-slate-text: #131922;
-    --accent-slate-soft: #29323e;
+    --accent-forest-hover: #8fd0bc;
+    --goal-growth: #6cb0e2;
     --danger: #ef8a82;
     --danger-soft: #3d1f1d;
     --positive: #6bd296;
     --negative: #ef8a82;
-    --info-soft: #1d2a3b;
-    --carried: #e2c46d;
-    --carried-soft: #3a311a;
-    --star: #86aef5;
-    --star-soft: #1d2a3b;
+    --adm-note: #448aff;
+    --adm-note-soft: #1f2b35;
+    --adm-success: #00c853;
+    --adm-success-soft: #183223;
+    --adm-warning: #ff9100;
+    --adm-warning-soft: #322c1b;
+    --adm-danger: #ff1744;
+    --adm-danger-soft: #322022;
+    --warning: #ffab40;
+    --carried: var(--muted-strong);
+    --carried-soft: var(--surface-2);
+    --star: #f0c75e;
+    --star-soft: #232b27;
+    --star-fill: #e0ad2c;
+    --floor-fill: #2e6a58;
+    --rebuild: #f4a98c;
+    --rebuild-soft: #3d241b;
     --focus: #8ab4ff;
     --field-border: #7c8982;
     --lvl-residence: #9ad7f4;
@@ -189,27 +222,12 @@
     --grp-savings: #6ccf98;
     --grp-available: #a3acb9;
     --shadow: none;
+    --scrim: rgb(0 0 0 / 60%);
     color-scheme: dark;
 }
 
 :root[data-theme="light"] {
     color-scheme: light;
-}
-
-/* Accent chosen for this browser (Http\Appearance): the primary colour follows it, in both themes. */
-:root[data-accent="ocean"] { --primary: var(--accent-ocean); --primary-text: var(--accent-ocean-text); --primary-soft: var(--accent-ocean-soft); }
-:root[data-accent="aurora"] { --primary: var(--accent-aurora); --primary-text: var(--accent-aurora-text); --primary-soft: var(--accent-aurora-soft); }
-:root[data-accent="slate"] { --primary: var(--accent-slate); --primary-text: var(--accent-slate-text); --primary-soft: var(--accent-slate-soft); }
-
-/* Compact density chosen for this browser: tighter blocks and rows, controls still 38 px high (WCAG 2.5.8: 24 px). */
-:root[data-density="compact"] {
-    --block-gap: .65rem;
-    --card-padding: .75rem;
-    --card-padding-wide: .9rem 1.1rem;
-    --control-height: 38px;
-    --row-padding: .35rem;
-    --cell-padding: .3rem;
-    --line-height: 1.35;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -229,11 +247,14 @@ body {
     background: var(--bg);
     color: var(--text);
     font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Liberation Sans", sans-serif;
-    font-size: 16px;
+    font-size: 17px;
     line-height: var(--line-height);
 }
 
 a { color: var(--primary); }
+/* Under the pointer, a link takes a slightly deeper shade of its colour (lighter in the dark theme). */
+a:hover, .link-button:hover { color: var(--primary-hover); }
+.btn-link:hover { color: var(--text); }
 h1, h2, h3 { line-height: 1.2; margin: 0 0 .75rem; }
 h1 { font-size: 1.4rem; }
 h2 { font-size: 1.15rem; }
@@ -480,7 +501,9 @@ p { margin: 0 0 .75rem; }
  */
 @media (min-width: 1024px) {
     .is-auth:has(> .topbar) { display: grid; grid-template-columns: 15rem minmax(0, 1fr); align-items: start; }
-    .main:has(.property-form) { width: 100%; }
+    /* The width of its column, not of its widest content (its auto margins would size it to fit that content): a
+       wide block, such as the budget flows, scrolls in its own frame instead of widening the page. */
+    .is-auth:has(> .topbar) > .main { width: 100%; }
     .is-auth > .topbar {
         display: grid;
         grid-template:
@@ -524,6 +547,27 @@ p { margin: 0 0 .75rem; }
     padding: var(--card-padding);
     margin-bottom: var(--block-gap);
 }
+/* Title of a block: a short bar in the accent colour before it, the height of the title (one line or more), so that
+   each block is told apart at a glance; also after the steps of the first start. Hidden titles, titles that open with
+   a level dot and folding titles (with their own marker) keep their look. */
+:is(.card, .sheet) > h2:first-child:not(.visually-hidden, :has(> .level-dot)),
+:is(.card, .sheet) > :not(summary):first-child > h2:first-child:not(.visually-hidden, :has(> .level-dot)),
+:is(.card, .sheet) > .onboarding-steps:first-child + h2:not(.visually-hidden) {
+    position: relative;
+    padding-left: .85rem;
+}
+:is(.card, .sheet) > h2:first-child:not(.visually-hidden, :has(> .level-dot))::before,
+:is(.card, .sheet) > :not(summary):first-child > h2:first-child:not(.visually-hidden, :has(> .level-dot))::before,
+:is(.card, .sheet) > .onboarding-steps:first-child + h2:not(.visually-hidden)::before {
+    content: "";
+    position: absolute;
+    top: .1em;
+    bottom: .1em;
+    left: 0;
+    width: 4px;
+    border-radius: 2px;
+    background: var(--primary);
+}
 @media (min-width: 760px) { .card { padding: var(--card-padding-wide); } }
 
 .page-head {
@@ -537,9 +581,32 @@ p { margin: 0 0 .75rem; }
 .tab-head h2 { margin: 0; font-size: 1.25rem; }
 .tab-head h2 .muted { font-weight: 400; }
 
-.flash { padding: .65rem .85rem; border-radius: 8px; margin: 0 0 var(--block-gap); background: var(--info-soft); }
-.flash-success { background: var(--primary-soft); }
-.flash-error { background: var(--danger-soft); color: var(--danger); }
+/* Messages: the icon in the left margin, as in Material, so that a message may hold links. */
+.flash { position: relative; padding: .65rem .85rem; margin: 0 0 var(--block-gap); }
+.flash:has(> .icon:first-child) { padding-left: 2.45rem; }
+.flash > .icon:first-child { position: absolute; top: .8rem; left: .85rem; }
+
+/* ---------- Admonitions: notes, messages and warnings drawn as those of Material for MkDocs ---------- */
+
+/* A solid border in the colour of the kind, its tint behind the whole box and the icon in that colour;
+   the text keeps its own colour. The word ("Attention", "Alerte"…) or the icon carries the kind, never the colour alone. */
+.flash, .advice, .demo-banner, .floor-warning, .setup-why, .family-status, .smtp-warning {
+    --adm: var(--adm-note); --adm-soft: var(--adm-note-soft);
+    border: 1.5px solid var(--adm); border-radius: 4px; background: var(--adm-soft); color: var(--text);
+}
+.flash-success, .advice.is-ok { --adm: var(--adm-success); --adm-soft: var(--adm-success-soft); }
+.advice.is-warning, .demo-banner, .floor-warning, .smtp-warning { --adm: var(--adm-warning); --adm-soft: var(--adm-warning-soft); }
+.flash-error, .advice.is-alert { --adm: var(--adm-danger); --adm-soft: var(--adm-danger-soft); }
+:is(.flash, .advice-tag, .family-status, .adm-title, .floor-warning) > .icon { color: var(--adm); }
+/* With a title: the title, then the text, on the same tint. */
+.demo-banner, .setup-why, .advice.sim-outlook, .smtp-warning { padding: 0 .85rem .65rem; }
+.adm-title, .setup-why > summary, .advice > .sim-outlook-title, .smtp-warning > strong {
+    display: flex; align-items: center; gap: .45rem; margin: 0 -.85rem .3rem; padding: .55rem .85rem 0;
+    font-weight: 700;
+}
+.adm-title .icon, .advice > .sim-outlook-title .icon, .smtp-warning > strong .icon { flex: none; color: var(--adm); }
+.setup-why:not([open]) { padding-bottom: .55rem; }
+.setup-why:not([open]) > summary { margin-bottom: 0; }
 
 .muted { color: var(--muted); }
 .small { font-size: .85rem; }
@@ -550,7 +617,7 @@ p { margin: 0 0 .75rem; }
 .btn {
     display: inline-flex; align-items: center; justify-content: center; gap: .4rem;
     min-height: var(--control-height); padding: .55rem 1rem;
-    border: 1px solid var(--border); border-radius: 8px;
+    border: 1px solid var(--border); border-radius: 12px;
     background: var(--surface); color: var(--text);
     font: inherit; font-weight: 600; text-decoration: none; cursor: pointer;
 }
@@ -605,12 +672,9 @@ input[aria-invalid="true"] { border-color: var(--danger); }
 .demo-offer { margin-top: -1.5rem; }
 .demo-offer h2 { margin: 0 0 .5rem; font-size: 1.05rem; }
 .demo-offer p { margin: 0 0 .75rem; font-size: .9rem; color: var(--muted); }
-.demo-banner {
-    display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem;
-    margin: 0 0 1rem; padding: .5rem .85rem; border-left: 4px solid var(--carried); border-radius: 8px;
-    background: var(--carried-soft); font-size: .9rem;
-}
-.demo-banner p { flex: 1 1 16rem; margin: 0; }
+.demo-banner { margin: 0 0 1rem; font-size: .9rem; }
+.demo-banner-body { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; }
+.demo-banner-body p { flex: 1 1 16rem; margin: 0; }
 .demo-banner form { margin: 0; }
 
 /* Guided tour of the demonstration: card of the step kept at the bottom of the screen (above the navigation bar on a
@@ -658,8 +722,7 @@ input[aria-invalid="true"] { border-color: var(--danger); }
 .sessions .is-current td { font-weight: 600; }
 .sessions form { margin: 0; }
 /* Identity to confirm before an action: highlighted, with a padlock, so that the step is not missed. */
-.identity-notice { display: flex; align-items: flex-start; gap: .5rem; margin: .75rem 0 0; border-left: 4px solid var(--primary); }
-.identity-notice .icon { flex: none; margin-top: .15rem; }
+.identity-notice { margin: .75rem 0 0; }
 
 /* ---------- Badges, levels ---------- */
 
@@ -673,8 +736,7 @@ input[aria-invalid="true"] { border-color: var(--danger); }
 .badge-pending { background: var(--carried-soft); color: var(--carried); }
 .badge-modified { border: 1px solid currentcolor; background: var(--accent-forest-soft); color: var(--accent-forest); }
 .badge-carried { background: var(--carried-soft); color: var(--carried); font-style: italic; }
-.badge-copied { background: var(--info-soft); color: var(--text); }
-.badge-liability { background: var(--danger-soft); color: var(--danger); }
+.badge-copied { background: var(--adm-note-soft); color: var(--text); }
 
 .level-dot {
     display: inline-block; width: .7rem; height: .7rem; border-radius: 3px;
@@ -807,7 +869,8 @@ span.mp-year::after { content: none; }
     position: sticky; bottom: calc(var(--nav-height) + env(safe-area-inset-bottom, 0px) + .5rem);
     z-index: 5; padding: .5rem 0;
 }
-.sticky-actions .btn { box-shadow: 0 4px 14px rgb(0 0 0 / 18%); }
+/* Fixed buttons sit on the page, not on a shadow. */
+.sticky-actions .btn { box-shadow: none; }
 @media (min-width: 760px) {
     .sticky-actions { bottom: .75rem; }
 }
@@ -860,8 +923,6 @@ details.sheet[open] > summary { margin-bottom: .25rem; }
 .ledger .badge-copied { border-radius: 2px; }
 .ledger .liability { text-decoration-color: var(--muted); }
 /* Detail row (loans of a property): indented, more discreet. */
-.ledger .ledger-detail > th { padding-left: 1rem; }
-.ledger .ledger-detail > * { font-size: .9rem; }
 @media (min-width: 640px) {
     .ledger-status { width: 10.5rem; }
     .ledger-amount { width: 12rem; }
@@ -872,6 +933,7 @@ details.sheet[open] > summary { margin-bottom: .25rem; }
 .loan-row { margin: 0 0 .75rem; padding: .75rem 0 0; border: 0; border-top: 1px solid var(--border); }
 .loan-row legend { padding: 0; font-weight: 600; }
 .sheet.danger-zone > h2 { color: var(--danger); }
+.sheet.danger-zone > h2:first-child::before { background: var(--danger); }
 
 /* ---------- Monthly entry: one thin table per level, amounts in tabular figures ---------- */
 
@@ -944,10 +1006,10 @@ kbd {
 .entry-row.is-touched .status-confirmed { display: inline-flex; }
 .entry-row.is-touched .status-initial { display: none; }
 
-/* Boxed field, "€" inside; carried-over balance dotted on an amber background, as originally. The "−" of a loan is
+/* Boxed field, "€" inside; carried-over balance dotted on a grey background. The "−" of a loan is
    part of the value. */
 .entry-cell { text-align: right; }
-.entry-cell .amount-field input { font-size: 1rem; font-weight: 500; color: var(--text); text-align: right; }
+.entry-cell .amount-field input { min-height: 52px; font-size: 1.15rem; font-weight: 500; color: var(--text); text-align: right; }
 .entry-row.is-carried input { border-style: dashed; background: var(--carried-soft); color: var(--carried); font-style: italic; }
 .entry-row.is-empty input { color: var(--muted); }
 .entry-row.is-touched input { border-style: solid; border-color: var(--primary); background: var(--surface); color: var(--text); font-style: normal; }
@@ -988,7 +1050,7 @@ kbd {
     display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .4rem 1rem;
     margin-top: 1.25rem; padding: .6rem 0; background: var(--bg); border-top: 1px solid var(--border);
 }
-.entry-actions .btn { flex: 1 1 100%; box-shadow: none; }
+.entry-actions .btn { flex: 1 1 100%; min-height: 54px; border-radius: 14px; font-size: 1.05rem; box-shadow: none; }
 .entry-net { margin: 0; font-size: .85rem; color: var(--muted); }
 .entry-net strong { margin-left: .4rem; font-size: 1.05rem; font-weight: 600; color: var(--text); white-space: nowrap; }
 
@@ -1093,8 +1155,6 @@ kbd {
 .form fieldset.field { margin: 0 0 .5rem; padding: 0; border: 0; }
 .form fieldset.field legend { padding: 0 0 .3rem; font-weight: 600; font-size: .95rem; }
 .choice input[type="radio"] { width: 1.1rem; height: 1.1rem; margin: 0; }
-.choice-field { margin: 0 0 .5rem; padding: 0; border: 0; }
-.choice-field legend { padding: 0 0 .25rem; font-weight: 600; font-size: .95rem; }
 .budget-share-field { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .35rem; }
 .budget-share-field input { width: 5.5rem; min-height: 36px; text-align: right; }
 .budget-actions {
@@ -1136,28 +1196,30 @@ kbd {
 .summary-level { margin: .5rem 0 0; font-size: .9rem; }
 .summary-level a { color: var(--text); font-weight: 600; text-decoration: none; }
 .summary-level a:hover { text-decoration: underline; }
-.summary-level-star { color: var(--star); font-size: 1.3rem; vertical-align: -.1em; }
 .summary-variation .muted { font-weight: 400; }
 .summary-figures { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; margin: 0; }
 .summary-figures div:last-child { grid-column: 1 / -1; }
 .summary-figures div { background: var(--surface-2); border-radius: 8px; padding: .5rem .75rem; }
 .summary-figures dt { font-size: .8rem; color: var(--muted); }
 .summary-figures dd { margin: 0; font-weight: 600; }
-/* Tiles of the wealth summary: all of the same size, two by two on a phone, on one line from a tablet on. */
+/*
+ * Tiles of the wealth summary: all of the same size, two by two on a phone, on one line from a tablet on: under the
+ * total while the width cannot hold them beside it (tablet, narrow computer screen), beside it from 1280 px.
+ */
 .summary > .summary-figures div:last-child { grid-column: auto; }
 @media (min-width: 760px) {
-    .summary { grid-template-columns: 1fr auto; align-items: center; }
     .summary-figures { grid-template-columns: repeat(3, auto); }
     .summary-figures div:last-child { grid-column: auto; }
+    .summary > .summary-figures { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (min-width: 1280px) {
+    .summary { grid-template-columns: 1fr auto; align-items: center; }
     .summary > .summary-figures { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(8.5rem, 1fr); }
 }
 
 /* Savings goals: card of the dashboard and sheets of My account > Goals. The status is always written in words; its
    colour only repeats it. */
-.goals-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .5rem; }
-.goals-card h2, .goal h2 { margin: 0 0 .5rem; font-size: 1.05rem; }
-.goal-line + .goal-line { margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--border); }
-.goal-line h3 { margin: 0 0 .25rem; font-size: 1rem; }
+.goal h2 { margin: 0 0 .5rem; font-size: 1.05rem; }
 .goal-head { display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem; }
 .goal-heading { min-width: 0; }
 .goal-heading h2 { margin: 0 0 .2rem; }
@@ -1166,14 +1228,14 @@ kbd {
 .goal-status { display: inline-block; margin: 0; padding: .1rem .6rem; border-radius: 999px; font-size: .8rem; font-weight: 700;
     background: var(--surface-2); color: var(--muted); }
 .goal-status.status-reached, .goal-status.status-ahead, .goal-status.status-on_track { background: var(--primary-soft); color: var(--primary); }
-.goal-status.status-watch { background: var(--carried-soft); color: var(--carried); }
+.goal-status.status-watch { background: var(--adm-warning-soft); color: var(--warning); }
 .goal-status.status-late { background: var(--danger-soft); color: var(--danger); }
 /* Gauge: ring of the share reached, mark of where the planned trajectory stands this month. */
 .goal-gauge { flex: none; width: 6.5rem; height: 6.5rem; }
 .goal-gauge-track { fill: none; stroke: var(--surface-2); stroke-width: 12; }
 .goal-gauge-fill { fill: none; stroke: var(--primary); stroke-width: 12; stroke-linecap: round; }
 .goal-gauge.status-reached .goal-gauge-fill { stroke: var(--positive); }
-.goal-gauge.status-watch .goal-gauge-fill { stroke: var(--carried); }
+.goal-gauge.status-watch .goal-gauge-fill { stroke: var(--warning); }
 .goal-gauge.status-late .goal-gauge-fill { stroke: var(--danger); }
 .goal-gauge-mark { stroke: var(--text); stroke-width: 3; stroke-linecap: round; }
 .goal-gauge-value { fill: var(--text); font-size: 24px; font-weight: 700; }
@@ -1205,7 +1267,7 @@ kbd {
 /* Dashes and dots, like the line of the projection with the assumed return. */
 .goal-chart-legend .key-growth {
     height: 3px; border-top: 0;
-    background: repeating-linear-gradient(90deg, var(--accent-ocean) 0 8px, transparent 8px 11px, var(--accent-ocean) 11px 13px, transparent 13px 16px);
+    background: repeating-linear-gradient(90deg, var(--goal-growth) 0 8px, transparent 8px 11px, var(--goal-growth) 11px 13px, transparent 13px 16px);
 }
 .goal-chart-summary { color: var(--muted); font-size: .8rem; }
 
@@ -1266,33 +1328,22 @@ tr.is-level-highlighted > :first-child { box-shadow: inset 4px 0 0 var(--primary
 
 /* ---------- Recommendations and emergency savings (dashboard, budget) ---------- */
 
-/* Finding: the colour doubles the tag ("Alerte", "Attention", "À noter", "Bon point"), never alone. */
-.advice {
-    margin: .5rem 0; padding: .5rem .7rem; border-radius: 8px; border-left: 4px solid var(--muted);
-    background: var(--surface-2); color: var(--text); font-size: .92rem;
-}
+/* Finding: an admonition (see above) whose tag ("Alerte", "Attention", "À noter", "Bon point") names the kind. */
+.advice { margin: .5rem 0; padding: .55rem .75rem; font-size: .92rem; }
 .advice-list .advice { margin: 0; }
 .advice-tag { margin-right: .3rem; font-weight: 700; white-space: nowrap; }
 .advice-tag .icon { width: 16px; height: 16px; margin-right: .2rem; vertical-align: -3px; }
-.advice.is-alert { background: var(--danger-soft); border-left-color: var(--danger); }
-.advice.is-alert .advice-tag { color: var(--danger); }
-/* Warning: amber hues of the carried-over balances. */
-.advice.is-warning { background: var(--carried-soft); border-left-color: var(--carried); }
-.advice.is-warning .advice-tag { color: var(--carried); }
-.advice.is-info { background: var(--info-soft); border-left-color: var(--focus); }
-.advice.is-ok { background: var(--primary-soft); border-left-color: var(--primary); }
-.advice.is-ok .advice-tag { color: var(--primary); }
 
 .precaution-figures { margin: .25rem 0 .1rem; }
 .precaution-gauge { display: block; width: 100%; max-width: 400px; height: auto; margin: .1rem 0 .25rem; overflow: visible; }
 .gauge-zone { fill: var(--surface-2); }
 .gauge-zone.is-critical { fill: var(--danger-soft); }
-.gauge-zone.is-low { fill: var(--carried-soft); }
+.gauge-zone.is-low { fill: var(--adm-warning-soft); }
 .gauge-zone.is-reached { fill: var(--primary-soft); }
 .gauge-outline { fill: none; stroke: var(--field-border); stroke-width: 1; }
 .gauge-fill { fill: var(--primary); }
 .gauge-fill.is-critical { fill: var(--danger); }
-.gauge-fill.is-low { fill: var(--carried); }
+.gauge-fill.is-low { fill: var(--warning); }
 .gauge-marker { fill: var(--text); }
 .gauge-target { stroke: var(--text); stroke-width: 2; }
 .precaution-gauge text { font-family: inherit; }
@@ -1312,25 +1363,25 @@ tr.is-level-highlighted > :first-child { box-shadow: inset 4px 0 0 var(--primary
 .perimeter-bar { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; margin: -.25rem 0 .4rem; }
 .perimeter-manage { color: var(--muted); }
 .perimeter-note { display: flex; flex-wrap: wrap; gap: .25rem .9rem; margin: 0 0 1rem; color: var(--muted); }
-.perimeter-stale-link { color: var(--carried); font-weight: 600; }
-.family-status { display: flex; align-items: center; gap: .6rem; margin: 0 0 1rem; padding: .75rem 1rem; border-radius: 10px; background: var(--info-soft); }
+.perimeter-stale-link { color: var(--warning); font-weight: 600; }
+.family-status { display: flex; align-items: center; gap: .6rem; margin: 0 0 1rem; padding: .75rem 1rem; }
 .family-status svg { flex: none; width: 22px; height: 22px; }
 .family-grid { display: grid; gap: 1rem; margin-bottom: 1rem; }
 .family-member { margin: 0; }
-.family-member.is-stale { border-color: var(--carried); }
+.family-member.is-stale { border-color: var(--warning); }
 .family-member-head { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem; margin-bottom: .75rem; }
 .family-member-head h2 { margin: 0; font-size: 1.15rem; }
 .family-avatar {
     flex: none; display: inline-flex; align-items: center; justify-content: center; width: 2.6rem; height: 2.6rem;
     border-radius: 50%; background: var(--primary-soft); color: var(--primary); font-size: 1.1rem; font-weight: 800;
 }
-.is-stale .family-avatar { background: var(--carried-soft); color: var(--carried); }
+.is-stale .family-avatar { background: var(--adm-warning-soft); color: var(--warning); }
 .family-pill { margin-left: auto; padding: .2rem .6rem; border-radius: 999px; background: var(--primary-soft); color: var(--primary); font-size: .85rem; font-weight: 700; }
-.family-pill.is-stale { background: var(--carried-soft); color: var(--carried); }
+.family-pill.is-stale { background: var(--adm-warning-soft); color: var(--warning); }
 .family-drop { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-top: .75rem; padding: .75rem; border: 2px dashed var(--field-border); border-radius: 10px; }
 .family-drop label { flex: 1 1 100%; font-size: .9rem; }
 .family-drop input[type="file"] { flex: 1 1 12rem; min-width: 0; }
-.family-drop.is-stale { border-color: var(--carried); background: var(--surface-2); }
+.family-drop.is-stale { border-color: var(--warning); background: var(--surface-2); }
 .family-drop.is-stale label { font-weight: 600; }
 .family-more { margin-top: .6rem; }
 .family-more summary { color: var(--muted); font-size: .85rem; cursor: pointer; }
@@ -1371,7 +1422,7 @@ a.wealth-tile-value { color: var(--text); }
 .bar-track { fill: var(--surface-2); }
 .bar-planned { fill: var(--grp-savings); }
 .bar-change { fill: var(--primary); }
-.bar-change.is-below { fill: var(--carried); }
+.bar-change.is-below { fill: var(--warning); }
 .bar-change.is-decrease { fill: var(--danger); }
 .savings-figures { display: flex; flex-wrap: wrap; gap: .2rem 1.25rem; margin: .35rem 0 0; font-size: .88rem; }
 .savings-figures div { display: flex; align-items: center; gap: .4rem; }
@@ -1379,12 +1430,12 @@ a.wealth-tile-value { color: var(--text); }
 .savings-figures dd { margin: 0; font-weight: 600; }
 .savings-key { display: inline-block; width: .7rem; height: .7rem; margin-right: .3rem; border-radius: 2px; background: var(--primary); }
 .savings-key.is-planned { background: var(--grp-savings); }
-.savings-key.is-below { background: var(--carried); }
+.savings-key.is-below { background: var(--warning); }
 .savings-key.is-decrease { background: var(--danger); }
 .savings-key.is-unknown { background: var(--surface-2); border: 1px solid var(--field-border); }
 .savings-status { margin: .35rem 0 0; font-size: .88rem; }
 .savings-item.is-reached .advice-tag { color: var(--primary); }
-.savings-item.is-below .advice-tag { color: var(--carried); }
+.savings-item.is-below .advice-tag { color: var(--warning); }
 .savings-item.is-decrease .advice-tag { color: var(--danger); }
 .savings-item.is-unknown .advice-tag { color: var(--muted); }
 .wealth-rank-title { margin: 0 0 .5rem; }
@@ -1503,7 +1554,7 @@ a.wealth-tile-value { color: var(--text); }
 .strength-bar { display: block; height: .4rem; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--border); overflow: hidden; }
 .strength-fill { display: block; height: 100%; width: 4%; background: var(--danger); }
 .strength-fill[data-level="1"] { width: 25%; background: var(--danger); }
-.strength-fill[data-level="2"] { width: 55%; background: var(--carried); }
+.strength-fill[data-level="2"] { width: 55%; background: var(--warning); }
 .strength-fill[data-level="3"] { width: 80%; background: var(--positive); }
 .strength-fill[data-level="4"] { width: 100%; background: var(--positive); }
 .password-strength-label { margin: 0; color: var(--muted); }
@@ -1541,17 +1592,18 @@ a.wealth-tile-value { color: var(--text); }
    those done ticked; then the ways to start, the other three folded, and the family account offered apart. */
 .onboarding-steps { margin: 0 0 1rem; }
 .onboarding-steps-count { margin: 0 0 .45rem; color: var(--muted); font-size: .85rem; font-weight: 600; }
+/* As many steps as there are on one row: a step is never narrower than its longest word, which keeps whole. */
 .onboarding-steps ol {
-    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin: 0; padding: 0; list-style: none;
+    display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none;
     color: var(--muted); font-size: .78rem; line-height: 1.25;
 }
-.onboarding-steps li { display: grid; align-content: start; gap: 4px; min-width: 0; overflow-wrap: anywhere; }
+.onboarding-steps li { display: grid; flex: 1 1 0; align-content: start; gap: 4px; max-width: 100%; overflow-wrap: break-word; }
 .onboarding-steps li::before { content: ""; height: 6px; border-radius: 999px; background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--field-border); }
 .onboarding-steps .is-done, .onboarding-steps .is-current { color: var(--primary); }
 .onboarding-steps .is-done::before, .onboarding-steps .is-current::before { background: var(--primary); box-shadow: none; }
 .onboarding-steps .is-current { font-weight: 700; }
-.setup-why { margin: 0 0 1rem; padding: .6rem .8rem; border-radius: 8px; background: var(--info-soft); }
-.setup-why summary { font-weight: 600; cursor: pointer; }
+.setup-why { margin: 0 0 1rem; }
+.setup-why summary { cursor: pointer; }
 .setup-why ul { margin: .5rem 0 0; padding-left: 1.1rem; font-size: .92rem; }
 .welcome-more { margin: 0 0 .75rem; padding-top: .5rem; border-top: 1px solid var(--border); }
 .welcome-more summary { padding: .4rem 0; color: var(--primary); font-weight: 600; cursor: pointer; }
@@ -1561,9 +1613,9 @@ a.wealth-tile-value { color: var(--text); }
 .welcome-family h2 { display: flex; align-items: center; gap: .5rem; }
 .welcome-family svg { flex: none; width: 22px; height: 22px; stroke: var(--primary); }
 .pyramid-count { margin: .5rem 0 0; text-align: center; }
-.welcome-levels, .first-steps-list, .stage-ladder, .level-ladder, .challenge-list { list-style: none; margin: .5rem 0 .75rem; padding: 0; }
-.welcome-levels li, .stage-ladder li, .level-ladder li { display: flex; align-items: center; gap: .6rem; padding: .5rem 0; border-bottom: 1px solid var(--border); }
-.welcome-levels li:last-child, .stage-ladder li:last-child, .level-ladder li:last-child { border-bottom: 0; }
+.welcome-levels, .first-steps-list, .challenge-rows { list-style: none; margin: .5rem 0 .75rem; padding: 0; }
+.welcome-levels li { display: flex; align-items: center; gap: .6rem; padding: .5rem 0; border-bottom: 1px solid var(--border); }
+.welcome-levels li:last-child { border-bottom: 0; }
 .welcome-levels .num { font-weight: 600; }
 .welcome-levels .level-name { display: flex; align-items: center; }
 .welcome-levels .level-dot { flex: none; }
@@ -1597,42 +1649,23 @@ a.wealth-tile-value { color: var(--text); }
 /* Challenges and stars: first-steps card, level, saver profile, challenges. The stars are always said in words too. */
 /* Stars: earned ones large and full, those still to earn outlined and muted, so that the next one draws the eye. */
 .stars { display: inline-flex; align-items: center; color: var(--star); font-size: 1.5rem; line-height: 1; white-space: nowrap; }
+.star-on { color: var(--star-fill); }
 .star-off { color: var(--muted); opacity: .55; }
 .stars-score { margin-left: .4rem; color: var(--text); font-size: .9rem; font-weight: 700; }
-.star-total { margin: 0; padding: .3rem .9rem; border-radius: 999px; background: var(--star-soft); color: var(--star); font-size: 1.1rem; font-weight: 800; }
+.star-total { display: flex; align-items: center; gap: .4rem; margin: 0; color: var(--muted); font-size: .95rem; white-space: nowrap; }
+.star-total strong { color: var(--text); font-size: 1.6rem; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+.star-total .star-icon { width: 1.5rem; height: 1.5rem; }
 .first-steps-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .25rem .5rem; }
 .first-steps-head h2 { margin: 0; }
 .first-steps-list li { display: flex; align-items: flex-start; gap: .6rem; padding: .35rem 0; }
-.step-mark, .stage-mark {
+.step-mark {
     flex: none; display: inline-flex; align-items: center; justify-content: center; width: 1.4rem; height: 1.4rem;
     border: 2px solid var(--field-border); border-radius: 50%; color: var(--primary-text); font-size: .8rem; font-weight: 800;
 }
-.is-done .step-mark, .is-reached .stage-mark { background: var(--primary); border-color: var(--primary); }
+.is-done .step-mark { background: var(--primary); border-color: var(--primary); }
 /* A point to fix (installation wizard): the mark in the danger colour, the word said to screen readers. */
 .is-todo .step-mark { border-color: var(--danger); color: var(--danger); }
-/* Ladders of the levels and stages, folded in their card: from the first step, at the top, to the last. */
-.stage-ladder, .level-ladder { display: flex; flex-direction: column; }
-.stage-ladder li, .level-ladder li { align-items: flex-start; }
-.stage-ladder li.is-current, .level-ladder li.is-current { margin: 0 -.75rem; padding: .5rem .75rem; border-radius: 8px; background: var(--primary-soft); }
-.stage-ladder .pill {
-    padding: 0 .45rem; border: 1px solid var(--primary); border-radius: 999px; background: var(--surface);
-    color: var(--primary); font-size: .75rem; font-weight: 700;
-}
 .style-form fieldset { margin: 1rem 0 .5rem; padding: 0; border: 0; }
-/* Appearance section of My profile: the accent colours, each named next to its swatch, then the densities. */
-.appearance-form fieldset { margin: 0 0 1rem; padding: 0; border: 0; }
-.appearance-form legend { padding: 0; font-weight: 700; }
-.accent-choices { display: flex; flex-wrap: wrap; gap: .5rem; }
-.accent-choice {
-    display: inline-flex; align-items: center; gap: .5rem; min-height: var(--control-height); padding: .25rem .75rem .25rem .6rem;
-    border: 1px solid var(--field-border); border-radius: 8px; background: var(--surface); cursor: pointer;
-}
-.accent-choice:has(input:checked) { border-color: var(--primary); box-shadow: inset 0 0 0 1px var(--primary); font-weight: 600; }
-.accent-swatch { width: 1.25rem; height: 1.25rem; flex: none; border: 1px solid var(--field-border); border-radius: 50%; }
-.accent-swatch-forest { background: var(--accent-forest); }
-.accent-swatch-ocean { background: var(--accent-ocean); }
-.accent-swatch-aurora { background: var(--accent-aurora); }
-.accent-swatch-slate { background: var(--accent-slate); }
 .style-form legend { padding: 0; font-weight: 700; }
 .style-choice { display: flex; align-items: flex-start; gap: .6rem; padding: .3rem 0; }
 .style-choice input { margin-top: .25rem; }
@@ -1643,90 +1676,129 @@ a.wealth-tile-value { color: var(--text); }
 .game-bar::-webkit-progress-bar { border-radius: 999px; background: var(--surface-2); }
 .game-bar::-webkit-progress-value { border-radius: 999px; background: var(--primary); }
 .game-bar::-moz-progress-bar { border-radius: 999px; background: var(--primary); }
-.game-bar-stars { color: var(--star); }
-.game-bar-stars::-webkit-progress-value { background: var(--star); }
-.game-bar-stars::-moz-progress-bar { background: var(--star); }
-/* Défis page: the two statuses, then the board (stars by family, level, saver profile) and the entry streak. */
-.status-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(.5rem, 2vw, 1rem); }
-.status-pair a {
-    display: grid; gap: .15rem; padding: clamp(.7rem, 2vw, 1.2rem); border-inline-start: 4px solid var(--star);
-    border-radius: var(--radius); background: var(--star-soft); color: var(--text); text-decoration: none;
-}
-.status-pair a + a { border-color: var(--primary); background: var(--primary-soft); }
-.status-pair span { font-weight: 700; }
-.status-pair strong { font-size: clamp(1.45rem, 4vw, 2.35rem); line-height: 1.15; }
-.status-pair small, .board .caption, .streak-strip span, .ends { color: var(--muted); }
-.status-pair a:hover small { text-decoration: underline; }
+/* Défis page: the pyramid of habits (floors drawn from the base up, each state said in words), the floor to work on,
+   the other floors folded, the year of entries. */
 .caption { margin: .25rem 0 .8rem; font-size: .88rem; color: var(--muted); }
-.board { display: grid; gap: 1rem; grid-template-columns: minmax(0, 1fr); align-items: start; margin-bottom: 1rem; }
-.board > .card { min-width: 0; margin: 0; padding: clamp(1rem, 2.5vw, 1.5rem); }
-.board h2 { margin: 0; }
-.board h3 { margin: 0; padding-top: 1rem; border-top: 1px solid var(--border); font-size: 1rem; }
-.dial { position: relative; width: 8.5rem; margin: .5rem auto; color: var(--star); }
-.dial svg { display: block; width: 100%; fill: none; stroke: var(--surface-2); stroke-width: 9; }
-.dial .arc { stroke: currentcolor; stroke-linecap: round; }
-.dial p { position: absolute; inset: 0; display: grid; align-content: center; margin: 0; text-align: center; }
-.dial strong { color: var(--text); font-size: 2.75rem; line-height: 1.1; }
-.dial strong span { color: var(--star); font-size: .45em; vertical-align: middle; }
-.dial p > span { color: var(--muted); font-size: .85rem; }
-.score-note { margin: .2rem 0 1rem; font-size: .9rem; text-align: center; }
-.bar-item { display: grid; grid-template-columns: 1fr auto; gap: .1rem .6rem; margin: .65rem 0; font-size: .88rem; }
-.bar-item .game-bar { grid-column: 1 / -1; height: .46rem; margin: .1rem 0; }
-.ruler { padding: .4rem .1rem; }
-.pointer { margin: 0; color: var(--star); line-height: 1; }
-.pointer b { display: inline-block; padding: .35rem .55rem; border-radius: 2rem; background: var(--star-soft); }
-.ends { display: flex; justify-content: space-between; gap: 1em; margin: 0; font-size: .78rem; }
-.takeaway { margin: .8rem 0; }
-.board details { border-top: 1px solid var(--border); }
-.board summary { padding: .65rem 0; color: var(--primary); font-weight: 650; cursor: pointer; }
-.route { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; color: var(--primary); }
-.route span:first-child { padding: .23rem .55rem; border-radius: .4rem; background: var(--primary-soft); font-weight: 700; }
-.streak-strip {
-    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .4rem 1rem;
-    margin: 1rem 0 1.5rem; padding: .75rem 1rem; border-inline-start: 3px solid var(--primary); background: var(--primary-soft);
+.star-icon { width: 1em; height: 1em; fill: var(--star-fill); vertical-align: -.12em; }
+.pyramid-board { display: grid; gap: var(--block-gap); align-items: start; margin-bottom: var(--block-gap); }
+.pyramid-board > .card { min-width: 0; margin: 0; }
+.habit-pyramid h2 { margin: 0; }
+/* Five floors of equal height whose sides follow one slope: each is 14 % of the base narrower than the one below,
+   and its clip cuts 7 % of the base on each side, expressed in its own width. */
+.habit-floors { display: flex; flex-direction: column-reverse; align-items: center; gap: 4px; margin: 1rem 0; padding: 0; list-style: none; }
+.habit-floor { position: relative; display: flex; min-height: 3.6rem; background: var(--surface-2); color: var(--muted-strong); }
+.habit-floor-1 { width: 100%; clip-path: polygon(7% 0, 93% 0, 100% 100%, 0 100%); }
+.habit-floor-2 { width: 86%; clip-path: polygon(8.14% 0, 91.86% 0, 100% 100%, 0 100%); }
+.habit-floor-3 { width: 72%; clip-path: polygon(9.72% 0, 90.28% 0, 100% 100%, 0 100%); }
+.habit-floor-4 { width: 58%; clip-path: polygon(12.07% 0, 87.93% 0, 100% 100%, 0 100%); }
+.habit-floor-5 { width: 44%; clip-path: polygon(15.91% 0, 84.09% 0, 100% 100%, 0 100%); }
+.habit-floor a {
+    position: relative; flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: .35rem .25rem; color: inherit; line-height: 1.2; text-align: center; text-decoration: none;
 }
-.streak-strip span { font-size: .85rem; }
-/* Challenge cards: the rail of the thresholds (earned stars filled, the next one circled), what is done, what is
-   missing for the next star, the rule folded. */
-.challenge-list { display: grid; gap: 1rem; align-items: start; }
-.challenge { min-width: 0; margin: 0; padding: clamp(.9rem, 2vw, 1.25rem); }
-.medal-top { display: flex; gap: .75rem; align-items: center; }
-.medal-top h3 { margin: 0 0 .15rem; font-size: 1.05rem; }
-.medal-score { color: var(--star); font-size: .88rem; font-weight: 700; }
-.challenge-icon {
-    flex: none; display: flex; align-items: center; justify-content: center; width: 2.75rem; height: 2.75rem;
-    border-radius: 12px; background: var(--star-soft); color: var(--star);
+.habit-floor a:focus-visible { outline: 3px solid var(--focus); outline-offset: -5px; }
+.habit-floor strong { font-size: .95rem; }
+.habit-floor span { font-size: .8rem; }
+/* Number of the floor, as on its panel: a small framed figure before the name. */
+.habit-floor .habit-floor-number {
+    display: inline-grid; place-items: center; width: 1.3rem; height: 1.3rem; margin-right: .4rem; border: 1.5px solid;
+    border-radius: 6px; font-size: .75rem; line-height: 1; vertical-align: .1rem;
 }
-.challenge-icon svg { width: 1.4rem; height: 1.4rem; }
-.rail { display: flex; margin: .9rem 0; padding: .8rem .15rem; list-style: none; border-radius: var(--radius); background: var(--surface-2); }
-.rail li {
-    position: relative; isolation: isolate; flex: 1; display: grid; justify-items: center; align-content: start;
-    color: var(--muted); font-size: .78rem; text-align: center;
+.habit-floor.is-built { background: var(--primary); color: var(--primary-text); }
+.habit-floor.is-building { background: var(--primary-soft); color: var(--text); }
+.habit-floor-fill { position: absolute; inset: 0; width: 100%; height: 100%; fill: var(--floor-fill); }
+/* A floor to rebuild: hatched, in the colour of the floors to rebuild, its state in words. */
+.habit-floor.is-rebuild {
+    background: repeating-linear-gradient(135deg, var(--rebuild-soft) 0 10px, var(--surface) 10px 14px); color: var(--rebuild);
 }
-.rail li:not(:last-child)::after {
-    content: ""; position: absolute; top: 1rem; left: 50%; z-index: -1; width: 100%; border-top: 1px solid var(--field-border);
+/* Panel of a floor, beside the pyramid: badge with its number, name and state, stars, condition, challenges. */
+.floor-panels { display: grid; gap: var(--block-gap); min-width: 0; }
+.floor-panel { margin: 0; scroll-margin-top: 5rem; }
+.floor-panel-head { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: .35rem .8rem; }
+.floor-panel-head h2 { margin: 0; font-size: 1.15rem; }
+.floor-panel-head .stars { grid-column: 2; font-size: 1.1rem; }
+.floor-badge {
+    display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 12px;
+    background: var(--surface-2); color: var(--muted-strong); font-size: 1.1rem; font-weight: 800; line-height: 1;
+    font-variant-numeric: tabular-nums;
 }
-.rail svg { width: 2rem; height: 2rem; background: var(--surface-2); fill: var(--surface-2); stroke: currentcolor; stroke-width: 1.8; stroke-linejoin: round; }
-.rail b { margin: .25rem 0 .1rem; color: var(--text); }
-.rail small { font-size: .72rem; }
-.rail .earned, .rail .next { color: var(--star); }
-.rail .earned svg { fill: currentcolor; }
-.rail .next svg { border-radius: 50%; outline: 1px dashed currentcolor; outline-offset: 1px; }
-.rail .next small { font-weight: 750; }
-.challenge p { margin: .2rem 0 0; line-height: 1.45; }
-.fact b, .delta b { display: block; font-size: .84rem; }
-.fact b { color: var(--primary); }
-.delta { margin: .75rem 0; padding: .65rem .85rem; border-inline-start: 3px solid var(--star); border-radius: .3rem; background: var(--star-soft); }
-.delta b { color: var(--star); }
-.delta.finished { border-color: var(--primary); background: var(--primary-soft); }
-.delta.finished b { color: var(--primary); }
+.is-built .floor-badge { background: var(--primary); color: var(--primary-text); }
+.is-building .floor-badge { background: var(--primary-soft); color: var(--primary); box-shadow: inset 0 0 0 2px var(--primary); }
+.is-rebuild .floor-badge { background: var(--rebuild-soft); color: var(--rebuild); box-shadow: inset 0 0 0 2px var(--rebuild); }
+.floor-rank { margin: .1rem 0 0; color: var(--muted); font-size: .875rem; }
+.is-building .floor-rank { color: var(--primary); font-weight: 600; }
+.is-rebuild .floor-rank { color: var(--rebuild); font-weight: 600; }
+.floor-requirement { margin: .9rem 0 0; font-size: 1.05rem; line-height: 1.45; }
+.floor-warning { display: flex; align-items: flex-start; gap: .5rem; margin: .75rem 0 0; padding: .6rem .8rem; }
+.floor-warning .icon { flex: none; margin-top: .15rem; }
+.floor-panel .challenge-rows { margin-top: 1rem; border-top: 1px solid var(--border); }
+.floor-complete { margin: 0; color: var(--primary); font-weight: 600; text-align: center; }
+/* With JavaScript, one panel at a time; the floor of the pyramid whose panel is in view stands out. */
+.floor-panels.is-interactive .floor-panel:not(.is-shown) { display: none; }
+/* A bar under it (the clip of the floor would cut a frame), and the others fade while the pointer is on the pyramid. */
+.has-floor-panels .habit-floor.is-shown::after {
+    content: ""; position: absolute; inset: auto 0 0; height: 4px; background: var(--text);
+}
+.has-floor-panels.is-pointing .habit-floor:not(.is-shown) { opacity: .6; }
+.bar-item { display: grid; grid-template-columns: 1fr auto; gap: .1rem .6rem; margin: .65rem 0; font-size: .9rem; }
+.bar-item .game-bar { grid-column: 1 / -1; height: .6rem; margin: .1rem 0; }
+/* The challenges of a floor: a row each, its stars, what the next star asks, its rule folded. */
+.challenge-rows { margin: 0; }
+.challenge-row { padding: .8rem 0; border-top: 1px solid var(--border); }
+.challenge-row:first-child { border-top: 0; }
+.challenge-row-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .25rem .75rem; }
+.challenge-row h3 { margin: 0; font-size: 1rem; }
+.challenge-row p { margin: .3rem 0 0; line-height: 1.45; }
+.challenge-row .stars { font-size: 1.2rem; }
+.challenge-done { color: var(--primary); font-weight: 600; }
 .delta-steps { margin: .3rem 0 0; padding-left: 1.2rem; }
-.challenge details summary { padding: .5rem 0; color: var(--muted); font-size: .85rem; cursor: pointer; }
-.challenge details p { padding-bottom: .5rem; }
-.level-ladder .pill {
-    padding: 0 .45rem; border: 1px solid var(--star); border-radius: 999px; background: var(--star-soft);
-    color: var(--star); font-size: .75rem; font-weight: 700;
+/* Where the user stands and what is left to do: two separate boxes, side by side when there is room. */
+.challenge-boxes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: .5rem; margin-top: .55rem; }
+.challenge-box { padding: .55rem .75rem .65rem; border-radius: 10px; background: var(--surface-2); }
+.challenge-box.is-next { background: var(--primary-soft); }
+.challenge-row .challenge-box p { margin: 0; }
+.challenge-row .challenge-box .challenge-box-title { margin-bottom: .2rem; color: var(--muted-strong); font-size: .8rem; font-weight: 700; }
+.challenge-row details summary { padding: .4rem 0 0; color: var(--muted); font-size: .85rem; cursor: pointer; }
+.challenge-row details p { padding-bottom: .3rem; }
+/* The year of entries: twelve months, entered (ticked), forgiven, missed, due, later; each state said in words. */
+.entry-year-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: .25rem 1rem; }
+.entry-year-head h2, .entry-year-head p { margin: 0; }
+.entry-year-head p { color: var(--muted); }
+.year-months { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: .5rem; margin: 1rem 0; padding: 0; list-style: none; }
+.year-months li, .year-months a { display: flex; flex-direction: column; align-items: center; gap: .25rem; font-size: .8rem; color: var(--muted); }
+/* A month up to the current one opens its monthly entry: the whole mark and name are the link. */
+.year-months a { width: 100%; border-radius: 8px; text-decoration: none; }
+.year-months a:hover .year-month-mark { box-shadow: 0 0 0 3px var(--primary-soft); }
+.year-months a:hover .year-month-name { color: var(--primary-hover); text-decoration: underline; }
+.year-months a:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.year-month-mark {
+    display: flex; align-items: center; justify-content: center; width: 100%; height: 2.25rem; box-sizing: border-box;
+    border: 2px solid var(--border); border-radius: 8px; color: var(--primary-text);
 }
+.year-month-mark svg { width: 1.1rem; height: 1.1rem; }
+.year-months .is-entered .year-month-mark { border-color: var(--primary); background: var(--primary); }
+.year-months .is-forgiven .year-month-mark { border-color: var(--star-fill); background: var(--star-soft); }
+.year-months .is-missed .year-month-mark { border-color: var(--rebuild); background: var(--rebuild-soft); }
+.year-months .is-due .year-month-mark { border-color: var(--primary); }
+.year-months .is-later .year-month-mark { background: var(--surface-2); }
+.year-months .is-forgiven .year-month-name, .year-months .is-missed .year-month-name, .year-months .is-due .year-month-name { font-weight: 700; }
+/* Right after the monthly entry (dashboard): the streak, a small pyramid and the floor under construction. */
+.game-moment h2 { margin: 0; }
+.game-moment-body { display: grid; gap: .5rem 1.25rem; align-items: center; }
+.game-moment .habit-floors { width: min(100%, 22rem); margin: .75rem auto; }
+.game-moment .habit-floor { min-height: 2.9rem; }
+.game-moment .habit-floor strong { font-size: .85rem; }
+.game-moment .habit-floor span { font-size: .72rem; }
+.game-moment p { margin: .3rem 0; }
+.game-moment h3 { margin: .75rem 0 .25rem; font-size: 1rem; }
+.moment-stars { margin: 0 0 .5rem; padding: 0; list-style: none; }
+.moment-stars li { padding: .15rem 0; }
+.entry-year-streak strong { display: block; font-size: 1.05rem; }
+.entry-year-streak span { color: var(--muted); font-size: .9rem; }
+.game-settings { margin-bottom: var(--block-gap); }
+.game-settings .actions { margin: 0; }
+.game-settings p { margin: .35rem 0 0; }
+.entry-year-nav { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; margin-bottom: 0; }
 /* Savings rate challenge: the rate aimed at, chosen by the user. */
 .challenge-setting { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .6rem; margin-top: .5rem; font-size: .85rem; }
 .challenge-setting select { width: auto; }
@@ -1735,10 +1807,14 @@ a.wealth-tile-value { color: var(--text); }
 @media (min-width: 760px) {
     .welcome-choices { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .welcome-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
-    .challenge-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .board { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .score-panel { grid-row: span 2; }
-    .dial { width: 10.5rem; }
+    .pyramid-board { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); }
+    .game-moment-body { grid-template-columns: minmax(0, 22rem) minmax(0, 1fr); }
+    .year-months { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+}
+@media (min-width: 1200px) {
+    /* Room beside the name: the stars of the floor on its right. */
+    .floor-panel-head { grid-template-columns: auto minmax(0, 1fr) auto; }
+    .floor-panel-head .stars { grid-column: auto; }
 }
 
 /* ---------- Simulation ---------- */
@@ -1768,14 +1844,16 @@ a.wealth-tile-value { color: var(--text); }
 }
 .sim-chip .icon { width: 14px; height: 14px; }
 .sim-chip.is-ok { background: var(--primary-soft); color: var(--primary); }
-.sim-chip.is-warning { background: var(--carried-soft); color: var(--carried); }
+.sim-chip.is-warning { background: var(--adm-warning-soft); color: var(--warning); }
 .sim-chip.is-alert { background: var(--danger-soft); color: var(--danger); }
-.sim-strip { display: block; width: 100%; height: 10px; }
-.sim-cell.is-none { fill: var(--surface-2); }
-.sim-cell.is-precaution { fill: var(--sim-precaution); }
-.sim-cell.is-fonds-euros { fill: var(--sim-fonds-euros); }
-.sim-cell.is-investments { fill: var(--sim-investments); }
-.sim-cell.is-uncovered { fill: var(--danger); }
+.sim-timeline { display: block; }
+.sim-strip { display: block; width: 100%; height: 8px; border-radius: 4px; overflow: hidden; }
+.sim-track { fill: var(--surface-2); }
+.sim-gap { fill: var(--danger); }
+.sim-tick { fill: var(--surface); }
+/* The years under the strip, each at the right end of its twelve months. */
+.sim-years { display: grid; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; margin-top: .2rem; color: var(--muted); font-size: .72rem; }
+.sim-years span { text-align: right; }
 
 /* Scenario editor: settings beside the results on a computer (sticky while the results scroll), above them otherwise. */
 .sim-layout { display: grid; gap: var(--block-gap); align-items: start; }
@@ -1808,10 +1886,7 @@ a.wealth-tile-value { color: var(--text); }
 .sim-results[aria-busy="true"] { opacity: .6; }
 .sim-outlook { margin: 0; }
 .sim-outlook p { margin: 0; }
-.sim-outlook-title { display: flex; align-items: center; gap: .4rem; margin: 0 0 .25rem; font-size: 1.15rem; }
-.sim-outlook.is-alert .sim-outlook-title { color: var(--danger); }
-.sim-outlook.is-warning .sim-outlook-title { color: var(--carried); }
-.sim-outlook.is-ok .sim-outlook-title { color: var(--primary); }
+.sim-outlook-title { font-size: 1.15rem; }
 .summary-figures.sim-figures { grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); }
 .summary-figures.sim-figures div:last-child { grid-column: auto; }
 .sim-figures dd { font-size: 1.15rem; }
@@ -1888,7 +1963,7 @@ a.wealth-tile-value { color: var(--text); }
 @media (prefers-reduced-motion: no-preference) {
     /* Hover, focus and current item: the colours change smoothly. */
     a, .btn, .btn-link, .link-button, .theme-toggle, .locale-toggle, .account-toggle, .account-items a, .account-items button,
-    .locale-form button, .segmented a, .scope-tabs a, .mp-step, .mp-year, .mp-cell, .accent-choice, input, select, textarea {
+    .locale-form button, .segmented a, .scope-tabs a, .mp-step, .mp-year, .mp-cell, input, select, textarea {
         transition: background-color .15s ease, border-color .15s ease, color .15s ease, box-shadow .15s ease;
     }
     /* New results of the Simulation page fade in as the old ones fade out. */
@@ -1906,7 +1981,13 @@ a.wealth-tile-value { color: var(--text); }
     /* Triangles of the budget and level details, tiers of the pyramid, password strength. */
     .budget-detail > summary::before, .level-detail summary::after { transition: transform .15s; }
     .pyr-tier { transition: opacity .15s; }
+    .habit-floor { transition: opacity .15s; }
     .strength-fill { transition: width .2s ease, background-color .2s ease; }
+    /* Right after the monthly entry: the floor under construction fills up once, from its left edge. */
+    .game-moment .habit-floor-fill rect { animation: floor-fill .9s ease-out .2s backwards; transform-origin: left; }
+}
+@keyframes floor-fill {
+    from { transform: scaleX(0); }
 }
 @keyframes unfold {
     from { opacity: 0; transform: translateY(var(--unfold-from, -4px)); }
@@ -2029,8 +2110,7 @@ a.wealth-tile-value { color: var(--text); }
 .badge-warning { background: var(--danger-soft); color: var(--danger); }
 .settings-intro { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .75rem 1.5rem; margin: 1rem 0; }
 .settings-intro .page-intro { flex: 1 1 32rem; margin: 0; }
-.smtp-warning { margin-top: 1rem; padding: .75rem 1rem; border-inline-start: 4px solid var(--carried); border-radius: 8px; background: var(--carried-soft); }
-.smtp-warning strong { display: flex; align-items: center; gap: .4rem; color: var(--carried); }
+.smtp-warning { margin-top: 1rem; }
 .smtp-warning p { margin: .25rem 0 0; }
 .settings-form:has([name="settings[SMTP_ENABLED]"]:checked) .smtp-warning,
 .settings-group:has(input[type="checkbox"][name="settings[SMTP_ENABLED]"]:not(:checked)) :is(.smtp-field, .admin-test-email) { display: none; }
@@ -2061,4 +2141,126 @@ a.wealth-tile-value { color: var(--text); }
 @media (prefers-reduced-motion: no-preference) {
     .switch { transition: background-color .15s, border-color .15s; }
     .switch::before { transition: transform .15s; }
+}
+
+/* ==========================================================================
+   Phone ergonomics (the "Pouce" design kept in 4.0): touch targets, the "More" menu, the stacked monthly entry, the
+   bar with the entry in its middle and the menus opening from the bottom.
+   ========================================================================== */
+
+/* "More" entry of the navigation: on a phone only. */
+.nav-more { display: none; }
+
+/* Labels in sentence case, never in spaced capitals. */
+.summary-label,
+.goal-stat dt { text-transform: none; letter-spacing: normal; }
+/* A name breaks between its words, never inside one ("Cryptoactifs", not "Cryptoacti / fs"). */
+.ledger-name,
+.entry-account { overflow-wrap: break-word; }
+/* Amounts in tabular figures wherever they stand. */
+.summary-total,
+.summary-figures dd,
+.entry-fold-total { font-variant-numeric: tabular-nums; }
+
+@media (max-width: 759px) {
+    /* Touch targets of at least 44 px: month arrows, small buttons, "same as last month". */
+    .btn-small { min-height: 44px; padding-inline: .85rem; }
+    .month-nav > .btn { min-width: 44px; }
+    .entry-same { min-height: 40px; margin-top: .35rem; padding: 0 .75rem; font-size: .85rem; }
+
+    /* Four entries in the bar, the others behind "More", which opens above it. */
+    .nav .nav-secondary { display: none; }
+    .nav-more { display: flex; }
+    .nav-more > summary {
+        display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; width: 100%;
+        color: var(--muted); font-size: .75rem; list-style: none; cursor: pointer;
+    }
+    .nav-more > summary::-webkit-details-marker { display: none; }
+    .nav-more > summary svg { width: 22px; height: 22px; }
+    .nav-more > summary[data-current] { color: var(--primary); font-weight: 600; }
+    .nav-more-items {
+        position: fixed; left: .5rem; right: .5rem; bottom: calc(var(--nav-height) + env(safe-area-inset-bottom, 0px) + .5rem);
+        display: grid; padding: .35rem 0;
+        background: var(--surface); border: 1px solid var(--border-strong); border-radius: 12px;
+    }
+    .nav-more-items a {
+        display: flex; flex-direction: row; align-items: center; justify-content: flex-start; gap: .75rem;
+        min-height: 48px; padding: 0 1rem; color: var(--text); font-size: 1rem; font-weight: 400; text-decoration: none;
+    }
+    .nav-more-items a + a { border-top: 1px solid var(--border); }
+    .nav-more-items a[aria-current] { color: var(--primary); font-weight: 600; }
+
+    /* Monthly entry: one block per account, its name on the whole width, the status and the amount below it. */
+    .entry-table thead { display: none; }
+    .entry-table,
+    .entry-table tbody,
+    .entry-table tfoot { display: block; }
+    .entry-table tr.entry-row {
+        display: grid; grid-template-columns: minmax(0, 1fr) minmax(10rem, 50%);
+        grid-template-areas: "account account" "status cell";
+        gap: .4rem .75rem; align-items: start; padding: .8rem 0; border-top: 1px solid var(--border);
+    }
+    .entry-table tbody tr.entry-row:first-child { border-top: 0; }
+    .entry-table tr.entry-row > th,
+    .entry-table tr.entry-row > td { padding: 0; border: 0; }
+    .entry-table .entry-account { grid-area: account; padding: 0; }
+    .entry-table td.entry-status-col { grid-area: status; align-self: center; }
+    .entry-table td.entry-previous { display: none; }
+    .entry-table td.entry-cell { grid-area: cell; }
+    .entry-table tfoot tr {
+        display: flex; align-items: baseline; justify-content: space-between; gap: 1rem;
+        padding-top: .6rem; border-top: 1px solid var(--field-border);
+    }
+    .entry-table tfoot th,
+    .entry-table tfoot td { padding: 0; border: 0; }
+    .entry-name { font-size: 1.05rem; }
+}
+
+/* Large type and rounder shapes, easy to read and to touch. */
+.card,
+.sheet { border: 0; border-radius: 16px; }
+input,
+select,
+textarea { border-radius: 12px; font-size: 17px; }
+@media (max-width: 759px) {
+    :root { --nav-height: 72px; }
+    .main { padding-inline: .75rem; }
+    /* The bar: wealth, budget, the monthly entry in the middle, goals, then "More". */
+    .nav a[data-section="wealth"] { order: 1; }
+    .nav a[data-section="budget"] { order: 2; }
+    .nav a[data-section="entry"] { order: 3; }
+    .nav a[data-section="goals"] { order: 4; }
+    .nav-more { order: 5; }
+    .nav a,
+    .nav-more > summary { font-size: .78rem; }
+    .nav a.nav-entry { color: var(--text); font-weight: 700; }
+    .nav a.nav-entry svg {
+        box-sizing: content-box; width: 26px; height: 26px; margin-top: -26px; padding: 13px;
+        border: 4px solid var(--bg); border-radius: 50%; background: var(--primary); stroke: var(--primary-text);
+    }
+    .nav a.needs-entry svg { stroke: var(--primary-text); }
+    .nav a.nav-entry .nav-due { top: -.35rem; right: calc(50% - 1.6rem); width: .8rem; height: .8rem; }
+    /* Menus open from the bottom of the screen; the shade behind closes them. */
+    .account-items,
+    .locale-form,
+    .nav-more-items,
+    .month-picker-panel {
+        position: fixed; inset: auto 0 0; z-index: 30; max-height: 75vh; overflow-y: auto; width: auto;
+        padding: 1rem .75rem calc(1rem + env(safe-area-inset-bottom, 0px));
+        background: var(--surface); border: 0; border-radius: 18px 18px 0 0;
+        box-shadow: 0 -10px 30px var(--scrim);
+    }
+    .account-menu[open] > summary::before,
+    .locale-menu[open] > summary::before,
+    .nav-more[open] > summary::before,
+    .month-picker[open] > summary::before {
+        content: ""; position: fixed; inset: 0; z-index: 25; background: var(--scrim); cursor: default;
+    }
+    .account-items a,
+    .account-items button,
+    .locale-form button,
+    .nav-more-items a { min-height: 52px; font-size: 1rem; }
+    .month-nav > .btn,
+    .month-picker-toggle { min-height: 48px; min-width: 48px; }
+    .entry-same { min-height: 44px; border-radius: 10px; }
 }

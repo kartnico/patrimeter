@@ -47,6 +47,15 @@ final class WelcomeTest extends FunctionalTestCase
         self::assertInputValueSame('adult_names[1]', 'Camille');
     }
 
+    public function testTheOtherWaysToStartReadInEnglishWithoutTheFrenchColon(): void
+    {
+        $this->client->request('POST', '/langue', ['_csrf' => $this->csrfToken('/'), 'locale' => 'en', '_return' => '/']);
+        $this->client->request('GET', '/');
+
+        self::assertSelectorTextContains('.welcome-more', 'Every setting: level, nature, opening date');
+        self::assertSelectorTextNotContains('.welcome-more', ' :');
+    }
+
     public function testThePyramidIsBuiltLevelByLevel(): void
     {
         $crawler = $this->client->request('GET', '/bienvenue/pyramide');

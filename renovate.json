@@ -4,6 +4,10 @@
     "extends": [
         "config:recommended"
     ],
+    "baseBranchPatterns": [
+        "$default",
+        "/^stable$/"
+    ],
     "timezone": "Europe/Paris",
     "labels": [
         "dependencies"

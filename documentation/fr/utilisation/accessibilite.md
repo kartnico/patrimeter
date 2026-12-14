@@ -7,8 +7,7 @@ l'administrateur de votre instance.
 ## Vue : malvoyance et daltonisme
 
 - **Contrastes** : au moins 4,5:1 pour tout texte, 3:1 pour les bordures des champs, le contour de focus et
-  les éléments graphiques, dans le thème clair comme dans le thème sombre, et pour chacune des quatre couleurs
-  d'accent.
+  les éléments graphiques, dans le thème clair comme dans le thème sombre.
 - **Daltonisme** : les six couleurs de la pyramide restent distinctes deux à deux en simulation de
   protanopie, deutéranopie et tritanopie ; les réserves de la [simulation](simulation.md) sont trois intensités d'un
   même bleu, qui se distinguent à leur clarté. Surtout, **aucune information ne repose sur la couleur seule** :
@@ -18,8 +17,9 @@ l'administrateur de votre instance.
     - les hausses et les baisses portent leur signe (+ ou −), les soldes reportés la mention « reporté », les
       crédits de la saisie la mention « dû », le signe « − » et un soulignement en pointillés, les erreurs de saisie
       un message écrit.
-- **Thème sombre** au choix (bouton du thème), sinon celui du système ; **couleur d'accent** et **densité
-  d'affichage** au choix aussi ([apparence](securite.md#apparence)).
+- **Thème sombre** au choix (bouton du thème), sinon celui du système ; une seule couleur et une seule densité, aux
+  contrastes vérifiés dans les deux thèmes, avec de grandes cibles faciles à toucher
+  ([sur un téléphone](securite.md#sur-un-telephone)).
 - **Agrandissement** : la page suit le zoom et la taille de texte du navigateur ; conçue d'abord pour le
   mobile (vérifiée à 390 pixels de large), elle se réorganise sur une colonne au lieu de défiler à
   l'horizontale.
@@ -46,8 +46,8 @@ Patrimeter ne diffuse **aucun son, aucune vidéo, aucun contenu audio** : toute 
 - Tout se fait au clavier ; le focus est toujours visible (contour épais).
 - Le logo **Patrimeter**, en tête de chaque page, ramène à la page Patrimoine. L'en-tête, la navigation et le contenu
   sont des zones balisées : un lecteur d'écran passe directement au contenu.
-- Les champs de saisie mesurent 44 pixels de haut (38 en densité compacte), sauf ceux de la saisie du mois, plus
-  compacts pour tenir sur une ligne de tableau (au moins 24 pixels, comme les boutons et liens isolés).
+- Les champs de saisie mesurent 48 pixels de haut, ceux de la saisie du mois 52 ; les boutons et liens isolés offrent
+  une cible d'au moins 24 pixels.
 - Saisie du mois : **Entrée** passe au champ suivant, **Maj + Entrée** au précédent, **Échap** rétablit le montant
   proposé ([saisie du mois](saisie.md#saisir-vite-au-clavier)).
 - Les animations (graphiques, menus qui se déplient, messages qui apparaissent, couleurs des boutons au survol)

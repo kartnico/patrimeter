@@ -36,6 +36,26 @@ final class SecurityGateTest extends TestCase
         yield 'Semgrep' => ['semgrep', ['results' => [['check_id' => 'regle.sql', 'path' => 'src/A.php', 'extra' => ['severity' => 'ERROR', 'message' => 'Injection']]]], 'regle.sql'];
         yield 'ZAP' => ['zap', ['site' => [['@name' => 'http://localhost', 'alerts' => [['pluginid' => '40012', 'name' => 'XSS', 'riskcode' => '3']]]]], '40012'];
         yield 'GitLab' => ['gitlab', ['vulnerabilities' => [['severity' => 'Critical', 'name' => 'Secret', 'identifiers' => [['value' => 'regle-secret']], 'location' => ['file' => 'a.php']]]], 'regle-secret'];
+        yield 'Trivy, secret dans l\'image' => ['trivy', ['Results' => [['Target' => '/srv/patrimeter/.env.local', 'Secrets' => [['RuleID' => 'github-pat', 'Title' => 'GitHub token', 'Severity' => 'CRITICAL', 'StartLine' => 3]]]]], 'secret:github-pat'];
+        yield 'OSV, logiciel malveillant' => ['dependency-audit', ['findings' => [['id' => 'MAL-2025-1', 'package' => 'flatmap-stream', 'version' => '0.1.1', 'severity' => 'low', 'malware' => true, 'summary' => 'Malicious code']]], 'MAL-2025-1'];
+        yield 'OSV, faille non notée' => ['dependency-audit', ['findings' => [['id' => 'PYSEC-1', 'package' => 'semgrep', 'version' => '1.0.0', 'severity' => 'unknown', 'malware' => false]]], 'PYSEC-1'];
+        yield 'OSV, revue de merge request' => ['dependency-audit', ['findings' => [], 'review' => ['findings' => [['id' => 'Packagist:a/copyleft', 'severity' => 'high', 'summary' => 'licence']]]], 'Packagist:a/copyleft'];
+    }
+
+    public function testModerateDependencyAdvisoryDoesNotBlockAndExclusionsMatchThePackage(): void
+    {
+        $report = ['findings' => [
+            ['id' => 'GHSA-moyen', 'package' => 'a/b', 'version' => '1.0.0', 'severity' => 'medium', 'malware' => false],
+            ['id' => 'GHSA-grave', 'package' => 'a/b', 'version' => '1.0.0', 'severity' => 'high', 'malware' => false],
+        ], 'review' => null];
+        $exclusion = ['tool' => 'dependency-audit', 'id' => 'GHSA-grave', 'path' => 'a/b', 'reason' => 'Code jamais appelé.', 'expires' => '2999-01-01'];
+
+        $result = $this->gate('dependency-audit', $report, [$exclusion]);
+
+        self::assertSame(0, $result['code'], $result['output']);
+        self::assertStringContainsString('| 0 | 0 | 1 | 0 | 1 |', $result['output']);
+        self::assertSame(1, $this->gate('dependency-audit', $report, [['path' => 'c/d'] + $exclusion])['code']);
+        self::assertSame(1, $this->gate('dependency-audit', ['review' => null])['code'], 'a report without findings is unreadable');
     }
 
     /** @param array<mixed> $report */
