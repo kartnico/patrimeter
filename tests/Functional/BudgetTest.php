@@ -74,7 +74,7 @@ final class BudgetTest extends FunctionalTestCase
         // Eva is 17 in 2026: she can have incomes of her own; Tom (11) cannot.
         self::assertSelectorTextContains('label[for="child-income-1"]', 'Revenus nets de Eva');
         self::assertSelectorNotExists('#child-income-2');
-        self::assertStringContainsString('Foyer fiscal créé', $this->flashes());
+        self::assertStringContainsString('Foyer créé', $this->flashes());
     }
 
     public function testTheNumbersOfAdultsAndChildrenShowTheirRows(): void
@@ -458,7 +458,7 @@ final class BudgetTest extends FunctionalTestCase
         $this->submit('/budget/foyer', ['adults' => '1', 'adult_names' => [1 => 'Flo', 2 => 'Nico'], 'adult_years' => [1 => '1985', 2 => '1983'], 'precaution_months' => '3'], '/budget/foyer');
 
         self::assertResponseStatusCodeSame(Response::HTTP_UNPROCESSABLE_ENTITY);
-        self::assertSelectorTextContains('#err-adults', 'Nico a encore des catégories propres');
+        self::assertSelectorTextContains('#err-adults', 'Nico a encore ses propres catégories');
         self::assertTrue(self::service(BudgetRepository::class)->household(self::owner())?->isCouple());
     }
 

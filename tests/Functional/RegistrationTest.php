@@ -39,7 +39,7 @@ final class RegistrationTest extends FunctionalTestCase
         self::assertSelectorTextContains('h1', 'Vérifiez votre messagerie');
         self::assertSelectorTextContains('main p', 'Un e-mail vient d\'être envoyé à ' . self::NEW_EMAIL . '.');
         self::assertSelectorTextContains('.sent-cases', 'Nouvelle inscription');
-        self::assertSelectorTextContains('.sent-cases', 'Adresse qui a déjà un compte');
+        self::assertSelectorTextContains('.sent-cases', 'Adresse déjà inscrite');
 
         self::assertStringStartsWith('http://localhost/inscription/confirmation/', $link, 'lien construit depuis DEFAULT_URI');
         $this->client->request('GET', $link);

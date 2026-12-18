@@ -53,7 +53,7 @@
                 <progress class="game-bar" value="{{ game_measure.value }}" max="{{ game_measure.target }}" aria-label="{{ '%name% : %count% sur %total%'|trans({'%name%': game_current.measureLabel|trans, '%count%': game_measure.value, '%total%': game_measure.target}) }}"></progress></div>
             {% endif %}
             {% if game_state == 'rebuild' %}
-            <p class="floor-warning">{{ icon('warning') }}<span>{{ 'Cet étage tenait déjà : il redevient solide dès que sa condition est remplie. Vos étoiles restent acquises.'|trans }}</span></p>
+            <p class="floor-warning">{{ icon('warning') }}<span>{{ 'Cet étage tenait déjà : il redevient solide dès que sa condition est de nouveau remplie. Vos étoiles restent acquises.'|trans }}</span></p>
             {% endif %}
             <ul class="challenge-rows">
                 {% for result in game.floorResults(game_floor.floor) %}{{ include('challenges/_challenge.html.twig', {card: game.card(result), savings_rates: savings_rates, savings_rate_target: game.facts.savingsRateTarget}, with_context = false) }}{% endfor %}

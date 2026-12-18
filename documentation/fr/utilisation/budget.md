@@ -64,7 +64,8 @@ En haut de la saisie, **Copier le budget d'un autre mois** remplit le formulaire
 mois choisi dans le calendrier : vérifiez-les, puis enregistrez ; rien n'est enregistré avant. Le même
 cadre mène à l'ajout d'un **poste ou d'une catégorie** ([foyer fiscal et catégories](#foyer-fiscal-et-categories)) et d'un
 **compte**, et **Mettre à jour mon foyer fiscal** ouvre le foyer fiscal (adultes, enfants, cible de précaution) dans
-Mon compte. Le budget du **mois prochain** peut se préparer à l'avance.
+Mon compte. Le budget du **mois prochain** peut se préparer à l'avance. Un script peut aussi saisir le budget par l'API,
+avec un jeton en lecture et écriture ([API et assistants](api.md)).
 
 Tant que le foyer fiscal n'existe pas, la partie **Budget** de la saisie du mois l'indique (**Pas encore de budget**)
 avec un seul bouton, **Créer mon foyer fiscal**, qui mène à la création du budget.
@@ -117,8 +118,8 @@ Le budget d'un mois est rapproché du patrimoine du même mois :
   zones sous un mois, sous la cible et jusqu'au double de la cible, trait de la cible, et un constat (**Alerte**,
   **Attention** avec le montant qui manque, **Bon point**, ou **À noter** au-delà du double de la cible) ;
 - **Versements d'épargne** : un poste d'épargne rattaché à son compte (Livret A, PEA…) affiche deux barres, son
-  versement prévu et l'évolution du solde du compte sur le mois (relevé du mois moins celui du mois précédent), puis
-  un constat : versement atteint, moins que prévu (avec l'écart), solde en baisse, ou relevé du mois à saisir. Cette
+  versement prévu et l'évolution du solde du compte sur le mois (solde du mois moins celui du mois précédent), puis
+  un constat : versement atteint, moins que prévu (avec l'écart), solde en baisse, ou solde du mois à saisir. Cette
   évolution comprend aussi les intérêts, les plus-values et les retraits : c'est un repère ;
 - **Patrimoine net** du mois, également en tête du budget.
 

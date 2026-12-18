@@ -58,8 +58,8 @@ final class ExportReaderTest extends KernelTestCase
         yield 'type inconnu' => [0, 'type', 'inconnu', 'type de compte inconnu'];
         yield 'nom vide' => [0, 'name', ' ', 'nom, niveau, nature ou dates invalides'];
         yield 'clôture avant ouverture' => [0, 'closed_on', '2019-12-31', 'nom, niveau, nature ou dates invalides'];
-        yield 'relevé avant ouverture' => [0, 'statements', [['month' => '2019-01', 'amount_cents' => 1]], 'relevé invalide'];
-        yield 'relevé décimal' => [0, 'statements', [['month' => '2026-01', 'amount_cents' => 1.5]], 'relevé invalide'];
+        yield 'relevé avant ouverture' => [0, 'statements', [['month' => '2019-01', 'amount_cents' => 1]], 'solde invalide'];
+        yield 'relevé décimal' => [0, 'statements', [['month' => '2026-01', 'amount_cents' => 1.5]], 'solde invalide'];
         yield 'part d\'un crédit' => [1, 'shares', [['month' => '2026-01', 'share_millionths' => 500_000]], 'part invalide'];
         yield 'part nulle' => [0, 'shares', [['month' => '2026-01', 'share_millionths' => 0]], 'part invalide'];
         yield 'crédit lié à un crédit' => [1, 'linked_asset_ref', 'pret', 'choisissez un bien'];

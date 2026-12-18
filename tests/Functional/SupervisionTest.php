@@ -33,7 +33,7 @@ final class SupervisionTest extends FunctionalTestCase
     private function removeMarkers(): void
     {
         $directory = static::getContainer()->getParameter('app.supervision_dir');
-        foreach ([Heartbeats::BACKUP, Heartbeats::MAINTENANCE, LatestVersionCheck::AVAILABLE_FILE] as $name) {
+        foreach ([Heartbeats::BACKUP, Heartbeats::MAINTENANCE, Heartbeats::INSECURE_COOKIE, LatestVersionCheck::AVAILABLE_FILE] as $name) {
             if (is_file("$directory/$name")) {
                 unlink("$directory/$name");
             }
@@ -50,7 +50,7 @@ final class SupervisionTest extends FunctionalTestCase
         self::assertFalse($this->client->getResponse()->headers->has('Set-Cookie'));
         $health = $this->health();
         self::assertSame('warn', $health['status']);
-        self::assertSame(['database:responseTime', 'backup:age', 'scheduler:age', 'disk:free', 'update:available'], array_keys($health['checks']));
+        self::assertSame(['database:responseTime', 'backup:age', 'scheduler:age', 'disk:free', 'update:available', 'https:insecureCookie'], array_keys($health['checks']));
         self::assertSame('pass', $health['checks']['database:responseTime']['status']);
         self::assertSame('warn', $health['checks']['backup:age']['status']);
         self::assertNull($health['checks']['backup:age']['observedValue']);
@@ -78,6 +78,31 @@ final class SupervisionTest extends FunctionalTestCase
         self::assertStringContainsString("patrimeter_last_maintenance_timestamp_seconds $now\n", $metrics);
         self::assertMatchesRegularExpression('/^patrimeter_disk_free_bytes \d+$/m', $metrics);
         self::assertStringContainsString("patrimeter_update_available 0\n", $metrics);
+        self::assertStringContainsString("patrimeter_last_insecure_cookie_timestamp_seconds 0\n", $metrics);
+    }
+
+    public function testAHostCookieSentWithoutHttpsWarnsForADay(): void
+    {
+        $heartbeats = self::service(Heartbeats::class);
+        $heartbeats->beat(Heartbeats::BACKUP);
+        $heartbeats->beat(Heartbeats::MAINTENANCE);
+        $heartbeats->beat(Heartbeats::INSECURE_COOKIE);
+        $now = self::clock()->now()->getTimestamp();
+
+        $this->client->request('GET', '/sante');
+        self::assertResponseStatusCodeSame(Response::HTTP_OK);
+        $health = $this->health();
+        self::assertSame('warn', $health['status'], 'la connexion échoue derrière le proxy : averti, sans échec du service');
+        self::assertSame(['status' => 'warn', 'observedValue' => 0, 'observedUnit' => 's'], $health['checks']['https:insecureCookie']);
+
+        $this->client->request('GET', '/sante/metriques');
+        self::assertStringContainsString("patrimeter_last_insecure_cookie_timestamp_seconds $now\n", $this->body());
+
+        self::clock()->modify('+1 day +1 second');
+        $heartbeats->beat(Heartbeats::BACKUP);
+        $heartbeats->beat(Heartbeats::MAINTENANCE);
+        $this->client->request('GET', '/sante');
+        self::assertSame('pass', $this->health()['checks']['https:insecureCookie']['status']);
     }
 
     public function testANewerVersionFoundByTheDailyCheckOnlyWarns(): void

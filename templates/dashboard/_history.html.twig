@@ -34,7 +34,7 @@
     <div class="summary-main">
         <p class="summary-label">{{ 'Dans %count% ans, en %year%, en euros d\'aujourd\'hui'|trans({'%count%': future.assumptions.horizon, '%year%': future_end.year}) }}</p>
         <p class="summary-total num">{{ (future_end.total + future_residence)|money_rounded }}</p>
-        <p class="summary-variation muted">{{ 'entre %low% et %high% selon les hypothèses basses et hautes · résidence principale à sa valeur nette actuelle'|trans({'%low%': '<span class="num">' ~ (future.low.year(future.assumptions.horizon).total + future_residence)|money_rounded ~ '</span>', '%high%': '<span class="num">' ~ (future.high.year(future.assumptions.horizon).total + future_residence)|money_rounded ~ '</span>'})|raw }}</p>
+        <p class="summary-variation muted">{{ 'entre %low% et %high% selon les hypothèses basses ou hautes · résidence principale à sa valeur nette actuelle'|trans({'%low%': '<span class="num">' ~ (future.low.year(future.assumptions.horizon).total + future_residence)|money_rounded ~ '</span>', '%high%': '<span class="num">' ~ (future.high.year(future.assumptions.horizon).total + future_residence)|money_rounded ~ '</span>'})|raw }}</p>
     </div>
 </section>
 {% else %}
@@ -67,7 +67,7 @@
     <p class="muted small">{{ 'Hypothèses de l\'onglet Scénarios › Long terme (%name%) : épargne de %amount% par mois, inflation de %inflation%.'|trans({'%name%': long_term_set ? long_term_set.name : 'valeurs de départ'|trans, '%amount%': future.assumptions.monthlySaving|money_rounded, '%inflation%': (future.assumptions.inflation / 100)|percent(1)}) }}
         <a href="{{ path('app_projection', long_term_set ? {hypotheses: long_term_set.id} : {}) }}">{{ 'Les modifier'|trans }}</a>.
         {% if future.assumptions.hasNoReturn %}{{ 'Projection sans rendement : saisissez vos hypothèses.'|trans }}{% endif %}
-        {{ 'Repères indicatifs, à adapter à votre situation : ce n\'est pas un conseil en investissement.'|trans }} {{ 'Avant impôts et prélèvements sociaux ; les rendements passés ne préjugent pas des rendements futurs.'|trans }}</p>
+        {{ 'Repères indicatifs, à adapter à votre situation : ce n\'est pas un conseil en investissement.'|trans }} {{ 'Avant impôts et prélèvements sociaux. Les rendements passés ne préjugent pas des rendements futurs.'|trans }}</p>
     {% endif %}
 </section>
 

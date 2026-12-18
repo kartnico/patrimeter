@@ -65,7 +65,7 @@ final class CarbureBudget
             $errors['url'] = 'Adresse invalide : http:// ou https:// suivi du nom de l\'instance, sans paramètres.';
         }
         if ($typed === '' && $previous !== null && !$sameInstance) {
-            $errors['token'] = 'Collez à nouveau le jeton d\'API : le jeton enregistré n\'est jamais envoyé à une autre adresse.';
+            $errors['token'] = 'Collez de nouveau le jeton d\'API : pour sa sécurité, le jeton enregistré n\'est jamais envoyé à une autre adresse.';
         } elseif (!CarbureLink::isValidToken($token)) {
             $errors['token'] = 'Jeton invalide : collez le jeton d\'API créé dans Carbure (il commence par « cbt_ »).';
         }

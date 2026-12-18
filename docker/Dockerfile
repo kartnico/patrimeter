@@ -18,6 +18,9 @@ COPY . .
 # Like the delivery archive (ci/build-release.sh): dependencies without the development tools, compiled assets, no
 # cache nor log; RELEASE holds the version (PATRIMETER_RELEASE argument).
 ARG PATRIMETER_RELEASE=local
+# Composer's download cache, outside the code: the CI mounts its own there (container-image job); elsewhere it stays
+# in this stage, which the image does not keep.
+ARG COMPOSER_CACHE_DIR=/var/cache/composer
 RUN COMPOSER_ALLOW_SUPERUSER=1 composer install --no-dev --no-scripts --classmap-authoritative --no-interaction --no-progress \
     && APP_ENV=prod php bin/console asset-map:compile --quiet \
     && test ! -d vendor/phpunit \

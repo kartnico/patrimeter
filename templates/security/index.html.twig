@@ -48,9 +48,9 @@
 
 <section class="card" aria-labelledby="reminder-title">
     <h2 id="reminder-title">{{ 'Rappel mensuel'|trans }}</h2>
-    <p>{{ 'Un e-mail, le jour choisi vers %hour% h, si les soldes du mois ne sont pas encore saisis. Il ne contient aucun montant : hors de votre session, le serveur ne peut pas lire vos données.'|trans({'%hour%': reminder_hour}) }}</p>
+    <p>{{ 'Un e-mail le jour choisi, vers %hour% h, si les soldes du mois ne sont pas encore saisis. Il ne contient aucun montant : sans vous, le serveur ne peut pas lire vos données.'|trans({'%hour%': reminder_hour}) }}</p>
     {% if reminder_sender is not null %}
-    <p class="hint">{{ 'Expéditeur : %sender% (à ajouter à vos contacts pour qu\'il n\'arrive pas dans les indésirables).'|trans({'%sender%': reminder_sender}) }}</p>
+    <p class="hint">{{ 'Expéditeur : %sender%. Ajoutez-le à vos contacts pour éviter les indésirables.'|trans({'%sender%': reminder_sender}) }}</p>
     {% endif %}
     <form method="post" action="{{ path('app_reminder_save') }}" class="form">
         <input type="hidden" name="_csrf" value="{{ csrf_token('patrimeter') }}">
@@ -69,7 +69,7 @@
 
 <section class="card" aria-labelledby="email-locale-title">
     <h2 id="email-locale-title">{{ 'Langue des e-mails'|trans }}</h2>
-    <p>{{ 'Les e-mails de Patrimeter (rappel mensuel, alertes de sécurité, mot de passe oublié) sont écrits dans cette langue.'|trans }}</p>
+    <p>{{ 'Les e-mails de Patrimeter vous sont aussi écrits dans cette langue.'|trans }}</p>
     <form method="post" action="{{ path('app_security_email_locale') }}" class="form">
         <input type="hidden" name="_csrf" value="{{ csrf_token('patrimeter') }}">
         <div class="field">
@@ -88,7 +88,7 @@
 {#- Challenges and stars: on or off for this account (ChallengeController). -#}
 <section class="card" aria-labelledby="game-title">
     <h2 id="game-title">{{ 'Défis et étoiles'|trans }}</h2>
-    <p>{{ 'Des étoiles pour de bonnes habitudes, une carte « Premiers pas » sur la page Patrimoine et la page Défis. Ce n\'est pas un conseil en investissement.'|trans }}</p>
+    <p>{{ 'Des étoiles pour de bonnes habitudes, sur la page Défis et la carte « Premiers pas ». Ce n\'est pas un conseil en investissement.'|trans }}</p>
     <form method="post" action="{{ path('app_challenges_settings') }}" class="actions">
         <input type="hidden" name="_csrf" value="{{ csrf_token('patrimeter') }}">
         <input type="hidden" name="_return" value="{{ path('app_security', {_fragment: 'game-title'}) }}">
@@ -107,7 +107,7 @@
         <input type="hidden" name="_return" value="{{ path('app_security', {_fragment: 'game-title'}) }}">
         <fieldset>
             <legend>{{ 'Mon style d\'épargnant (facultatif)'|trans }}</legend>
-            <p class="muted small">{{ 'Il change seulement l\'ordre des défis ; il ne dit rien de ce que vous devriez acheter ni du risque à prendre.'|trans }}</p>
+            <p class="muted small">{{ 'Il change seulement l\'ordre des défis. Il ne dit rien de ce que vous devriez acheter ni du risque à prendre.'|trans }}</p>
             {% for style in enum_cases('Patrimeter\\Domain\\Game\\SaverStyle') %}
             <label class="style-choice">
                 <input type="radio" name="style" value="{{ style.value }}"{% if current_style == style %} checked{% endif %}>
@@ -127,14 +127,14 @@
 
 <section class="card">
     <h2>{{ 'Vos données'|trans }}</h2>
-    <p>{{ 'Exportez vos comptes et relevés pour les importer sur une autre instance de Patrimeter ou alimenter un compte Famille.'|trans }}</p>
+    <p>{{ 'Exportez vos données pour les reprendre sur un autre serveur Patrimeter ou dans un compte famille.'|trans }}</p>
     <p class="actions"><a class="btn" href="{{ path('app_data') }}">{{ 'Exporter ou importer'|trans }}</a></p>
 </section>
 
 {% if demo_allows('app_data_reset') %}
 <div class="card danger-zone">
     <details><summary>{{ 'Réinitialiser mes données patrimoniales'|trans }}</summary>
-        <p>{{ 'Cette action efface vos comptes, relevés, biens, budgets, objectifs, indicateurs, défis, scénarios de simulation, rappels, lien Carbure et imports Famille. Votre accès et vos moyens de connexion sont conservés. Exportez au préalable les données à conserver.'|trans }}</p>
+        <p>{{ 'Efface vos comptes, soldes, biens, budgets, objectifs, indicateurs, défis, scénarios, rappels, le lien Carbure et les imports famille. Votre compte et vos moyens de connexion sont conservés. Exportez d\'abord ce que vous voulez garder.'|trans }}</p>
         <form method="post" action="{{ path('app_data_reset') }}" class="form">
             <input type="hidden" name="_csrf" value="{{ csrf_token('patrimeter') }}">
             <label for="reset-password">{{ 'Mot de passe actuel'|trans }}</label>
@@ -149,7 +149,7 @@
 {#- Deletion of the account: identity confirmed less than 5 minutes ago, box to tick, then a last dialog (app.js). -#}
 <section class="card danger-zone" aria-labelledby="delete-account-title">
     <h2 id="delete-account-title">{{ 'Supprimer mon compte'|trans }}</h2>
-    <p>{{ 'Le compte et toutes ses données sont supprimés définitivement : comptes, relevés, biens, budget, lien avec Carbure, membres de la famille, moyens de connexion et journal. Rien ne peut être récupéré ensuite ; exportez d\'abord vos données si vous voulez les garder.'|trans }}</p>
+    <p>{{ 'Votre compte et toutes ses données seront supprimés définitivement, sans retour possible. Exportez d\'abord vos données si vous voulez les garder.'|trans }}</p>
     {% if reauthenticated %}
     <form method="post" action="{{ path('app_security_delete_account') }}" class="form"
           data-confirm="{{ 'Supprimer définitivement votre compte et toutes ses données ?'|trans }}">
@@ -189,7 +189,7 @@
     {% else %}
     {{ include('security/_reauthenticate.html.twig', {
         return_path: path('app_security_signin'),
-        password_label: 'Pour changer d\'application, renouveler vos codes de secours ou votre clé de récupération, ou déconnecter vos autres sessions, confirmez votre mot de passe'|trans,
+        password_label: 'Pour modifier vos moyens de connexion ou déconnecter vos autres sessions, confirmez votre mot de passe'|trans,
     }) }}
     {% endif %}
 </section>
@@ -299,7 +299,7 @@
     identity is confirmed. -#}
 <section class="card" id="trusted-browsers" aria-labelledby="trusted-browsers-title">
     <h2 id="trusted-browsers-title">{{ 'Navigateurs de confiance'|trans }}</h2>
-    <p>{{ 'Sur un navigateur de confiance, la connexion ne demande plus le code de vérification pendant %days% jours : le mot de passe reste demandé. Cochez « Faire confiance à ce navigateur » sur l\'écran du code, jamais sur un ordinateur partagé.'|trans({'%days%': trusted_days}) }}</p>
+    <p>{{ 'Sur un navigateur de confiance, le code n\'est plus demandé pendant %days% jours ; le mot de passe, si. Cochez « Faire confiance à ce navigateur » sur l\'écran du code, jamais sur un ordinateur partagé.'|trans({'%days%': trusted_days}) }}</p>
     {% if trusted_browsers is empty %}
     <p class="muted">{{ 'Aucun navigateur de confiance.'|trans }}</p>
     {% else %}
@@ -374,7 +374,7 @@
 {% elseif tab == 'agents' %}
 <section class="card">
     <h2>{{ 'Connecter un agent IA'|trans }}</h2>
-    <p>{{ 'Un agent IA (Claude, un assistant de code…) consulte vos données, et les saisit si vous l\'y autorisez, par le service MCP ; un script passe par l\'API REST. Chacun se connecte avec un jeton personnel ou après votre accord dans le navigateur.'|trans }}</p>
+    <p>{{ 'Un agent IA (Claude, un assistant de code…) lit vos données par le service MCP, et les modifie si vous l\'y autorisez ; un script passe par l\'API REST. Chacun se connecte avec votre accord dans le navigateur, ou avec un jeton personnel.'|trans }}</p>
     {#- Copy buttons (app.js): shown only when the browser lets the page write to the clipboard. -#}
     <dl class="profile agent-urls">
         {% if api_available.mcp %}<div><dt>{{ 'Adresse du service MCP'|trans }}</dt><dd><code id="mcp-url">{{ mcp_url }}</code>
@@ -383,6 +383,7 @@
             <button type="button" class="btn btn-small copy-button" data-copy="api-url" data-copied="{{ 'Copié'|trans }}" aria-label="{{ 'Copier l\'adresse de l\'API REST'|trans }}" hidden>{{ 'Copier'|trans }}</button></dd></div>{% endif %}
     </dl>
     <p class="visually-hidden" role="status" data-copy-status data-copied-message="{{ 'Adresse copiée dans le presse-papiers.'|trans }}"></p>
+    {% if api_available.api %}<p><a href="{{ path('app_security_api_reference') }}">{{ 'Référence de l\'API de ce serveur'|trans }}</a></p>{% endif %}
     {#- The documentation set for this instance (DOCUMENTATION_URL), in the language of the page; none: no link. -#}
     {% if documentation_url() is not null %}<p><a href="{{ documentation_url('utilisation/api/') }}" rel="help">{{ 'Guide : connecter un agent IA ou un script'|trans }}</a></p>{% endif %}
 </section>
@@ -393,7 +394,7 @@
 <section class="card">
     <h2>{{ 'API et applications'|trans }}</h2>
     <p class="hint">{{ 'Applications et jetons qui accèdent à vos données par l\'API ou le service MCP.'|trans }}
-        {% if not api_available.api %}{{ 'Sur cette instance, seul le service MCP est activé.'|trans }}{% elseif not api_available.mcp %}{{ 'Sur cette instance, seule l\'API REST est activée.'|trans }}{% endif %}</p>
+        {% if not api_available.api %}{{ 'Sur ce serveur, seul le service MCP est activé.'|trans }}{% elseif not api_available.mcp %}{{ 'Sur ce serveur, seule l\'API REST est activée.'|trans }}{% endif %}</p>
     {% for grant in api_grants %}
     <div class="api-grant">
         <p><strong>{{ grant.name }}</strong> : {{ grant.scope matches '/write/' ? 'lecture et écriture'|trans : 'lecture'|trans }}{% if grant.personal %}, {{ 'jeton personnel'|trans }}{% endif %}

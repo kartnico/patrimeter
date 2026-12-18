@@ -7,8 +7,8 @@
 -#}
 <section class="card agent-examples" aria-labelledby="agent-examples-title">
     <h2 id="agent-examples-title">{{ 'Exemples de configuration'|trans }}</h2>
-    <p>{{ 'Avec l\'accord dans le navigateur, aucun jeton n\'est à copier : l\'agent ouvre la page d\'autorisation de Patrimeter, puis son accès apparaît dans la liste ci-dessous, d\'où vous pouvez le retirer.'|trans }}</p>
-    <p class="hint">{{ 'Avec un jeton personnel, gardez-le dans la variable d\'environnement PATRIMETER_TOKEN, jamais dans un fichier partagé ni dans un dépôt Git : qui le détient lit vos données.'|trans }}</p>
+    <p>{{ 'Avec l\'accord dans le navigateur, rien à copier : l\'agent ouvre la page d\'autorisation de Patrimeter, puis son accès s\'ajoute à la liste ci-dessous, d\'où vous pouvez le retirer.'|trans }}</p>
+    <p class="hint">{{ 'Un jeton personnel se garde dans la variable d\'environnement PATRIMETER_TOKEN, jamais dans un fichier partagé ni dans un dépôt Git : quiconque le détient peut lire vos données.'|trans }}</p>
 
     <details class="agent-example">
         <summary>Claude</summary>
@@ -83,5 +83,5 @@ url = "{{ mcp_url }}"</code></pre>
         </div>
     </details>
 
-    <p class="hint">{{ 'Formats documentés par chaque éditeur en décembre 2026 ; tout client MCP compatible avec OAuth 2.1 ou un jeton porteur convient aussi.'|trans }}</p>
+    <p class="hint">{{ 'Formats documentés par chaque éditeur en décembre 2026. Tout client MCP compatible OAuth 2.1 ou jeton porteur convient aussi.'|trans }}</p>
 </section>

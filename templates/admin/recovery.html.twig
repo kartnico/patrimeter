@@ -6,7 +6,7 @@
 {% block body %}
 <section class="card login-card admin-recovery" aria-labelledby="admin-recovery-title">
     <h1 id="admin-recovery-title">{{ 'Mot de passe ou application perdus ?'|trans }}</h1>
-    <p>{{ 'Sur le serveur, cette commande supprime le compte d\'administration et affiche un nouveau code d\'installation. Les utilisateurs et leurs données ne sont pas touchés.'|trans }}</p>
+    <p>{{ 'Sur le serveur, cette commande supprime le compte d\'administration et affiche un nouveau code d\'installation. Les utilisateurs et leurs données restent intacts.'|trans }}</p>
     <p class="hint">{{ 'Sur Linux :'|trans }}</p>
     <div class="code-block">
         <pre><code id="admin-reset-linux">runuser -u www-data -- php /srv/patrimeter/bin/console app:admin:reset</code></pre>

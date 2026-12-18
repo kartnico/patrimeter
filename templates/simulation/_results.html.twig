@@ -37,9 +37,9 @@
         {%- set sim_uncovered = {'%number%': result.firstUncoveredMonth, '%month%': sim_start.addMonths(result.firstUncoveredMonth - 1)|month_label} -%}
         {{ result.firstSaleMonth is not null ? ' ' }}
         {%- if sim_situation.properties is not empty -%}
-        {{ 'Au mois %number% (%month%), plus aucune réserve financière ne couvrirait le manque : le plan montre ce que l\'immobilier permettrait.'|trans(sim_uncovered) }}
+        {{ 'Au mois %number% (%month%), plus aucune réserve ne couvrirait le manque : le plan montre ce que l\'immobilier permettrait.'|trans(sim_uncovered) }}
         {%- else -%}
-        {{ 'Au mois %number% (%month%), plus aucune réserve financière ne couvrirait le manque : le plan chiffre ce qui resterait à trouver.'|trans(sim_uncovered) }}
+        {{ 'Au mois %number% (%month%), plus aucune réserve ne couvrirait le manque : le plan chiffre ce qui resterait à trouver.'|trans(sim_uncovered) }}
         {%- endif -%}
         {%- endif -%}
     </p>
@@ -128,13 +128,13 @@
             {%- elseif sim_step_kind == 'sell_investments' -%}
                 {{ 'Fonds euros épuisé : la vente d\'une partie des placements prendrait le relais, au fil des besoins.'|trans }}
             {%- elseif sim_step_kind == 'sell_real_estate_shares' and sim_step.name is not empty -%}
-                {{ 'La revente des parts d\'immobilier papier « %name% » pourrait couvrir la suite : elle prend de quelques semaines à quelques mois, à un prix qui varie.'|trans({'%name%': sim_step.name}) }}
+                {{ 'Revendre les parts d\'immobilier papier « %name% » pourrait couvrir la suite : comptez quelques semaines à quelques mois, à un prix qui varie.'|trans({'%name%': sim_step.name}) }}
             {%- elseif sim_step_kind == 'sell_real_estate_shares' -%}
-                {{ 'La revente de parts d\'immobilier papier pourrait couvrir la suite : elle prend de quelques semaines à quelques mois, à un prix qui varie.'|trans }}
+                {{ 'Revendre des parts d\'immobilier papier pourrait couvrir la suite : comptez quelques semaines à quelques mois, à un prix qui varie.'|trans }}
             {%- elseif sim_step_kind == 'property' and sim_step.name is not empty -%}
-                {{ 'Sans reprise d\'ici là, la location ou la vente de « %name% » pourrait prendre le relais : la démarche prend plusieurs mois, d\'où ce mois, avant l\'épuisement des réserves financières.'|trans({'%name%': sim_step.name}) }}
+                {{ 'Sans reprise d\'ici là, louer ou vendre « %name% » pourrait prendre le relais. La démarche prend plusieurs mois : mieux vaut la lancer avant que les réserves s\'épuisent.'|trans({'%name%': sim_step.name}) }}
             {%- elseif sim_step_kind == 'property' -%}
-                {{ 'Sans reprise d\'ici là, la location ou la vente d\'un bien hors résidence principale pourrait prendre le relais : la démarche prend plusieurs mois, d\'où ce mois, avant l\'épuisement des réserves financières.'|trans }}
+                {{ 'Sans reprise d\'ici là, louer ou vendre un bien autre que la résidence principale pourrait prendre le relais. La démarche prend plusieurs mois : mieux vaut la lancer avant que les réserves s\'épuisent.'|trans }}
             {%- elseif sim_step_kind == 'main_residence' and sim_step.name is not empty -%}
                 {{ 'Si rien d\'autre ne suffisait, il resterait la résidence principale « %name% », en dernier recours.'|trans({'%name%': sim_step.name}) }}
             {%- elseif sim_step_kind == 'main_residence' -%}
@@ -142,7 +142,7 @@
             {%- elseif sim_step_kind == 'uncovered' -%}
                 {{ 'Même ainsi, il manquerait %amount% sur la période : à revoir avec votre banque.'|trans({'%amount%': sim_step.amount|money_rounded}) }}
             {%- else -%}
-                {{ 'Le revenu revient : chaque mois dégagerait un excédent, qui reconstituerait d\'abord l\'épargne de précaution.'|trans }}
+                {{ 'Le revenu revient : chaque mois dégagerait un excédent, qui servirait d\'abord à reconstituer l\'épargne de précaution.'|trans }}
             {%- endif -%}
             </span>
         </li>
@@ -153,7 +153,7 @@
 {% if result.levers is not empty %}
 <section class="card" aria-labelledby="sim-levers-title">
     <h2 id="sim-levers-title">{{ 'Pistes tirées de votre patrimoine'|trans }}</h2>
-    <p class="muted small">{{ 'De la plus disponible à la plus engageante, votre résidence principale en dernier. Durées comptées sur le manque du pire mois : %amount% par mois.'|trans({'%amount%': result.worstGap|money_rounded}) }}</p>
+    <p class="muted small">{{ 'De la plus disponible à la plus engageante, votre résidence principale en dernier. Durées calculées sur le manque du pire mois : %amount% par mois.'|trans({'%amount%': result.worstGap|money_rounded}) }}</p>
     <ol class="sim-levers">
     {%- for sim_lever in result.levers %}
         {%- set sim_kind = sim_lever.kind.value -%}
@@ -183,13 +183,13 @@
             {%- elseif sim_kind == 'fonds_euros' -%}
                 {{ '%amount%, rachat partiel en quelques jours ; fiscalité du contrat à vérifier.'|trans({'%amount%': sim_lever.amount|money_rounded}) }}
             {%- elseif sim_kind == 'actions' -%}
-                {{ '%amount%, vendues en quelques jours à une valeur qui varie : vendre en période de baisse rend la perte définitive.'|trans({'%amount%': sim_lever.amount|money_rounded}) }}
+                {{ '%amount%, vendables en quelques jours à une valeur qui varie : vendre pendant une baisse rend la perte définitive.'|trans({'%amount%': sim_lever.amount|money_rounded}) }}
             {%- elseif sim_kind == 'exotique' -%}
                 {{ '%amount%, valeur et délai de vente variables.'|trans({'%amount%': sim_lever.amount|money_rounded}) }}
             {%- elseif sim_kind == 'real_estate_shares' -%}
                 {{ '%amount% de parts, revendues en quelques semaines à quelques mois, à un prix qui varie.'|trans({'%amount%': sim_lever.amount|money_rounded}) }}
             {%- elseif sim_kind == 'property' -%}
-                {{ '%amount% net des crédits, avant frais et impôts. Le louer apporte un revenu sans vendre ; le vendre prend plusieurs mois.'|trans({'%amount%': sim_lever.amount|money_rounded}) }}
+                {{ '%amount% net des crédits, avant frais et impôts. Le louer apporte un revenu sans le vendre ; le vendre prend plusieurs mois.'|trans({'%amount%': sim_lever.amount|money_rounded}) }}
             {%- elseif sim_lever.isSpared -%}
                 {{ 'Non retenue : les pistes précédentes couvrent la période.'|trans }}
             {%- else -%}
@@ -217,9 +217,9 @@
     </p>
     {%- endif %}
     {%- if sim_situation.hasLoans %}
-    <p>{{ 'Crédits : une pause ou une baisse des échéances est parfois prévue au contrat, et l\'assurance emprunteur peut couvrir une perte d\'emploi. À vérifier avec votre banque.'|trans }}</p>
+    <p>{{ 'Crédits : votre contrat prévoit peut-être une pause ou une baisse des échéances, et l\'assurance emprunteur peut couvrir une perte d\'emploi. Renseignez-vous auprès de votre banque.'|trans }}</p>
     {%- endif %}
 </section>
 {% endif %}
 
-<p class="notice">{{ 'Repères indicatifs, à adapter à votre situation : ce n\'est pas un conseil en investissement. Avant une vente ou un rachat, rapprochez-vous de votre notaire, de votre banque ou d\'un conseiller agréé. Montants estimés par vous : Patrimeter ne calcule ni vos droits (chômage, arrêt maladie, invalidité) ni les impôts.'|trans }}</p>
+<p class="notice">{{ 'Repères indicatifs, à adapter à votre situation : ce n\'est pas un conseil en investissement. Avant une vente ou un rachat, parlez-en à votre notaire, votre banque ou un conseiller agréé. Patrimeter ne calcule ni vos droits (chômage, arrêt maladie, invalidité) ni les impôts.'|trans }}</p>

@@ -23,7 +23,7 @@ final class VersionTest extends FunctionalTestCase
 
         foreach (['CHANGELOG.md', 'CHANGELOG.en.md'] as $changelog) {
             self::assertSame(1, preg_match('/^## \[(\d+\.\d+\.\d+)\] - \d{4}-\d{2}-\d{2}$/m', (string) file_get_contents("$root/$changelog"), $match));
-            self::assertSame($match[1], $version, "VERSION suit la dernière version de $changelog (docs/ci.md, « Publier une version »)");
+            self::assertSame($match[1], $version, "VERSION suit la dernière version de $changelog (docs/developpement.md, « Publier une version »)");
         }
     }
 

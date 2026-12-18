@@ -116,7 +116,7 @@ final class DashboardTest extends FunctionalTestCase
         $text = self::plain($card->text());
         self::assertStringContainsString('20 000,00 €, soit 2 mois de dépenses (10 000,00 € par mois, épargne non comprise).', $text);
         self::assertStringContainsString('Attention Il manque 10 000,00 € pour atteindre la cible de 3 mois de dépenses (30 000,00 €).', $text);
-        self::assertStringContainsString('Vous détenez 30 000,00 € en actions et placements exotiques', $text);
+        self::assertStringContainsString('Vous avez 30 000,00 € en actions et placements exotiques', $text);
         self::assertStringContainsString('Actions : 100 % de vos placements, au-dessus du repère de 25 %.', $text);
     }
 

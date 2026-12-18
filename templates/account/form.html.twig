@@ -28,7 +28,7 @@
 {% endif %}
 
 {% if not is_new and account.isArchived %}
-<p class="flash">{{ icon('info') }}{{ 'Compte archivé depuis le %date% : il n\'apparaît plus dans la saisie ni dans le patrimoine à partir de ce mois-là.'|trans({'%date%': account.closedOn|date_fr}) }}</p>
+<p class="flash">{{ icon('info') }}{{ 'Compte archivé depuis le %date%. À partir de ce mois, il n\'apparaît plus dans la saisie ni dans le patrimoine.'|trans({'%date%': account.closedOn|date_fr}) }}</p>
 {% endif %}
 
 <section class="sheet">
@@ -64,7 +64,7 @@
             </select>
             {{ f.error(errors, 'type_id') }}
             {% if is_new or not is_property %}
-            <p class="hint">{{ 'Résidence principale, location, SCPI… : créez-les dans %link%, avec votre part et leurs crédits.'|trans({'%link%': '<a href="' ~ path('app_property_new') ~ '">' ~ 'Biens immobiliers'|trans ~ '</a>'})|raw }}</p>
+            <p class="hint">{{ 'Résidence principale, bien locatif, SCPI… : ajoutez-les dans %link%, avec votre part et leurs crédits.'|trans({'%link%': '<a href="' ~ path('app_property_new') ~ '">' ~ 'Biens immobiliers'|trans ~ '</a>'})|raw }}</p>
             {% endif %}
         </div>
 
@@ -88,7 +88,7 @@
                     <option value="liability" {{ values.nature == 'liability' ? 'selected' }}>{{ 'Passif (crédit, dette)'|trans }}</option>
                 </select>
                 {{ f.error(errors, 'nature') }}
-                <p class="hint">{{ 'Un passif vient en déduction de son niveau : saisissez le capital restant dû.'|trans }}</p>
+                <p class="hint">{{ 'Un passif est déduit de son niveau : saisissez ce qu\'il reste à rembourser.'|trans }}</p>
             </div>
         </div>
 
@@ -108,7 +108,7 @@
                     <span class="amount-unit" aria-hidden="true">€</span>
                 </div>
                 {{ f.error(errors, 'initial_amount') }}
-                <p class="hint">{{ 'Enregistré comme relevé %of_month%.'|trans({'%of_month%': current_month|month_of}) }}</p>
+                <p class="hint">{{ 'Enregistré comme solde %of_month%.'|trans({'%of_month%': current_month|month_of}) }}</p>
             </div>
             {% endif %}
         </div>
@@ -121,12 +121,12 @@
 
 {% if not is_new %}
 <section class="sheet">
-    <h2>{{ 'Relevés'|trans }}</h2>
-    <p class="sheet-lead">{{ account.isLiability ? 'Un relevé par mois : le capital restant dû, en positif. Un mois sans relevé reprend le précédent.'|trans : 'Un relevé par mois : le solde du compte. Un mois sans relevé reprend le précédent.'|trans }}</p>
+    <h2>{{ 'Soldes mensuels'|trans }}</h2>
+    <p class="sheet-lead">{{ account.isLiability ? 'Un solde par mois : ce qu\'il reste à rembourser, en positif. Un mois sans solde reprend le précédent.'|trans : 'Un solde par mois. Un mois sans solde reprend le précédent.'|trans }}</p>
     {#- Statement read from a bank file (readStatementFile): the form below is filled in, nothing is saved yet. -#}
     {%- set proposal = statement_proposal ?? null -%}
     {% if proposal %}
-    <p class="flash flash-success" role="status">{{ icon('good') }}{{ 'Relevé lu : solde de %amount% au %date%. Vérifiez le mois et le montant, puis enregistrez.'|trans({'%amount%': proposal.cents|money, '%date%': proposal.date|date_fr}) }}</p>
+    <p class="flash flash-success" role="status">{{ icon('good') }}{{ 'Relevé lu : %amount% au %date%. Vérifiez le mois et le montant, puis enregistrez.'|trans({'%amount%': proposal.cents|money, '%date%': proposal.date|date_fr}) }}</p>
     {% endif %}
     <form method="post" action="{{ path('app_statement_save', {id: account.id}) }}" class="form statement-form">
         <input type="hidden" name="_csrf" value="{{ csrf_token('patrimeter') }}">
@@ -144,7 +144,7 @@
             </div>
         </div>
         <div class="actions">
-            <button type="submit" class="btn{{ proposal ? ' btn-primary' }}">{{ 'Ajouter / corriger le relevé'|trans }}</button>
+            <button type="submit" class="btn{{ proposal ? ' btn-primary' }}">{{ 'Ajouter ou corriger le solde'|trans }}</button>
         </div>
     </form>
 
@@ -155,7 +155,7 @@
         <div class="field">
             <label for="st-fichier">{{ 'Ou lire le solde d\'un relevé bancaire'|trans }} <span class="muted small">{{ '(OFX ou CAMT.053)'|trans }}</span></label>
             <input type="file" id="st-fichier" name="releve" accept=".ofx,.qfx,.xml" required aria-describedby="st-fichier-hint{{ file_error ? ' st-fichier-error' }}"{% if file_error %} aria-invalid="true"{% endif %}>
-            <p class="hint" id="st-fichier-hint">{{ 'Le fichier exporté par votre banque pour ce compte : Patrimeter en lit le solde de fin de période et remplit le formulaire ci-dessus ; rien n\'est enregistré avant votre confirmation.'|trans }}</p>
+            <p class="hint" id="st-fichier-hint">{{ 'Le relevé exporté par votre banque pour ce compte. Patrimeter en lit le solde final et remplit le formulaire ci-dessus, sans rien enregistrer.'|trans }}</p>
             {% if file_error %}<p class="field-error" id="st-fichier-error">{{ file_error|trans }}</p>{% endif %}
         </div>
         <div class="actions">
@@ -164,7 +164,7 @@
     </form>
 
     {% if statements is empty %}
-    <p class="muted">{{ 'Aucun relevé pour ce compte.'|trans }}</p>
+    <p class="muted">{{ 'Aucun solde pour ce compte.'|trans }}</p>
     {% else %}
     <table class="ledger statements">
         <thead><tr><th scope="col">{{ 'Mois'|trans }}</th><th scope="col" class="num ledger-amount">{{ 'Montant'|trans }}</th><th scope="col" class="ledger-action"><span class="visually-hidden">{{ 'Actions'|trans }}</span></th></tr></thead>
@@ -175,9 +175,9 @@
                 <td class="num"><span class="{{ account.isLiability ? 'liability' }}">{{ account.signed(line.cents)|money }}</span></td>
                 <td class="ledger-action">
                     <form method="post" action="{{ path('app_statement_delete', {id: account.id, month: line.month.toString}) }}"
-                          data-confirm="{{ 'Supprimer le relevé %of_month% ?'|trans({'%of_month%': line.month|month_of}) }}">
+                          data-confirm="{{ 'Supprimer le solde %of_month% ?'|trans({'%of_month%': line.month|month_of}) }}">
                         <input type="hidden" name="_csrf" value="{{ csrf_token('patrimeter') }}">
-                        <button type="submit" class="btn-link" aria-label="{{ 'Supprimer le relevé %of_month%'|trans({'%of_month%': line.month|month_of}) }}">{{ 'Supprimer'|trans }}</button>
+                        <button type="submit" class="btn-link" aria-label="{{ 'Supprimer le solde %of_month%'|trans({'%of_month%': line.month|month_of}) }}">{{ 'Supprimer'|trans }}</button>
                     </form>
                 </td>
             </tr>
@@ -190,7 +190,7 @@
 {% if not is_new and is_property %}
 <section class="sheet">
     <h2>{{ 'Votre part du bien'|trans }}</h2>
-    <p class="hint">{{ 'Saisissez toujours la valeur totale du bien : votre part s\'applique à partir de son mois d\'effet. Sans part indiquée : 100 %.'|trans }}</p>
+    <p class="hint">{{ 'Saisissez toujours la valeur totale du bien : votre part s\'applique à partir du mois indiqué. Sans part, le bien compte pour 100 %.'|trans }}</p>
     <form method="post" action="{{ path('app_share_save', {id: account.id}) }}" class="form statement-form">
         <input type="hidden" name="_csrf" value="{{ csrf_token('patrimeter') }}">
         <div class="form-row">
@@ -269,7 +269,7 @@
         <button type="submit" class="btn">{{ 'Réactiver le compte'|trans }}</button>
     </form>
     {% else %}
-    <p class="hint">{{ 'Archiver un compte clôturé le conserve dans l\'historique jusqu\'au mois précédant sa clôture.'|trans }}</p>
+    <p class="hint">{{ 'Un compte clôturé s\'archive : il reste dans l\'historique jusqu\'au mois précédant sa clôture.'|trans }}</p>
     <form method="post" action="{{ path('app_account_archive', {id: account.id}) }}" class="form">
         <input type="hidden" name="_csrf" value="{{ csrf_token('patrimeter') }}">
         <div class="field">
@@ -280,7 +280,7 @@
     </form>
     {% endif %}
     <form method="post" action="{{ path('app_account_delete', {id: account.id}) }}" class="actions"
-          data-confirm="{{ 'Supprimer définitivement « %name% » et tous ses relevés ?'|trans({'%name%': account.name}) }}">
+          data-confirm="{{ 'Supprimer définitivement « %name% » et tout son historique ?'|trans({'%name%': account.name}) }}">
         <input type="hidden" name="_csrf" value="{{ csrf_token('patrimeter') }}">
         <button type="submit" class="btn btn-danger">{{ 'Supprimer définitivement'|trans }}</button>
     </form>

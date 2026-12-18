@@ -8,14 +8,16 @@ use Psr\Clock\ClockInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 /**
- * Monitoring markers: date of the last successful run of a background task, one file per task in var/supervision/.
- * The scheduled tasks write it themselves; the backup, run as root outside the application, writes it from its
- * script (docs/backup/patrimeter-backup.sh).
+ * Monitoring markers, one file each in var/supervision/: date of the last successful run of a background task, or of
+ * the last sighting of a problem. The scheduled tasks write theirs; the backup, run as root outside the application,
+ * writes it from its script (docs/backup/patrimeter-backup.sh); Http\InsecureCookieWatch writes INSECURE_COOKIE.
  */
 final class Heartbeats
 {
     public const string BACKUP = 'sauvegarde';
     public const string MAINTENANCE = 'maintenance';
+    /** A __Host- cookie was sent on a plain HTTP request (proxy not trusted): the sign-in fails. */
+    public const string INSECURE_COOKIE = 'cookie-sans-https';
 
     public function __construct(
         #[Autowire(param: 'app.supervision_dir')]

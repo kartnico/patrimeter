@@ -40,6 +40,7 @@ final class RouteCatalog
         'app_oauth_authorize', 'app_oauth_authorize_submit', 'app_access_token_create', 'app_access_token_revoke',
         'app_welcome_scope', 'app_data_reset', 'app_data', 'app_data_export', 'app_data_import', 'app_data_import_csv', 'app_data_csv_model', 'app_demo_tour', 'app_reminder_save',
         'app_security_email_locale', 'app_challenges_style', 'app_challenges_settings',
+        'app_security_api_reference', 'app_security_api_description', 'app_security_api_description_en',
     ];
 
     /**
@@ -48,6 +49,7 @@ final class RouteCatalog
      */
     public const array BEARER = [
         'app_api_me', 'app_api_account_types', 'app_api_net_worth', 'app_api_history', 'app_api_properties', 'app_api_goals', 'app_api_budget', 'app_api_challenges', 'app_api_projection',
+        'app_api_budget_update', 'app_api_budget_delete',
         'app_api_accounts', 'app_api_account_create', 'app_api_account', 'app_api_account_update', 'app_api_account_delete',
         'app_api_account_archive', 'app_api_account_unarchive', 'app_api_account_link',
         'app_api_statements', 'app_api_statement_save', 'app_api_statement_delete',

@@ -95,7 +95,7 @@ final class AuthenticationSubscriber implements EventSubscriberInterface
             $this->throttle->recordCodeSuccess(PasswordLoginAuthenticator::clientIp($request), $user->id);
             $remaining = $this->backupCodes->remaining($user->id);
             if ($remaining <= self::LOW_BACKUP_CODES) {
-                Flash::add($request, 'info', t('Il vous reste %count% code de secours : pensez à en générer de nouveaux (page Mon compte).|Il vous reste %count% codes de secours : pensez à en générer de nouveaux (page Mon compte).', ['%count%' => $remaining]));
+                Flash::add($request, 'info', t('Il vous reste %count% code de secours : pensez à en générer de nouveaux dans Mon compte.|Il vous reste %count% codes de secours : pensez à en générer de nouveaux dans Mon compte.', ['%count%' => $remaining]));
             }
         }
         $this->journal->record($user->id, $request->attributes->getBoolean(TrustedBrowsers::USED) ? AuthJournal::LOGIN_TRUSTED_BROWSER : AuthJournal::LOGIN, $request);

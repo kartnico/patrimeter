@@ -28,7 +28,7 @@
                 {% endfor %}
             </tbody>
         </table>
-        <p class="muted small">{{ 'Patrimoine net par adulte (placements, logement et autres biens, dettes déduites), %date%, dans 56 pays qui réunissent plus de 92 % du patrimoine mondial. Le rapport ne publie que des tranches : votre place est estimée entre leurs bornes. La comparaison porte sur des adultes : si vous suivez le patrimoine d\'un couple, votre place est surestimée.'|trans({'%date%': world_reference|trans}) }}</p>
+        <p class="muted small">{{ 'Patrimoine net par adulte, %date%, dans 56 pays qui réunissent plus de 92 % du patrimoine mondial. Votre place est une estimation. Si vous suivez le patrimoine d\'un couple, elle est surestimée.'|trans({'%date%': world_reference|trans}) }}</p>
         <p class="muted small">{{ 'Source :'|trans }} <a href="{{ world_source_url }}" rel="noopener noreferrer external">{{ world_source|trans }}</a>.</p>
     </details>
 </section>

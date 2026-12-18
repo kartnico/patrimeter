@@ -8,7 +8,7 @@
     <h2>{{ 'Carbure'|trans }}</h2>
     <a class="btn btn-small" href="{{ path('app_budget') }}">{{ 'Voir le budget'|trans }}</a>
 </div>
-<p class="sheet-lead">{{ 'Carbure suit vos opérations bancaires, catégorisées. Relié à votre instance, Patrimeter lit les dépenses réelles de chaque mois et les compare au budget prévu.'|trans }}
+<p class="sheet-lead">{{ 'Carbure classe vos opérations bancaires. Une fois relié, Patrimeter y lit vos dépenses réelles de chaque mois et les compare à votre budget.'|trans }}
     <a href="https://github.com/ltoinel/Carbure" rel="noopener noreferrer external">github.com/ltoinel/Carbure</a></p>
 
 {% if errors is not empty %}
@@ -33,7 +33,7 @@
             <label for="carbure-token">{{ 'Jeton d\'API de Carbure'|trans }}</label>
             <input type="password" id="carbure-token" name="token" autocomplete="off" spellcheck="false" aria-describedby="carbure-token-hint
                    {%- if errors.token is defined %} err-token{% endif %}"{% if errors.token is defined %} aria-invalid="true"{% endif %}>
-            <p class="hint" id="carbure-token-hint">{{ 'Dans Carbure : Réglages, Jetons d\'API, puis Créer (une durée limitée est préférable). Le serveur MCP de Carbure doit être activé par son administrateur. Laissez vide pour garder le jeton enregistré, à la même adresse.'|trans }}</p>
+            <p class="hint" id="carbure-token-hint">{{ 'Dans Carbure : Réglages, Jetons d\'API, puis Créer (de préférence avec une durée limitée). Son serveur MCP doit être activé. Laissez vide pour garder le jeton déjà enregistré.'|trans }}</p>
             {% if errors.token is defined %}<p class="field-error" id="err-token">{{ errors.token|trans }}</p>{% endif %}
         </div>
         <div class="actions">
@@ -45,7 +45,7 @@
 {% if link %}
 <section class="sheet" aria-labelledby="carbure-mapping-title">
     <h2 id="carbure-mapping-title">{{ 'Correspondance des catégories'|trans }}</h2>
-    <p class="sheet-lead">{{ 'Chaque catégorie de dépenses de Carbure (premier niveau, sous-catégories comprises) compte pour une catégorie du budget, ou est ignorée. Celles de même nom sont rapprochées d\'office.'|trans }}</p>
+    <p class="sheet-lead">{{ 'Associez chaque catégorie de Carbure (sous-catégories comprises) à une catégorie du budget, ou ignorez-la. Celles qui portent le même nom sont déjà associées.'|trans }}</p>
     {% if link.categories is empty %}
     <p class="muted">{{ 'Aucune catégorie de dépenses lue dans Carbure.'|trans }}</p>
     {% elseif categories is empty %}
@@ -81,7 +81,7 @@
 
 <section class="sheet danger-zone" aria-labelledby="carbure-delete-title">
     <h2 id="carbure-delete-title">{{ 'Supprimer le lien'|trans }}</h2>
-    <form method="post" action="{{ path('app_budget_carbure_delete') }}" data-confirm="{{ 'Supprimer le lien avec Carbure ? Le jeton et la correspondance des catégories sont effacés de Patrimeter.'|trans }}">
+    <form method="post" action="{{ path('app_budget_carbure_delete') }}" data-confirm="{{ 'Délier Carbure ? Le jeton et l\'association des catégories seront effacés.'|trans }}">
         <input type="hidden" name="_csrf" value="{{ csrf_token('patrimeter') }}">
         <p class="hint">{{ 'Le jeton reste valable dans Carbure : révoquez-le aussi là-bas.'|trans }}</p>
         <button type="submit" class="btn btn-danger btn-small">{{ 'Supprimer le lien'|trans }}</button>

@@ -29,7 +29,7 @@
     <p class="muted">{{ 'Votre budget commence en %month%.'|trans({'%month%': view.firstMonth|month_label}) }}
         <a href="{{ path('app_budget', {mois: view.firstMonth.toString}) }}">{{ 'Voir ce mois-là'|trans }}</a></p>
     {% elseif read_only %}
-    <p class="muted">{{ 'Aucun budget importé : il vient avec le fichier d\'export d\'un membre, une fois créé dans son propre compte.'|trans }}</p>
+    <p class="muted">{{ 'Aucun budget importé. Il arrive avec le fichier d\'un membre, une fois créé dans son propre compte.'|trans }}</p>
     {% endif %}
     {% if not read_only %}
     <a class="btn btn-primary" href="{{ path('app_budget_entry', {mois: month.toString}) }}">+ {{ 'Saisir le budget %of_month%'|trans({'%of_month%': month|month_of}) }}</a>
@@ -78,7 +78,7 @@
 {% if overview.income > 0 or overview.spending > 0 %}
 <section class="sheet budget-flows" aria-labelledby="budget-flows-title">
     <h2 id="budget-flows-title">{{ 'Flux du budget'|trans }}</h2>
-    <p class="sheet-lead">{{ 'Des revenus aux catégories, en passant par les besoins, les envies et l\'épargne ; leur part des revenus est comparée à la cible 50/30/20.'|trans }}</p>
+    <p class="sheet-lead">{{ 'Où vont vos revenus : besoins, envies et épargne, puis chaque catégorie.'|trans }}</p>
     <div class="sankey-scroll" tabindex="0" role="region" aria-label="{{ 'Flux du budget, défilement horizontal'|trans }}">
         {{ budget_sankey(overview) }}
     </div>
@@ -87,7 +87,7 @@
 
 <section class="sheet" aria-labelledby="budget-rule-title">
     <h2 id="budget-rule-title">{{ 'Règle 50/30/20'|trans }}</h2>
-    <p class="sheet-lead">{{ 'Repère courant : 50 % des revenus pour les besoins, 30 % pour les envies, 20 % pour l\'épargne. Le trait marque la cible.'|trans }}</p>
+    <p class="sheet-lead">{{ 'Repère courant : 50 % des revenus pour les besoins, 30 % pour les envies, 20 % pour l\'épargne. Le trait marque ce repère.'|trans }}</p>
     <table class="ledger budget-rule">
         <thead>
             <tr>
@@ -135,7 +135,7 @@
 {% import '_advice.html.twig' as carbure_ui %}
 <section class="sheet budget-actuals" aria-labelledby="budget-actuals-title">
     <h2 id="budget-actuals-title">{{ 'Prévu et réel'|trans }}</h2>
-    <p class="sheet-lead">{{ 'Dépenses réelles %of_month% lues dans Carbure, face au budget prévu de chaque catégorie rapprochée.'|trans({'%of_month%': month|month_of}) }}
+    <p class="sheet-lead">{{ 'Dépenses réelles %of_month% lues dans Carbure, comparées au budget de chaque catégorie associée.'|trans({'%of_month%': month|month_of}) }}
         <a href="{{ path('app_budget_carbure') }}">{{ 'Réglages Carbure'|trans }}</a></p>
     {% if carbure.error %}
     <p class="advice is-warning">{{ carbure_ui.tag('warning') }} {{ carbure.error|trans }}</p>
@@ -181,7 +181,7 @@
         </tfoot>
     </table>
     </div>
-    <p class="muted small">{{ 'Écart : réel moins prévu ; positif, la dépense dépasse le budget. Barre du haut : prévu ; du bas : réel.'|trans }}</p>
+    <p class="muted small">{{ 'Un écart positif signale un dépassement. Barre du haut : prévu ; barre du bas : réel.'|trans }}</p>
     {% endif %}
     {% if carbure.actuals and carbure.actuals.unmatched is not empty %}
     <p class="advice is-info">{{ carbure_ui.tag('info') }}
@@ -199,8 +199,8 @@
     <p class="sheet-lead">
         {%- if household.sharesDirectly -%}
         {{ view.budget.splitRule.value == 'fixed'
-            ? 'Pas de compte commun : chacun paie directement sa part de chaque dépense commune, selon la part fixée.'|trans
-            : 'Pas de compte commun : chacun paie directement sa part de chaque dépense commune, au prorata des revenus.'|trans }}
+            ? 'Pas de compte commun : chacun paie directement sa part fixe des dépenses communes.'|trans
+            : 'Pas de compte commun : chacun paie directement sa part des dépenses communes, selon ses revenus.'|trans }}
         {%- elseif household.isCouple -%}
         {{ view.budget.splitRule.value == 'fixed'
             ? 'À verser ce mois-ci : le total du budget commun, partagé selon la part fixée.'|trans
@@ -334,7 +334,7 @@
 {% if overview.hasChildLines %}
 <section class="sheet" aria-labelledby="budget-children-title">
     <h2 id="budget-children-title">{{ 'Coût des enfants'|trans }}</h2>
-    <p class="sheet-lead">{{ 'Total des postes rattachés à chaque enfant, dans le budget commun comme dans celui de chaque adulte.'|trans }}</p>
+    <p class="sheet-lead">{{ 'Total des dépenses rattachées à chaque enfant, tous budgets confondus.'|trans }}</p>
     <table class="ledger">
         <thead><tr><th scope="col">{{ 'Enfant'|trans }}</th><th scope="col" class="num ledger-amount">{{ 'Par mois'|trans }}</th></tr></thead>
         <tbody>
@@ -394,10 +394,10 @@
             <h3>{{ 'Versements d\'épargne'|trans }}</h3>
             {% if view.savings is empty %}
             <p class="advice is-info">{{ advice_ui.tag('info') }}
-                {{ 'Rattachez un poste d\'épargne à son compte : son versement prévu sera comparé à l\'évolution du solde du compte.'|trans }}
+                {{ 'Reliez un poste d\'épargne à son compte pour comparer le versement prévu à l\'évolution réelle du solde.'|trans }}
                 {% if not read_only %}<a href="{{ path('app_budget_household') }}">{{ 'Foyer fiscal et catégories'|trans }}</a>{% endif %}</p>
             {% else %}
-            <p class="sheet-lead">{{ 'Versement prévu face à l\'évolution du solde du compte %of_month% : intérêts, plus-values et retraits compris.'|trans({'%of_month%': month|month_of}) }}</p>
+            <p class="sheet-lead">{{ 'Versement prévu et évolution réelle du solde %of_month%, intérêts, gains et retraits compris.'|trans({'%of_month%': month|month_of}) }}</p>
             {%- set savings_scale = view.savingsScale -%}
             <ul class="savings-list">
                 {% for track in view.savings %}
@@ -426,9 +426,9 @@
                         <div><dt><span class="savings-key is-{{ track_status }}" aria-hidden="true"></span>{{ 'Évolution du solde'|trans }}</dt>
                             <dd class="num">
                                 {%- if track.change is null and read_only -%}
-                                {{ 'relevé à saisir'|trans }}
+                                {{ 'solde à saisir'|trans }}
                                 {%- elseif track.change is null -%}
-                                <a href="{{ path('app_entry', {mois: month.toString}) }}">{{ 'relevé à saisir'|trans }}</a>
+                                <a href="{{ path('app_entry', {mois: month.toString}) }}">{{ 'solde à saisir'|trans }}</a>
                                 {%- else -%}
                                 <span class="{{ track.change|sign_class }}">{{ track.change|money(true) }}</span>
                                 {%- endif -%}
@@ -442,7 +442,7 @@
                         {%- elseif track_status == 'decrease' -%}
                         {{ advice_ui.tag('alert') }} {{ 'Solde en baisse ce mois-ci.'|trans }}
                         {%- else -%}
-                        {{ advice_ui.tag('info') }} {{ 'Relevé du mois pas encore saisi.'|trans }}
+                        {{ advice_ui.tag('info') }} {{ 'Solde du mois pas encore saisi.'|trans }}
                         {%- endif -%}
                     </p>
                 </li>
@@ -459,7 +459,7 @@
     <form method="post" action="{{ path('app_budget_month_delete', {month: month.toString}) }}"
           data-confirm="{{ 'Supprimer les montants %of_month% ? Ceux d\'un mois antérieur s\'appliqueront de nouveau.'|trans({'%of_month%': month|month_of}) }}">
         <input type="hidden" name="_csrf" value="{{ csrf_token('patrimeter') }}">
-        <p class="hint">{{ 'Les montants enregistrés pour ce mois valent pour les mois suivants. Les supprimer rétablit ceux d\'un mois antérieur, s\'il y en a.'|trans }}</p>
+        <p class="hint">{{ 'Les montants de ce mois valent pour les mois suivants. Les supprimer rétablit ceux du mois précédent, s\'il y en a.'|trans }}</p>
         <button type="submit" class="btn btn-danger btn-small">{{ 'Supprimer les montants %of_month%'|trans({'%of_month%': month|month_of}) }}</button>
     </form>
 </section>

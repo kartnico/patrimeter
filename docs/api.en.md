@@ -80,8 +80,10 @@ header. As the site remains restricted to the local network, a client must be th
 Complete description in **OpenAPI 3.1** format: [openapi.yaml](openapi.en.yaml), to import into a client (Bruno,
 Insomnia, Postman…) or a code generator. Its readable version, with each operation, its parameters, its responses and
 its schemas: [API reference](https://docs.patrimeter.fr/en/exploitation/api-reference/) (online
-documentation). A test checks that the description covers exactly the API routes and that the actual responses follow
-its schemas.
+documentation). Each instance also serves the reference of its version, without Internet access: My account, "AI
+agents" tab, **API reference of this server** (`/securite/agents-ia/reference-api`, with both descriptions to
+download), while the REST API is enabled. A test checks that the description covers exactly the API routes and that
+the actual responses follow its schemas.
 
 With `curl`, a personal token in `$TOKEN`:
 
@@ -101,7 +103,8 @@ curl -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' -X PU
 | `GET /api/v1/goals?month=` | Savings goals: value reached, effort needed, pace, status, projected month |
 | `GET /api/v1/challenges` | Challenges and stars of the month: stars and level, floors of the pyramid of habits, saver style, entry streak, each challenge with its thresholds; with the "not investment advice" notice |
 | `GET /api/v1/projection?set=` | Long-term projection of the net worth without the main residence, in today's euros, with a saved set of assumptions (`set`, listed in `sets`) or the starting values (no return): financial independence target and year, variants (low and high assumptions, no saving, one point less, without pensions), each year up to the horizon; with the "not investment advice" notice |
-| `GET /api/v1/budget?month=` | Household budget in force: totals, categories and items with their amount |
+| `GET /api/v1/budget?month=` | Household budget in force: totals, categories and items with their amount, each one's income, split of the joint account |
+| `PATCH`, `DELETE /api/v1/budget/{month}` | Budget of a month: only the amounts sent change (`lines`, `incomes`, `child_incomes`, `split_rule`, `first_adult_share_millionths`), all or nothing; deleting brings back those of an earlier month |
 | `GET`, `POST /api/v1/accounts` | List, creation (`name`, `type_id`, `opened_on`, and optional `level`, `nature`, `initial_amount_cents`) |
 | `GET`, `PUT`, `DELETE /api/v1/accounts/{id}` | Details with statements and shares, update, deletion |
 | `POST /api/v1/accounts/{id}/archive`, `/unarchive` | Closing (`closed_on`), reactivation |

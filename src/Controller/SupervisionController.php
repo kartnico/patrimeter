@@ -32,6 +32,7 @@ final class SupervisionController extends AbstractController
                 'scheduler:age' => [['status' => $report['checks']['scheduler'], 'observedValue' => $age($report['last_maintenance']), 'observedUnit' => 's']],
                 'disk:free' => [['status' => $report['checks']['disk'], 'observedValue' => $report['disk_free_bytes'], 'observedUnit' => 'bytes']],
                 'update:available' => [['status' => $report['checks']['update'], 'observedValue' => $report['update_available']]],
+                'https:insecureCookie' => [['status' => $report['checks']['https'], 'observedValue' => $age($report['last_insecure_cookie']), 'observedUnit' => 's']],
             ],
         ];
 
@@ -53,6 +54,7 @@ final class SupervisionController extends AbstractController
             ['patrimeter_last_backup_timestamp_seconds', 'Date Unix de la dernière sauvegarde réussie (0 : aucune).', $report['last_backup'] ?? 0],
             ['patrimeter_last_maintenance_timestamp_seconds', 'Date Unix du dernier passage des tâches planifiées (0 : aucun).', $report['last_maintenance'] ?? 0],
         ];
+        $metrics[] = ['patrimeter_last_insecure_cookie_timestamp_seconds', 'Date Unix du dernier cookie __Host- envoyé sans HTTPS, connexion impossible (0 : aucun).', $report['last_insecure_cookie'] ?? 0];
         $metrics[] = ['patrimeter_update_available', '1 si une version plus récente est publiée (vérification quotidienne activée).', $report['update_available'] === null ? 0 : 1];
         if ($report['disk_free_bytes'] !== null) {
             $metrics[] = ['patrimeter_disk_free_bytes', 'Espace libre du disque de var/.', $report['disk_free_bytes']];

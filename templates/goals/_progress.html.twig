@@ -32,10 +32,10 @@
     {%- if goal_status == 'reached' -%}
     {{ 'Objectif atteint : bravo !'|trans }}
     {%- elseif progress.overdue -%}
-    {{ 'L\'échéance est passée : il manque encore %missing%. Repoussez le mois cible ou ajustez le montant.'|trans({'%missing%': progress.required|money}) }}
+    {{ 'L\'échéance est passée et il manque encore %missing%. Repoussez la date ou ajustez le montant.'|trans({'%missing%': progress.required|money}) }}
     {%- else -%}
     {%- if progress.requiredWithReturn is not null -%}
-    {{ 'Il faut mettre de côté %required% par mois jusqu\'en %month% sans rendement, ou %with_return% par mois avec le rendement réel supposé de %rate% par an.'|trans({'%required%': progress.required|money, '%month%': progress.goal.targetMonth|month_label, '%with_return%': progress.requiredWithReturn|money_rounded, '%rate%': (progress.goal.assumedReturn / 100)|percent(progress.goal.assumedReturn % 100 == 0 ? 0 : 2)}) }}
+    {{ 'Il faut mettre de côté %required% par mois jusqu\'en %month%, ou %with_return% avec le rendement supposé de %rate% par an.'|trans({'%required%': progress.required|money, '%month%': progress.goal.targetMonth|month_label, '%with_return%': progress.requiredWithReturn|money_rounded, '%rate%': (progress.goal.assumedReturn / 100)|percent(progress.goal.assumedReturn % 100 == 0 ? 0 : 2)}) }}
     {%- else -%}
     {{ 'Il faut mettre de côté %required% par mois jusqu\'en %month%.'|trans({'%required%': progress.required|money, '%month%': progress.goal.targetMonth|month_label}) }}
     {%- endif %}
@@ -47,7 +47,7 @@
     {%- if progress.planned is not null -%}
     {{ progress.plannedShortfall > 0
         ? 'Votre budget prévoit %planned% par mois vers ces comptes : il en faudrait %required%.'|trans({'%planned%': progress.planned|money, '%required%': progress.required|money})
-        : 'Votre budget prévoit %planned% par mois vers ces comptes : de quoi tenir l\'objectif, si ces versements sont faits.'|trans({'%planned%': progress.planned|money}) }}
+        : 'Votre budget prévoit %planned% par mois vers ces comptes : assez pour tenir l\'objectif, si ces versements sont faits.'|trans({'%planned%': progress.planned|money}) }}
     {% endif -%}
     {%- endif -%}
     {%- endif -%}

@@ -33,10 +33,10 @@
     {% if has_any_account %}
     <p>{{ 'Aucun compte ouvert en %month%.'|trans({'%month%': month|month_label}) }}</p>
     {% else %}
-    <p>{{ 'Aucun compte pour l\'instant : créez vos comptes et vos biens immobiliers, puis saisissez leurs soldes ici chaque mois.'|trans }}</p>
+    <p>{{ 'Pas encore de compte. Créez vos comptes et vos biens, puis revenez ici chaque mois pour mettre à jour leurs soldes.'|trans }}</p>
     {% endif %}
     {% if copy_possible %}
-    <p class="muted">{{ 'Vos comptes ont été ouverts plus tard ? Copiez les soldes d\'un mois suivant ci-dessous : ils seront repris en %month%.'|trans({'%month%': month|month_label}) }}</p>
+    <p class="muted">{{ 'Vos comptes ont été ouverts plus tard ? Copiez ci-dessous les soldes d\'un mois suivant pour les reprendre en %month%.'|trans({'%month%': month|month_label}) }}</p>
     {% endif %}
     <p class="actions">
         <a class="btn btn-primary" href="{{ path('app_account_new') }}">{{ 'Créer un compte'|trans }}</a>
@@ -54,7 +54,7 @@
         {{ include('_month_field.html.twig', {id: 'copy-from', name: 'depuis', value: copy_from ?? (account_count == 0 ? current_month : previous)}) }}
         <button type="submit" class="btn">{{ 'Copier'|trans }}</button>
     </div>
-    <p class="hint">{{ 'Remplit le formulaire ci-dessous avec les soldes de ce mois ; rien n\'est enregistré avant la validation.'|trans }}</p>
+    <p class="hint">{{ 'Les soldes de ce mois remplissent le formulaire. Rien n\'est enregistré tant que vous ne validez pas.'|trans }}</p>
     <p class="copy-links">
         <a href="{{ path('app_account_new') }}">{{ 'Ajouter un compte'|trans }}</a>
         <a href="{{ path('app_property_new') }}">{{ 'Ajouter un bien immobilier'|trans }}</a>
@@ -63,10 +63,10 @@
 
 {% if copy_from %}
 <p class="flash flash-info" role="status">{{ icon('info') }}{{ copied_count > 0
-    ? 'Soldes %of_source% copiés (%count% compte) : vérifiez-les, puis validez la saisie %of_month%. Rien n\'est encore enregistré.|Soldes %of_source% copiés (%count% comptes) : vérifiez-les, puis validez la saisie %of_month%. Rien n\'est encore enregistré.'|trans({'%count%': copied_count, '%of_source%': copy_from|month_of, '%of_month%': month|month_of})
+    ? '%count% solde copié %of_source%. Vérifiez-le, puis validez : rien n\'est encore enregistré.|%count% soldes copiés %of_source%. Vérifiez-les, puis validez : rien n\'est encore enregistré.'|trans({'%count%': copied_count, '%of_source%': copy_from|month_of, '%of_month%': month|month_of})
     : 'Aucun solde connu en %month% pour les comptes de ce mois : rien n\'a été copié.'|trans({'%month%': copy_from|month_label}) }}
     {% if advance_count > 0 %}
-    {{ '%count% compte ouvert après %month% est repris : la validation avancera son ouverture au %date%.|%count% comptes ouverts après %month% sont repris : la validation avancera leur ouverture au %date%.'|trans({'%count%': advance_count, '%month%': month|month_label, '%date%': (month ~ '-01')|date_fr}) }}
+    {{ '%count% compte ouvert après %month% est inclus : en validant, son ouverture passera au %date%.|%count% comptes ouverts après %month% sont inclus : en validant, leur ouverture passera au %date%.'|trans({'%count%': advance_count, '%month%': month|month_label, '%date%': (month ~ '-01')|date_fr}) }}
     {% endif %}</p>
 {% endif %}
 {% endif %}
@@ -79,7 +79,7 @@
 
 {#- Legend of the statuses; the rest of the help (shortcuts, loans, emptied field) folds behind "?". -#}
 <div class="entry-legend">
-    <p class="entry-intro">{{ 'Les comptes non encore mis à jour sont pré-remplis avec leur dernier solde connu. Saisissez ce qui a bougé ; la validation enregistre tous les soldes %of_month%.'|trans({'%of_month%': month|month_of}) }}</p>
+    <p class="entry-intro">{{ 'Chaque compte affiche son dernier solde connu. Corrigez ce qui a changé, puis validez : tous les soldes %of_month% seront enregistrés.'|trans({'%of_month%': month|month_of}) }}</p>
     <ul class="entry-statuses">
         <li><span class="status status-entered"><span class="status-dot" aria-hidden="true"></span>{{ 'saisi ce mois-ci'|trans }}</span></li>
         <li><span class="status status-carried"><span class="status-dot" aria-hidden="true"></span><span class="badge badge-carried">{{ 'reporté'|trans }}</span> {{ 'dernier solde connu'|trans }}</span></li>
@@ -95,13 +95,13 @@
                 <dt><kbd>=</kbd></dt><dd>{{ 'reprend le solde du mois précédent, champ suivant'|trans }}</dd>
             </dl>
             <h2>{{ 'Crédits'|trans }}</h2>
-            <p>{{ 'Marqués %badge% : le montant est le capital restant dû, précédé de « − » et souligné en pointillé. Il est déduit du niveau.'|trans({'%badge%': '<span class="badge-due">' ~ 'dû'|trans ~ '</span>'})|raw }}</p>
+            <p>{{ 'Marqués %badge% : saisissez ce qu\'il reste à rembourser. Ce montant est déduit de son niveau.'|trans({'%badge%': '<span class="badge-due">' ~ 'dû'|trans ~ '</span>'})|raw }}</p>
             <h2>{{ 'À affiner'|trans }}</h2>
-            <p>{{ 'Montant approximatif donné à la création du compte : corrigez-le si besoin ; la validation l\'enregistre comme solde du mois et retire la mention.'|trans }}</p>
+            <p>{{ 'Montant approximatif donné à la création du compte. Corrigez-le si besoin : une fois validé, il devient le solde du mois.'|trans }}</p>
             <h2>{{ 'Champ vidé'|trans }}</h2>
             <p>{{ 'Un champ vidé n\'est pas enregistré : le dernier solde reste reporté.'|trans }}</p>
             <h2>{{ 'Totaux'|trans }}</h2>
-            <p>{{ 'Les totaux des niveaux et le patrimoine net tiennent compte de votre part des biens détenus à plusieurs.'|trans }}</p>
+            <p>{{ 'Pour un bien détenu à plusieurs, les totaux ne comptent que votre part.'|trans }}</p>
         </div>
     </details>
 </div>

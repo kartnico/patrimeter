@@ -48,7 +48,7 @@ final class InstallationChecks
                 t('Envoi des e-mails (SMTP_HOST)'),
                 $smtp !== '',
                 t('Réinitialisation du mot de passe, rappels et alertes partent par %host%.', ['%host%' => $smtp]),
-                t('Aucun serveur d\'envoi : ni réinitialisation du mot de passe par e-mail, ni rappel mensuel, ni alerte.'),
+                t('Aucun serveur d\'envoi : pas de mot de passe oublié par e-mail, de rappel mensuel ni d\'alerte.'),
                 'SMTP_HOST',
             ),
             self::check(
@@ -65,12 +65,17 @@ final class InstallationChecks
     /** @return array{label: TranslatableInterface, ok: bool, detail: TranslatableInterface, value: string, setting: ?string} */
     public static function https(Request $request): array
     {
+        // A proxy that serves HTTPS says so; the application ignores it while the proxy is not trusted.
+        $untrustedProxy = strtolower((string) $request->headers->get('X-Forwarded-Proto')) === 'https';
+
         return self::check(
             $request->getScheme(),
             t('Connexion chiffrée (HTTPS)'),
             $request->isSecure(),
             t('Les mots de passe et les données circulent chiffrés.'),
-            t('Cette page est servie sans HTTPS : configurez un certificat ou un proxy inverse avant d\'y saisir vos données.'),
+            $untrustedProxy
+                ? t('Le proxy inverse sert HTTPS, mais Patrimeter ne le sait pas : la connexion échouera. Ajoutez son adresse, %address%, à TRUSTED_PROXIES.', ['%address%' => $request->server->getString('REMOTE_ADDR')])
+                : t('Cette page n\'est pas en HTTPS : configurez un certificat ou un proxy inverse avant d\'y saisir des données.'),
         );
     }
 

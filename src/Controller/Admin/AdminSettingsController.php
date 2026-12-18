@@ -111,7 +111,7 @@ final class AdminSettingsController extends AbstractController
     {
         $to = EmailAddress::normalize($request->request->getString('test_to'));
         if (!$this->settings->smtpEnabled()) {
-            $this->addFlash('error', t('Les envois d\'e-mails sont désactivés sur cette instance.'));
+            $this->addFlash('error', t('Les envois d\'e-mails sont désactivés sur ce serveur.'));
         } elseif (!$delivery->isConfigured()) {
             // Without a server, the mailer would accept the message and drop it: never announce a sending that did not happen.
             $this->addFlash('error', t('Aucun serveur d\'envoi (SMTP) n\'est configuré : renseignez-le, enregistrez, puis réessayez.'));

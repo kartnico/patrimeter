@@ -11,7 +11,7 @@
     {% if first_setup %}
     <p class="flash flash-success" role="status">{{ icon('good') }}{{ 'Application d\'authentification activée.'|trans }}</p>
     {% endif %}
-    <p>{{ 'Si vous perdez votre téléphone, chacun de ces codes remplace <strong>une fois</strong> le code de l\'application. Notez-les ou imprimez-les maintenant et rangez-les en lieu sûr : <strong>ils ne seront plus jamais affichés</strong>.'|trans|raw }}</p>
+    <p>{{ 'Si vous perdez votre téléphone, chacun de ces codes remplace <strong>une fois</strong> le code de l\'application. Notez-les ou imprimez-les maintenant : <strong>ils ne seront plus jamais affichés</strong>.'|trans|raw }}</p>
     <ul class="backup-codes" id="backup-codes">
         {% for code in codes %}
         <li><code>{{ code }}</code></li>

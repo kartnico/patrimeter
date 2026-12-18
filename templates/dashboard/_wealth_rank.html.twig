@@ -28,7 +28,7 @@
                 {% endfor %}
             </tbody>
         </table>
-        <p class="muted small">{{ 'Patrimoine net des ménages (logement, placements, biens professionnels, crédits déduits), hors biens durables, objets de valeur et droits à la retraite, %date%. Les seuils publiés sont reliés en ligne droite : votre place est une estimation. Si vous ne suivez que votre part et non le patrimoine de tout votre ménage, elle est sous-estimée.'|trans({'%date%': wealth_reference|trans}) }}</p>
+        <p class="muted small">{{ 'Patrimoine net des ménages, %date% : logement, placements et biens professionnels, crédits déduits ; ni objets de valeur ni droits à la retraite. Votre place est une estimation. Si vous ne suivez que votre part du patrimoine du ménage, elle est sous-estimée.'|trans({'%date%': wealth_reference|trans}) }}</p>
         <p class="muted small">{{ 'Source :'|trans }} <a href="{{ wealth_source_url }}" rel="noopener noreferrer external">{{ wealth_source|trans }}</a>.</p>
     </details>
 </section>

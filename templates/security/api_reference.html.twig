@@ -1,0 +1,142 @@
+{% extends 'base.html.twig' %}
+
+{#- Text of a description: plain, `code` or **bold** parts (Http\ApiReference). -#}
+{%- macro text(parts) -%}
+    {%- for part in parts -%}
+        {%- if part.code %}<code>{{ part.text }}</code>{% elseif part.strong %}<strong>{{ part.text }}</strong>{% else %}{{ part.text }}{% endif -%}
+    {%- endfor -%}
+{%- endmacro -%}
+
+{#- Type of a field: a named schema leads to its description, lower on the page. -#}
+{%- macro type(parts) -%}
+    {%- for part in parts -%}
+        {%- if part.schema %}<a href="#schema-{{ part.schema|lower }}">{{ part.text }}</a>{% else %}{{ part.text }}{% endif -%}
+    {%- endfor -%}
+{%- endmacro -%}
+
+{% block title %}{{ 'Référence de l\'API'|trans }}{% endblock %}
+
+{% block body %}
+{% import _self as api %}
+{{ include('_account_tabs.html.twig') }}
+
+<section class="card api-reference">
+    <h2>{{ 'Référence de l\'API'|trans }}</h2>
+    <p class="hint">{{ '%title%, version %version%, telle que ce serveur la sert.'|trans({'%title%': reference.title, '%version%': reference.version}) }}</p>
+    {% for paragraph in reference.description %}<p>{{ api.text(paragraph) }}</p>{% endfor %}
+    <dl class="profile">
+        <div><dt>{{ 'Adresse de base'|trans }}</dt><dd><code>{{ reference.base_url }}</code></dd></div>
+        <div><dt>{{ 'Description OpenAPI %version%'|trans({'%version%': reference.openapi}) }}</dt>
+            <dd><a href="{{ path('app_security_api_description') }}" download>openapi.yaml</a> ({{ 'en français'|trans }}),
+                <a href="{{ path('app_security_api_description_en') }}" download>openapi.en.yaml</a> ({{ 'en anglais'|trans }})</dd></div>
+    </dl>
+    <p class="hint">{{ 'À importer dans un client (Bruno, Insomnia, Postman…) ou un générateur de code.'|trans }}</p>
+    <nav aria-label="{{ 'Sommaire de la référence'|trans }}">
+        <ul class="api-toc">
+            <li><a href="#api-authentication">{{ 'Authentification'|trans }}</a></li>
+            {% for section in reference.sections %}<li><a href="#api-section-{{ loop.index }}">{{ section.name }}</a></li>{% endfor %}
+            <li><a href="#api-schemas">{{ 'Schémas'|trans }}</a></li>
+        </ul>
+    </nav>
+</section>
+
+<section class="card api-reference" id="api-authentication">
+    <h2>{{ 'Authentification'|trans }}</h2>
+    {% for scheme in reference.schemes %}
+    <h3>{{ scheme.name }}</h3>
+    <p>{{ api.text(scheme.description) }}</p>
+    {% if scheme.scopes %}
+    <ul>
+        {% for scope in scheme.scopes %}<li><code>{{ scope.scope }}</code> : {{ scope.description }}</li>{% endfor %}
+    </ul>
+    {% endif %}
+    {% endfor %}
+</section>
+
+{% for section in reference.sections %}
+<section class="card api-reference" id="api-section-{{ loop.index }}">
+    <h2>{{ section.name }}</h2>
+    {% if section.description %}<p>{{ api.text(section.description) }}</p>{% endif %}
+    {% for operation in section.operations %}
+    <article class="api-operation" id="{{ operation.id }}">
+        <h3><span class="api-method">{{ operation.method }}</span> <code>{{ operation.path }}</code></h3>
+        <p><strong>{{ operation.summary }}</strong></p>
+        {% for paragraph in operation.description %}<p>{{ api.text(paragraph) }}</p>{% endfor %}
+        {% if operation.scopes %}<p>{{ 'Portée'|trans }} : <code>{{ operation.scopes|join(' ') }}</code></p>{% endif %}
+        {% if operation.parameters %}
+        <div class="table-scroll" tabindex="0" role="region" aria-labelledby="{{ operation.id }}-parameters">
+            <table class="table">
+                <caption id="{{ operation.id }}-parameters">{{ 'Paramètres'|trans }}</caption>
+                <thead><tr><th scope="col">{{ 'Nom'|trans }}</th><th scope="col">{{ 'Où'|trans }}</th><th scope="col">{{ 'Type'|trans }}</th><th scope="col">{{ 'Description'|trans }}</th></tr></thead>
+                <tbody>
+                {% for parameter in operation.parameters %}
+                    <tr>
+                        <td><code>{{ parameter.name }}</code></td>
+                        <td>{% if parameter.in == 'path' %}{{ 'chemin'|trans }}{% elseif parameter.in == 'query' %}{{ 'requête'|trans }}{% else %}{{ parameter.in }}{% endif %}</td>
+                        <td>{{ api.type(parameter.type) }}</td>
+                        <td>{{ api.text(parameter.description) }}</td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% endif %}
+        {% if operation.body %}
+        <p>{{ 'Corps (JSON)'|trans }} : {{ api.type(operation.body) }}</p>
+        {% if operation.body_example %}<div class="code-block"><pre><code>{{ operation.body_example }}</code></pre></div>{% endif %}
+        {% endif %}
+        <div class="table-scroll" tabindex="0" role="region" aria-labelledby="{{ operation.id }}-responses">
+            <table class="table">
+                <caption id="{{ operation.id }}-responses">{{ 'Réponses'|trans }}</caption>
+                <thead><tr><th scope="col">{{ 'Statut'|trans }}</th><th scope="col">{{ 'Réponse'|trans }}</th></tr></thead>
+                <tbody>
+                {% for response in operation.responses %}
+                    <tr><td><code>{{ response.status }}</code></td><td>{{ api.text(response.description) }}{% if response.type %} ({{ api.type(response.type) }}){% endif %}</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% for example in operation.examples %}
+        <p>{{ 'Exemple de réponse (%status%)'|trans({'%status%': example.status}) }} :</p>
+        <div class="code-block"><pre><code>{{ example.json }}</code></pre></div>
+        {% endfor %}
+    </article>
+    {% endfor %}
+</section>
+{% endfor %}
+
+<section class="card api-reference" id="api-schemas">
+    <h2>{{ 'Schémas'|trans }}</h2>
+    {% for schema in reference.schemas %}
+    <article class="api-schema" id="schema-{{ schema.name|lower }}">
+        <h3>{{ schema.name }}</h3>
+        {% if schema.description %}<p>{{ api.text(schema.description) }}</p>{% endif %}
+        {% if schema.fields %}
+        <div class="table-scroll" tabindex="0" role="region" aria-labelledby="schema-{{ schema.name|lower }}-fields">
+            <table class="table">
+                <caption class="visually-hidden" id="schema-{{ schema.name|lower }}-fields">{{ 'Champs de %schema%'|trans({'%schema%': schema.name}) }}</caption>
+                <thead><tr><th scope="col">{{ 'Champ'|trans }}</th><th scope="col">{{ 'Type'|trans }}</th><th scope="col">{{ 'Obligatoire'|trans }}</th><th scope="col">{{ 'Description'|trans }}</th></tr></thead>
+                <tbody>
+                {% for field in schema.fields %}
+                    {% if field.name == '' %}
+                    <tr><td colspan="4">{{ 'Tous les champs de'|trans }} {{ api.type(field.type) }}</td></tr>
+                    {% else %}
+                    <tr>
+                        <td><code>{{ field.name }}</code></td>
+                        <td>{{ api.type(field.type) }}</td>
+                        <td>{{ field.required ? 'oui'|trans : 'non'|trans }}</td>
+                        <td>{{ api.text(field.description) }}</td>
+                    </tr>
+                    {% endif %}
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p>{{ 'Type'|trans }} : {{ api.type(schema.type) }}</p>
+        {% endif %}
+        {% if schema.pattern %}<p>{{ 'Motif'|trans }} : <code>{{ schema.pattern }}</code></p>{% endif %}
+    </article>
+    {% endfor %}
+</section>
+{% endblock %}

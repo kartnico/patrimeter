@@ -29,7 +29,7 @@
             <label for="email">{{ 'Identifiant'|trans }}</label>
             <input type="text" id="email" name="email" value="{{ email }}" autocomplete="username" maxlength="40" required autofocus autocapitalize="none" spellcheck="false"
                    {{- f.described(errors, 'email', 'login-hint') }}>
-            <p class="hint" id="login-hint">{{ 'Ce serveur n\'envoie pas d\'e-mails : choisissez un identifiant, de 3 à 40 caractères (lettres minuscules, chiffres, points, tirets). Notez bien votre mot de passe : il ne pourra pas être récupéré par e-mail.'|trans }}</p>
+            <p class="hint" id="login-hint">{{ 'Ce serveur n\'envoie pas d\'e-mails : choisissez un identifiant de 3 à 40 caractères (lettres minuscules, chiffres, points, tirets). Notez bien votre mot de passe : il ne pourra pas être récupéré par e-mail.'|trans }}</p>
             {{ f.error(errors, 'email') }}
         </div>
         {% endif %}
@@ -51,7 +51,7 @@
 
         <button type="submit" class="btn btn-primary btn-block">{{ 'Créer mon compte'|trans }}</button>
     </form>
-    <p class="hint">{{ sends_email ? 'Vous recevrez un lien de confirmation par e-mail, puis vous configurerez une application d\'authentification (TOTP), obligatoire.'|trans : 'À votre première connexion, vous configurerez une application d\'authentification (TOTP), obligatoire.'|trans }}</p>
+    <p class="hint">{{ sends_email ? 'Vous recevrez un lien de confirmation par e-mail, puis vous configurerez une application d\'authentification : elle est obligatoire.'|trans : 'À votre première connexion, vous configurerez une application d\'authentification : elle est obligatoire.'|trans }}</p>
     {% endif %}
     <p class="login-alt">{{ 'Déjà un compte ?'|trans }} <a href="{{ path('app_login') }}">{{ 'Se connecter'|trans }}</a></p>
 </section>

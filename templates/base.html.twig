@@ -164,7 +164,7 @@
 <div class="demo-banner" role="note" aria-labelledby="demo-banner-title">
     <p class="adm-title" id="demo-banner-title">{{ icon('warning') }}{{ 'Démonstration'|trans }}</p>
     <div class="demo-banner-body">
-    <p>{{ 'Données fictives, compte supprimé à %time% ou à la déconnexion. N\'y saisissez aucune donnée réelle.'|trans({'%time%': layout_demo_end}) }}</p>
+    <p>{{ 'Données fictives, effacées à %time% ou à la déconnexion. N\'y saisissez aucune donnée réelle.'|trans({'%time%': layout_demo_end}) }}</p>
     {#- Guided tour: started again when stopped, resumed from another page than its step's. -#}
     {% if layout_tour is not null and not layout_tour.here %}
     <form method="post" action="{{ path('app_demo_tour') }}">

@@ -4,6 +4,33 @@ All notable changes to Patrimeter are recorded here (English translation of `CHA
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); numbering:
 [semantic versioning](https://semver.org/).
 
+## [4.1.0] - 2026-12-19
+
+### Added
+
+- **API reference served by your server**: My account, "AI agents" tab, **API reference of this server**. Each
+  operation with its parameters, responses and examples, then the schemas, in the language of the page, and the
+  OpenAPI descriptions to download. It is the one of the installed version, readable without Internet access; it only
+  exists if the REST API is enabled.
+- **Budget entered through the API**: `PATCH /api/v1/budget/{month}` changes the amounts sent (items, incomes of each
+  adult and of the working children, split of the joint account) and keeps the others, with the rules of the Budget
+  page; `DELETE` brings back the amounts of an earlier month. `GET /api/v1/budget` also gives each one's income and the
+  split.
+- **HTTPS badly passed on by the reverse proxy, reported**: without `TRUSTED_PROXIES` or `X-Forwarded-Proto`, signing
+  in failed without any message. An error is now written in the log (at most once an hour), `/sante` warns for 24 hours
+  (check `https:insecureCookie`, metric `patrimeter_last_insecure_cookie_timestamp_seconds`) and the installation page
+  says which address to add to `TRUSTED_PROXIES`.
+
+### Changed
+
+- **Simpler interface texts**: about 270 texts rewritten in French and English, shorter and more direct, with the same
+  word for the same thing everywhere ("balance" for the value of a month, "statement" for a bank file); the user guide
+  follows.
+- **Lighter documentation**: the roadmap only keeps what remains to be done; shorter CI guide.
+- **Development**: versioned git hooks (`make hooks`: style and syntax before each commit, Conventional Commits
+  messages); the container image is built with the Composer cache of the CI; OpenSSF Scorecard 5.7.0; Python 3.15
+  accepted for the CI tools.
+
 ## [4.0.2] - 2026-12-18
 
 ### Security
@@ -1566,7 +1593,7 @@ OpenAPI description of the API, copying an entry, month calendar and type lists 
 
 ### Added
 
-- **Monday pipeline** ([docs/ci.md](docs/ci.md#pipeline-du-lundi), in French), on top of the security scans:
+- **Monday pipeline** ([docs/ci.md](docs/ci.md#controle-quotidien), in French), on top of the security scans:
     - the image of the latest version is rebuilt with the Debian and PHP packages of the day, started, analysed by
       Trivy and, if everything passes, published again as `vX.Y.Z`, `latest` and `vX.Y.Z-YYYYMMDD`: containers get the
       security fixes with `docker compose pull`, without waiting for a version;
@@ -1979,6 +2006,7 @@ First version: native PHP, SQLite, single user.
 - Authentication with a single password (Argon2id), limited attempts, hardened sessions, CSRF token, security
   headers including a strict CSP.
 
+[4.1.0]: https://github.com/kartnico/patrimeter/compare/v4.0.2...v4.1.0
 [4.0.2]: https://github.com/kartnico/patrimeter/compare/v4.0.1...v4.0.2
 [4.0.1]: https://github.com/kartnico/patrimeter/compare/v4.0.0...v4.0.1
 [4.0.0]: https://github.com/kartnico/patrimeter/compare/v3.14.0...v4.0.0

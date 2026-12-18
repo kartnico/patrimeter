@@ -28,7 +28,7 @@ final class AccountManagementTest extends FunctionalTestCase
         $this->client->request('GET', '/comptes');
 
         self::assertResponseIsSuccessful();
-        self::assertSelectorTextContains('.empty-state', 'Aucun compte pour l\'instant.');
+        self::assertSelectorTextContains('.empty-state', 'Pas encore de compte.');
     }
 
     public function testCreationFormDefaultsToToday(): void
@@ -36,7 +36,7 @@ final class AccountManagementTest extends FunctionalTestCase
         $crawler = $this->client->request('GET', '/comptes/nouveau');
 
         self::assertSame('2026-11-15', $crawler->filter('#opened_on')->attr('value'));
-        self::assertAnySelectorTextContains('.hint', 'relevé de novembre 2026');
+        self::assertAnySelectorTextContains('.hint', 'solde de novembre 2026');
     }
 
     public function testPropertiesAreNotCreatedFromTheAccountForm(): void
@@ -203,7 +203,7 @@ final class AccountManagementTest extends FunctionalTestCase
         $this->submit("/comptes/$id/releves", ['mois' => '2025-06', 'montant' => '9 000']);
         self::assertResponseRedirects("/comptes/$id", Response::HTTP_SEE_OTHER);
         $this->client->followRedirect();
-        self::assertStringContainsString('Relevé de juin 2025 enregistré.', $this->flashes());
+        self::assertStringContainsString('Solde de juin 2025 enregistré.', $this->flashes());
         self::assertSelectorTextContains('table.statements', 'juin 2025');
 
         $this->submit("/comptes/$id/releves/2025-06/supprimer");

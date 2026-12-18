@@ -27,6 +27,9 @@ make js          # ESLint, Prettier, Stylelint, Vitest (après npm ci)
 make docs        # si la documentation change : construction stricte des deux sites
 ```
 
+`make hooks`, une fois par clone, active les hooks de `.githooks` : syntaxe et style des fichiers PHP et Markdown
+indexés avant chaque commit, message au format Conventional Commits.
+
 Écran modifié : documentation d'utilisation dans `documentation/fr/` **et** `documentation/en/`, captures si besoin
 (`tests/e2e/captures/captures.spec.mjs`), rendu vérifié à 390 px de large et en thème sombre. Texte de l'interface :
 clé française, traduction dans `translations/messages.en.yaml`. Nouvelle route : la classer dans
@@ -91,7 +94,7 @@ curl --request POST --header "PRIVATE-TOKEN: <jeton>" \
    `## [X.Y.Z]` (sans date tant qu'elle se prépare), prend la date du jour de publication et son lien de comparaison
    en bas de page ;
    sous-section **Installation** si la mise à jour demande une action (nginx, variable, paquet). `VERSION` passe à
-   `X.Y.Z` (`VersionTest` vérifie la concordance). Mettre à jour `ROADMAP.md` (version livrée cochée). La
+   `X.Y.Z` (`VersionTest` vérifie la concordance). Retirer de `ROADMAP.md` ce qui est livré. La
    documentation d'installation et de mise à jour ne cite aucun numéro de version : rien à y changer.
 2. **MR, fusion, pipeline complet de `main` vert.** Un échec se corrige par une nouvelle MR ; k6 seul en échec de
    peu (seuils dépassés sans erreur) : relancer le job une fois, le runner est souvent chargé.
@@ -161,7 +164,7 @@ Pour GitHub, Docker Hub et les versions correctives automatiques de `stable`, vo
 | Jeton | Portées | Usage | Durée |
 |---|---|---|---|
 | Personnel du développeur | `api`, `write_repository` | API ci-dessus, push en HTTPS | courte ; à révoquer après usage |
-| Projet « Renovate » | `api`, `write_repository`, rôle Developer | `DEPENDENCY_BOT_TOKEN` | un an au plus |
+| Projet « Renovate » | `api`, `write_repository`, rôle Maintainer | `DEPENDENCY_BOT_TOKEN` | un an au plus |
 | Projet « OpenSSF Scorecard » | `read_api`, `read_repository`, rôle Maintainer (lecture seule par ses portées) | `SCORECARD_TOKEN` | un an au plus |
 | Projet ou personnel, lecture | `read_api`, rôle Reporter | vérification de la dernière version (`UPDATE_CHECK_TOKEN`, [supervision.md](supervision.md)) | à renouveler |
 | Registre | `read_registry` | `docker login registry.example.org` | selon l'usage |

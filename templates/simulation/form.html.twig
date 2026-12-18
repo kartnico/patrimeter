@@ -87,7 +87,7 @@
                 {{ sim.range('envies', 'Réduire les envies (%amount% par mois)'|trans({'%amount%': situation.wants|money_rounded}), fields.envies, 0, 100, 1, (fields.envies * 1.0)|percent(0)) }}
             </fieldset>
 
-            <p class="hint">{{ 'Montants estimés par vous : indemnités, salaire à temps partiel, nouveau poste. Les besoins du budget (%amount% par mois) ne changent pas.'|trans({'%amount%': situation.needs|money_rounded}) }}</p>
+            <p class="hint">{{ 'À estimer vous-même : indemnités, salaire à temps partiel, nouvel emploi. Les besoins du budget (%amount% par mois) restent les mêmes.'|trans({'%amount%': situation.needs|money_rounded}) }}</p>
             {%- if modified %}<p class="hint">{{ 'Paramètres modifiés depuis le dernier enregistrement.'|trans }}</p>{% endif %}
 
             <div class="sim-save-actions">

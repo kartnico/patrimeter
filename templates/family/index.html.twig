@@ -12,7 +12,7 @@
     <p class="page-head-links"><a class="btn btn-small btn-primary" href="{{ path('app_dashboard', {perimetre: 'famille'}) }}">{{ 'Voir toute la famille'|trans }}</a></p>
     {% endif %}
 </div>
-<p class="sheet-lead">{{ 'Un compte famille réunit les données de deux personnes, saisies chacune dans son propre compte. Chaque mois, chacune exporte ses données ; ce compte importe son fichier, qui remplace le précédent. Les pages Patrimoine et Budget montrent alors la famille, ou chacun.'|trans }}</p>
+<p class="sheet-lead">{{ 'Un compte famille réunit les données de deux personnes qui ont chacune leur compte. Chaque mois, chacune exporte ses données et ce compte importe son fichier. Les pages Patrimoine et Budget montrent alors la famille entière, ou chacun.'|trans }}</p>
 
 {% if members is empty %}
 {{ include('family/_steps.html.twig') }}
@@ -62,7 +62,7 @@
     <details class="family-more">
         <summary>{{ 'Plus d\'actions'|trans }}</summary>
         <form method="post" action="{{ path('app_family_member_delete', {id: member.id}) }}"
-              data-confirm="{{ 'Retirer %name% de la famille ? Ses données importées sont supprimées de ce compte (pas de son propre compte).'|trans({'%name%': member.name}) }}">
+              data-confirm="{{ 'Retirer %name% de la famille ? Ses données importées seront supprimées d\'ici, pas de son propre compte.'|trans({'%name%': member.name}) }}">
             <input type="hidden" name="_csrf" value="{{ csrf_token('patrimeter') }}">
             <button type="submit" class="btn btn-danger btn-small">{{ 'Retirer %name% de la famille'|trans({'%name%': member.name}) }}</button>
         </form>

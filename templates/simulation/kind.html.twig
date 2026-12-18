@@ -15,7 +15,7 @@
 <ul class="scenario-kinds">
     <li class="card">
         <h2>{{ 'Coup dur'|trans }}</h2>
-        <p>{{ 'Et si un revenu du foyer baissait ? Sur 36 mois : combien de temps le foyer tiendrait, dans quel ordre puiser dans vos réserves.'|trans }}</p>
+        <p>{{ 'Et si un revenu du foyer baissait ? Combien de temps le foyer tiendrait, sur 36 mois, et dans quel ordre puiser dans vos réserves.'|trans }}</p>
         {% if hard_knock %}
         <a class="btn btn-primary" href="{{ path('app_simulation_scenario_new') }}">{{ 'Créer un scénario coup dur'|trans }}</a>
         {% else %}
@@ -24,7 +24,7 @@
     </li>
     <li class="card">
         <h2>{{ 'Long terme'|trans }}</h2>
-        <p>{{ 'Et à long terme ? Sur 10 à 40 ans, selon vos hypothèses : votre patrimoine hors résidence principale, et quand il couvrirait vos dépenses.'|trans }}</p>
+        <p>{{ 'Et à long terme ? Votre patrimoine hors résidence principale dans 10 à 40 ans, selon vos hypothèses, et quand il couvrirait vos dépenses.'|trans }}</p>
         {% if long_term %}
         <a class="btn btn-primary" href="{{ path('app_projection_new') }}">{{ 'Créer un scénario à long terme'|trans }}</a>
         {% else %}

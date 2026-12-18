@@ -140,7 +140,7 @@ final class PasswordLoginAuthenticator extends AbstractAuthenticator implements 
                 $this->registration->resendVerification($user->id);
             }
 
-            return $this->loginPage($request, t('Confirmez d\'abord votre adresse e-mail : le lien de confirmation vient de vous être renvoyé (pensez à vérifier les indésirables).'), Response::HTTP_FORBIDDEN);
+            return $this->loginPage($request, t('Confirmez d\'abord votre adresse e-mail : le lien vient de vous être renvoyé (pensez aux indésirables).'), Response::HTTP_FORBIDDEN);
         }
 
         $ip = self::clientIp($request);

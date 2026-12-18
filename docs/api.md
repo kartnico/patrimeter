@@ -82,8 +82,10 @@ Le proxy inverse doit laisser passer `/mcp`, `/api/`, `/oauth/` et `/.well-known
 Description complète au format **OpenAPI 3.1** : [openapi.yaml](openapi.yaml), à importer dans un client (Bruno,
 Insomnia, Postman…) ou un générateur de code. Sa version lisible, avec chaque opération, ses paramètres, ses réponses
 et ses schémas : [référence de l'API](https://docs.patrimeter.fr/fr/exploitation/api-reference/)
-(documentation en ligne). Un test vérifie qu'elle couvre exactement les routes de l'API et que les réponses réelles
-respectent ses schémas.
+(documentation en ligne). Chaque instance sert aussi la référence de sa version, sans accès à Internet : Mon compte,
+onglet « Agents IA », **Référence de l'API de ce serveur** (`/securite/agents-ia/reference-api`, avec les deux
+descriptions à télécharger), tant que l'API REST est activée. Un test vérifie que la description couvre exactement les
+routes de l'API et que les réponses réelles respectent ses schémas.
 
 Avec `curl`, un jeton personnel dans `$TOKEN` :
 
@@ -103,7 +105,8 @@ curl -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' -X PU
 | `GET /api/v1/goals?month=` | Objectifs d'épargne : valeur atteinte, effort nécessaire, rythme, statut, mois projeté |
 | `GET /api/v1/challenges` | Défis et étoiles du mois : étoiles et niveau, étages de la pyramide d'habitudes, style d'épargnant, série de saisies, chaque défi avec ses paliers ; avec le rappel « pas un conseil en investissement » |
 | `GET /api/v1/projection?set=` | Projection à long terme du patrimoine hors résidence principale, en euros d'aujourd'hui, avec un jeu d'hypothèses enregistré (`set`, liste dans `sets`) ou les valeurs de départ (aucun rendement) : cible et année d'indépendance financière, variantes (hypothèses basses et hautes, sans épargne, un point de moins, sans pensions), chaque année jusqu'à l'horizon ; avec le rappel « pas un conseil en investissement » |
-| `GET /api/v1/budget?month=` | Budget du foyer en vigueur : totaux, catégories et postes avec leur montant |
+| `GET /api/v1/budget?month=` | Budget du foyer en vigueur : totaux, catégories et postes avec leur montant, revenus de chacun, répartition du compte commun |
+| `PATCH`, `DELETE /api/v1/budget/{mois}` | Budget d'un mois : seuls les montants envoyés changent (`lines`, `incomes`, `child_incomes`, `split_rule`, `first_adult_share_millionths`), tout ou rien ; la suppression rend ceux d'un mois antérieur |
 | `GET`, `POST /api/v1/accounts` | Liste, création (`name`, `type_id`, `opened_on`, et facultatifs `level`, `nature`, `initial_amount_cents`) |
 | `GET`, `PUT`, `DELETE /api/v1/accounts/{id}` | Détail avec relevés et parts, modification, suppression |
 | `POST /api/v1/accounts/{id}/archive`, `/unarchive` | Clôture (`closed_on`), réactivation |

@@ -19,15 +19,15 @@
     </h2>
     <p>
         {%- if lt_target is null -%}
-        {{ 'Sans budget du mois, la cible (les dépenses que vos retraits couvriraient) n\'est pas connue : seule l\'évolution du patrimoine est projetée.'|trans }}
+        {{ 'Sans budget du mois, la cible n\'est pas connue : seule l\'évolution du patrimoine est projetée.'|trans }}
         {%- elseif lt_year is null -%}
-        {{ 'À ces hypothèses, le patrimoine hors résidence principale resterait sous la cible de %target% pendant 60 ans.'|trans({'%target%': lt_target|money_rounded}) }}
+        {{ 'Avec ces hypothèses, votre patrimoine hors résidence principale resterait sous la cible de %target% pendant 60 ans.'|trans({'%target%': lt_target|money_rounded}) }}
         {%- else -%}
-        {{ 'À ces hypothèses, le patrimoine hors résidence principale atteindrait la cible de %target% en %year% : ses retraits couvriraient alors vos dépenses.'|trans({'%target%': lt_target|money_rounded, '%year%': lt_year}) }}
+        {{ 'Avec ces hypothèses, votre patrimoine hors résidence principale atteindrait la cible de %target% en %year% : ses retraits couvriraient alors vos dépenses.'|trans({'%target%': lt_target|money_rounded, '%year%': lt_year}) }}
         {%- endif %}
         {% if lt_target is not null and view.hasPensions %}{%- set lt_without = view.yearWithoutPensions -%}{{ lt_without is null
             ? 'Sans les pensions, la cible ne serait pas atteinte d\'ici %year%.'|trans({'%year%': lt_last})
-            : 'Sans les pensions, la cible serait atteinte en %year%.'|trans({'%year%': lt_without}) }} {{ 'Avec elles, la cible est plus basse une fois les départs venus, plus de quoi couvrir les années jusqu\'au départ.'|trans }} {% endif -%}
+            : 'Sans les pensions, la cible serait atteinte en %year%.'|trans({'%year%': lt_without}) }} {{ 'Avec les pensions, la cible baisse à partir du départ à la retraite ; il faut seulement de quoi tenir jusque-là.'|trans }} {% endif -%}
         {% if view.assumptions.hasNoReturn %}{{ 'Projection sans rendement : saisissez vos hypothèses.'|trans }}{% endif -%}
     </p>
 </section>
@@ -81,13 +81,13 @@
         <li><span class="key key-high" aria-hidden="true"></span>{{ 'Hypothèses hautes : vos rendements + 1,5 point (tirets et points)'|trans }}</li>
         {% if lt_target is not null %}<li><span class="key key-compare-target" aria-hidden="true"></span>{{ 'Cible (pointillés), atteinte au rond'|trans }}</li>{% endif %}
     </ul>
-    <p class="muted small">{{ 'Les hypothèses basses et hautes décalent vos propres rendements : ce ne sont pas des prévisions.'|trans }}</p>
+    <p class="muted small">{{ 'Les hypothèses basses et hautes décalent vos propres rendements. Ce ne sont pas des prévisions.'|trans }}</p>
 </section>
 
 {% if lt_target is not null %}
 <section class="card" aria-labelledby="lt-fi-title">
     <h2 id="lt-fi-title">{{ 'Indépendance financière'|trans }}</h2>
-    <p class="muted small">{{ 'Le capital dont les retraits couvriraient les dépenses du budget, besoins et envies (%amount% par mois), au taux de retrait choisi.'|trans({'%amount%': view.projection.start.spending|money_rounded}) }}</p>
+    <p class="muted small">{{ 'Le capital dont les retraits couvriraient les dépenses du budget (%amount% par mois), au taux de retrait choisi.'|trans({'%amount%': view.projection.start.spending|money_rounded}) }}</p>
     <dl class="summary-figures sim-figures">
         <div><dt>{{ 'Cible'|trans }}</dt><dd class="num">{{ lt_target|money_rounded }}</dd></div>
         <div><dt>{{ 'Atteinte'|trans }}</dt><dd>{{ lt_year is null ? 'après %year%'|trans({'%year%': lt_last}) : (lt_age is null ? lt_year : '%year%, à %age% ans'|trans({'%year%': lt_year, '%age%': lt_age})) }}</dd></div>
@@ -110,7 +110,7 @@
         {%- set lt_lower = view.yearOnePointLower -%}
         <li><span class="sim-when">{{ 'À 1 point de moins'|trans }} <span class="muted small">{{ 'chaque niveau'|trans }}</span></span>
             <span>{{ lt_lower is null
-                ? 'Avec 1 point de rendement en moins sur chaque niveau, la cible ne serait pas atteinte d\'ici %year%.'|trans({'%year%': lt_last})
+                ? 'Avec 1 point de rendement en moins partout, la cible ne serait pas atteinte d\'ici %year%.'|trans({'%year%': lt_last})
                 : 'Avec 1 point de rendement en moins sur chaque niveau, la cible serait atteinte en %year%.'|trans({'%year%': lt_lower}) }}</span></li>
     </ol>
     <div class="actions">
@@ -157,7 +157,7 @@
         <li><span class="sim-when">{{ lt_milestone.year }}{% if lt_milestone.age is not null %} <span class="muted small">{{ '%age% ans'|trans({'%age%': lt_milestone.age}) }}</span>{% endif %}</span>
             <span>
             {%- if lt_milestone.kind == 'needs' -%}{{ 'Les revenus du patrimoine, à %rate%, couvriraient les besoins seuls (%amount% par mois).'|trans({'%rate%': (view.assumptions.withdrawalRate / 100)|percent(1), '%amount%': view.projection.start.needs|money_rounded}) }}
-            {%- elseif lt_milestone.kind == 'coast' -%}{{ 'Seuil « plus besoin d\'épargner » : sans nouvelle épargne, la cible serait quand même atteinte au départ à la retraite, pensions comprises.'|trans }}
+            {%- elseif lt_milestone.kind == 'coast' -%}{{ 'Seuil « plus besoin d\'épargner » : même sans nouvelle épargne, la cible serait atteinte au départ à la retraite, pensions comprises.'|trans }}
             {%- elseif lt_milestone.kind == 'independence_pensions' -%}{{ 'Indépendance financière, pensions comprises.'|trans }}
             {%- else -%}{{ view.hasPensions ? 'Indépendance financière sans compter les pensions.'|trans : 'Indépendance financière.'|trans }}{%- endif -%}
             </span></li>
@@ -166,4 +166,4 @@
 </section>
 {% endif %}
 {% endif %}
-<p class="muted small">{{ 'Repères indicatifs, à adapter à votre situation : ce n\'est pas un conseil en investissement.'|trans }} {{ 'Projection en euros d\'aujourd\'hui, avant impôts et prélèvements sociaux ; résidence principale mise à part. Les rendements passés ne préjugent pas des rendements futurs.'|trans }}</p>
+<p class="muted small">{{ 'Repères indicatifs, à adapter à votre situation : ce n\'est pas un conseil en investissement.'|trans }} {{ 'Projection en euros d\'aujourd\'hui, avant impôts et prélèvements sociaux, sans la résidence principale. Les rendements passés ne préjugent pas des rendements futurs.'|trans }}</p>

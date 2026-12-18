@@ -7,7 +7,7 @@
 {% block body %}
 <section class="card setup-card">
     <h1>{{ 'Activer votre compte'|trans }}</h1>
-    <p>{{ 'L\'administrateur de ce serveur a créé votre compte %identifier%. Choisissez votre mot de passe ; à la première connexion, vous configurerez une application d\'authentification.'|trans({'%identifier%': identifier}) }}</p>
+    <p>{{ 'L\'administrateur de ce serveur a créé votre compte %identifier%. Choisissez votre mot de passe ; vous configurerez ensuite une application d\'authentification.'|trans({'%identifier%': identifier}) }}</p>
     {% if error %}
     <p class="flash flash-error" role="alert">{{ icon('alert') }}{{ error|trans }}</p>
     {% endif %}

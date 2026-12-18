@@ -16,7 +16,7 @@ git -c safe.directory="$root" -c tar.umask=0022 archive --format=tar --prefix="$
     ':(exclude)tests' ':(exclude)ci' ':(exclude).gitlab-ci.yml' ':(exclude)package.json' ':(exclude)package-lock.json' \
     ':(exclude)playwright.config.mjs' ':(exclude)phpstan.dist.neon' ':(exclude)psalm.xml' ':(exclude)phpunit.dist.xml' \
     ':(exclude).php-cs-fixer.dist.php' ':(exclude)tools' ':(exclude)security' ':(exclude).env.dev' ':(exclude).env.test' \
-    ':(exclude).gitleaksignore' ':(exclude).editorconfig' ':(exclude)Makefile' ':(exclude)AGENTS.md' \
+    ':(exclude).gitleaksignore' ':(exclude).editorconfig' ':(exclude)Makefile' ':(exclude)AGENTS.md' ':(exclude).githooks' \
     ':(exclude)documentation' ':(exclude)playwright.captures.config.mjs' \
     | tar -x -C "$work"
 

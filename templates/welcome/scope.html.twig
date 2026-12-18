@@ -5,10 +5,10 @@
 <h1>{{ 'Comment suivez-vous votre patrimoine ?'|trans }}</h1>
 <div class="welcome-choices">
     <section class="card"><h2>{{ 'Un compte pour tout le foyer fiscal'|trans }}</h2>
-        <p>{{ 'Saisissez ensemble vos biens, vos comptes et vos crédits dans ce compte Patrimeter.'|trans }}</p>
+        <p>{{ 'Saisissez tous vos biens, comptes et crédits dans ce compte.'|trans }}</p>
         <a class="btn btn-primary" href="{{ path('app_budget_household', {demarrage: 1}) }}">{{ 'Configurer mon foyer fiscal'|trans }}</a></section>
     <section class="card"><h2>{{ 'Un compte Famille pour réunir des comptes distincts'|trans }}</h2>
-        <p>{{ 'Chaque personne garde son propre compte Patrimeter. Importez leurs exports dans ce compte Famille pour consulter les données réunies.'|trans }}</p>
+        <p>{{ 'Chacun garde son propre compte. Ce compte famille importe leurs données pour les afficher ensemble.'|trans }}</p>
         <a class="btn" href="{{ path('app_family') }}">{{ 'Importer les membres de la famille'|trans }}</a></section>
 </div>
 {% endblock %}

@@ -105,3 +105,7 @@ Avec un jeton personnel, placé dans `~/.hermes/.env`, remplacez `auth: oauth` p
 Référence complète (adresses, outils MCP, exemples) : [API et MCP](../exploitation/api.md). Chaque opération de l'API, ses
 paramètres et ses réponses : [référence de l'API](../exploitation/api-reference.md), générée depuis la description
 OpenAPI ([openapi.yaml](../exploitation/openapi.yaml)).
+
+Votre serveur sert aussi cette référence, celle de sa version, sans accès à Internet : dans l'onglet « Agents IA »,
+**Référence de l'API de ce serveur**, avec les descriptions OpenAPI en français et en anglais à télécharger. Elle
+n'existe que si l'API REST est activée.

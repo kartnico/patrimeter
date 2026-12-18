@@ -41,7 +41,7 @@
                 <option value="spending"{{ values.kind == 'spending' ? ' selected' }}>{{ 'Des mois de dépenses du budget'|trans }}</option>
                 <option value="independence"{{ values.kind == 'independence' ? ' selected' }}>{{ 'L\'indépendance financière'|trans }}</option>
             </select>
-            <p class="hint" data-goal-when="kind" data-goal-value="independence">{{ 'Le capital dont les retraits couvriraient vos dépenses : les dépenses annuelles du budget (besoins et envies) divisées par le taux de retrait. Elle se recalcule chaque mois avec le budget.'|trans }}</p>
+            <p class="hint" data-goal-when="kind" data-goal-value="independence">{{ 'Le capital dont les retraits couvriraient vos dépenses : les dépenses annuelles du budget divisées par le taux de retrait. Elle suit votre budget chaque mois.'|trans }}</p>
         </div>
 
         <div class="form-row" data-goal-when="kind" data-goal-value="independence">
@@ -66,7 +66,7 @@
                 <label for="assumed_return">{{ 'Rendement réel supposé'|trans }} <span class="muted small">{{ '(facultatif, % par an, après inflation)'|trans }}</span></label>
                 <input type="text" id="assumed_return" name="assumed_return" value="{{ values.assumed_return }}" inputmode="decimal" autocomplete="off" maxlength="6" aria-describedby="assumed-return-hint"{{ f.invalid(errors, 'assumed_return') }}>
                 {{ f.error(errors, 'assumed_return') }}
-                <p class="hint" id="assumed-return-hint">{{ 'Votre hypothèse : ajoute une seconde projection au graphique. Vide : projection en ligne droite, comme les autres objectifs.'|trans }}</p>
+                <p class="hint" id="assumed-return-hint">{{ 'Facultatif : ajoute une seconde courbe au graphique. Sans rendement, la projection reste en ligne droite.'|trans }}</p>
             </div>
         </div>
 
@@ -134,7 +134,7 @@
         </fieldset>
 
         {% if is_new %}
-        <p class="hint">{{ 'Chaque mois, Patrimeter compare votre rythme depuis le mois de départ à l\'effort encore nécessaire.'|trans }}</p>
+        <p class="hint">{{ 'Chaque mois, Patrimeter compare votre rythme à l\'effort encore nécessaire.'|trans }}</p>
         {% endif %}
         <p class="hint" data-goal-when="kind" data-goal-value="independence">{{ 'Repères indicatifs, à adapter à votre situation : ce n\'est pas un conseil en investissement.'|trans }} {{ 'La règle des 4 % est une convention de calcul, pas une garantie.'|trans }}</p>
         <div class="actions">

@@ -58,7 +58,7 @@ final class VaultController extends AbstractController
         }
         $opened = $this->dataKeys->openWithPassword($request, $user->id, $secret);
         if (!$opened) {
-            return $this->renderUnlock($user, t('Vos données ne s\'ouvrent pas ainsi : utilisez « mot de passe oublié » avec votre clé de récupération.'), Response::HTTP_UNAUTHORIZED);
+            return $this->renderUnlock($user, t('Ce moyen ne déverrouille pas vos données : utilisez « Mot de passe oublié » avec votre clé de récupération.'), Response::HTTP_UNAUTHORIZED);
         }
         $journal->record($user->id, AuthJournal::VAULT_UNLOCKED, $request);
 

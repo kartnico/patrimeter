@@ -59,7 +59,7 @@ final class DataTransferTest extends FunctionalTestCase
         $this->logIn();
         $this->submit("/comptes/$house", ['name' => 'Maison', 'type_id' => (string) self::queryInt("SELECT id FROM account_types WHERE code = 'residence_principale'"), 'level_code' => 'residence', 'nature' => 'asset', 'opened_on' => '2026-11-01']);
         self::assertResponseStatusCodeSame(Response::HTTP_UNPROCESSABLE_ENTITY);
-        self::assertSelectorTextContains('#err-opened_on', 'Un relevé existe');
+        self::assertSelectorTextContains('#err-opened_on', 'Un solde existe');
         $export = $this->export();
         self::assertSame('patrimeter', $export['format']);
         self::assertIsArray($export['accounts']);
@@ -71,7 +71,7 @@ final class DataTransferTest extends FunctionalTestCase
         $this->import(json_encode($export, JSON_THROW_ON_ERROR));
         self::assertResponseRedirects('/comptes', Response::HTTP_SEE_OTHER);
         $this->client->followRedirect();
-        self::assertStringContainsString('3 comptes importés, avec leurs relevés', $this->flashes());
+        self::assertStringContainsString('3 comptes importés, avec leurs soldes', $this->flashes());
 
         self::assertSame(self::comparable($export), self::comparable($this->export()), 'mêmes comptes, relevés, parts et liens');
     }

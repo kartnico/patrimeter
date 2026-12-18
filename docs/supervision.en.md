@@ -27,6 +27,7 @@ this format natively (`prometheus` receiver), and so do most tools: nothing is l
 | Last scheduled tasks | `warn` | more than 2 hours (run every hour) |
 | Free space on the `var/` disk | `warn` | less than 512 MiB |
 | New version | `warn` | a more recent version is published (daily check, if enabled) |
+| HTTPS seen by the application | `warn` | a `__Host-` cookie sent without HTTPS in the last 24 hours: behind the proxy, signing in fails ([installation, § 6.1](installation.en.md#61-behind-a-reverse-proxy)) |
 
 A warning keeps the answer at 200: the application remains usable. The age of the backup comes from a marker
 file that the backup script writes in `var/supervision/` (the application has no access to the archive
@@ -48,7 +49,8 @@ A more recent version is reported once by email to `ADMIN_EMAIL`, then by the `u
     "backup:age": [{"status": "pass", "observedValue": 21340, "observedUnit": "s"}],
     "scheduler:age": [{"status": "pass", "observedValue": 1250, "observedUnit": "s"}],
     "disk:free": [{"status": "pass", "observedValue": 21474836480, "observedUnit": "bytes"}],
-    "update:available": [{"status": "pass", "observedValue": null}]
+    "update:available": [{"status": "pass", "observedValue": null}],
+    "https:insecureCookie": [{"status": "pass", "observedValue": null, "observedUnit": "s"}]
   }
 }
 ```
@@ -64,6 +66,7 @@ A more recent version is reported once by email to `ADMIN_EMAIL`, then by the `u
 | `patrimeter_last_maintenance_timestamp_seconds` | Unix time of the last run of the scheduled tasks (0: none) |
 | `patrimeter_disk_free_bytes` | free space on the `var/` disk |
 | `patrimeter_update_available` | 1 if a more recent version is published (daily check enabled) |
+| `patrimeter_last_insecure_cookie_timestamp_seconds` | Unix date of the last `__Host-` cookie sent without HTTPS (0: none) |
 
 Timestamps rather than ages: this is the Prometheus way, the age is computed in the alerting rule.
 
@@ -95,6 +98,8 @@ groups:
         expr: time() - patrimeter_last_maintenance_timestamp_seconds > 2 * 3600
       - alert: PatrimeterDiskFull
         expr: patrimeter_disk_free_bytes < 512 * 1024 * 1024
+      - alert: PatrimeterHttpsUnseen
+        expr: time() - patrimeter_last_insecure_cookie_timestamp_seconds < 3600
 ```
 
 OpenTelemetry Collector:

@@ -145,7 +145,7 @@ final class AuthorizationServer
         );
         $this->journal->record($user->id, AuthJournal::API_GRANTED, $request);
         if ($user->email !== null) {
-            $this->mailer->send($user->email, t('Patrimeter : accès accordé à une application'), 'security_notice', ['event' => t('L\'application « %name% » a reçu l\'accès à vos données. Vous pouvez le retirer depuis la page Mon compte.', ['%name%' => $clientName])]);
+            $this->mailer->send($user->email, t('Patrimeter : accès accordé à une application'), 'security_notice', ['event' => t('L\'application « %name% » a reçu l\'accès à vos données. Vous pouvez le lui retirer dans Mon compte.', ['%name%' => $clientName])]);
         }
 
         return $this->returnUrl($authorization, ['code' => $code]);

@@ -7,7 +7,7 @@
 <div class="page-head">
     <h1>{{ 'Construire ma pyramide'|trans }} <span class="muted">{{ month|month_label|capitalize }}</span></h1>
 </div>
-<p class="page-intro">{{ 'Choisissez un niveau, en commençant par la base, et indiquez ce que vous y avez aujourd\'hui. Des montants approximatifs suffisent : vous les préciserez lors de la saisie du mois.'|trans }}</p>
+<p class="page-intro">{{ 'Remplissez les niveaux en partant de la base. Un montant approximatif suffit, vous l\'affinerez plus tard.'|trans }}</p>
 
 <div class="welcome-grid">
     <section class="card pyramid-card" aria-label="{{ 'Pyramide du patrimoine'|trans }}">
@@ -30,7 +30,7 @@
             </li>
             {% endfor %}
         </ol>
-        <p class="muted small">{{ 'Un niveau sans rien ? Passez-le. Un bien immobilier avec votre part et ses crédits rattachés se crée depuis Biens immobiliers.'|trans }}</p>
+        <p class="muted small">{{ 'Rien à un niveau ? Passez-le. Un logement ou un bien locatif s\'ajoute dans Biens immobiliers, avec votre part et ses crédits.'|trans }}</p>
     </section>
 </div>
 <div class="actions actions-center">

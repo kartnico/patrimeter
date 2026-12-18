@@ -170,7 +170,7 @@ final class MonthlyEntryTest extends FunctionalTestCase
         self::assertResponseIsSuccessful();
         self::assertSame('1500,00', $crawler->filter("#amount-{$this->current}")->attr('value'));
         self::assertSame('20000,00', $crawler->filter("#amount-{$this->livret}")->attr('value'));
-        self::assertSelectorTextContains('p.flash', 'Soldes d’octobre 2026 copiés (2 comptes)');
+        self::assertSelectorTextContains('p.flash', '2 soldes copiés d’octobre 2026');
         self::assertCount(2, $crawler->filter('.entry-row.is-copied .badge-copied'));
         self::assertSame('2026-10', $crawler->filter('form.copy-form input[name="depuis"]')->attr('value'));
         self::assertNull(
@@ -280,7 +280,7 @@ final class MonthlyEntryTest extends FunctionalTestCase
         $crawler = $this->client->request('GET', '/saisie?mois=2024-12');
 
         self::assertSelectorTextContains('.empty-state', 'Aucun compte ouvert en décembre 2024.');
-        self::assertSelectorTextContains('.empty-state', 'Copiez les soldes d\'un mois suivant');
+        self::assertSelectorTextContains('.empty-state', 'Copiez ci-dessous les soldes d\'un mois suivant');
         self::assertSame('2026-11', $crawler->filter('form.copy-form input[name="depuis"]')->attr('value'), 'mois courant proposé');
         self::assertSelectorNotExists('form.entry-form');
     }
@@ -294,7 +294,7 @@ final class MonthlyEntryTest extends FunctionalTestCase
         self::assertSame('20000,00', $crawler->filter("#amount-{$this->livret}")->attr('value'));
         self::assertCount(2, $crawler->filter('form.entry-form input[name="advance[]"]'));
         self::assertSame('2026-11', $crawler->filter('form.entry-form input[name="depuis"]')->attr('value'));
-        self::assertSelectorTextContains('p.flash', '2 comptes ouverts après décembre 2024 sont repris : la validation avancera leur ouverture au 01/12/2024.');
+        self::assertSelectorTextContains('p.flash', '2 comptes ouverts après décembre 2024 sont inclus : en validant, leur ouverture passera au 01/12/2024.');
         self::assertAnySelectorTextContains('.entry-advance', 'ouvert le 01/01/2025 : ouverture avancée au 01/12/2024');
     }
 

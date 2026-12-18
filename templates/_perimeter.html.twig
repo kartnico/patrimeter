@@ -20,9 +20,9 @@
 </div>
 <p class="perimeter-note small">
     {%- if perimeter_current.key == 'famille' -%}
-    {{ perimeter_has_own ? 'Toute la famille additionne les données importées des membres et les comptes de la famille.'|trans : 'Toute la famille additionne les données importées des membres.'|trans }}
+    {{ perimeter_has_own ? 'Toute la famille : les données des membres et les comptes créés ici.'|trans : 'Toute la famille : les données des membres.'|trans }}
     {%- elseif perimeter_current.key == 'compte' -%}
-    {{ 'Comptes de la famille : les comptes propres à ce compte, par exemple ceux des enfants.'|trans }}
+    {{ 'Comptes de la famille : ceux créés ici, par exemple pour les enfants.'|trans }}
     {%- elseif perimeter_current.exported -%}
     {{ 'Données importées de %name%, en lecture seule : fichier du %date%.'|trans({'%name%': perimeter_current.name, '%date%': perimeter_current.exported|date_fr}) }}
     {%- else -%}

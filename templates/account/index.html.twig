@@ -11,11 +11,11 @@
 
 {% if active is empty and archived is empty %}
 <div class="card empty-state">
-    <p>{{ 'Aucun compte pour l\'instant. Commencez par créer vos comptes (compte courant, livrets, assurance-vie…) et vos crédits en cours.'|trans }}</p>
-    <p>{{ 'Vous venez d\'une autre instance de Patrimeter ?'|trans }} <a href="{{ path('app_data') }}">{{ 'Importez vos données'|trans }}</a>.</p>
+    <p>{{ 'Pas encore de compte. Créez vos comptes (compte courant, livrets, assurance-vie…) et vos crédits en cours.'|trans }}</p>
+    <p>{{ 'Vous venez d\'un autre serveur Patrimeter ?'|trans }} <a href="{{ path('app_data') }}">{{ 'Importez vos données'|trans }}</a>.</p>
 </div>
 {% else %}
-<p class="sheet-lead">{{ 'Solde de chaque compte %of_month% : saisi ce mois-ci, ou dernier solde connu reporté. Le nom d\'un compte ouvre sa fiche et ses relevés.'|trans({'%of_month%': month|month_of}) }}</p>
+<p class="sheet-lead">{{ 'Solde de chaque compte %of_month%, saisi ou reporté du dernier mois connu. Touchez un compte pour voir son historique.'|trans({'%of_month%': month|month_of}) }}</p>
 {% endif %}
 
 {#- One table per pyramid level, like the monthly entry. -#}

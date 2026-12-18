@@ -21,7 +21,7 @@
 
     {% if precaution_status == 'critical' %}
     <p class="advice is-alert">{{ advice_ui.tag('alert') }}
-        {{ 'Moins d\'un mois de dépenses de côté : constituez votre épargne de précaution en priorité, avant tout autre placement.'|trans }}
+        {{ 'Moins d\'un mois de dépenses de côté : constituez d\'abord votre épargne de précaution, avant tout autre placement.'|trans }}
         {% if coverage.targetMonths > 0 %}{{ 'Il manque %missing% pour atteindre la cible de %count% mois.|Il manque %missing% pour atteindre la cible de %count% mois.'|trans({'%count%': coverage.targetMonths, '%missing%': (0 - coverage.gap)|money}) }}{% endif %}</p>
     {% elseif precaution_status == 'low' %}
     <p class="advice is-warning">{{ advice_ui.tag('warning') }}
@@ -31,20 +31,20 @@
         {{ 'Cible de %count% mois de dépenses atteinte (%target%), avec une marge de %gap%.|Cible de %count% mois de dépenses atteinte (%target%), avec une marge de %gap%.'|trans({'%count%': coverage.targetMonths, '%target%': coverage.target|money, '%gap%': coverage.gap|money}) }}</p>
     {% elseif precaution_status == 'surplus' %}
     <p class="advice is-info">{{ advice_ui.tag('info') }}
-        {{ 'Plus du double de la cible de %count% mois : les %excess% au-delà de la cible pourraient être placés plus haut dans la pyramide (fonds euros, actions…).|Plus du double de la cible de %count% mois : les %excess% au-delà de la cible pourraient être placés plus haut dans la pyramide (fonds euros, actions…).'|trans({'%count%': coverage.targetMonths, '%excess%': coverage.gap|money}) }}</p>
+        {{ 'Plus du double de la cible de %count% mois : les %excess% en trop pourraient être placés plus haut dans la pyramide (fonds euros, actions…).|Plus du double de la cible de %count% mois : les %excess% en trop pourraient être placés plus haut dans la pyramide (fonds euros, actions…).'|trans({'%count%': coverage.targetMonths, '%excess%': coverage.gap|money}) }}</p>
     {% elseif precaution_status == 'no_target' %}
     <p class="advice is-info">{{ advice_ui.tag('info') }}
         {{ 'Aucune cible fixée pour le foyer.'|trans }}
         {% if editable %}<a href="{{ path('app_budget_household') }}">{{ 'Choisir un nombre de mois de dépenses'|trans }}</a>{% endif %}</p>
     {% elseif coverage.amount <= 0 %}
     <p class="advice is-alert">{{ advice_ui.tag('alert') }}
-        {{ 'Aucune épargne de précaution en %month% : c\'est la base de la pyramide, juste au-dessus de la résidence principale. Visez au moins trois mois de dépenses.'|trans({'%month%': month|month_label}) }}</p>
+        {{ 'Aucune épargne de précaution en %month%. C\'est la base de la pyramide : visez au moins trois mois de dépenses.'|trans({'%month%': month|month_label}) }}</p>
     {% elseif budgeted %}
     <p class="advice is-info">{{ advice_ui.tag('info') }}
-        {{ '%amount% d\'épargne de précaution ; le budget %of_month% ne prévoit aucune dépense pour la rapporter.'|trans({'%amount%': coverage.amount|money, '%of_month%': month|month_of}) }}</p>
+        {{ '%amount% d\'épargne de précaution. Le budget %of_month% ne prévoit aucune dépense à comparer.'|trans({'%amount%': coverage.amount|money, '%of_month%': month|month_of}) }}</p>
     {% else %}
     <p class="advice is-info">{{ advice_ui.tag('info') }}
-        {{ '%amount% d\'épargne de précaution. Saisissez votre budget : vos dépenses du mois diront combien de mois elle couvre.'|trans({'%amount%': coverage.amount|money}) }}
+        {{ '%amount% d\'épargne de précaution. Saisissez votre budget pour savoir combien de mois de dépenses elle couvre.'|trans({'%amount%': coverage.amount|money}) }}
         {% if editable %}<a href="{{ path('app_budget') }}">{{ 'Ouvrir le budget'|trans }}</a>{% endif %}</p>
     {% endif %}
 </div>

@@ -80,7 +80,7 @@ final class DataTransferController extends AbstractController
                 throw new ValidationFailed(['file' => 'Choisissez un fichier d\'export de Patrimeter (2 Mo au plus).']);
             }
             $count = $this->transfer->import($this->currentUser->id(), $json);
-            $this->addFlash('success', t('%count% compte importé, avec ses relevés.|%count% comptes importés, avec leurs relevés.', ['%count%' => $count]));
+            $this->addFlash('success', t('%count% compte importé, avec ses soldes.|%count% comptes importés, avec leurs soldes.', ['%count%' => $count]));
 
             return $this->redirectToRoute('app_accounts', status: Response::HTTP_SEE_OTHER);
         } catch (ValidationFailed $failure) {

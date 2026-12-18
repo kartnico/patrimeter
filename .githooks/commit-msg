@@ -1,0 +1,14 @@
+#!/bin/sh
+# Commit message in the form of Conventional Commits, in English (AGENTS.md): "type(scope): subject", the scope being
+# optional. Merges, reverts and fixups prepared by git go through.
+set -eu
+subject="$(head -n 1 "$1")"
+case "$subject" in
+    Merge\ * | Revert\ * | fixup!\ * | squash!\ * | amend!\ *) exit 0 ;;
+esac
+if printf '%s\n' "$subject" | grep -Eq '^(feat|fix|test|docs|ci|build|refactor|chore)(\([a-z0-9-]+\))?!?: [^ ]'; then
+    exit 0
+fi
+echo "Message de commit attendu : « type: subject » en anglais, type parmi feat, fix, test, docs, ci, build," >&2
+echo "refactor, chore (Conventional Commits). Reçu : $subject" >&2
+exit 1

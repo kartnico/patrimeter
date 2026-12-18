@@ -63,7 +63,8 @@ At the top of the entry, **Copy the budget of another month** fills the form wit
 month picked from the calendar: check them, then save; nothing is saved before. The same box leads to adding an
 **item or a category** ([tax household and categories](#tax-household-and-categories)) and an **account**, and
 **Update my tax household** opens the tax household (adults, children, emergency savings target) in My account.
-**Next month's** budget can be prepared in advance.
+**Next month's** budget can be prepared in advance. A script can also enter the budget through the API, with a read
+and write token ([API and assistants](api.md)).
 
 As long as the tax household does not exist, the **Budget** part of the monthly update says so (**No budget yet**)
 with a single button, **Create my tax household**, which leads to the creation of the budget.
@@ -116,9 +117,9 @@ A month's budget is compared with the net worth of the same month:
   month, below the target and up to twice the target, a line for the target, and a finding (**Alert**, **Warning**
   with the missing amount, **Good**, or **Note** above twice the target);
 - **Savings payments**: a savings item linked to its account (savings account, share savings plan…) shows two bars,
-  its planned payment and the change in the account's balance over the month (this month's statement minus the
+  its planned payment and the change in the account's balance over the month (this month's balance minus the
   previous month's), then a finding: payment reached, less than planned (with the gap), balance down, or month's
-  statement to enter. This change also includes interest, gains and withdrawals: it is a benchmark;
+  balance to enter. This change also includes interest, gains and withdrawals: it is a benchmark;
 - **Net worth** for the month, also at the top of the budget.
 
 ## Actual spending with Carbure

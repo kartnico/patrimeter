@@ -98,7 +98,7 @@ Onglet **Profil**, section **Supprimer mon compte** : confirmez d'abord votre id
 de votre compte** (rappelée au-dessus du champ ; majuscules et espaces autour ne comptent pas), puis **Supprimer mon
 compte** et confirmez une dernière fois. Une autre adresse ne supprime rien.
 
-- Tout est supprimé : comptes, relevés, parts, biens, budget, lien avec Carbure, membres de la famille, moyens de
+- Tout est supprimé : comptes, soldes, parts, biens, budget, lien avec Carbure, membres de la famille, moyens de
   connexion (passkeys, codes de secours), jetons et accès des agents IA, journal des connexions.
 - Rien ne peut être récupéré, pas même par l'administrateur : **exportez d'abord vos données** si vous voulez les
   garder ([vos données](donnees.md)).

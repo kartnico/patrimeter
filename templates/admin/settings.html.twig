@@ -38,7 +38,7 @@
 <section class="card settings-group" aria-labelledby="settings-{{ group_name }}">
     <h2 id="settings-{{ group_name }}">{{ group.title|trans }}</h2>
     {% if group_name == 'registration' and not mail_configured %}
-    <p class="hint">{{ 'Sans SMTP, une inscription se fait par identifiant, sans adresse à vérifier : elle reste fermée tant que des domaines sont autorisés. Videz la liste des domaines pour l\'ouvrir à tous.'|trans }}</p>
+    <p class="hint">{{ 'Sans SMTP, on s\'inscrit avec un identifiant, sans adresse à vérifier : l\'inscription reste donc fermée tant qu\'une liste de domaines est définie. Videz-la pour l\'ouvrir à tous.'|trans }}</p>
     {% endif %}
     <form method="post" action="{{ path('app_admin_settings_save') }}"{% if group_name == 'mail' %} class="settings-form" novalidate{% endif %}>
         <input type="hidden" name="_csrf" value="{{ csrf_token('patrimeter') }}">
@@ -78,7 +78,7 @@
     <form method="post" action="{{ path('app_admin_settings_test_email') }}" class="admin-test-email" aria-labelledby="settings-test-email">
         <input type="hidden" name="_csrf" value="{{ csrf_token('patrimeter') }}">
         <h3 id="settings-test-email">{{ 'Tester l\'envoi'|trans }}</h3>
-        <p class="hint">{{ 'Avec les réglages enregistrés ci-dessus, Patrimeter envoie un e-mail à l\'adresse de votre choix, de la part de %from%. En cas d\'échec, la réponse du serveur d\'envoi s\'affiche.'|trans({'%from%': mail_from}) }}</p>
+        <p class="hint">{{ 'Envoie un e-mail de %from% à l\'adresse de votre choix, avec les réglages enregistrés. En cas d\'échec, la réponse du serveur s\'affiche.'|trans({'%from%': mail_from}) }}</p>
         <div class="admin-inline-form">
             <div class="field">
                 <label for="test-to">{{ 'Destinataire de l\'e-mail de test'|trans }}</label>
@@ -92,7 +92,7 @@
 {% endfor %}
 <div class="card admin-popover" popover id="restore-all-settings" role="dialog" aria-labelledby="restore-all-title">
     <h2 id="restore-all-title">{{ 'Rétablir tous les réglages système ?'|trans }}</h2>
-    <p>{{ 'Les valeurs enregistrées dans toutes les rubriques, y compris le mot de passe SMTP, seront retirées. Les valeurs du système s\'appliqueront à nouveau.'|trans }}</p>
+    <p>{{ 'Toutes les valeurs enregistrées ici, mot de passe SMTP compris, seront retirées : celles du fichier d\'environnement s\'appliqueront de nouveau.'|trans }}</p>
     <form method="post" action="{{ path('app_admin_settings_restore_all') }}" class="actions">
         <input type="hidden" name="_csrf" value="{{ csrf_token('patrimeter') }}">
         <button type="button" class="btn" popovertarget="restore-all-settings" popovertargetaction="hide">{{ 'Annuler'|trans }}</button>

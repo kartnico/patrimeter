@@ -43,7 +43,7 @@ final class DemoTest extends FunctionalTestCase
         self::assertResponseIsSuccessful('straight to the dashboard: neither TOTP nor recovery key');
         self::assertStringContainsString('Résidence principale', $this->body());
         // Clock frozen at 12:00 (Paris): two hours of lifetime.
-        self::assertStringContainsString('compte supprimé à 14:00', $crawler->filter('.demo-banner')->text());
+        self::assertStringContainsString('effacées à 14:00', $crawler->filter('.demo-banner')->text());
 
         $demo = $this->demoUser();
         self::assertSame($usersBefore + 1, self::queryInt('SELECT COUNT(*) FROM users'));
@@ -66,7 +66,7 @@ final class DemoTest extends FunctionalTestCase
         $this->client->followRedirect();
 
         self::assertStringContainsString('Main residence', $this->body());
-        self::assertStringContainsString('Fictitious data, account deleted at 14:00', $this->body());
+        self::assertStringContainsString('Made-up data, erased at 14:00', $this->body());
     }
 
     public function testADemoAccountOnlyReachesTheWealthAndBudgetScreens(): void

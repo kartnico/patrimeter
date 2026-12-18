@@ -136,7 +136,7 @@ final class RegistrationController extends AbstractController
         }
         $journal->record($user->id, AuthJournal::EMAIL_VERIFIED, $request);
         $security->login($user, PasswordLoginAuthenticator::class, 'main');
-        $this->addFlash('success', t('Adresse confirmée. Étape suivante : protégez votre compte avec une application d\'authentification.'));
+        $this->addFlash('success', t('Adresse confirmée. Protégez maintenant votre compte avec une application d\'authentification.'));
 
         return $this->redirectToRoute('app_totp_setup', status: Response::HTTP_SEE_OTHER);
     }
@@ -148,7 +148,7 @@ final class RegistrationController extends AbstractController
         $password = $request->request->getString('password');
         $errors = $this->passwordErrors($request, $password, $login);
         if ($login === null) {
-            $errors['email'] = t('Identifiant invalide : de 3 à 40 caractères, lettres minuscules, chiffres, points, tirets ou soulignés.');
+            $errors['email'] = t('Identifiant invalide : 3 à 40 caractères, lettres minuscules, chiffres, point, tiret ou tiret bas.');
         }
         if ($login === null || $errors !== []) {
             return $this->renderForm($typed, $errors, Response::HTTP_UNPROCESSABLE_ENTITY);

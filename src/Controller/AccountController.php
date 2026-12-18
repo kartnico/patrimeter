@@ -151,7 +151,7 @@ final class AccountController extends AbstractController
         $account = $this->findOr404($id);
         try {
             $month = $this->book->saveStatement($this->owner(), $account, $request->request->getString('mois'), $request->request->getString('montant'), $request->getLocale());
-            $this->addFlash('success', t('Relevé %of_month% enregistré.', ['%of_month%' => $month->ofLabel($request->getLocale())]));
+            $this->addFlash('success', t('Solde %of_month% enregistré.', ['%of_month%' => $month->ofLabel($request->getLocale())]));
         } catch (Refused $refused) {
             $this->addFlash('error', $refused->reason);
         }
@@ -188,7 +188,7 @@ final class AccountController extends AbstractController
         $account = $this->findOr404($id);
         $statementMonth = Month::tryFromString($month) ?? throw $this->createNotFoundException();
         $this->book->deleteStatement($this->owner(), $account, $statementMonth);
-        $this->addFlash('success', t('Relevé %of_month% supprimé.', ['%of_month%' => $statementMonth->ofLabel($request->getLocale())]));
+        $this->addFlash('success', t('Solde %of_month% supprimé.', ['%of_month%' => $statementMonth->ofLabel($request->getLocale())]));
 
         return $this->redirectToAccount($account);
     }

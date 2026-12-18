@@ -11,10 +11,10 @@
 
 {% if lines is empty %}
 <div class="card empty-state">
-    <p>{{ 'Aucun bien pour l\'instant. Créez un bien avec ses crédits en une seule fois.'|trans }}</p>
+    <p>{{ 'Pas encore de bien. Créez un bien et ses crédits en une seule fois.'|trans }}</p>
 </div>
 {% else %}
-<p class="sheet-lead">{{ 'Valeur de chaque bien %of_month%, votre part et ses crédits : la valeur nette est celle que retient la pyramide. Le nom d\'un bien ou d\'un crédit ouvre sa fiche et ses relevés.'|trans({'%of_month%': month|month_of}) }}</p>
+<p class="sheet-lead">{{ 'Valeur de chaque bien %of_month%, votre part et ses crédits. La pyramide retient la valeur nette. Touchez un bien ou un crédit pour voir son historique.'|trans({'%of_month%': month|month_of}) }}</p>
 {% endif %}
 
 {#- One sheet per property, laid out like the accounts: the property, then its loans, then its net value. -#}

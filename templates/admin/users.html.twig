@@ -14,7 +14,7 @@
 {% if unlocked %}
 <section class="card admin-lock is-unlocked" aria-labelledby="admin-lock-title">
     <h2 id="admin-lock-title">{{ icon('lock') }} {{ 'Actions déverrouillées'|trans }}</h2>
-    <p>{{ 'Jusqu\'à %time% : vous pouvez créer, suspendre, réactiver, réinitialiser et supprimer des comptes.'|trans({'%time%': unlocked_until|datetime_fr}) }}</p>
+    <p>{{ 'Elles se verrouilleront de nouveau à %time%.'|trans({'%time%': unlocked_until|datetime_fr}) }}</p>
     <form method="post" action="{{ path('app_admin_users_lock') }}">
         <input type="hidden" name="_csrf" value="{{ csrf_token('patrimeter') }}">
         <button type="submit" class="btn btn-small">{{ 'Verrouiller maintenant'|trans }}</button>
@@ -36,7 +36,7 @@
 {% else %}
 <section class="card admin-lock" aria-labelledby="admin-lock-title">
     <h2 id="admin-lock-title">{{ icon('lock') }} {{ 'Lecture seule'|trans }}</h2>
-    <p>{{ 'Pour créer, suspendre, réactiver, réinitialiser ou supprimer des comptes, déverrouillez les actions d\'administration pendant 10 minutes avec un code de votre application d\'authentification.'|trans }}</p>
+    <p>{{ 'Pour gérer les comptes, déverrouillez les actions pendant 10 minutes avec un code de votre application d\'authentification.'|trans }}</p>
     <form method="post" action="{{ path('app_admin_users_unlock') }}" class="form admin-inline-form">
         <input type="hidden" name="_csrf" value="{{ csrf_token('patrimeter') }}">
         <div class="field">

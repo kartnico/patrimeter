@@ -8,7 +8,7 @@
     {{ include('_onboarding_steps.html.twig', {current: 3, duration: 'environ 1 minute'|trans}, with_context = false) }}
     {% endif %}
     <h1>{{ 'Clé de récupération'|trans }}</h1>
-    <p>{{ 'Vos données sont chiffrées avec votre mot de passe, et personne, pas même l\'administrateur, ne peut les récupérer pour vous. <strong>Cette clé est le seul moyen de les retrouver si vous oubliez votre mot de passe.</strong> Notez-la ou imprimez-la et rangez-la en lieu sûr : elle ne sera plus jamais affichée.'|trans|raw }}</p>
+    <p>{{ 'Vos données sont chiffrées avec votre mot de passe : personne, pas même l\'administrateur, ne peut les récupérer pour vous. <strong>Si vous oubliez votre mot de passe, cette clé est le seul moyen de les retrouver.</strong> Notez-la ou imprimez-la, et rangez-la en lieu sûr : elle ne sera plus jamais affichée.'|trans|raw }}</p>
     {% if replacing %}
     <p class="hint">{{ 'Elle remplacera votre clé actuelle, qui reste valable jusqu\'à la confirmation.'|trans }}</p>
     {% endif %}
@@ -34,7 +34,7 @@
     <form method="post" action="{{ path('app_recovery_key_confirm') }}" class="form">
         <input type="hidden" name="_csrf" value="{{ csrf_token('patrimeter') }}">
         <label for="confirmation">{{ 'Pour confirmer, saisissez les deux derniers groupes de la clé'|trans }}</label>
-        <p class="hint" id="key-groups"><strong>{{ 'Recopiez les groupes 12 et 13 : les huit derniers caractères de votre clé. Les espaces sont facultatifs.'|trans }}</strong></p>
+        <p class="hint" id="key-groups"><strong>{{ 'Recopiez les huit derniers caractères de votre clé (groupes 12 et 13), avec ou sans espaces.'|trans }}</strong></p>
         <input type="text" id="confirmation" name="confirmation" autocomplete="off" maxlength="12" aria-describedby="key-groups" required>
         <button type="submit" class="btn btn-primary btn-block">{{ replacing ? 'J\'ai noté ma clé'|trans : 'J\'ai noté ma clé, continuer'|trans }}</button>
     </form>

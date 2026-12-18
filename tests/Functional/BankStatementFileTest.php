@@ -32,7 +32,7 @@ final class BankStatementFileTest extends FunctionalTestCase
 
         self::assertResponseIsSuccessful();
         // Amounts are written with non-breaking spaces: compared with plain ones.
-        self::assertStringContainsString('Relevé lu : solde de 1 234,56 € au 31/10/2026.', self::plain($crawler->filter('p[role="status"]')->text()));
+        self::assertStringContainsString('Relevé lu : 1 234,56 € au 31/10/2026.', self::plain($crawler->filter('p[role="status"]')->text()));
         self::assertSame('2026-10', $crawler->filter('input[name="mois"]')->attr('value'));
         self::assertSame('1234,56', $crawler->filter('#st-montant')->attr('value'), 'as typed in the entry fields');
         self::assertSame([], self::service(StatementRepository::class)->forAccount(self::owner(), $id), 'saved only once confirmed');

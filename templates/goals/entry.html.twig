@@ -11,10 +11,10 @@
 
 {% if goals is empty %}
 <div class="card empty-state">
-    <p>{{ 'Aucun objectif pour l\'instant. Fixez un montant à atteindre et une date, sur votre patrimoine net, un niveau de la pyramide ou des comptes choisis : Patrimeter vous dit chaque mois si vous êtes sur la bonne voie.'|trans }}</p>
+    <p>{{ 'Pas encore d\'objectif. Fixez un montant et une date, pour tout votre patrimoine, un niveau ou quelques comptes : Patrimeter vous dira chaque mois si vous êtes sur la bonne voie.'|trans }}</p>
 </div>
 {% else %}
-<p class="sheet-lead">{{ 'Le nom d\'un objectif ouvre sa fiche : montant, date, ce qu\'il mesure. Où en est chacun : page Objectifs.'|trans }}</p>
+<p class="sheet-lead">{{ 'Touchez un objectif pour le modifier. Leur avancement se suit sur la page Objectifs.'|trans }}</p>
 <section class="sheet" aria-labelledby="goal-list-title">
     <h2 id="goal-list-title" class="visually-hidden">{{ 'Objectifs d\'épargne'|trans }}</h2>
     <table class="ledger goal-list">

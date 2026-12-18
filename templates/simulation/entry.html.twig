@@ -15,16 +15,16 @@
 
 {% if situation is null %}
 <div class="card empty-state">
-    <p>{{ 'Un scénario part de votre budget : les revenus de chaque adulte, les besoins, les envies et l\'épargne. Renseignez d\'abord votre foyer fiscal et le budget du mois.'|trans }}</p>
+    <p>{{ 'Un scénario part de votre budget : renseignez d\'abord votre foyer et le budget du mois.'|trans }}</p>
     <a class="btn btn-primary" href="{{ path('app_budget') }}">{{ 'Ouvrir le budget'|trans }}</a>
 </div>
 {% else %}
 {% if cards is empty %}
 <div class="card empty-state">
-    <p>{{ 'Aucun scénario à vous pour l\'instant. Composez le vôtre : qui perd des revenus, combien et combien de temps, ce que le foyer ajusterait. La page Simulation le compare aux scénarios prêts à l\'emploi.'|trans }}</p>
+    <p>{{ 'Pas encore de scénario à vous. Composez le vôtre : qui perd des revenus, combien, pendant combien de temps, et ce que le foyer ajusterait.'|trans }}</p>
 </div>
 {% else %}
-<p class="sheet-lead">{{ 'Le nom d\'un scénario ouvre ses paramètres. Ce que donne chacun, mois par mois : page Simulation.'|trans }}</p>
+<p class="sheet-lead">{{ 'Touchez un scénario pour le modifier. Ses résultats se lisent sur la page Simulation.'|trans }}</p>
 <section class="sheet" aria-labelledby="scenario-list-title">
     <h2 id="scenario-list-title" class="visually-hidden">{{ 'Vos scénarios'|trans }}</h2>
     <table class="ledger scenario-list">
@@ -74,7 +74,7 @@
 <section class="sheet" aria-labelledby="projection-list-title">
     <h2 id="projection-list-title">{{ 'Scénarios à long terme'|trans }}</h2>
     {% if projections is empty %}
-    <p class="muted">{{ 'Aucun scénario à long terme. + Nouveau scénario, puis Long terme : horizon, épargne, rendements, pensions et événements, avec les résultats à côté.'|trans }}</p>
+    <p class="muted">{{ 'Pas encore de scénario à long terme. Créez-en un avec + Nouveau scénario, puis Long terme.'|trans }}</p>
     {% else %}
     <ul class="projection-list">
         {% for projection in projections %}

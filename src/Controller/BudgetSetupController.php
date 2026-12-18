@@ -72,7 +72,7 @@ final class BudgetSetupController extends AbstractController
         );
         if ($form->household !== null && $current !== null && $current->isCouple() && !$form->household->isCouple()
             && $this->budget->hasCategoriesOf($owner, Household::SECOND_ADULT)) {
-            $form->errors['adults'] = t('%name% a encore des catégories propres : supprimez-les, ou rattachez-les au budget commun, avant de retirer cet adulte du foyer.', ['%name%' => $current->adultName(Household::SECOND_ADULT)]);
+            $form->errors['adults'] = t('%name% a encore ses propres catégories : supprimez-les ou rattachez-les au budget commun avant de retirer cet adulte du foyer.', ['%name%' => $current->adultName(Household::SECOND_ADULT)]);
         }
         if (!$form->isValid() || $form->household === null) {
             return $current === null
@@ -84,7 +84,7 @@ final class BudgetSetupController extends AbstractController
             return $this->redirectToRoute('app_dashboard', status: Response::HTTP_SEE_OTHER);
         }
         if ($current === null) {
-            $this->addFlash('success', t('Foyer fiscal créé, avec des catégories et des postes à adapter. Saisissez maintenant les montants de votre budget.'));
+            $this->addFlash('success', t('Foyer créé, avec des catégories à adapter. Saisissez maintenant les montants de votre budget.'));
 
             return $this->redirectToRoute('app_budget_entry', status: Response::HTTP_SEE_OTHER);
         }

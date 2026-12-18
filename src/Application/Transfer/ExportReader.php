@@ -139,7 +139,7 @@ final class ExportReader
                 $month = Month::tryFromString(self::text($row['month'] ?? null));
                 $cents = $row['amount_cents'] ?? null;
                 if ($month === null || !$account->isActiveIn($month) || !is_int($cents) || abs($cents) > Money::MAX_CENTS) {
-                    throw new ValidationFailed(['file' => 'Compte « %name% » : relevé invalide ou hors de la période d\'ouverture.'], ['file' => ['%name%' => $label]]);
+                    throw new ValidationFailed(['file' => 'Compte « %name% » : solde invalide ou hors de la période d\'ouverture.'], ['file' => ['%name%' => $label]]);
                 }
                 $statements[$id][$month->toString()] = $cents;
             }
@@ -189,10 +189,10 @@ final class ExportReader
     private static function rows(mixed $rows, string $label): array
     {
         if (!is_array($rows) || !array_is_list($rows) || count($rows) > DataTransfer::MAX_ROWS_PER_ACCOUNT) {
-            throw new ValidationFailed(['file' => 'Compte « %name% » : relevés ou parts illisibles.'], ['file' => ['%name%' => $label]]);
+            throw new ValidationFailed(['file' => 'Compte « %name% » : soldes ou parts illisibles.'], ['file' => ['%name%' => $label]]);
         }
         return array_map(
-            static fn(mixed $row): array => is_array($row) ? $row : throw new ValidationFailed(['file' => 'Compte « %name% » : relevés ou parts illisibles.'], ['file' => ['%name%' => $label]]),
+            static fn(mixed $row): array => is_array($row) ? $row : throw new ValidationFailed(['file' => 'Compte « %name% » : soldes ou parts illisibles.'], ['file' => ['%name%' => $label]]),
             $rows,
         );
     }

@@ -97,7 +97,7 @@ final class SimulationTest extends FunctionalTestCase
         self::assertSelectorExists('.nav a[href="/saisie"][aria-current="true"]', 'a part of the monthly entry');
         self::assertSame(['Patrimoine', 'Budget', 'Objectifs', 'Scénarios'], $crawler->filter('.entry-parts a')->each(static fn($tab): string => trim($tab->text())));
         self::assertSelectorExists('.entry-parts a[href="/saisie/scenarios"][aria-current="page"]');
-        self::assertSelectorTextContains('.empty-state', 'Aucun scénario à vous');
+        self::assertSelectorTextContains('.empty-state', 'Pas encore de scénario à vous');
         self::assertSelectorExists('.page-head a[href="/saisie/scenarios/choix"]');
         self::assertSame(
             ['/saisie/scenarios/nouveau?modele=baisse-un-an', '/saisie/scenarios/nouveau?modele=perte-emploi', '/saisie/scenarios/nouveau?modele=plus-de-revenu'],
@@ -172,7 +172,7 @@ final class SimulationTest extends FunctionalTestCase
         self::assertStringContainsString('« Appartement à Biarritz »', $levers[4]);
         self::assertStringContainsString('« Maison »', $levers[5]);
         self::assertStringContainsString('Non retenue', $levers[5]);
-        self::assertSelectorTextContains('.sim-plan', 'la location ou la vente de « Appartement à Biarritz »');
+        self::assertSelectorTextContains('.sim-plan', 'louer ou vendre « Appartement à Biarritz »');
         self::assertSelectorTextContains('.sim-outlook', 'le plan montre ce que l\'immobilier permettrait');
         self::assertSelectorTextContains('.sim-results', "la part de Sam passerait de 27,6\u{00A0}% à 100,0\u{00A0}%");
     }

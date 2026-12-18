@@ -14,7 +14,7 @@
             {% endfor %}
         </tbody>
     </table>
-    <p class="muted small">{{ 'Placements hors résidence principale et épargne de précaution (comptez environ trois mois de dépenses). Repère indicatif, à adapter à votre horizon et à votre goût du risque : ce n\'est pas un conseil en investissement.'|trans }}</p>
+    <p class="muted small">{{ 'Vos placements, sans la résidence principale ni l\'épargne de précaution (comptez environ trois mois de dépenses pour celle-ci). Repères indicatifs, à adapter à votre situation : ce n\'est pas un conseil en investissement.'|trans }}</p>
     <p class="muted small">{{ 'Source :'|trans }} <a href="{{ allocation_source_url }}" rel="noopener noreferrer external">{{ allocation_source|trans }}</a>.</p>
     {% if year_to_date %}
     {#- Savings of the year: change of each level since the end of the previous year (YearToDate). -#}
@@ -36,6 +36,6 @@
             </tr>
         </tfoot>
     </table>
-    <p class="muted small">{{ 'Sommes mises ou retirées dans chaque niveau, plus-values, moins-values et remboursements de crédit compris : un aperçu de l\'épargne de l\'année.'|trans }}</p>
+    <p class="muted small">{{ 'Ce qui a été ajouté ou retiré à chaque niveau, gains, pertes et remboursements de crédit compris.'|trans }}</p>
     {% endif %}
 </section>

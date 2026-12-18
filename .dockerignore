@@ -14,6 +14,7 @@ reports
 image
 documentation
 tests
+.githooks
 playwright*.config.mjs
 package.json
 package-lock.json

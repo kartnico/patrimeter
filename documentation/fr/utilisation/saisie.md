@@ -21,7 +21,7 @@ téléphone, le solde précédent passe sous le nom du compte.
 - **saisi** (point vert) : un solde est déjà enregistré pour ce mois.
 - **reporté** (point gris, badge) : aucun solde ce mois-ci ; le champ est pré-rempli avec le dernier solde connu,
   dont le mois est rappelé dans le badge.
-- **aucun solde** : le compte n'a encore aucun relevé.
+- **aucun solde** : le compte n'a encore jamais été saisi.
 - **à affiner** (badge en pointillés) : montant approximatif donné à la création du compte, sur les pages de bienvenue.
   Corrigez-le si besoin : la validation l'enregistre comme solde du mois et retire la mention.
 - Les crédits portent la mention **dû** : leur montant est le capital restant dû, précédé de « − » et souligné

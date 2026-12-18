@@ -24,9 +24,4 @@ final class BudgetCategory
     {
         return preg_match(self::NAME_PATTERN, $name) === 1 && trim($name) !== '';
     }
-
-    public function isShared(): bool
-    {
-        return $this->adult === null;
-    }
 }

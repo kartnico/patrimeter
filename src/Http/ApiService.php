@@ -21,6 +21,9 @@ enum ApiService
     case Mcp;
     case Shared;
 
+    /** Reference of the REST API and its OpenAPI descriptions (ApiReferenceController), pages of the API service. */
+    public const string REFERENCE_PATH = '/securite/agents-ia/reference-api';
+
     /** Prefix of the route of the MCP bundle's endpoint (_mcp_endpoint_<server>). */
     public const string MCP_ROUTE_PREFIX = '_mcp_endpoint_';
 
@@ -51,7 +54,7 @@ enum ApiService
     public static function ofRoute(string $route): ?self
     {
         return match (true) {
-            str_starts_with($route, 'app_api_'), $route === 'app_oauth_resource_metadata_api' => self::Api,
+            str_starts_with($route, 'app_api_'), $route === 'app_oauth_resource_metadata_api', str_starts_with($route, 'app_security_api_') => self::Api,
             str_starts_with($route, self::MCP_ROUTE_PREFIX), $route === 'app_oauth_resource_metadata_mcp' => self::Mcp,
             str_starts_with($route, 'app_oauth_'), str_starts_with($route, 'app_access_token_'), $route === 'app_security_agents' => self::Shared,
             default => null,
@@ -70,7 +73,8 @@ enum ApiService
         $path = rawurldecode($path);
 
         return match (true) {
-            str_starts_with($path, '/api/'), $path === '/.well-known/oauth-protected-resource/api' => self::Api,
+            str_starts_with($path, '/api/'), $path === '/.well-known/oauth-protected-resource/api',
+            $path === self::REFERENCE_PATH, str_starts_with($path, self::REFERENCE_PATH . '/') => self::Api,
             $path === '/mcp', $path === '/.well-known/oauth-protected-resource/mcp' => self::Mcp,
             $path === '/.well-known/oauth-protected-resource', $path === '/.well-known/oauth-authorization-server',
             str_starts_with($path, '/oauth/'), $path === '/securite/jetons', str_starts_with($path, '/securite/jetons/'),

@@ -13,7 +13,7 @@
     <h1>{{ 'Simulation'|trans }}</h1>
     {{ include('simulation/_tabs.html.twig', {current: 'long'}, with_context = false) }}
 </div>
-<p class="page-intro">{{ 'Et à long terme ? À partir de votre patrimoine de %month%, hors résidence principale, et de votre épargne mensuelle, voyez comment il pourrait évoluer selon vos hypothèses, en euros d\'aujourd\'hui, et quand il couvrirait vos dépenses. Rien n\'est modifié dans vos données.'|trans({'%month%': month|month_label}) }}</p>
+<p class="page-intro">{{ 'Et à long terme ? À partir de votre patrimoine de %month% (hors résidence principale) et de votre épargne, voyez comment il pourrait évoluer selon vos hypothèses, et quand il couvrirait vos dépenses. Montants en euros d\'aujourd\'hui ; vos données ne sont pas modifiées.'|trans({'%month%': month|month_label}) }}</p>
 
 <section class="sim-scenarios" aria-labelledby="lt-cards-title">
     <div class="sim-scenarios-head">

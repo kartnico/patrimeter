@@ -12,8 +12,8 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 /**
  * State of the application for monitoring (docs/supervision.md), without any user data: database, last backup, last
- * scheduled tasks, free space, newer version published. An unreachable database makes the state fail; the rest only
- * warns, the application remaining usable.
+ * scheduled tasks, free space, newer version published, HTTPS unseen behind a proxy. An unreachable database makes the
+ * state fail; the rest only warns, the application remaining usable.
  */
 final class HealthReport
 {
@@ -27,6 +27,8 @@ final class HealthReport
     public const int MAINTENANCE_MAX_AGE = 2 * 3600;
     /** Below this, the database and its backups may no longer be writable. */
     public const int DISK_MIN_FREE = 512 * 1024 * 1024;
+    /** A __Host- cookie sent over plain HTTP (Http\InsecureCookieWatch) is reported for a day. */
+    public const int INSECURE_COOKIE_WARNING = 24 * 3600;
 
     public function __construct(
         private readonly DatabaseMaintenance $database,
@@ -39,7 +41,8 @@ final class HealthReport
 
     /**
      * @return array{status: string, now: int, database_up: bool, database_seconds: float, last_backup: ?int,
-     *     last_maintenance: ?int, disk_free_bytes: ?int, update_available: ?string, checks: array<string, string>}
+     *     last_maintenance: ?int, disk_free_bytes: ?int, update_available: ?string, last_insecure_cookie: ?int,
+     *     checks: array<string, string>}
      */
     public function measure(): array
     {
@@ -52,6 +55,7 @@ final class HealthReport
         $free = disk_free_space($this->dataDirectory);
         $diskFree = $free === false ? null : (int) $free;
         $update = $this->latestVersion->available();
+        $insecureCookie = $this->heartbeats->last(Heartbeats::INSECURE_COOKIE);
 
         $checks = [
             'database' => $databaseUp ? self::PASS : self::FAIL,
@@ -60,6 +64,8 @@ final class HealthReport
             'disk' => $diskFree === null || $diskFree >= self::DISK_MIN_FREE ? self::PASS : self::WARN,
             // Newer version published (daily check, when enabled): a warning, the application stays usable.
             'update' => $update === null ? self::PASS : self::WARN,
+            // The sign-in fails behind a proxy that serves HTTPS without the application seeing it.
+            'https' => $insecureCookie !== null && $now - $insecureCookie <= self::INSECURE_COOKIE_WARNING ? self::WARN : self::PASS,
         ];
         $status = in_array(self::FAIL, $checks, true) ? self::FAIL : (in_array(self::WARN, $checks, true) ? self::WARN : self::PASS);
 
@@ -72,6 +78,7 @@ final class HealthReport
             'last_maintenance' => $lastMaintenance,
             'disk_free_bytes' => $diskFree,
             'update_available' => $update,
+            'last_insecure_cookie' => $insecureCookie,
             'checks' => $checks,
         ];
     }

@@ -102,7 +102,7 @@ final class WebAuthnController extends AbstractController
         $this->notify($user, t('Un nouvel appareil de connexion a été ajouté à votre compte.'));
         $this->addFlash('success', $prf !== null
             ? t('Appareil enregistré. Il déverrouillera aussi vos données.')
-            : t('Appareil enregistré. Après une connexion avec lui, votre mot de passe sera demandé pour déverrouiller vos données.'));
+            : t('Appareil enregistré. Après une connexion avec lui, votre mot de passe vous sera demandé pour déverrouiller vos données.'));
 
         return $this->redirectToRoute('app_security_signin', status: Response::HTTP_SEE_OTHER);
     }

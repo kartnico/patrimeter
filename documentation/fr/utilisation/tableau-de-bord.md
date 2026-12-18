@@ -37,8 +37,7 @@ le retire. À l'inverse, survoler une ligne ou y arriver au clavier surligne son
 
 Règles de calcul :
 
-- la valeur d'un compte pour un mois est son relevé de ce mois, sinon son **dernier relevé antérieur**
-  (reporté) ;
+- la valeur d'un compte pour un mois est son solde de ce mois, sinon son **dernier solde connu** (reporté) ;
 - un compte compte à partir du mois de son ouverture, et jusqu'au mois qui précède sa clôture.
 
 Dans un [compte famille](famille.md), un choix en tête de page montre **toute la famille**, **un membre** ou **ce
@@ -56,8 +55,8 @@ progresse-t-il plus vite ou moins vite qu'avant ?
 ## Partager un rapport
 
 Pour montrer votre patrimoine à des proches, **Partager** (à côté du choix du mois) ouvre un **rapport** du mois :
-une carte sans menu, avec le patrimoine net, son évolution sur 1 mois et sur 1 an, la pyramide, les actifs bruts et
-les passifs. Sur téléphone, elle occupe tout l'écran : une **capture d'écran** la montre seule.
+une carte sans menu, avec le patrimoine net, son évolution sur 1 mois et sur 1 an, la pyramide, ce que vous possédez et
+ce que vous devez. Sur téléphone, elle occupe tout l'écran : une **capture d'écran** la montre seule.
 
 ![Rapport à partager, sur téléphone](../captures/rapport-mobile.png)
 
@@ -110,7 +109,7 @@ Sous la pyramide, un tableau compare la part de chaque niveau dans vos **placeme
 
 Sous la source du repère, un second tableau montre ce qui a été **mis ou retiré** dans chaque niveau de la pyramide
 depuis le début de l'année, puis pour le patrimoine net : la valeur nette du mois choisi moins celle de **fin
-décembre** de l'année précédente (ou de janvier, si vos relevés commencent cette année). Il donne un aperçu de
+décembre** de l'année précédente (ou de janvier, si vos soldes commencent cette année). Il donne un aperçu de
 l'épargne de l'année.
 
 - Patrimeter ne connaît que des soldes : la variation comprend aussi les **plus-values** et **moins-values** (actions,

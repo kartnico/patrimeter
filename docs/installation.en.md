@@ -193,7 +193,8 @@ curl -sSI https://patrimeter.example.org/mot-de-passe-oublie | grep -i '^content
 ```
 
 If the first two print nothing, the application does not see HTTPS: check the proxy's headers and `TRUSTED_PROXIES`
-([§ 6.1](#61-behind-a-reverse-proxy)).
+([§ 6.1](#61-behind-a-reverse-proxy)). Patrimeter reports it too: an error in its log, at most once an hour, and
+`warn` on `/sante` ([monitoring](supervision.en.md#checks)).
 
 ```sh
 # Installed PHP version

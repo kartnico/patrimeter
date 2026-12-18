@@ -1,0 +1,23 @@
+#!/bin/sh
+# Quick checks of the files about to be committed (enabled by "make hooks"; "git commit --no-verify" skips them):
+# PHP syntax and style, Markdown. They read the working tree; the complete checks stay those of "make ci".
+set -eu
+php="${PHP:-php}"
+files="$(git diff --cached --name-only --diff-filter=ACMR)"
+[ -n "$files" ] || exit 0
+
+php_files="$(printf '%s\n' "$files" | grep -E '(\.php|^bin/console)$' || true)"
+if [ -n "$php_files" ]; then
+    for file in $php_files; do
+        "$php" -l "$file" > /dev/null
+    done
+    # shellcheck disable=SC2086 # one argument per file: the paths of the repository have no space
+    "$php" vendor/bin/php-cs-fixer check --quiet --config=.php-cs-fixer.dist.php --path-mode=intersection -- $php_files \
+        || { echo "Style PER-CS : make cs-fix, puis git add." >&2; exit 1; }
+fi
+
+markdown="$(printf '%s\n' "$files" | grep -E '\.md$' || true)"
+if [ -n "$markdown" ] && [ -x node_modules/.bin/markdownlint-cli2 ]; then
+    # shellcheck disable=SC2086
+    node_modules/.bin/markdownlint-cli2 $markdown > /dev/null
+fi

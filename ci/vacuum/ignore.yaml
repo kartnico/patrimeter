@@ -27,6 +27,7 @@ owasp-no-additionalProperties:
     - $.components.schemas['LoanLinkInput']
     - $.components.schemas['StatementInput']
     - $.components.schemas['ShareInput']
+    - $.components.schemas['BudgetInput']
 
 # 401 and 403 are given by the firewall, before the request is counted (ApiSubscriber::limitTokenRate counts valid
 # tokens only): no allowance to tell.

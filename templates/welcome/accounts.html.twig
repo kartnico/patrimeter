@@ -11,12 +11,12 @@
 </div>
 <p class="page-intro">
     {%- if level -%}
-    {{ 'Indiquez le solde d\'aujourd\'hui de ce que vous détenez à ce niveau ; laissez vide ce que vous n\'avez pas.'|trans }}
+    {{ 'Indiquez ce que vous avez aujourd\'hui sur chaque compte. Laissez vide ce que vous n\'avez pas.'|trans }}
     {%- else -%}
-    {{ 'Indiquez le solde d\'aujourd\'hui de chaque compte que vous détenez ; laissez vide ce que vous n\'avez pas. Tout est créé d\'un coup.'|trans }}
+    {{ 'Indiquez ce que vous avez aujourd\'hui sur chaque compte. Laissez vide ce que vous n\'avez pas : tout sera créé en une fois.'|trans }}
     {%- endif -%}
 </p>
-<p class="muted small">{{ 'Des montants approximatifs suffisent : vous les préciserez lors de la saisie du mois. Crédit : le capital restant dû. Plusieurs comptes du même type ? Ajoutez les autres ensuite depuis Comptes.'|trans }}</p>
+<p class="muted small">{{ 'Un montant approximatif suffit, vous l\'affinerez plus tard. Pour un crédit, indiquez ce qu\'il reste à rembourser. Plusieurs comptes du même type ? Ajoutez les autres ensuite dans Comptes.'|trans }}</p>
 
 <form method="post" action="{{ path('app_welcome_accounts') }}" class="card starter-form" novalidate>
     <input type="hidden" name="_csrf" value="{{ csrf_token('patrimeter') }}">

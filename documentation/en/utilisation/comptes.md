@@ -13,7 +13,7 @@ name opens its page.
 
 ![List of accounts](../captures/comptes-ordinateur.png)
 
-Changing the opening date cannot put an existing statement before the account’s first active month.
+The opening date cannot come after the first balance entered.
 
 ## Creating an account
 
@@ -35,7 +35,7 @@ For a loan, enter the **outstanding principal**, as a positive amount: Patrimete
 ## Balances
 
 An account's page recalls its type, its level, whether it is an asset or a liability and its opening date, then
-lists its balances month by month; **Add or correct a balance** enters or corrects a past month. The month is
+lists its balances month by month; **Add or correct the balance** enters or corrects a past month. The month is
 picked from the calendar, as at the top of the pages. The usual monthly entry is
 rather done in the [monthly update](saisie.md), for all accounts at once.
 
@@ -43,7 +43,7 @@ rather done in the [monthly update](saisie.md), for all accounts at once.
 
 Rather than copying a balance, **Or read the balance of a bank statement** takes the file your bank exports for this
 account, in **OFX** (or QFX) or **CAMT.053** (ISO 20022) format: Patrimeter reads its closing balance and its date,
-then fills in the month and the amount of the form. Check them, then **Add or correct a balance**: nothing is saved
+then fills in the month and the amount of the form. Check them, then **Add or correct the balance**: nothing is saved
 before. For a loan, the negative balance of the statement becomes the capital owed.
 
 The **QIF** and **CSV** files of the banks give the transactions, without the balance: export an OFX or CAMT.053

@@ -103,7 +103,7 @@ final class CarbureTest extends FunctionalTestCase
         self::fake()->status = 404;
         $this->submit('/budget/carbure', ['url' => 'https://pas-carbure.maison.test', 'token' => FakeCarbure::TOKEN], '/budget/carbure');
         $this->client->followRedirect();
-        self::assertStringContainsString('Aucun service MCP de Carbure à cette adresse', $this->flashes());
+        self::assertStringContainsString('Carbure ne répond pas à cette adresse', $this->flashes());
         self::assertStringNotContainsString('refuse le jeton', $this->flashes());
     }
 
@@ -166,7 +166,7 @@ final class CarbureTest extends FunctionalTestCase
         $this->submit('/budget/carbure', ['url' => 'https://attaquant.example.test', 'token' => ''], '/budget/carbure');
 
         self::assertResponseStatusCodeSame(Response::HTTP_UNPROCESSABLE_ENTITY);
-        self::assertSelectorTextContains('#err-token', 'Collez à nouveau le jeton');
+        self::assertSelectorTextContains('#err-token', 'Collez de nouveau le jeton');
         self::assertCount($sent, self::fake()->requests, 'no request to the new address');
         self::assertSame(FakeCarbure::URL, self::service(CarbureLinkRepository::class)->find(self::owner())?->url);
     }

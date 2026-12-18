@@ -46,13 +46,13 @@ enum Challenge: string
         return match ($this) {
             self::FirstSteps => 'Décrire votre foyer, créer vos comptes, saisir un premier mois, ajouter votre résidence et fixer un objectif.',
             self::Streak => 'Saisir vos soldes chaque mois : 3, 6 puis 12 mois de suite. Un mois oublié par an est pardonné.',
-            self::UpToDate => 'Des mois où tous vos comptes ont leur solde saisi, et pas seulement reporté : 1, 6 puis 12 mois.',
+            self::UpToDate => 'Des mois où tous vos soldes sont saisis, aucun reporté : 1, 6 puis 12 mois.',
             self::Precaution => 'Une épargne de précaution qui couvre 1 mois de dépenses, puis la moitié de votre cible, puis votre cible.',
             self::NoConsumerCredit => 'Des mois de suite sans crédit à la consommation à rembourser : 1, 6 puis 12 mois.',
             self::Goal => 'Faire avancer l\'objectif d\'épargne que vous vous êtes fixé : 25 %, 50 % puis 75 %.',
             self::Budget => 'Saisir le budget du foyer : 1, 3 puis 6 mois.',
             self::Security => 'Se connecter avec une clé d\'accès, puis en garder une deuxième en secours.',
-            self::SavingsRate => 'Prévoir dans votre budget une épargne au moins égale au taux que vous avez choisi : 1, 3 puis 6 mois de suite.',
+            self::SavingsRate => 'Prévoir au budget une épargne au moins égale au taux choisi : 1, 3 puis 6 mois de suite.',
         };
     }
 
@@ -81,7 +81,7 @@ enum Challenge: string
         return match ($this) {
             self::FirstSteps => 'Encore %count% étape, parmi :|Encore %count% étapes, parmi :',
             self::Streak => 'Encore %count% mois de saisie de suite.|Encore %count% mois de saisie de suite.',
-            self::UpToDate => 'Encore %count% mois où tous les comptes ont leur solde saisi. Un solde reporté ne compte pas.|Encore %count% mois où tous les comptes ont leur solde saisi. Un solde reporté ne compte pas.',
+            self::UpToDate => 'Encore %count% mois avec tous les soldes saisis, aucun reporté.|Encore %count% mois avec tous les soldes saisis, aucun reporté.',
             self::Precaution => 'Encore l\'équivalent de %count% mois de dépenses à mettre de côté.|Encore l\'équivalent de %count% mois de dépenses à mettre de côté.',
             self::NoConsumerCredit => 'Encore %count% mois de suite sans crédit à la consommation à rembourser.|Encore %count% mois de suite sans crédit à la consommation à rembourser.',
             self::Goal => 'Objectif « %name% » à porter à %next% % : encore %count% point.|Objectif « %name% » à porter à %next% % : encore %count% points.',
@@ -98,7 +98,7 @@ enum Challenge: string
         return match ($this) {
             self::Precaution => 'Renseignez votre foyer et votre budget pour mesurer cette épargne.',
             self::Goal => 'Fixez un objectif d\'épargne pour relever ce défi.',
-            self::SavingsRate => 'Choisissez le taux d\'épargne que vous visez, et saisissez votre budget, pour relever ce défi.',
+            self::SavingsRate => 'Pour relever ce défi, choisissez le taux d\'épargne que vous visez et saisissez votre budget.',
             default => null,
         };
     }

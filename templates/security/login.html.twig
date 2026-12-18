@@ -41,7 +41,7 @@
 {% if demo_lifetime is not null %}
 <section class="card login-card demo-offer" aria-labelledby="demo-title">
     <h2 id="demo-title">{{ 'Découvrir Patrimeter'|trans }}</h2>
-    <p>{{ 'Essayez-le dans un compte de démonstration, sans inscription : des données fictives, supprimées au bout de %minutes% minutes ou à la déconnexion. N\'y saisissez aucune donnée réelle.'|trans({'%minutes%': demo_lifetime}) }}</p>
+    <p>{{ 'Essayez-le sans inscription, sur des données fictives effacées au bout de %minutes% minutes ou à la déconnexion. N\'y saisissez aucune donnée réelle.'|trans({'%minutes%': demo_lifetime}) }}</p>
     <form method="post" action="{{ path('app_demo_start') }}">
         <input type="hidden" name="_csrf" value="{{ csrf_token('patrimeter') }}">
         <button type="submit" class="btn btn-block">{{ 'Essayer la démo'|trans }}</button>

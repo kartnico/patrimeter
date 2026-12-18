@@ -246,7 +246,7 @@ final class ChallengesTest extends FunctionalTestCase
     {
         $crawler = $this->client->request('GET', '/defis');
         $card = static fn(Crawler $page): Crawler => $page->filter('.challenge-row')->reduce(static fn(Crawler $item): bool => str_contains($item->filter('h3')->text(), 'Taux d\'épargne tenu'));
-        self::assertStringContainsString('Choisissez le taux d\'épargne que vous visez', $card($crawler)->text(), 'no default rate');
+        self::assertStringContainsString('choisissez le taux d\'épargne que vous visez', $card($crawler)->text(), 'no default rate');
         self::assertCount(0, $card($crawler)->filter('#savings-rate option[selected]'), 'none chosen');
 
         // Budget: €2,000 of incomes, €400 of savings planned (20 %) from October.

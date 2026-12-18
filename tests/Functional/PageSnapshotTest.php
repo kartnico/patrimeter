@@ -74,6 +74,7 @@ final class PageSnapshotTest extends FunctionalTestCase
         yield 'securite-connexion-confirmee' => ['/securite/connexion', 200, 'confirme'];
         yield 'securite-agents-ia' => ['/securite/agents-ia', 200, 'connecte'];
         yield 'securite-agents-ia-confirmee' => ['/securite/agents-ia', 200, 'confirme'];
+        yield 'securite-reference-api' => ['/securite/agents-ia/reference-api', 200, 'connecte'];
         yield 'reconfiguration-totp' => ['/securite/application', 200, 'confirme'];
         yield 'budget' => ['/budget?mois=2026-11', 200, 'connecte'];
         yield 'budget-mois-vide' => ['/budget?mois=2019-01', 200, 'connecte'];

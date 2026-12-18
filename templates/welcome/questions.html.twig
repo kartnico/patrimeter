@@ -8,7 +8,7 @@
 <div class="page-head">
     <h1>{{ 'Questions simples'|trans }} <span class="muted">{{ month|month_label|capitalize }}</span></h1>
 </div>
-<p class="page-intro">{{ 'Quelques questions en mots courants pour dessiner votre pyramide. Un ordre de grandeur suffit : ces montants seront marqués « à affiner » dans la saisie du mois.'|trans }}</p>
+<p class="page-intro">{{ 'Quelques questions simples pour dessiner votre pyramide. Un ordre de grandeur suffit : la saisie du mois vous proposera de l\'affiner.'|trans }}</p>
 
 {% if errors is not empty %}
 <p class="flash flash-error" role="alert">{{ icon('alert') }}{{ 'Certains montants sont invalides : rien n\'a été créé. Corrigez les questions signalées.'|trans }}</p>
@@ -64,7 +64,7 @@
         </div>
         <details class="question-why">
             <summary>{{ 'Pourquoi cette question ?'|trans }}</summary>
-            <p>{{ 'Votre style d\'épargnant ne change que l\'ordre des défis proposés ; il se modifie à tout moment dans Défis.'|trans }}</p>
+            <p>{{ 'Votre réponse change seulement l\'ordre des défis proposés. Vous pourrez la modifier à tout moment.'|trans }}</p>
         </details>
     </fieldset>
 

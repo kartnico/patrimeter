@@ -12,7 +12,7 @@ Un crédit porte la mention **dû** et son capital restant dû précédé de « 
 
 ![Liste des comptes](../captures/comptes-ordinateur.png)
 
-Modifier la date d’ouverture ne peut pas placer un relevé existant avant le premier mois d’activité du compte.
+La date d’ouverture ne peut pas être postérieure au premier solde saisi.
 
 ## Créer un compte
 
@@ -25,16 +25,16 @@ Modifier la date d’ouverture ne peut pas placer un relevé existant avant le p
 | Niveau de la pyramide | Résidence principale, épargne de précaution, fonds euros, actions, immobilier, exotique |
 | Nature | **Actif** (compte, placement, bien) ou **passif** (crédit, dette) |
 | Date d'ouverture | Le compte compte à partir de ce mois |
-| Solde actuel | Facultatif : relevé du mois en cours |
+| Solde actuel | Facultatif : solde du mois en cours |
 
 ![Nouveau compte](../captures/nouveau-compte-ordinateur.png)
 
 Pour un crédit, saisissez le **capital restant dû**, en positif : Patrimeter le soustrait du niveau.
 
-## Relevés
+## Soldes mensuels
 
-La fiche d'un compte rappelle son type, son niveau, sa nature et sa date d'ouverture, puis liste ses relevés mois
-par mois ; **Ajouter / corriger le relevé** saisit ou corrige
+La fiche d'un compte rappelle son type, son niveau, sa nature et sa date d'ouverture, puis liste ses soldes mois
+par mois ; **Ajouter ou corriger le solde** saisit ou corrige
 un mois passé. Le mois se choisit dans le calendrier, comme en haut des pages. La saisie
 courante se fait plutôt dans la [saisie du mois](saisie.md), pour tous les comptes
 à la fois.
@@ -55,4 +55,4 @@ CAMT.053 (la plupart des banques les proposent dans l'espace « Télécharger me
 - **Archiver** avec une date de clôture : le compte ne compte plus à partir du mois qui suit ; son
   historique reste.
 - **Réactiver** un compte archivé.
-- **Supprimer définitivement** : le compte et tous ses relevés disparaissent, y compris de l'historique.
+- **Supprimer définitivement** : le compte et tous ses soldes disparaissent, y compris de l'historique.

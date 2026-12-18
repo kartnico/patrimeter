@@ -48,13 +48,13 @@
 <section class="card welcome" aria-labelledby="welcome-title">
     {{ include('_onboarding_steps.html.twig', {current: 5, duration: 'environ 4 minutes'|trans}, with_context = false) }}
     <h2 id="welcome-title">{{ 'Dessinons votre pyramide'|trans }}</h2>
-    <p>{{ 'Choisissez une façon de démarrer parmi les options ci-dessous. Des ordres de grandeur suffisent : vous les préciserez lors de la saisie du mois.'|trans }}</p>
+    <p>{{ 'Choisissez comment démarrer. Des ordres de grandeur suffisent : vous les affinerez lors de la saisie du mois.'|trans }}</p>
     <ul class="welcome-choices">
         <li>
             <a class="welcome-choice is-default" href="{{ path('app_welcome_questions') }}">
                 {{ icon('question') }}
                 <span><strong>{{ 'Répondre à quelques questions'|trans }}</strong> <span class="welcome-tag">{{ 'recommandé'|trans }}</span><br>
-                <span class="muted small">{{ 'Une question à la fois, en mots courants, des montants par tranches · environ 4 minutes'|trans }}</span></span>
+                <span class="muted small">{{ 'Une question à la fois, des montants par tranches · environ 4 minutes'|trans }}</span></span>
             </a>
         </li>
         <li>
@@ -73,12 +73,12 @@
             <li><a href="{{ path('app_account_new') }}">{{ 'Créer compte par compte'|trans }}</a><br><span class="muted small">{{ 'Tous les réglages : niveau, nature, date d\'ouverture'|trans }}</span></li>
         </ul>
     </details>
-    <p class="muted small">{{ 'Propriétaire d\'un logement ou d\'un bien locatif ? Créez-le comme bien immobilier, avec votre part et ses crédits.'|trans }}
+    <p class="muted small">{{ 'Propriétaire d\'un logement ou d\'un bien locatif ? Ajoutez-le comme bien immobilier, avec votre part et ses crédits.'|trans }}
         <a href="{{ path('app_property_new') }}">{{ 'Créer un bien immobilier'|trans }}</a></p>
 </section>
 <section class="card welcome-family" aria-labelledby="welcome-family-title">
     <h2 id="welcome-family-title">{{ icon('family') }}{{ 'Ce compte est pour une famille ?'|trans }}</h2>
-    <p class="small">{{ 'Un compte famille ne se remplit pas : il réunit les données de deux personnes qui tiennent chacune leur propre compte.'|trans }}</p>
+    <p class="small">{{ 'Un compte famille ne se remplit pas à la main : il réunit les données de deux personnes qui ont chacune leur compte.'|trans }}</p>
     <p class="actions"><a class="btn" href="{{ path('app_family') }}">{{ 'Réunir une famille'|trans }}</a></p>
 </section>
 {% elseif first_steps is not null %}
@@ -92,7 +92,7 @@
     <p class="muted small">{{ 'Cinq étapes pour voir tout votre patrimoine, une étoile chacune.'|trans }}</p>
     {#- The saver style orders the challenges: asked here as long as none is chosen (optional). -#}
     {% if saver_style() is null %}
-    <p class="small">{{ 'Quel épargnant êtes-vous ? Votre style ordonne les défis selon ce qui compte pour vous.'|trans }}
+    <p class="small">{{ 'Quel épargnant êtes-vous ? Votre style met en avant les défis qui comptent pour vous.'|trans }}
         <a href="{{ path('app_security', {_fragment: 'game-title'}) }}">{{ 'Choisir mon style'|trans }}</a></p>
     {% endif %}
     <ul class="first-steps-list">
@@ -119,10 +119,10 @@
 <section class="card onboarding" aria-labelledby="onboarding-title">
     <h2 id="onboarding-title">{{ 'Complétez votre patrimoine'|trans }}</h2>
     {% if not has_property %}
-    <p>{{ 'Propriétaire d\'un logement ou d\'un bien locatif ? Ajoutez-le comme bien immobilier, avec votre part et ses crédits : la pyramide en tiendra compte.'|trans }}</p>
+    <p>{{ 'Propriétaire d\'un logement ou d\'un bien locatif ? Ajoutez-le comme bien immobilier, avec votre part et ses crédits.'|trans }}</p>
     <p class="actions"><a class="btn btn-primary" href="{{ path('app_property_new') }}">{{ 'Créer un bien immobilier'|trans }}</a></p>
     {% else %}
-    <p>{{ 'Ajoutez vos comptes (compte courant, livrets, assurance-vie, PEA…) et vos autres crédits, pour voir tout votre patrimoine.'|trans }}</p>
+    <p>{{ 'Ajoutez vos comptes (compte courant, livrets, assurance-vie, PEA…) et vos autres crédits pour voir tout votre patrimoine.'|trans }}</p>
     <p class="actions"><a class="btn btn-primary" href="{{ path('app_account_new') }}">{{ 'Créer un compte'|trans }}</a></p>
     {% endif %}
 </section>
@@ -177,8 +177,8 @@
         {% endif %}
     </div>
     <dl class="summary-figures">
-        <div><dt>{{ 'Actifs bruts'|trans }}</dt><dd class="num">{{ snapshot.assets|money }}</dd></div>
-        <div><dt>{{ 'Passifs'|trans }}</dt><dd class="num{{ snapshot.liabilities > 0 ? ' negative' }}">{{ (-snapshot.liabilities)|money }}</dd></div>
+        <div><dt>{{ 'Ce que vous possédez'|trans }}</dt><dd class="num">{{ snapshot.assets|money }}</dd></div>
+        <div><dt>{{ 'Ce que vous devez'|trans }}</dt><dd class="num{{ snapshot.liabilities > 0 ? ' negative' }}">{{ (-snapshot.liabilities)|money }}</dd></div>
         {%- if long_term is not null and long_term.target is not null %}
         {%- set wealth_fi_year = long_term.independenceYear -%}
         <div>

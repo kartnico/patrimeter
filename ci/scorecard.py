@@ -94,10 +94,16 @@ def main():
         # Run from an empty folder: some checks (Vulnerabilities, through osv-scanner) walk the current folder.
         workspace = Path(directory) / "workspace"
         workspace.mkdir()
+        # Since 5.7, Scorecard only sends the token to the GitLab named by GL_HOST (GitLab.com otherwise).
         run = subprocess.run(
             [str(binary), f"--repo={repository}", "--format=json", "--show-details"],
             cwd=workspace,
-            env={"PATH": os.environ.get("PATH", ""), "HOME": directory, "GITLAB_AUTH_TOKEN": token},
+            env={
+                "PATH": os.environ.get("PATH", ""),
+                "HOME": directory,
+                "GITLAB_AUTH_TOKEN": token,
+                "GL_HOST": os.environ["CI_SERVER_HOST"],
+            },
             capture_output=True,
             text=True,
             timeout=900,

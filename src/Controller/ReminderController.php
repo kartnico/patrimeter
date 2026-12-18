@@ -31,7 +31,7 @@ final class ReminderController extends AbstractController
         $enabled = $request->request->getBoolean('enabled') && ctype_digit($day) && (int) $day >= 1 && (int) $day <= 28;
         $this->reminders->choose($currentUser->id(), $enabled ? (int) $day : null, $request->getLocale());
         $this->addFlash('success', $enabled
-            ? t('Rappel enregistré : un e-mail le %day% de chaque mois si les soldes du mois ne sont pas saisis.', ['%day%' => (int) $day])
+            ? t('Rappel enregistré : un e-mail le %day% de chaque mois, si les soldes du mois ne sont pas saisis.', ['%day%' => (int) $day])
             : t('Plus de rappel par e-mail.'));
 
         return $this->redirectToRoute('app_security', ['_fragment' => 'reminder-title'], Response::HTTP_SEE_OTHER);

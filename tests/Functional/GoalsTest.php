@@ -38,7 +38,7 @@ final class GoalsTest extends FunctionalTestCase
     {
         $crawler = $this->client->request('GET', '/objectifs');
         self::assertResponseIsSuccessful();
-        self::assertStringContainsString('Aucun objectif pour l\'instant', $crawler->filter('.empty-state')->text());
+        self::assertStringContainsString('Pas encore d\'objectif', $crawler->filter('.empty-state')->text());
         self::assertSelectorExists('nav.nav a[aria-current][href="/objectifs"]', 'Goals in the main navigation');
         $crawler = $this->client->request('GET', '/saisie/objectifs');
         self::assertSelectorExists('nav.nav a[aria-current][href="/saisie"]', 'the entry of the goals belongs to the monthly entry');
@@ -209,7 +209,7 @@ final class GoalsTest extends FunctionalTestCase
         self::assertStringContainsString('12 000 € de dépenses par an ÷ 4 %', $text);
         self::assertStringContainsString('avec 2 % de rendement réel supposé', $text);
         self::assertStringContainsString('ce n\'est pas un conseil en investissement', $text);
-        self::assertStringContainsString('les rendements passés ne préjugent pas des rendements futurs', $text);
+        self::assertStringContainsString('Les rendements passés ne préjugent pas des rendements futurs', $text);
         $goal = self::service(SavingsGoalRepository::class)->all(self::owner())[0];
         self::assertSame(400, $goal->withdrawalRate);
         self::assertSame(200, $goal->assumedReturn);

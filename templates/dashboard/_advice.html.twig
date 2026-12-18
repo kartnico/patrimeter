@@ -15,9 +15,9 @@
         {% for item in advice %}
         <li class="advice is-{{ item.severity.value }}">{{ advice_ui.tag(item.severity.value) }}
             {%- if item.code == 'base_first' %}
-            {{ 'Vous détenez %risky% en actions et placements exotiques alors que l\'épargne de précaution n\'atteint pas sa cible : la pyramide se construit par la base.'|trans({'%risky%': item.values.risky|money}) }}
+            {{ 'Vous avez %risky% en actions et placements exotiques, mais votre épargne de précaution n\'atteint pas sa cible. La pyramide se construit par la base.'|trans({'%risky%': item.values.risky|money}) }}
             {%- elseif item.code == 'negative_level' %}
-            {{ 'Niveau « %level% » négatif (%amount%) : ses crédits dépassent la valeur des biens qu\'ils financent.'|trans({'%level%': item.values.level.label|trans({}, 'levels'), '%amount%': item.values.amount|money}) }}
+            {{ 'Niveau « %level% » négatif (%amount%) : ses crédits dépassent la valeur de ce qu\'ils financent.'|trans({'%level%': item.values.level.label|trans({}, 'levels'), '%amount%': item.values.amount|money}) }}
             {%- elseif item.code == 'allocation_above' %}
             {{ '%level% : %actual% de vos placements, au-dessus du repère de %recommended%.'|trans({'%level%': item.values.level.label|trans({}, 'levels'), '%actual%': item.values.actual|percent(0), '%recommended%': item.values.recommended|percent(0)}) }}
             {%- elseif item.code == 'allocation_below' %}

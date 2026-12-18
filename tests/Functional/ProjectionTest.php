@@ -187,7 +187,7 @@ final class ProjectionTest extends FunctionalTestCase
         self::assertSelectorNotExists('nav[aria-label="Vue"]', 'net total only');
         $history = self::plain($crawler->filter('#historique')->text());
         self::assertStringContainsString('Dans 30 ans, en 2056, en euros d\'aujourd\'hui', $history);
-        self::assertStringContainsString('selon les hypothèses basses et hautes', $history);
+        self::assertStringContainsString('selon les hypothèses basses ou hautes', $history);
         self::assertStringContainsString('Valeurs projetées tous les cinq ans', $history);
         self::assertStringContainsString('valeurs de départ', $history);
         self::assertStringContainsString('ce n\'est pas un conseil en investissement', $history);

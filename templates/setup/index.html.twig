@@ -9,10 +9,10 @@
 {% import '_form_macros.html.twig' as f %}
 <section class="card login-card">
     <h1>{{ 'Installation'|trans }}</h1>
-    <p>{{ 'Cette instance de Patrimeter n\'a pas encore de compte d\'administration. Vérifiez sa configuration, puis créez ce compte : il gère les utilisateurs et les réglages, sans patrimoine à lui.'|trans }}</p>
+    <p>{{ 'Ce serveur Patrimeter n\'a pas encore de compte d\'administration. Vérifiez sa configuration, puis créez ce compte : il gère les utilisateurs et les réglages, sans patrimoine à lui.'|trans }}</p>
 
     {{ include('setup/_checks.html.twig', {checks: checks}, with_context = false) }}
-    <p class="hint">{{ 'Les secrets et l\'adresse du site se règlent dans .env.local (installation sur Linux) ou dans patrimeter.env (Docker) ; les autres réglages, aussi dans l\'administration une fois ce compte créé.'|trans }}</p>
+    <p class="hint">{{ 'Les secrets et l\'adresse du site se règlent dans .env.local (Linux) ou patrimeter.env (Docker). Les autres réglages se modifieront aussi dans l\'administration.'|trans }}</p>
 
     <h2>{{ 'Compte d\'administration'|trans }}</h2>
     <form method="post" action="{{ path('app_setup_submit') }}" class="form" novalidate>
@@ -50,6 +50,6 @@
 
         <button type="submit" class="btn btn-primary btn-block">{{ 'Continuer'|trans }}</button>
     </form>
-    <p class="hint">{{ 'Étape suivante : une application d\'authentification (TOTP), obligatoire. Cette page disparaît dès que le compte d\'administration est créé.'|trans }}</p>
+    <p class="hint">{{ 'Étape suivante : une application d\'authentification, obligatoire. Cette page disparaît une fois le compte créé.'|trans }}</p>
 </section>
 {% endblock %}

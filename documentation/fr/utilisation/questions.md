@@ -1,7 +1,7 @@
 # Questions fréquentes
 
 **Faut-il saisir chaque compte tous les mois ?**
-Non : un compte sans relevé garde son dernier solde connu (reporté). Saisissez ce qui bouge.
+Non : un compte non saisi garde son dernier solde connu (reporté). Saisissez ce qui bouge.
 
 **Comment saisir un crédit ?**
 Comme un compte de nature passif, avec le capital restant dû en positif : Patrimeter le soustrait.

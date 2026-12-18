@@ -28,7 +28,7 @@
             <input type="checkbox" id="trust-browser" name="{{ constant('Patrimeter\\Security\\TwoFactor\\TrustedBrowsers::FIELD') }}" value="1" aria-describedby="trust-browser-hint">
             <label for="trust-browser">{{ 'Faire confiance à ce navigateur pendant %days% jours'|trans({'%days%': constant('Patrimeter\\Security\\TwoFactor\\TrustedBrowsers::DAYS')}) }}</label>
         </div>
-        <p class="hint" id="trust-browser-hint">{{ 'Le code ne sera plus demandé ici, le mot de passe si. À laisser décoché sur un ordinateur partagé.'|trans }}</p>
+        <p class="hint" id="trust-browser-hint">{{ 'Le code ne sera plus demandé sur ce navigateur ; le mot de passe, si. À laisser décoché sur un ordinateur partagé.'|trans }}</p>
         <button type="submit" class="btn btn-primary btn-block">{{ 'Valider'|trans }}</button>
     </form>
     {% if has_security_key() %}

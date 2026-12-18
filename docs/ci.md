@@ -61,7 +61,7 @@ schedules*) ; une planification sans `SECURITY_SCAN` lancerait le pipeline compl
 | lint | `compose-config` | `docker/compose.yaml` résolu par `docker compose config` (binaire officiel épinglé, empreinte vérifiée), sans démon |
 | static-analysis | `phpstan` | PHPStan niveau max + règles strictes, pour PHP 8.3 à 8.5, plus la règle du projet interdisant le SQL hors des dépôts ; rapport Code Quality |
 | static-analysis | `psalm` | Psalm niveau 1 avec analyse de taint (injections SQL, XSS…) ; rapport SARIF |
-| static-analysis | `container-image` | image de conteneur ([docker.md](docker.md)) construite par Buildah sans démon ni mode privilégié, contrôlée à sa construction ; poussée dans le registre du projet sous `ci-<pipeline>` pour les jobs suivants (ou sous le commit avec `REGISTRY_PUSH=1`) ; paquets de l'image de base mis à jour (`apt-get upgrade`) ; archive `image/patrimeter-<version>.tar.gz` et son empreinte, gardée deux semaines ; relancé une fois en cas d'échec (téléchargements de Composer depuis GitHub). Pipeline complet, ou branche qui modifie l'image |
+| static-analysis | `container-image` | image de conteneur ([docker.md](docker.md)) construite par Buildah sans démon ni mode privilégié, contrôlée à sa construction ; poussée dans le registre du projet sous `ci-<pipeline>` pour les jobs suivants (ou sous le commit avec `REGISTRY_PUSH=1`) ; paquets de l'image de base mis à jour (`apt-get upgrade`) ; archive `image/patrimeter-<version>.tar.gz` et son empreinte, gardée deux semaines ; cache de Composer du job `composer` monté dans la construction, et relancé une fois en cas d'échec (téléchargements depuis GitHub). Pipeline complet, ou branche qui modifie l'image |
 | test | `phpunit` | toutes les suites sur PHP 8.3 et 8.5 ; rapport JUnit |
 | test | `coverage` | toutes les suites sur PHP 8.4 avec pcov : rapports JUnit et Cobertura, seuils de couverture, captures HTML pour le W3C |
 | test | `sonarqube` | analyse [SonarQube](#sonarqube) (bugs, vulnérabilités, mauvaises pratiques, duplication, couverture PHP du job `coverage`) ; échoue si la barrière de qualité du serveur n'est pas franchie. Sur `main` et dans les pipelines complets |
@@ -135,15 +135,23 @@ Composer, `make` ; Java 17+ et `vnu.jar` pour la validation W3C.
 | `make w3c VNU="java -jar /chemin/vnu.jar"` | `w3c` |
 | `make audit` | `composer-audit` |
 | `make ci` | tout ce qui précède |
+| `make js` (après `npm ci`) | `js-css-lint`, `vitest` |
+| `make openapi` | `openapi-lint` |
+| `make infection` | `infection` |
+| `make docs` | `documentation` |
+| `make e2e` (Mailpit à l'écoute ; `SMTP_PORT` et `MAILPIT_API` si les ports diffèrent) | `playwright` |
+| `make dast` (`zap-baseline.py` dans le `PATH`) | `zap` |
+| `make perf` (`k6` dans le `PATH`) | `k6` |
+
+Variables utiles : `PHP`, `CHROMIUM_PATH` (Chromium du système plutôt que celui de Playwright).
 
 ## Prérequis côté runner
 
 - Exécuteur Docker avec accès Internet sortant (paquets Debian et Surý, Packagist, images).
 - Au moins 4 jobs en parallèle (`concurrent` dans la configuration du runner) : le pipeline compte
   jusqu'à 6 jobs simultanés par stage.
-- **Disque : 30 Go environ** (ordre de grandeur) pour les images, dont ZAP et les analyseurs GitLab,
-  et les dossiers de travail de chaque job parallèle. Avec 8 Go, le pipeline complet a saturé le
-  disque : images impossibles à télécharger, artefacts tronqués, délais d'une heure dépassés.
+- **Disque : 30 Go environ** pour les images, dont ZAP et les analyseurs GitLab, et les dossiers de travail des
+  jobs parallèles (8 Go ne suffisent pas au pipeline complet).
 - Le runner ne purge pas ses images : prévoir une purge périodique des anciennes images
   (`docker image prune`). Le job `composer` arrête le pipeline s'il reste moins de
   `RUNNER_MIN_FREE_GB` Go libres (5 par défaut).
@@ -212,10 +220,9 @@ et bloque sur tout résultat High ou Critical, tout logiciel malveillant et tout
 absent ou illisible bloque aussi : un outil en panne ne vaut pas un résultat propre.
 
 `security-gate` s'ordonne par stage, sans `needs` (`needs: null` retire celui hérité de `.php`) : il attend tous les
-jobs des stages précédents, `k6` compris, et ne télécharge que les rapports (`dependencies`). Avec des `needs`, GitLab
-lance un job `when: always` dès qu'un seul d'entre eux est sauté : l'échec de `container-image` sautait
-`trivy-image`, et la barrière partait avant la fin de ZAP et de Nuclei, puis bloquait faute de leurs rapports
-(pipelines 1187 et 1194). Vérifié par `SecurityGatePipelineTest`.
+jobs des stages précédents, `k6` compris, et ne télécharge que les rapports (`dependencies`). Avec des `needs`, un job
+`when: always` part dès qu'un seul d'entre eux est sauté, avant la fin de ZAP et de Nuclei. Vérifié par
+`SecurityGatePipelineTest`.
 
 Une exclusion se versionne dans [`security/exclusions.json`](../security/exclusions.json), avec
 `tool`, `id`, `path` facultatif, `reason` et `expires` (AAAA-MM-JJ). Sans motif ou passée sa date,
@@ -295,69 +302,21 @@ la version qui les corrige.
 sur 60 s puis 90 s de régime. Seuils : erreurs < 1 %, p95 < 800 ms pour les pages, < 1 s pour la saisie,
 < 2 s pour la connexion. Les requêtes N+1 sont détectées par `tests/Functional/QueryCountTest`.
 
-Ce job surveille le code, pas la capacité de la production : il tourne sur `php -S` avec 8 processus,
-alors que `docs/php-fpm/patrimeter.conf` en prévoit 4, avec OPcache comme en production. Le disque du runner est
-lent et bloque par moments : une page lente y traduisait d'abord une attente du disque (p95 de 0,85 à 1,5 s le
-24/11/2026 pour une médiane de 25 ms, sans aucune différence de code avec une mesure verte). Le job place donc
-`var/` (base, sessions, cache) en mémoire (`/dev/shm`) : il mesure l'application, pas le disque.
+Ce job surveille le code, pas la capacité de la production : il tourne sur `php -S` avec 8 processus (4 pour
+`docs/php-fpm/patrimeter.conf`), avec OPcache comme en production, et `var/` (base, sessions, cache) en mémoire
+(`/dev/shm`) : le disque du runner, lent par moments, faussait les mesures.
 
-## En local
+## Pipeline d'une étiquette
 
-```sh
-make e2e    # Mailpit doit écouter ; SMTP_PORT et MAILPIT_API si les ports diffèrent
-make dast   # zap-baseline.py dans le PATH
-make perf   # k6 dans le PATH
-```
+Publier une version, pas à pas : [developpement.md](developpement.md#5-publier-une-version).
 
-Variables utiles : `PHP`, `CHROMIUM_PATH` (Chromium du système plutôt que celui de Playwright).
-
-## Branches et étiquettes
-
-- **`main`** est la seule branche durable ; elle est protégée (fusion par merge request seulement).
-- **Une branche par sujet**, nommée comme le commit qui la résume (`feat/…`, `fix/…`, `docs/…`, `chore/…`),
-  partie de `main` à jour et **supprimée à la fusion** : c'est le réglage par défaut du projet (*Settings >
-  Merge requests > Delete source branch*). Une branche abandonnée est supprimée plutôt que laissée en place.
-- **Étiquettes** : uniquement les versions livrées, `vX.Y.Z`, annotées, posées sur `main` (ci-dessous) ; jamais
-  déplacées ni supprimées une fois publiées.
-- En local, `git fetch --prune` retire les branches distantes disparues ; `git branch --merged main` liste
-  celles qui peuvent être supprimées (`git branch -d`).
-
-## Publier une version
-
-Pas à pas, avec les commandes et les appels à l'API de GitLab : [developpement.md](developpement.md#5-publier-une-version).
-Chaque version livrée porte une **étiquette git annotée** `vX.Y.Z` (versionnage sémantique), posée sur le
-commit de `main` qui la contient :
-
-1. Dans le CHANGELOG, les changements s'écrivent sous la version qu'ils préparent, `## [X.Y.Z]`, sans date tant
-   qu'elle n'est pas publiée ; le jour de la publication, elle devient `## [X.Y.Z] - AAAA-MM-JJ`, avec son lien de
-   comparaison en bas de page. De même dans `CHANGELOG.en.md`. Le fichier
-   `VERSION` passe à `X.Y.Z` : c'est la version affichée au pied de chaque page (`VersionTest` vérifie que les trois
-   concordent).
-2. Merge request, puis fusion dans `main` une fois le pipeline vert.
-3. Étiquette sur le commit de fusion, poussée sur GitLab :
-
-   ```sh
-   git switch main && git pull --ff-only
-   git tag -a vX.Y.Z -m "Patrimeter X.Y.Z"
-   git push origin vX.Y.Z
-   ```
-
-4. Release GitLab (*Deploy > Releases*) sur cette étiquette : notes reprises de la section du CHANGELOG (en
-   français, puis en anglais), lien vers l'archive du job `release`
-   (`https://gitlab.example.org/kartzone/patrimeter/-/jobs/artifacts/vX.Y.Z/download?job=release`).
-   L'archive d'une version est à conserver sans limite (*Keep* sur le job), sinon elle expire au bout de 90 jours.
-
-L'étiquette déclenche un **pipeline réduit** : le commit vient d'être vérifié par le pipeline complet de `main`, donc
-lint, analyses statiques, tests, documentation, parcours de bout en bout et charge (k6) ne sont pas rejoués (règle
-`.not-tag` de `.gitlab-ci.yml`, vérifiée par `TagPipelineTest`). Restent les jobs qui produisent ou protègent la
-livraison : `composer`, l'image et son smoke test, les analyses de sécurité et leur barrière, le rapport, l'archive
+Une étiquette `vX.Y.Z` déclenche un **pipeline réduit** : le commit vient d'être vérifié par le pipeline complet
+de `main`, donc lint, analyses statiques, tests, documentation, parcours de bout en bout et charge (k6) ne sont pas
+rejoués (règle `.not-tag` de `.gitlab-ci.yml`, vérifiée par `TagPipelineTest`). Restent les jobs qui produisent ou
+protègent la livraison : `composer`, l'image et son smoke test, les analyses de sécurité et leur barrière, le rapport, l'archive
 `patrimeter-vX.Y.Z` (`release`) et la publication de l'image (`container-publish`).
 
-## Pipeline du lundi
-
-Cette ancienne planification devient quotidienne.
-
-### Contrôle quotidien
+## Contrôle quotidien
 
 Une planification GitLab (*Build > Pipeline schedules*) lance chaque jour à 6 h, heure de Paris, un
 pipeline sur `main` avec la variable `SECURITY_SCAN=1`. Un échec est envoyé par e-mail au propriétaire de la
@@ -420,10 +379,9 @@ GitHub du tag reprend les notes publiques en français et en anglais. Les deux p
 transaction : si GitHub échoue après Docker Hub, relancer uniquement le job GitHub du même tag.
 Les archives GitLab restent privées.
 
-Un dépôt Docker Hub neuf ou renommé, sans aucun tag, répond `NAME_UNKNOWN` et fait échouer `container-publish`.
-En novembre 2026, un job manuel temporaire y a copié par empreinte l'image contrôlée de la 3.9.0, puis
-`container-publish` relancé a écrit `v3.9.0` et `latest` ; ce job a été retiré en 3.9.1. Dans ce cas, refaire de même
-pour la seule version concernée, puis retirer le job.
+Un dépôt Docker Hub neuf ou renommé, sans aucun tag, répond `NAME_UNKNOWN` et fait échouer `container-publish` :
+y copier une fois, par empreinte, l'image contrôlée de la version (job manuel temporaire, comme pour la 3.9.0), puis
+relancer `container-publish`.
 
 ### Étiquettes de l'image
 
@@ -441,21 +399,22 @@ pointent pas encore sur son image ; une autre image sous une étiquette figée a
 aussi `vX.Y.Z`, la reconstruction du jour ne publie que l'étiquette datée et `latest`. Vérifié par
 [`tests/deployment/promote-image.sh`](../tests/deployment/promote-image.sh) dans `container-image`.
 
-Créer `stable` sur ce tag, **sans commits de développement**. Une fusion de dépendances déclenche le pipeline complet.
-Le job `stable-patch` compare les audits Composer de production du dernier tag et du candidat. Il ne prépare une
-version que si des avis existaient, qu’il n’en reste aucun et que seules les dépendances verrouillées et leurs
-mentions de licence ont changé. Le robot écrit `VERSION` et les deux CHANGELOG sur `release/security-vX.Y.Z` et
+### Branche stable
+
+Créer `stable` sur le premier tag publié, **sans commits de développement**. Une fusion de dépendances déclenche le
+pipeline complet. Le job `stable-patch` compare les audits Composer de production du dernier tag et du candidat. Il ne
+prépare une version que si des avis existaient, qu’il n’en reste aucun et que seules les dépendances verrouillées et
+leurs mentions de licence ont changé. Le robot écrit `VERSION` et les deux CHANGELOG sur `release/security-vX.Y.Z` et
 ouvre une MR vers `stable` avec fusion automatique après les contrôles. Garder « push direct : personne » sur `stable`
 et exiger un pipeline réussi avant fusion. Une approbation obligatoire reste à donner ; si la MR est en conflit ou
 bloquée, la traiter sur GitLab. Après fusion, le pipeline complet de `stable` vérifie le résultat puis crée le tag
 annoté. Le push par jeton de projet (pas `CI_JOB_TOKEN`) déclenche le pipeline du tag. Une erreur d’audit bloque
-l’opération. Un correctif nécessitant de modifier les contraintes Composer doit être livré manuellement.
-Après un correctif, reporter les changements dans `main` par MR ; à chaque nouvelle version fonctionnelle, réaligner
-`stable` sur le nouveau tag livré par avance rapide ou MR contrôlée, jamais sur une `main` non publiée.
+l’opération. Un correctif nécessitant de modifier les contraintes Composer doit être livré manuellement. Après un
+correctif, reporter les changements dans `main` par MR ; à chaque nouvelle version fonctionnelle, réaligner `stable` sur
+le nouveau tag livré par avance rapide ou MR contrôlée, jamais sur une `main` non publiée.
 
-Planifier sur `main` **deux** pipelines distincts : `RENOVATE=1` à 3 h et `SECURITY_SCAN=1` à 6 h (`0 6 * * *`,
-Europe/Paris). Cette dernière planification exécute aussi les analyses auparavant hebdomadaires. Le déploiement sur
-les installations n’est pas déclenché par GitLab : voir [Docker](docker.md#4-mettre-a-jour).
+Les planifications de [Renovate](#renovate) et du [contrôle quotidien](#controle-quotidien) sont décrites avec eux.
+GitLab ne déploie rien sur les installations : voir [Docker](docker.md#4-mettre-a-jour).
 
 ## Renovate
 
@@ -484,7 +443,7 @@ Règles ([`renovate.json`](../renovate.json)) :
   majeures, les rafraîchissements des fichiers de verrouillage et les changements de production ou de publication
   restent à relire et à fusionner manuellement ;
 - versions retenues, chacune avec sa raison dans `renovate.json` : celles qui exigent PHP 8.4 (doctrine-bundle 3,
-  endroid/qr-code 6.1, jusqu'à la 4.0.0) et celles qu'un blocage de la CI attend (Buildah, Python, Scorecard) ;
+  endroid/qr-code 6.1, jusqu'à la 5.0.0) et Buildah 1.46, que le job `container-image` doit d'abord adopter ;
 - messages de commit `build(deps): …` (Conventional Commits) ; une faille connue (base OSV) déclenche une MR sans
   attendre le groupe ni le délai de 14 jours. Pour Composer, OSV cible les dépendances directes ; les indirectes
   relèvent du rafraîchissement du verrou et de l’audit Composer ;
@@ -502,9 +461,8 @@ Jeton, à créer une fois :
 2. *Settings > CI/CD > Variables* : `DEPENDENCY_BOT_TOKEN` = ce jeton, **masquée** et **protégée** (la planification
    tourne sur `main`, branche protégée).
    Aucun jeton GitHub : l'image `-full` de Renovate contient déjà Node, PHP et Composer, qui mettent à jour
-   `package-lock.json` et `composer.lock` sans rien télécharger depuis GitHub (dont la limite anonyme les bloquait).
-   Sans jeton, les notes de version ne sont pas récupérées (`fetchChangeLogs` à `off`) ; les dépendances bloquées par
-   PHP 8.3 sont retenues dans `renovate.json` (doctrine-bundle sous 3, endroid/qr-code sous 6.1).
+   `package-lock.json` et `composer.lock` sans rien télécharger depuis GitHub ; les notes de version ne sont donc pas
+   récupérées (`fetchChangeLogs` à `off`).
 3. *Build > Pipeline schedules* : planification « Renovate », `0 3 * * *`, fuseau Europe/Paris, branche `main`,
    variable `RENOVATE=1`. Pour le lancer à la main : *Run pipeline* sur `main` avec `RENOVATE=1`.
 

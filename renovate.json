@@ -176,14 +176,14 @@
             "enabled": false
         },
         {
-            "description": "doctrine/doctrine-bundle 3 requires PHP 8.4: held at 2.x while PHP 8.3 is supported (until 4.0.0, ROADMAP)",
+            "description": "doctrine/doctrine-bundle 3 requires PHP 8.4: held at 2.x while PHP 8.3 is supported (until 5.0.0, ROADMAP)",
             "matchDepNames": [
                 "doctrine/doctrine-bundle"
             ],
             "allowedVersions": "<3"
         },
         {
-            "description": "endroid/qr-code 6.1 requires PHP 8.4 and 6.2 PHP 8.5: held at 6.0 while PHP 8.3 is supported (until 4.0.0, ROADMAP)",
+            "description": "endroid/qr-code 6.1 requires PHP 8.4 and 6.2 PHP 8.5: held at 6.0 while PHP 8.3 is supported (until 5.0.0, ROADMAP)",
             "matchDepNames": [
                 "endroid/qr-code"
             ],
@@ -238,20 +238,6 @@
                 "public.ecr.aws/docker/library/node"
             ],
             "overridePackageName": "node"
-        },
-        {
-            "description": "Python 3.15: no wheel of ruamel.yaml.clib yet, Semgrep cannot be installed without a compiler (pipeline 927): held at 3.14",
-            "matchDepNames": [
-                "public.ecr.aws/docker/library/python"
-            ],
-            "allowedVersions": "<3.15"
-        },
-        {
-            "description": "OpenSSF Scorecard 5.7 answers 404 on the self-hosted GitLab with the same token (pipeline 927): held at 5.6",
-            "matchDepNames": [
-                "ghcr.io/ossf/scorecard"
-            ],
-            "allowedVersions": "<5.7"
         },
         {
             "description": "Buildah 1.46 mounts the build context with fuse-overlayfs, which fails on the runner (no privileged mode, pipeline 883): held at 1.43 until the container-image job is adapted (ROADMAP)",

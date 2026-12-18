@@ -27,7 +27,7 @@
     <h1>{{ saved ? saved.name : 'Nouveau scénario à long terme'|trans }}</h1>
     <a class="btn btn-small" href="{{ path('app_simulation_scenarios') }}">‹ {{ 'Saisie des scénarios'|trans }}</a>
 </div>
-<p class="sheet-lead">{{ 'À partir de votre patrimoine de %month%, hors résidence principale, et de votre épargne mensuelle : comment il pourrait évoluer selon vos hypothèses, en euros d\'aujourd\'hui, et quand il couvrirait vos dépenses. Les résultats se lisent ensuite dans Simulation › Long terme.'|trans({'%month%': month|month_label}) }}</p>
+<p class="sheet-lead">{{ 'Vos hypothèses pour projeter votre patrimoine de %month% (hors résidence principale). Les résultats s\'affichent dans Simulation › Long terme.'|trans({'%month%': month|month_label}) }}</p>
 
 <div class="sim-layout">
     <section class="card sim-editor" aria-labelledby="lt-editor-title">
@@ -44,9 +44,9 @@
                 {{ lt.range('epargne', 'Épargne mensuelle'|trans, lt_saving, 0, max(5000, lt_saving), 50, '%amount% / mois'|trans({'%amount%': lt_assumptions.monthlySaving|money_rounded}), 'saving') }}
                 <p class="hint">
                     {%- if start.spending is null -%}
-                    {{ 'Sans budget du mois, pas d\'épargne proposée ni de cible d\'indépendance : renseignez votre budget.'|trans }}
+                    {{ 'Renseignez le budget du mois pour obtenir une épargne proposée et une cible d\'indépendance.'|trans }}
                     {%- else -%}
-                    {{ 'Budget du mois : %amount% d\'épargne par mois, répartie selon ses postes d\'épargne liés à des comptes, le reste selon le poids de vos placements.'|trans({'%amount%': start.budgetSaving|money_rounded}) }}
+                    {{ 'Selon le budget du mois : %amount% d\'épargne par mois, répartie entre vos placements.'|trans({'%amount%': start.budgetSaving|money_rounded}) }}
                     {%- endif -%}
                 </p>
             </fieldset>
@@ -57,7 +57,7 @@
                 {%- set lt_return = lt_assumptions.return(lt_level) -%}
                 {{ lt.range('r_' ~ lt_level.value, lt_level.label|trans({}, 'levels'), lt_return / 100, -2, 10, 0.5, (lt_return / 100)|percent(1), 'rate') }}
                 {% endfor %}
-                <p class="hint">{{ 'Vos hypothèses, avant inflation : aucune n\'est une prévision, et toutes valent 0 % au départ. Les rendements passés ne préjugent pas des rendements futurs.'|trans }}</p>
+                <p class="hint">{{ 'Vos hypothèses, avant inflation, toutes à 0 % au départ. Ce ne sont pas des prévisions : les rendements passés ne préjugent pas des rendements futurs.'|trans }}</p>
             </fieldset>
 
             <fieldset class="sim-fieldset">
@@ -88,7 +88,7 @@
                 {% else %}
                 <p class="hint">{{ 'Renseignez votre foyer fiscal (années de naissance) pour indiquer vos pensions.'|trans }}</p>
                 {% endfor %}
-                <p class="hint">{{ 'Vos estimations, en euros d\'aujourd\'hui (relevé de carrière, simulateur officiel) : Patrimeter ne calcule pas vos droits. Elles abaissent la cible une fois le départ venu.'|trans }}</p>
+                <p class="hint">{{ 'Vos estimations, en euros d\'aujourd\'hui (relevé de carrière, simulateur officiel) : Patrimeter ne calcule pas vos droits. Elles abaissent la cible à partir du départ.'|trans }}</p>
             </fieldset>
 
             <fieldset class="sim-fieldset">
@@ -119,7 +119,7 @@
                     {%- if errors['event.' ~ lt_row] is defined %}<p class="field-error" id="err-event-{{ lt_row }}">{{ errors['event.' ~ lt_row]|trans }}</p>{% endif %}
                 </div>
                 {% endfor %}
-                <p class="hint">{{ 'Héritage, achat, travaux… en euros d\'aujourd\'hui, à la fin de l\'année indiquée. Une ligne vide est ignorée ; enregistrez pour en ajouter d\'autres (dix au plus).'|trans }}</p>
+                <p class="hint">{{ 'Héritage, achat, travaux… en euros d\'aujourd\'hui, à la fin de l\'année indiquée. Enregistrez pour ajouter une ligne (dix au plus).'|trans }}</p>
             </fieldset>
 
             <div class="field">

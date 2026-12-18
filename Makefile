@@ -9,7 +9,7 @@ CONSOLE  := $(PHP) bin/console
 COVERAGE_THRESHOLDS := src=80 src/Domain=95 src/Security=95 src/Infrastructure/Crypto=95
 
 .DEFAULT_GOAL := help
-.PHONY: help install serve lint cs cs-fix stan psalm test test-unit test-integration test-functional test-regression test-architecture coverage infection js w3c licenses audit openapi e2e dast perf ci docs
+.PHONY: help install hooks serve lint cs cs-fix stan psalm test test-unit test-integration test-functional test-regression test-architecture coverage infection js w3c licenses audit openapi e2e dast perf ci docs
 
 help: ## Shows this help
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F ':.*## ' '{printf "  make %-18s %s\n", $$1, $$2}'
@@ -17,6 +17,9 @@ help: ## Shows this help
 install: ## Installs the dependencies and creates the development database
 	$(COMPOSER) install
 	$(CONSOLE) doctrine:migrations:migrate --no-interaction
+
+hooks: ## Enables the git hooks of .githooks: quick checks before each commit, Conventional Commits message
+	git config core.hooksPath .githooks
 
 serve: ## Development server on http://localhost:8000
 	$(PHP) -S localhost:8000 -t public tools/dev-server-router.php

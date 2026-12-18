@@ -10,7 +10,7 @@ soldes de vos comptes et de vos crédits ; Patrimeter calcule le reste.
 
 - **Pyramide en six niveaux** : résidence principale, épargne de précaution, fonds euros, actions,
   immobilier, exotique. Chaque niveau montre sa valeur nette (actifs moins crédits) et sa part du total.
-- **Saisie mensuelle** sur un seul écran ; un compte sans relevé ce mois-ci garde son dernier solde connu. Le menu
+- **Saisie mensuelle** sur un seul écran ; un compte non saisi ce mois-ci garde son dernier solde connu. Le menu
   Saisie du mois est mis en évidence tant que le mois n'est pas saisi, et un rappel par e-mail est possible.
 - **Historique**, en bas de la page Patrimoine : évolution du patrimoine net et de chaque niveau, en graphique et
   en tableau, et ce qui a été mis ou retiré dans chaque niveau depuis le début de l'année.

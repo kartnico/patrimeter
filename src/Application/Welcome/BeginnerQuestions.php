@@ -29,37 +29,37 @@ final class BeginnerQuestions
     private const array QUESTIONS = [
         'compte_courant' => [
             'Avez-vous un compte courant ? Environ combien dessus aujourd\'hui ?',
-            'Le compte courant compte dans l\'épargne de précaution : l\'argent disponible tout de suite.',
+            'Le compte courant fait partie de votre épargne de précaution : c\'est de l\'argent disponible tout de suite.',
             'Compte courant',
             false,
         ],
         'livret_a' => [
             'Avez-vous de l\'argent de côté, disponible tout de suite (Livret A, LDDS, LEP…) ?',
-            'Les livrets forment l\'épargne de précaution : de l\'argent disponible tout de suite, sans risque de perte.',
+            'Les livrets forment votre épargne de précaution : de l\'argent disponible tout de suite, sans risque de perte.',
             'Livrets',
             false,
         ],
         'fonds_euros' => [
             'Avez-vous une assurance vie en fonds euros ?',
-            'Le fonds euros d\'une assurance vie a son propre niveau dans la pyramide : un capital garanti, disponible en quelques jours.',
+            'Le fonds euros d\'une assurance vie a son propre niveau : un capital garanti, disponible en quelques jours.',
             'Assurance vie',
             false,
         ],
         'cto' => [
             'Avez-vous des placements en bourse (actions, PEA, compte-titres, unités de compte) ?',
-            'Les placements en bourse forment le niveau des actions : leur valeur monte et descend avec les marchés.',
+            'Les placements en bourse forment le niveau des actions : leur valeur suit les marchés, à la hausse comme à la baisse.',
             'Placements en bourse',
             false,
         ],
         'residence_principale' => [
             'Êtes-vous propriétaire de votre logement ? Combien vaut-il environ ?',
-            'La résidence principale est un niveau à part de la pyramide. Détenue à plusieurs ? Vous indiquerez votre part ensuite, dans Biens immobiliers.',
+            'La résidence principale a son propre niveau. Vous l\'avez achetée à plusieurs ? Vous indiquerez votre part ensuite, dans Biens immobiliers.',
             'Résidence principale',
             true,
         ],
         'credit_immo_rp' => [
             'Reste-t-il un crédit sur ce logement ? Environ combien à rembourser ?',
-            'Le capital restant dû est déduit de la valeur du logement, au même niveau de la pyramide.',
+            'Ce qu\'il reste à rembourser est déduit de la valeur du logement.',
             'Crédit immobilier',
             true,
         ],

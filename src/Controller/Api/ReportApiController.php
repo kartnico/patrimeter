@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Patrimeter\Controller\Api;
 
+use Patrimeter\Application\Payload\BudgetPayload;
 use Patrimeter\Application\PortfolioService;
 use Patrimeter\Security\Api\ApiScope;
 use Patrimeter\Security\CurrentUser;
@@ -11,9 +12,10 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\MapQueryParameter;
+use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
 use Symfony\Component\Routing\Attribute\Route;
 
-/** REST API: identity of the token, reference data and calculated states, savings goals, budget and challenges (docs/api.md). */
+/** REST API: identity of the token, reference data and calculated states, savings goals, budget (read and entered) and challenges (docs/api.md). */
 #[Route('/api/v1', name: 'app_api_', stateless: true)]
 final class ReportApiController extends AbstractController
 {
@@ -73,6 +75,20 @@ final class ReportApiController extends AbstractController
     public function budget(#[MapQueryParameter] ?string $month = null): JsonResponse
     {
         return $this->json($this->portfolio->budget($this->currentUser->id(), $month));
+    }
+
+    #[Route('/budget/{month}', name: 'budget_update', requirements: ['month' => '\d{4}-\d{2}'], methods: ['PATCH'])]
+    public function updateBudget(#[MapRequestPayload] BudgetPayload $payload, string $month): JsonResponse
+    {
+        return $this->json($this->portfolio->updateBudget($this->currentUser->id(), $month, $payload));
+    }
+
+    #[Route('/budget/{month}', name: 'budget_delete', requirements: ['month' => '\d{4}-\d{2}'], methods: ['DELETE'])]
+    public function deleteBudget(string $month): Response
+    {
+        $this->portfolio->deleteBudget($this->currentUser->id(), $month);
+
+        return new Response(status: Response::HTTP_NO_CONTENT);
     }
 
     #[Route('/properties', name: 'properties', methods: ['GET'])]

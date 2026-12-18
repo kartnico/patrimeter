@@ -11,6 +11,7 @@ use Patrimeter\Application\Form\Violations;
 use Patrimeter\Application\Game\Game;
 use Patrimeter\Application\Goals\SavingsGoals;
 use Patrimeter\Application\Payload\AccountPayload;
+use Patrimeter\Application\Payload\BudgetPayload;
 use Patrimeter\Application\Payload\ClosePayload;
 use Patrimeter\Application\Payload\LoanLinkPayload;
 use Patrimeter\Application\Payload\SharePayload;
@@ -21,6 +22,8 @@ use Patrimeter\Domain\Account;
 use Patrimeter\Domain\Budget\BudgetCategory;
 use Patrimeter\Domain\Budget\BudgetGroup;
 use Patrimeter\Domain\Budget\BudgetLine;
+use Patrimeter\Domain\Budget\MonthlyBudget;
+use Patrimeter\Domain\Budget\SplitRule;
 use Patrimeter\Domain\Game\ChallengeResult;
 use Patrimeter\Domain\Game\SaverLevel;
 use Patrimeter\Domain\Goal\GoalProgress;
@@ -36,6 +39,7 @@ use Patrimeter\Domain\Projection\ProjectionYear;
 use Patrimeter\Domain\UserId;
 use Patrimeter\Infrastructure\Persistence\AccountRepository;
 use Patrimeter\Infrastructure\Persistence\AccountTypeRepository;
+use Patrimeter\Infrastructure\Persistence\BudgetRepository;
 use Patrimeter\Infrastructure\Persistence\OwnershipShareRepository;
 use Patrimeter\Infrastructure\Persistence\ProjectionScenarioRepository;
 use Patrimeter\Infrastructure\Persistence\StatementRepository;
@@ -62,6 +66,7 @@ final class PortfolioService
         private readonly ValidatorInterface $validator,
         private readonly SavingsGoals $goals,
         private readonly HouseholdBudget $budget,
+        private readonly BudgetRepository $budgets,
         private readonly Game $game,
         private readonly LongTermProjection $projection,
         private readonly ProjectionScenarioRepository $projections,
@@ -160,9 +165,11 @@ final class PortfolioService
         $view = $this->budget->view($owner, $at);
         $overview = $view->overview;
         if ($view->household === null || $overview === null) {
-            return ['month' => $at->toString(), 'household' => null, 'entered_month' => null, 'totals' => null, 'categories' => []];
+            return ['month' => $at->toString(), 'household' => null, 'entered_month' => null, 'totals' => null, 'categories' => [], 'incomes' => [], 'child_incomes' => [], 'split_rule' => null, 'first_adult_share_millionths' => null];
         }
         $household = $view->household;
+        $amounts = $overview->budget;
+        $children = $household->workingChildren($at);
 
         return [
             'month' => $at->toString(),
@@ -194,7 +201,58 @@ final class PortfolioService
                     'account_id' => $line->accountId,
                 ], $overview->lines($category->id)),
             ], $overview->categories),
+            'incomes' => array_map(static fn(int $adult): array => ['adult' => $adult, 'amount_cents' => $amounts->income($adult)], $household->adultIds()),
+            'child_incomes' => array_map(static fn(int $child, string $name): array => ['child' => $child, 'name' => $name, 'amount_cents' => $amounts->childIncome($child)], array_keys($children), $children),
+            'split_rule' => $amounts->splitRule->value,
+            'first_adult_share_millionths' => $amounts->firstAdultShare,
         ];
+    }
+
+    /**
+     * Changes the budget of a month, at the latest next month, all or nothing and with the rules of the page: the
+     * amounts sent replace those in force (saved that month, or carried over from an earlier one), the others are
+     * kept, and the whole is saved for that month. An amount of 0 empties an item.
+     *
+     * @return array<string, mixed> the budget of the month, as budget() reads it
+     *
+     * @throws ValidationFailed no household yet, a month too far, or an item, adult or child that is not in it
+     */
+    public function updateBudget(UserId $owner, string $month, BudgetPayload $payload): array
+    {
+        $this->check($payload);
+        $at = $this->month($month, 'month');
+        if ($at === null || $at->compare($this->calendar->currentMonth()->next()) > 0) {
+            throw new ValidationFailed(['month' => 'Mois invalide : au plus tard le mois prochain.']);
+        }
+        $view = $this->budget->view($owner, $at);
+        $household = $view->household ?? throw new ValidationFailed(['month' => 'Créez d\'abord le foyer, dans la page Budget.']);
+        $current = $view->budget ?? new MonthlyBudget($at);
+        $errors = [];
+        $amounts = self::changed($current->amounts, $payload->lines, 'lines', 'id', array_map(static fn(BudgetLine $line): int => $line->id, $view->lines), $errors);
+        $incomes = self::changed($current->incomes, $payload->incomes, 'incomes', 'adult', $household->adultIds(), $errors);
+        $childIncomes = self::changed($current->childIncomes, $payload->child_incomes, 'child_incomes', 'child', array_keys($household->workingChildren($at)), $errors);
+        if ($errors !== []) {
+            throw new ValidationFailed($errors);
+        }
+        $this->budgets->saveBudget($owner, new MonthlyBudget(
+            $at,
+            $incomes,
+            $amounts,
+            $household->isCouple() ? (SplitRule::tryFrom($payload->split_rule ?? '') ?? $current->splitRule) : SplitRule::Income,
+            is_int($payload->first_adult_share_millionths) ? $payload->first_adult_share_millionths : $current->firstAdultShare,
+            $childIncomes,
+        ));
+
+        return $this->budget($owner, $at->toString());
+    }
+
+    /** Removes the amounts saved for a month: those of an earlier month apply again. */
+    public function deleteBudget(UserId $owner, string $month): void
+    {
+        $at = $this->month($month, 'month');
+        if ($at !== null) {
+            $this->budgets->deleteBudget($owner, $at);
+        }
     }
 
     /**
@@ -453,6 +511,26 @@ final class PortfolioService
             throw new ValidationFailed(['asset_id' => 'Choisissez un bien, pour un crédit.']);
         }
         $this->accounts->linkLoan($owner, $account->id, $asset?->id, LoanMode::tryFrom($payload->loan_mode ?? '') ?? LoanMode::Prorata);
+    }
+
+    /**
+     * Amounts in force, of the keys still in the budget, with the changes sent; an unknown key is an error at its
+     * place in the list ("lines[2][id]").
+     *
+     * @param array<int, int>       $amounts key => amount in force
+     * @param list<int>             $known   keys of the budget (items, adults, children of working age)
+     * @param array<string, string> $errors
+     *
+     * @return array<int, int> key => amount, without the zeros
+     */
+    private static function changed(array $amounts, mixed $changes, string $field, string $key, array $known, array &$errors): array
+    {
+        [$sent, $positions] = BudgetPayload::changes($changes, $key);
+        foreach (array_diff_key($positions, array_flip($known)) as $position) {
+            $errors["{$field}[$position][$key]"] = 'Absent de ce budget.';
+        }
+
+        return array_filter(array_intersect_key($sent + $amounts, array_flip($known)), static fn(int $cents): bool => $cents > 0);
     }
 
     /** Value already validated by Type('integer'). */

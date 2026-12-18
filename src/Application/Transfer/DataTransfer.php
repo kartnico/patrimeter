@@ -250,12 +250,12 @@ final class DataTransfer
     private static function rows(mixed $rows, string $label): array
     {
         if (!is_array($rows) || !array_is_list($rows) || count($rows) > self::MAX_ROWS_PER_ACCOUNT) {
-            throw new ValidationFailed(['file' => 'Compte « %name% » : relevés ou parts illisibles.'], ['file' => ['%name%' => $label]]);
+            throw new ValidationFailed(['file' => 'Compte « %name% » : soldes ou parts illisibles.'], ['file' => ['%name%' => $label]]);
         }
         $checked = [];
         foreach ($rows as $row) {
             if (!is_array($row)) {
-                throw new ValidationFailed(['file' => 'Compte « %name% » : relevés ou parts illisibles.'], ['file' => ['%name%' => $label]]);
+                throw new ValidationFailed(['file' => 'Compte « %name% » : soldes ou parts illisibles.'], ['file' => ['%name%' => $label]]);
             }
             $checked[] = $row;
         }

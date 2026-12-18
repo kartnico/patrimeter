@@ -103,7 +103,7 @@ final class UserAdministration
         $this->users->setSuspended($id, $this->calendar->timestamp());
         $this->sessions->revokeOthers(null, $id);
         $this->journal->record(AdminJournal::USER_SUSPENDED, $identifier);
-        $this->notify($identifier, t('Patrimeter : compte suspendu'), t('L\'administrateur du serveur a suspendu votre compte : vous ne pouvez plus vous y connecter jusqu\'à sa réactivation. Vos données sont conservées.'));
+        $this->notify($identifier, t('Patrimeter : compte suspendu'), t('L\'administrateur du serveur a suspendu votre compte : vous ne pourrez plus vous connecter tant qu\'il ne l\'aura pas réactivé. Vos données sont conservées.'));
 
         return true;
     }
@@ -135,7 +135,7 @@ final class UserAdministration
         $this->backupCodes->replaceAll($id, [], $this->calendar->timestamp());
         $this->sessions->revokeOthers(null, $id);
         $this->journal->record(AdminJournal::USER_TOTP_RESET, $identifier);
-        $this->notify($identifier, t('Patrimeter : application d\'authentification réinitialisée'), t('L\'administrateur du serveur a retiré votre application d\'authentification et vos codes de secours : configurez-en une nouvelle à votre prochaine connexion.'));
+        $this->notify($identifier, t('Patrimeter : application d\'authentification réinitialisée'), t('L\'administrateur du serveur a retiré votre application d\'authentification et vos codes de secours. Vous en configurerez une nouvelle à votre prochaine connexion.'));
 
         return true;
     }

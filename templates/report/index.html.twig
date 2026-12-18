@@ -47,8 +47,8 @@
 
     {% if amounts %}
     <dl class="report-figures">
-        <div><dt>{{ 'Actifs bruts'|trans }}</dt><dd class="num">{{ snapshot.assets|money_rounded }}</dd></div>
-        <div><dt>{{ 'Passifs'|trans }}</dt><dd class="num">{{ (-snapshot.liabilities)|money_rounded }}</dd></div>
+        <div><dt>{{ 'Ce que vous possédez'|trans }}</dt><dd class="num">{{ snapshot.assets|money_rounded }}</dd></div>
+        <div><dt>{{ 'Ce que vous devez'|trans }}</dt><dd class="num">{{ (-snapshot.liabilities)|money_rounded }}</dd></div>
     </dl>
     {% else %}
     <p class="report-note">{{ 'Répartition du patrimoine net par niveau, en pourcentage.'|trans }}</p>
@@ -112,6 +112,6 @@
     {% endif %}
     <a class="btn btn-small" href="{{ path('app_dashboard', {mois: month.toString}) }}">{{ 'Retour au patrimoine'|trans }}</a>
 </nav>
-<p class="report-hint muted small">{{ 'Faites une capture d\'écran de la carte pour l\'envoyer en image (WhatsApp, Signal, SMS, e-mail…). Seuls les niveaux de la pyramide y figurent, jamais le nom de vos comptes.'|trans }}</p>
+<p class="report-hint muted small">{{ 'Faites une capture d\'écran de la carte pour l\'envoyer (WhatsApp, Signal, SMS, e-mail…). Elle ne montre que les niveaux de la pyramide, jamais le nom de vos comptes.'|trans }}</p>
 {% endif %}
 {% endblock %}

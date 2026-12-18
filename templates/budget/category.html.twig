@@ -37,9 +37,9 @@
 <section class="sheet danger-zone" aria-labelledby="category-delete-title">
     <h2 id="category-delete-title">{{ 'Supprimer la catégorie'|trans }}</h2>
     <form method="post" action="{{ path('app_budget_category_delete', {id: category.id}) }}"
-          data-confirm="{{ 'Supprimer la catégorie « %name% » et ses postes ? Leurs montants disparaissent de tous les mois.'|trans({'%name%': category.name}) }}">
+          data-confirm="{{ 'Supprimer la catégorie « %name% » et ses postes ? Leurs montants disparaîtront de tous les mois.'|trans({'%name%': category.name}) }}">
         <input type="hidden" name="_csrf" value="{{ csrf_token('patrimeter') }}">
-        <p class="hint">{{ 'Ses postes sont supprimés avec elle, et leurs montants disparaissent de tous les mois du budget.'|trans }}</p>
+        <p class="hint">{{ 'Ses postes sont supprimés avec elle, dans tous les mois du budget.'|trans }}</p>
         <button type="submit" class="btn btn-danger">{{ 'Supprimer la catégorie'|trans }}</button>
     </form>
 </section>

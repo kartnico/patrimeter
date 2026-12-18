@@ -396,6 +396,15 @@ p { margin: 0 0 .75rem; }
     background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius); font-size: .85rem;
 }
 .agent-example pre code, .code-block pre code { white-space: pre; }
+
+/* Reference of the REST API (security/api_reference.html.twig): one block per operation, method as a label. */
+.api-toc { display: flex; flex-wrap: wrap; gap: .25rem 1rem; padding: 0; list-style: none; }
+.api-operation, .api-schema { margin-top: 1rem; padding-top: .75rem; border-top: 1px solid var(--border); }
+.api-operation h3 { overflow-wrap: anywhere; }
+.api-operation caption { text-align: left; font-weight: 600; }
+/* Narrow screens: the table scrolls in its frame rather than squeezing the descriptions. */
+.api-reference .table { min-width: 34rem; }
+.api-method { display: inline-block; padding: .1rem .4rem; border-radius: .3rem; background: var(--primary-soft); color: var(--primary-text); font-size: .8rem; font-weight: 700; }
 .code-copy {
     position: absolute; top: .3rem; right: .3rem; display: inline-grid; place-items: center;
     width: 2.25rem; height: 2.25rem; padding: 0; cursor: pointer;

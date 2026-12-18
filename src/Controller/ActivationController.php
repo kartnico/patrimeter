@@ -61,7 +61,7 @@ final class ActivationController extends AbstractController
             || !$this->users->setFirstPassword($user, $hashers->getPasswordHasher(User::class)->hash($password))) {
             return $this->renderForm($token, null);
         }
-        $this->addFlash('success', t('Compte activé. Connectez-vous : vous configurerez ensuite votre application d\'authentification.'));
+        $this->addFlash('success', t('Compte activé. Connectez-vous, puis configurez votre application d\'authentification.'));
 
         return $this->redirectToRoute('app_login', status: Response::HTTP_SEE_OTHER);
     }

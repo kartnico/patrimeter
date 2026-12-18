@@ -75,8 +75,8 @@ variables:
   SEMGREP_VERSION: "1.187.0"
   # OpenSSF Scorecard (scorecard job): release pinned by its version and the SHA-256 of its Linux archive.
   # renovate: datasource=docker depName=ghcr.io/ossf/scorecard extractVersion=^v(?<version>.+)$
-  SCORECARD_VERSION: "5.6.0"
-  SCORECARD_SHA256: "19bde07129450cb65a95c6e3b9f34e034341579e6f0e241546ec3ae6efb2dd9a"
+  SCORECARD_VERSION: "5.7.0"
+  SCORECARD_SHA256: "3b08ec0a8681806c3e744ec9210742a502c7d66f06f25523b70f7128738235d3"
   # Deployed instance scanned by Nuclei on the security schedule and on demand (job "nuclei-production", docs/ci.md); empty: no scan.
   PRODUCTION_URL: "https://patrimeter.example.org"
   # Renovate (job "renovate", daily schedule with RENOVATE=1, renovate.json): pinned image.
@@ -1174,10 +1174,16 @@ container-image:
   image: $BUILDAH_IMAGE
   needs: *after-disk-check
   # The build downloads the Composer packages from GitHub: a passing network cut must not fail the pipeline
-  # (daily security pipeline 1666, timeouts on codeload.github.com and api.github.com).
+  # (daily security pipeline 1666, timeouts on codeload.github.com and api.github.com). The download cache of the
+  # "composer" job (same lock file) is mounted into the build: only what it lacks is fetched.
   retry:
     max: 1
     when: script_failure
+  cache:
+    key:
+      files: [composer.lock]
+    paths: [.cache/composer]
+    policy: pull
   script:
     - sh tests/deployment/public-tree.sh
     - sh tests/deployment/backup-retry.sh
@@ -1203,9 +1209,10 @@ container-image:
     - command -v git >/dev/null || dnf install -y -q git-core
     - context=$(mktemp -d) && git archive --format=tar HEAD -o "$context/source.tar" && mkdir "$context/tree" && tar -xf "$context/source.tar" -C "$context/tree"
     - if [ -f "$context/tree/ci/prepare-public-tree.sh" ]; then sh "$context/tree/ci/prepare-public-tree.sh" "$context/tree"; fi
-    - mkdir -p image
+    - mkdir -p image .cache/composer
     - >-
       buildah build --layers=false --build-arg "PATRIMETER_RELEASE=$version"
+      --volume "$CI_PROJECT_DIR/.cache/composer:/var/cache/composer"
       --build-arg "DEBIAN_IMAGE=$RECOMMENDED_DEBIAN_IMAGE" --build-arg "PHP_VERSION=$RECOMMENDED_PHP_VERSION"
       --file "$context/tree/$dockerfile" --tag "patrimeter:$version" "$context/tree"
     - buildah push "patrimeter:$version" "docker-archive:image/patrimeter-$version.tar:patrimeter:$version"

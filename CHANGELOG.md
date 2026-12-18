@@ -4,6 +4,34 @@ Toutes les évolutions notables de Patrimeter sont consignées ici. Format :
 [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ; numérotation :
 [versionnage sémantique](https://semver.org/lang/fr/).
 
+## [4.1.0] - 2026-12-19
+
+### Ajouté
+
+- **Référence de l'API servie par votre serveur** : Mon compte, onglet « Agents IA », **Référence de l'API de ce
+  serveur**. Chaque opération avec ses paramètres, ses réponses et ses exemples, puis les schémas, dans la langue de la
+  page, et les descriptions OpenAPI à télécharger. C'est celle de la version installée, lisible sans accès à Internet ;
+  elle n'existe que si l'API REST est activée.
+- **Saisie du budget par l'API** : `PATCH /api/v1/budget/{mois}` change les montants envoyés (postes, revenus de
+  chaque adulte et des enfants qui travaillent, répartition du compte commun) et garde les autres, avec les règles de
+  la page Budget ; `DELETE` rend les montants d'un mois antérieur. `GET /api/v1/budget` donne en plus les revenus de
+  chacun et la répartition.
+- **HTTPS mal transmis par le proxy inverse, signalé** : sans `TRUSTED_PROXIES` ni `X-Forwarded-Proto`, la connexion
+  échouait sans aucun message. Une erreur s'écrit maintenant dans le journal (au plus une fois par heure), `/sante`
+  passe en avertissement pendant 24 heures (vérification `https:insecureCookie`, métrique
+  `patrimeter_last_insecure_cookie_timestamp_seconds`) et l'installation dit quelle adresse ajouter à
+  `TRUSTED_PROXIES`.
+
+### Modifié
+
+- **Textes de l'interface plus simples** : environ 270 textes réécrits en français et en anglais, plus courts et plus
+  directs, avec le même mot pour la même chose partout (« solde » pour la valeur d'un mois, « relevé » pour un fichier
+  de la banque) ; le guide d'utilisation suit.
+- **Documentation allégée** : la feuille de route ne garde que ce qui reste à faire ; guide de la CI raccourci.
+- **Développement** : hooks git versionnés (`make hooks` : style et syntaxe avant chaque commit, messages
+  Conventional Commits) ; l'image de conteneur se construit avec le cache de Composer de la CI ; OpenSSF Scorecard
+  5.7.0 ; Python 3.15 accepté pour les outils de la CI.
+
 ## [4.0.2] - 2026-12-18
 
 ### Sécurité
@@ -1618,7 +1646,7 @@ d'écran, description OpenAPI de l'API, copie d'une saisie, calendrier des mois 
 
 ### Ajouté
 
-- **Pipeline du lundi** ([docs/ci.md](docs/ci.md#pipeline-du-lundi)), en plus des analyses de sécurité :
+- **Pipeline du lundi** ([docs/ci.md](docs/ci.md#controle-quotidien)), en plus des analyses de sécurité :
     - l'image de la dernière version est reconstruite avec les paquets Debian et PHP du jour, démarrée, analysée par
       Trivy et, si tout passe, republiée sous `vX.Y.Z`, `latest` et `vX.Y.Z-AAAAMMJJ` : les conteneurs récupèrent les
       correctifs de sécurité par `docker compose pull`, sans attendre une version ;
@@ -2046,6 +2074,7 @@ Première version : PHP natif, SQLite, mono-utilisateur.
 - Authentification par mot de passe unique (Argon2id), limitation des tentatives, sessions
   durcies, jeton CSRF, en-têtes de sécurité dont une CSP stricte.
 
+[4.1.0]: https://github.com/kartnico/patrimeter/compare/v4.0.2...v4.1.0
 [4.0.2]: https://github.com/kartnico/patrimeter/compare/v4.0.1...v4.0.2
 [4.0.1]: https://github.com/kartnico/patrimeter/compare/v4.0.0...v4.0.1
 [4.0.0]: https://github.com/kartnico/patrimeter/compare/v3.14.0...v4.0.0

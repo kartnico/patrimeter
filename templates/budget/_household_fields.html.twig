@@ -35,7 +35,7 @@
             <option value="{{ household_number }}"{{ household_number == household_children ? ' selected' }}>{{ household_number == 0 ? 'Aucun'|trans : household_number }}</option>
             {% endfor %}
         </select>
-        <p class="hint" id="children-count-hint">{{ 'Un poste du budget peut être rattaché à un enfant ; à partir de 16 ans, ses revenus se saisissent avec ceux des adultes.'|trans }}</p>
+        <p class="hint" id="children-count-hint">{{ 'Une dépense peut être rattachée à un enfant. À partir de 16 ans, ses revenus se saisissent avec ceux des adultes.'|trans }}</p>
         {{ hf.error(household_errors, 'children_count') }}
     </div>
 </div>
@@ -69,7 +69,7 @@
         <option value="1"{{ household_joint != '0' ? ' selected' }}>{{ 'Oui : les dépenses communes sont payées par le compte commun'|trans }}</option>
         <option value="0"{{ household_joint == '0' ? ' selected' }}>{{ 'Non : chacun paie directement sa part des dépenses communes'|trans }}</option>
     </select>
-    <p class="hint" id="joint-account-hint">{{ 'La part de chacun suit la règle choisie dans le budget du mois : au prorata des revenus, ou une part fixe. Modifiable à tout moment dans Mon compte › Foyer fiscal et catégories.'|trans }}</p>
+    <p class="hint" id="joint-account-hint">{{ 'La part de chacun suit la règle choisie dans le budget du mois : selon les revenus, ou une part fixe. Vous pourrez la changer à tout moment.'|trans }}</p>
 </div>
 
 <fieldset class="field household-people" data-household-group="child">
@@ -92,7 +92,7 @@
         </div>
     </div>
     {% endfor %}
-    <p class="hint">{{ 'Seuls les enfants jusqu\'au nombre choisi comptent. Videz le prénom d\'un enfant déjà enregistré pour le retirer du foyer : ses postes ne lui sont plus rattachés.'|trans }}</p>
+    <p class="hint">{{ 'Pour retirer un enfant du foyer, videz son prénom : ses dépenses ne lui seront plus rattachées.'|trans }}</p>
 </fieldset>
 
 <div class="form-row">

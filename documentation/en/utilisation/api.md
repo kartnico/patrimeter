@@ -105,3 +105,7 @@ With a personal token, stored in `~/.hermes/.env`, replace `auth: oauth` with:
 Complete reference (addresses, MCP tools, examples): [API and MCP](../exploitation/api.md). Each API operation,
 its parameters and its responses: [API reference](../exploitation/api-reference.md), generated from the OpenAPI
 description ([openapi.yaml](../exploitation/openapi.yaml)).
+
+Your server also serves this reference, the one of its version, without Internet access: in the "AI agents" tab,
+**API reference of this server**, with the OpenAPI descriptions in French and in English to download. It only
+exists if the REST API is enabled.

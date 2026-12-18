@@ -17,11 +17,11 @@
 
 {% if lines is empty %}
 <div class="card empty-state">
-    <p>{{ 'Aucun objectif pour l\'instant. Fixez un montant à atteindre et une date, sur votre patrimoine net, un niveau de la pyramide ou des comptes choisis : Patrimeter vous dit chaque mois si vous êtes sur la bonne voie.'|trans }}</p>
+    <p>{{ 'Pas encore d\'objectif. Fixez un montant et une date, pour tout votre patrimoine, un niveau ou quelques comptes : Patrimeter vous dira chaque mois si vous êtes sur la bonne voie.'|trans }}</p>
     <a class="btn btn-primary" href="{{ path('app_goal_new') }}">+ {{ 'Nouvel objectif'|trans }}</a>
 </div>
 {% else %}
-<p class="sheet-lead">{{ 'Situation %of_month% : l\'effort encore nécessaire chaque mois, comparé à votre rythme des six derniers mois. Le statut se recalcule à chaque saisie.'|trans({'%of_month%': month|month_of}) }}</p>
+<p class="sheet-lead">{{ 'Situation %of_month% : l\'effort encore nécessaire chaque mois, comparé à votre rythme des six derniers mois.'|trans({'%of_month%': month|month_of}) }}</p>
 {% endif %}
 
 {% for line in lines %}
@@ -67,7 +67,7 @@
     </figure>
     {% endif %}
     {% if goal.isIndependence %}
-    <p class="muted small">{{ 'Repères indicatifs, à adapter à votre situation : ce n\'est pas un conseil en investissement.'|trans }} {{ goal.assumedReturn is not null ? 'Le rendement supposé est le vôtre ; les rendements passés ne préjugent pas des rendements futurs.'|trans : 'La règle des 4 % est une convention de calcul, pas une garantie.'|trans }}</p>
+    <p class="muted small">{{ 'Repères indicatifs, à adapter à votre situation : ce n\'est pas un conseil en investissement.'|trans }} {{ goal.assumedReturn is not null ? 'Le rendement supposé est le vôtre. Les rendements passés ne préjugent pas des rendements futurs.'|trans : 'La règle des 4 % est une convention de calcul, pas une garantie.'|trans }}</p>
     {% endif %}
     {% if line.history|length > 1 %}
     <h3 class="goal-history-title">{{ 'Les derniers mois'|trans }}</h3>

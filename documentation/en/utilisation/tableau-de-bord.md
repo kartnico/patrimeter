@@ -37,8 +37,8 @@ The other way round, hovering a line or reaching it with the keyboard highlights
 
 Calculation rules:
 
-- the value of an account for a month is its balance for that month, otherwise its **last earlier balance**
-  (carried over);
+- the value of an account for a month is its balance for that month, otherwise its **last known balance** (carried
+  over);
 - an account counts from the month it was opened, and up to the month before it was closed.
 
 In a [family account](famille.md), a choice at the top of the page shows the **whole family**, **one member** or
@@ -56,8 +56,8 @@ link to the [monthly entry](saisie.md).
 ## Sharing a report
 
 To show your net worth to your family, **Share** (next to the month selector) opens a **report** for the
-month: a card without menus, with the net worth, its change over 1 month and over 1 year, the pyramid, the gross
-assets and the liabilities. On a phone, it fills the whole screen: a **screenshot** shows it alone.
+month: a card without menus, with the net worth, its change over 1 month and over 1 year, the pyramid, what you
+own and what you owe. On a phone, it fills the whole screen: a **screenshot** shows it alone.
 
 ![Report to share, on a phone](../captures/rapport-mobile.png)
 

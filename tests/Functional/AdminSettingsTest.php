@@ -107,7 +107,7 @@ final class AdminSettingsTest extends FunctionalTestCase
         $this->submit($url, ['group' => 'mail', 'settings' => ['SMTP_ENABLED' => '0']], $url);
         $this->client->followRedirect();
         self::assertSelectorExists('#setting-REGISTRATION_ALLOWED_DOMAINS[value="example.test"]');
-        self::assertSelectorTextContains('section[aria-labelledby="settings-registration"]', 'elle reste fermée tant que des domaines sont autorisés');
+        self::assertSelectorTextContains('section[aria-labelledby="settings-registration"]', 'reste donc fermée tant qu\'une liste de domaines est définie');
         $this->submit($url, ['group' => 'mail', 'settings' => ['SMTP_ENABLED' => '1', 'SMTP_HOST' => '']], $url);
         $this->client->followRedirect();
         self::assertSelectorExists('#setting-REGISTRATION_ALLOWED_DOMAINS[value="example.test"]', 'SMTP enabled but no host');

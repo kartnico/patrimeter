@@ -9,7 +9,7 @@
 
 <section class="card">
     <h2>{{ 'Exporter'|trans }}</h2>
-    <p>{{ 'Un fichier JSON contient tous vos comptes et crédits, leurs relevés, les parts de vos biens et les liens entre biens et crédits. Il permet de les retrouver sur une autre instance de Patrimeter.'|trans }}</p>
+    <p>{{ 'Un fichier JSON avec tous vos comptes, crédits, biens et soldes, pour les retrouver sur un autre serveur Patrimeter ou dans un compte famille.'|trans }}</p>
     <p class="advice is-warning">{{ '<strong>Ce fichier n\'est pas chiffré</strong> : gardez-le en lieu sûr et supprimez-le après usage.'|trans|raw }}</p>
     {% if reauthenticated %}
     <form method="post" action="{{ path('app_data_export') }}">
@@ -26,14 +26,14 @@
 
 <section class="card">
     <h2>{{ 'Compte famille'|trans }}</h2>
-    <p>{{ 'Pour réunir vos données avec celles de votre conjoint, exportez ce fichier chaque mois : le compte famille l\'importe pour vous, dans « Membres de la famille ».'|trans }}</p>
+    <p>{{ 'Pour réunir vos données avec celles de votre conjoint, exportez ce fichier chaque mois et importez-le dans le compte famille.'|trans }}</p>
     <p><a href="{{ path('app_family') }}">{{ 'Membres de la famille'|trans }}</a> <span class="muted small">{{ '(depuis le compte famille)'|trans }}</span></p>
 </section>
 
 <section class="card" id="csv">
     <h2>{{ 'Créer des comptes depuis un fichier CSV'|trans }}</h2>
-    <p>{{ 'Pour saisir d\'un coup vos comptes, crédits et biens immobiliers : une ligne par compte, avec son nom, son type, sa date d\'ouverture et, si vous le souhaitez, son solde, la part d\'un bien ou le bien d\'un crédit. Les comptes s\'ajoutent à ceux qui existent ; au moindre refus, rien n\'est importé.'|trans }}</p>
-    <p>{{ 'Partez du modèle : il contient les colonnes et trois exemples (un livret, un bien et son crédit) à remplacer par vos comptes.'|trans }}</p>
+    <p>{{ 'Pour créer d\'un coup vos comptes, crédits et biens depuis un tableur : une ligne par compte. Ils s\'ajoutent à ceux qui existent ; à la moindre erreur, rien n\'est importé.'|trans }}</p>
+    <p>{{ 'Partez du modèle : ses colonnes et ses trois exemples (un livret, un bien et son crédit) montrent quoi remplir.'|trans }}</p>
     <p class="actions"><a class="btn" href="{{ path('app_data_csv_model') }}" download>{{ 'Télécharger le modèle (CSV)'|trans }}</a></p>
     {% if documentation_url() is not null %}<p><a href="{{ documentation_url('utilisation/import-csv/') }}" rel="help">{{ 'Format du fichier et codes des types'|trans }}</a></p>{% endif %}
     <form method="post" action="{{ path('app_data_import_csv') }}" enctype="multipart/form-data" class="form">
@@ -46,7 +46,7 @@
 
 <section class="card">
     <h2>{{ 'Importer'|trans }}</h2>
-    <p>{{ 'Reprend un fichier exporté par Patrimeter, depuis cette instance ou une autre. L\'import se fait dans un compte encore vide, en une seule fois : au moindre refus, rien n\'est importé.'|trans }}</p>
+    <p>{{ 'Reprend un fichier exporté par Patrimeter, ici ou ailleurs. L\'import se fait dans un compte encore vide, en une fois : à la moindre erreur, rien n\'est importé.'|trans }}</p>
     <form method="post" action="{{ path('app_data_import') }}" enctype="multipart/form-data" class="form">
         <input type="hidden" name="_csrf" value="{{ csrf_token('patrimeter') }}">
         <label for="fichier">{{ 'Fichier d\'export (JSON, 2 Mo au plus)'|trans }}</label>

@@ -47,7 +47,7 @@ final class FamilyTest extends FunctionalTestCase
         $choices = $crawler->filter('.perimeter-nav a')->each(static fn($link): string => trim($link->text()));
         self::assertSame(['Toute la famille', 'Alex', 'Comptes de la famille'], $choices);
         // What the chosen view adds up, said under the choice.
-        self::assertSelectorTextContains('.perimeter-note', 'Toute la famille additionne les données importées des membres et les comptes de la famille.');
+        self::assertSelectorTextContains('.perimeter-note', 'Toute la famille : les données des membres et les comptes créés ici.');
         self::assertSame('Toute la famille', trim($crawler->filter('.perimeter-nav [aria-current="true"]')->text()));
         // Imported account: read, without an edit link, with the name of its member.
         self::assertStringContainsString('Livret d\'Alex · Alex', preg_replace('/\s+/u', ' ', $crawler->filter('.levels-card')->text()) ?? '');
@@ -113,7 +113,7 @@ final class FamilyTest extends FunctionalTestCase
         // Statement earlier than the opening of the savings account (2024).
         $this->import(null, 'Dom', self::memberExport('Livret D', 100_000, null, 'Dom', '2019-01'));
         $this->client->followRedirect();
-        self::assertStringContainsString('relevé invalide ou hors de la période d\'ouverture', $this->flashes());
+        self::assertStringContainsString('solde invalide ou hors de la période d\'ouverture', $this->flashes());
         $this->import(null, '', self::memberExport('Livret E', 100_000));
         $this->client->followRedirect();
         self::assertStringContainsString('Indiquez un nom de 1 à 40 caractères.', $this->flashes());
@@ -223,7 +223,7 @@ final class FamilyTest extends FunctionalTestCase
 
         // The perimeter flags the file to update; the balances come from the members' files, not from an entry here.
         $crawler = $this->client->request('GET', '/');
-        self::assertSelectorTextContains('.perimeter-note', 'Toute la famille additionne les données importées des membres.');
+        self::assertSelectorTextContains('.perimeter-note', 'Toute la famille : les données des membres.');
         self::assertSelectorTextContains('.perimeter-note a[href="/famille"]', 'Fichier de Sam à mettre à jour');
         self::assertStringContainsString('fichier à mettre à jour', $crawler->filter('.perimeter-nav a')->eq(2)->text());
         $balances = $crawler->filter('.summary-figures')->text();

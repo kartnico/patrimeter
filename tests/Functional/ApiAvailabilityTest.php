@@ -29,6 +29,8 @@ final class ApiAvailabilityTest extends FunctionalTestCase
             yield "$label : jeton OAuth" => [$api, $mcp, '/oauth/token', $api || $mcp];
             yield "$label : jetons personnels" => [$api, $mcp, '/securite/jetons/3/retirer', $api || $mcp];
             yield "$label : onglet Agents IA" => [$api, $mcp, '/securite/agents-ia', $api || $mcp];
+            yield "$label : référence de l'API" => [$api, $mcp, '/securite/agents-ia/reference-api', $api];
+            yield "$label : description OpenAPI" => [$api, $mcp, '/securite/agents-ia/reference-api/openapi.en.yaml', $api];
             // Decoded as the router and the firewalls decode them: the same addresses.
             yield "$label : API, adresse encodée" => [$api, $mcp, '/%61pi/v1/me', $api];
             yield "$label : API, barre oblique encodée" => [$api, $mcp, '/api%2Fv1/me', $api];
@@ -114,7 +116,7 @@ final class ApiAvailabilityTest extends FunctionalTestCase
 
         $crawler = $this->client->request('GET', '/securite/agents-ia');
 
-        self::assertSelectorTextContains('main', 'Sur cette instance, seul le service MCP est activé.');
+        self::assertSelectorTextContains('main', 'Sur ce serveur, seul le service MCP est activé.');
         self::assertSame(['Adresse du service MCP'], $crawler->filter('main dt')->each(static fn($term): string => $term->text()), 'adresse du MCP seulement');
         self::assertSelectorTextContains('main dd code', 'http://localhost/mcp');
         // Copy button next to each address, hidden until app.js finds a clipboard it may write to.
