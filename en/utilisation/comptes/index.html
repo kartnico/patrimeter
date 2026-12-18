@@ -1702,7 +1702,7 @@ for each account its type, its status (<strong>entered</strong> this month, or <
 balance for the month. A loan is marked <strong>owed</strong>, with its outstanding principal preceded by "−". An account's
 name opens its page.</p>
 <p><img alt="List of accounts" src="../../captures/comptes-ordinateur.png" /></p>
-<p>Changing the opening date cannot put an existing statement before the account’s first active month.</p>
+<p>The opening date cannot come after the first balance entered.</p>
 <h2 id="creating-an-account">Creating an account<a class="headerlink" href="#creating-an-account" title="Permanent link">&para;</a></h2>
 <p><strong>+ New account</strong>, then:</p>
 <table>
@@ -1743,13 +1743,13 @@ name opens its page.</p>
 <p>For a loan, enter the <strong>outstanding principal</strong>, as a positive amount: Patrimeter subtracts it from the level.</p>
 <h2 id="balances">Balances<a class="headerlink" href="#balances" title="Permanent link">&para;</a></h2>
 <p>An account's page recalls its type, its level, whether it is an asset or a liability and its opening date, then
-lists its balances month by month; <strong>Add or correct a balance</strong> enters or corrects a past month. The month is
+lists its balances month by month; <strong>Add or correct the balance</strong> enters or corrects a past month. The month is
 picked from the calendar, as at the top of the pages. The usual monthly entry is
 rather done in the <a href="../saisie/">monthly update</a>, for all accounts at once.</p>
 <h3 id="reading-a-bank-statement">Reading a bank statement<a class="headerlink" href="#reading-a-bank-statement" title="Permanent link">&para;</a></h3>
 <p>Rather than copying a balance, <strong>Or read the balance of a bank statement</strong> takes the file your bank exports for this
 account, in <strong>OFX</strong> (or QFX) or <strong>CAMT.053</strong> (ISO 20022) format: Patrimeter reads its closing balance and its date,
-then fills in the month and the amount of the form. Check them, then <strong>Add or correct a balance</strong>: nothing is saved
+then fills in the month and the amount of the form. Check them, then <strong>Add or correct the balance</strong>: nothing is saved
 before. For a loan, the negative balance of the statement becomes the capital owed.</p>
 <p>The <strong>QIF</strong> and <strong>CSV</strong> files of the banks give the transactions, without the balance: export an OFX or CAMT.053
 statement instead (most banks offer them where you download your transactions). A file in a foreign currency, or that

@@ -1880,7 +1880,8 @@ d'un mois antérieur.</p>
 mois choisi dans le calendrier : vérifiez-les, puis enregistrez ; rien n'est enregistré avant. Le même
 cadre mène à l'ajout d'un <strong>poste ou d'une catégorie</strong> (<a href="#foyer-fiscal-et-categories">foyer fiscal et catégories</a>) et d'un
 <strong>compte</strong>, et <strong>Mettre à jour mon foyer fiscal</strong> ouvre le foyer fiscal (adultes, enfants, cible de précaution) dans
-Mon compte. Le budget du <strong>mois prochain</strong> peut se préparer à l'avance.</p>
+Mon compte. Le budget du <strong>mois prochain</strong> peut se préparer à l'avance. Un script peut aussi saisir le budget par l'API,
+avec un jeton en lecture et écriture (<a href="../api/">API et assistants</a>).</p>
 <p>Tant que le foyer fiscal n'existe pas, la partie <strong>Budget</strong> de la saisie du mois l'indique (<strong>Pas encore de budget</strong>)
 avec un seul bouton, <strong>Créer mon foyer fiscal</strong>, qui mène à la création du budget.</p>
 <h2 id="lire-le-budget">Lire le budget<a class="headerlink" href="#lire-le-budget" title="Permanent link">&para;</a></h2>
@@ -1951,8 +1952,8 @@ période qui remonte avant le premier budget saisi reste vide.</p>
   zones sous un mois, sous la cible et jusqu'au double de la cible, trait de la cible, et un constat (<strong>Alerte</strong>,
   <strong>Attention</strong> avec le montant qui manque, <strong>Bon point</strong>, ou <strong>À noter</strong> au-delà du double de la cible) ;</li>
 <li><strong>Versements d'épargne</strong> : un poste d'épargne rattaché à son compte (Livret A, PEA…) affiche deux barres, son
-  versement prévu et l'évolution du solde du compte sur le mois (relevé du mois moins celui du mois précédent), puis
-  un constat : versement atteint, moins que prévu (avec l'écart), solde en baisse, ou relevé du mois à saisir. Cette
+  versement prévu et l'évolution du solde du compte sur le mois (solde du mois moins celui du mois précédent), puis
+  un constat : versement atteint, moins que prévu (avec l'écart), solde en baisse, ou solde du mois à saisir. Cette
   évolution comprend aussi les intérêts, les plus-values et les retraits : c'est un repère ;</li>
 <li><strong>Patrimoine net</strong> du mois, également en tête du budget.</li>
 </ul>

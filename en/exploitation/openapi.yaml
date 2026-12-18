@@ -279,8 +279,65 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Budget" }
-              example: {"month": "2026-11", "household": {"adults": ["Camille", "Dominique"], "children": ["Léa"], "precaution_months": 6, "joint_account": true}, "entered_month": "2026-10", "totals": {"income_cents": 520000, "needs_cents": 260000, "wants_cents": 140000, "savings_cents": 90000, "available_cents": 30000, "joint_cents": 210000}, "categories": [{"id": 2, "name": "Logement", "group": "needs", "adult": null, "total_cents": 120000, "lines": [{"id": 5, "name": "Loyer", "amount_cents": 120000, "account_id": null}]}]}
+              example: {"month": "2026-11", "household": {"adults": ["Camille", "Dominique"], "children": ["Léa"], "precaution_months": 6, "joint_account": true}, "entered_month": "2026-10", "totals": {"income_cents": 520000, "needs_cents": 260000, "wants_cents": 140000, "savings_cents": 90000, "available_cents": 30000, "joint_cents": 210000}, "categories": [{"id": 2, "name": "Logement", "group": "needs", "adult": null, "total_cents": 120000, "lines": [{"id": 5, "name": "Loyer", "amount_cents": 120000, "account_id": null}]}], "incomes": [{"adult": 1, "amount_cents": 280000}, {"adult": 2, "amount_cents": 240000}], "child_incomes": [], "split_rule": "income", "first_adult_share_millionths": 538462}
         "401": { $ref: "#/components/responses/Unauthorized" }
+        "422": { $ref: "#/components/responses/Invalid" }
+        "429": { $ref: "#/components/responses/TooManyRequests" }
+        "500": { $ref: "#/components/responses/InternalError" }
+
+  /budget/{month}:
+    parameters:
+      - $ref: "#/components/parameters/MonthPath"
+    patch:
+      tags: [Budget]
+      operationId: updateBudget
+      summary: Change the budget of a month
+      description: "The amounts sent replace those in force that month (saved that month or carried over from an earlier one); the others are kept, then the whole is saved for that month, next month at the latest. All or nothing, with the rules of the Budget page; an amount of 0 empties an item. The household is first created on the Budget page."
+      security:
+        - personalToken: []
+        - oauth: [patrimeter.write]
+      requestBody:
+        description: Amounts to change.
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/BudgetInput" }
+            example: {"lines": [{"id": 5, "amount_cents": 125000}], "incomes": [{"adult": 1, "amount_cents": 290000}]}
+      responses:
+        "200":
+          description: Budget of the month, after the change.
+          headers:
+            X-RateLimit-Limit: { $ref: "#/components/headers/RateLimitLimit" }
+            X-RateLimit-Remaining: { $ref: "#/components/headers/RateLimitRemaining" }
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Budget" }
+              example: {"month": "2026-11", "household": {"adults": ["Camille", "Dominique"], "children": ["Léa"], "precaution_months": 6, "joint_account": true}, "entered_month": "2026-11", "totals": {"income_cents": 530000, "needs_cents": 265000, "wants_cents": 140000, "savings_cents": 90000, "available_cents": 35000, "joint_cents": 215000}, "categories": [{"id": 2, "name": "Logement", "group": "needs", "adult": null, "total_cents": 125000, "lines": [{"id": 5, "name": "Loyer", "amount_cents": 125000, "account_id": null}]}], "incomes": [{"adult": 1, "amount_cents": 290000}, {"adult": 2, "amount_cents": 240000}], "child_incomes": [], "split_rule": "income", "first_adult_share_millionths": 547170}
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "415": { $ref: "#/components/responses/UnsupportedMediaType" }
+        "422": { $ref: "#/components/responses/Invalid" }
+        "429": { $ref: "#/components/responses/TooManyRequests" }
+        "500": { $ref: "#/components/responses/InternalError" }
+    delete:
+      tags: [Budget]
+      operationId: deleteBudget
+      summary: Delete the budget of a month
+      description: The amounts of an earlier month apply again.
+      security:
+        - personalToken: []
+        - oauth: [patrimeter.write]
+      responses:
+        "204":
+          description: "Amounts of the month deleted."
+          headers:
+            X-RateLimit-Limit: { $ref: "#/components/headers/RateLimitLimit" }
+            X-RateLimit-Remaining: { $ref: "#/components/headers/RateLimitRemaining" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
         "422": { $ref: "#/components/responses/Invalid" }
         "429": { $ref: "#/components/responses/TooManyRequests" }
         "500": { $ref: "#/components/responses/InternalError" }
@@ -713,7 +770,7 @@ components:
       name: month
       in: path
       required: true
-      description: Month of the statement or of the share, in YYYY-MM format.
+      description: Month of the statement, of the share or of the budget, in YYYY-MM format.
       schema: { $ref: "#/components/schemas/Month" }
     MonthQuery:
       name: month
@@ -1021,7 +1078,7 @@ components:
     Budget:
       type: object
       description: Budget of the household that applies to the month asked.
-      required: [month, household, entered_month, totals, categories]
+      required: [month, household, entered_month, totals, categories, incomes, child_incomes, split_rule, first_adult_share_millionths]
       properties:
         month: { $ref: "#/components/schemas/Month" }
         household:
@@ -1072,6 +1129,29 @@ components:
                     name: { $ref: "#/components/schemas/Text" }
                     amount_cents: { $ref: "#/components/schemas/Cents" }
                     account_id: { type: [integer, "null"], format: int64, minimum: 1, maximum: 9223372036854775807, description: "Account this savings item goes to, or `null`." }
+        incomes:
+          type: array
+          maxItems: 2
+          description: "Net incomes of the month of each adult (1, and 2 for a couple); empty without a household."
+          items:
+            type: object
+            required: [adult, amount_cents]
+            properties:
+              adult: { type: integer, format: int32, minimum: 1, maximum: 2 }
+              amount_cents: { type: integer, format: int64, minimum: 0, maximum: 9999999999 }
+        child_incomes:
+          type: array
+          maxItems: 12
+          description: "Net incomes of the month of the children of working age; `child` names them in `PATCH /budget/{month}`."
+          items:
+            type: object
+            required: [child, name, amount_cents]
+            properties:
+              child: { $ref: "#/components/schemas/Id" }
+              name: { $ref: "#/components/schemas/Text" }
+              amount_cents: { type: integer, format: int64, minimum: 0, maximum: 9999999999 }
+        split_rule: { type: [string, "null"], enum: [income, fixed, null], description: "Split of a couple's joint account: `income` in proportion to the incomes, `fixed` according to `first_adult_share_millionths`; `null` without a household." }
+        first_adult_share_millionths: { type: [integer, "null"], format: int32, minimum: 0, maximum: 1000000, description: "Fixed share of the first adult, in millionths (kept when the split follows the incomes); `null` without a household." }
 
     Account:
       type: object
@@ -1178,6 +1258,46 @@ components:
       required: [amount_cents]
       properties:
         amount_cents: { $ref: "#/components/schemas/Cents" }
+
+    BudgetInput:
+      type: object
+      description: "Amounts to change: whatever is not sent keeps its amount in force."
+      properties:
+        lines:
+          type: array
+          maxItems: 1000
+          description: "Items, named by their `id` (`GET /budget`)."
+          items:
+            type: object
+            additionalProperties: false
+            required: [id, amount_cents]
+            properties:
+              id: { $ref: "#/components/schemas/Id" }
+              amount_cents: { type: integer, format: int64, minimum: 0, maximum: 9999999999 }
+        incomes:
+          type: array
+          maxItems: 2
+          description: "Net incomes of the month of the adults (1, and 2 for a couple)."
+          items:
+            type: object
+            additionalProperties: false
+            required: [adult, amount_cents]
+            properties:
+              adult: { type: integer, format: int32, minimum: 1, maximum: 2 }
+              amount_cents: { type: integer, format: int64, minimum: 0, maximum: 9999999999 }
+        child_incomes:
+          type: array
+          maxItems: 12
+          description: "Net incomes of the month of the children of working age, named by `child` (`GET /budget`)."
+          items:
+            type: object
+            additionalProperties: false
+            required: [child, amount_cents]
+            properties:
+              child: { $ref: "#/components/schemas/Id" }
+              amount_cents: { type: integer, format: int64, minimum: 0, maximum: 9999999999 }
+        split_rule: { type: string, enum: [income, fixed], description: "Split of the joint account, for a couple." }
+        first_adult_share_millionths: { type: integer, format: int32, minimum: 0, maximum: 1000000, description: "Fixed share of the first adult, in millionths (72.5 % = 725000)." }
 
     ShareInput:
       type: object

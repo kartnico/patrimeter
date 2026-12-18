@@ -1879,7 +1879,8 @@ new loan…), edit the budget of that month. <strong>Delete the … amounts</str
 month picked from the calendar: check them, then save; nothing is saved before. The same box leads to adding an
 <strong>item or a category</strong> (<a href="#tax-household-and-categories">tax household and categories</a>) and an <strong>account</strong>, and
 <strong>Update my tax household</strong> opens the tax household (adults, children, emergency savings target) in My account.
-<strong>Next month's</strong> budget can be prepared in advance.</p>
+<strong>Next month's</strong> budget can be prepared in advance. A script can also enter the budget through the API, with a read
+and write token (<a href="../api/">API and assistants</a>).</p>
 <p>As long as the tax household does not exist, the <strong>Budget</strong> part of the monthly update says so (<strong>No budget yet</strong>)
 with a single button, <strong>Create my tax household</strong>, which leads to the creation of the budget.</p>
 <h2 id="reading-the-budget">Reading the budget<a class="headerlink" href="#reading-the-budget" title="Permanent link">&para;</a></h2>
@@ -1950,9 +1951,9 @@ before the first budget entered stays empty.</p>
   month, below the target and up to twice the target, a line for the target, and a finding (<strong>Alert</strong>, <strong>Warning</strong>
   with the missing amount, <strong>Good</strong>, or <strong>Note</strong> above twice the target);</li>
 <li><strong>Savings payments</strong>: a savings item linked to its account (savings account, share savings plan…) shows two bars,
-  its planned payment and the change in the account's balance over the month (this month's statement minus the
+  its planned payment and the change in the account's balance over the month (this month's balance minus the
   previous month's), then a finding: payment reached, less than planned (with the gap), balance down, or month's
-  statement to enter. This change also includes interest, gains and withdrawals: it is a benchmark;</li>
+  balance to enter. This change also includes interest, gains and withdrawals: it is a benchmark;</li>
 <li><strong>Net worth</strong> for the month, also at the top of the budget.</li>
 </ul>
 <h2 id="actual-spending-with-carbure">Actual spending with Carbure<a class="headerlink" href="#actual-spending-with-carbure" title="Permanent link">&para;</a></h2>
