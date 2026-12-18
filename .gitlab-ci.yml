@@ -83,7 +83,7 @@ variables:
   RENOVATE_IMAGE: "ghcr.io/renovatebot/renovate:45.30.11-full@sha256:db6745214721a8c66cf0b8e4980fb6688aaf8cdea54a771d73155b7a622088d9"
   # Generator of the user documentation (documentation/, published by GitHub Pages).
   # renovate: datasource=pypi depName=zensical
-  ZENSICAL_VERSION: "0.1.4"
+  ZENSICAL_VERSION: "0.1.6"
   # PHP version of the tools (style, analysis, coverage); the tests cover 8.3 to 8.5.
   PHP_VERSION: "8.4"
   COMPOSER_CACHE_DIR: "$CI_PROJECT_DIR/.cache/composer"
@@ -574,19 +574,32 @@ w3c:
 
 
 # User documentation, in French and English (documentation/build.sh): built on every pipeline, in strict mode
-# (broken links or anchors fail the build). The release workflow publishes the documentation to GitHub Pages.
+# (broken links or anchors, or missing images, fail the build). The screenshots come later, from the "captures" job:
+# blank images stand in for them here (CAPTURE_PLACEHOLDERS=1). The release workflow publishes the documentation to
+# GitHub Pages, with the real screenshots.
+# Full pipeline: the real screenshots of the "captures" job, so the strict build checks that each one a page shows
+# exists before a release needs it. Elsewhere (merge requests), blank images stand in (documentation/build.sh).
 documentation:
-  stage: test
+  stage: e2e
   rules:
     - !reference [.not-tag, rules]
     - !reference [.not-security-scan, rules]
     - when: on_success
   image: $PYTHON_IMAGE
-  needs: *after-disk-check
+  needs:
+    - job: composer
+      artifacts: false
+    - job: captures
+      optional: true
   script:
     - pip install --quiet --no-cache-dir "zensical==$ZENSICAL_VERSION"
     - python3 -B tests/deployment/github-release.py
-    - sh documentation/build.sh
+    - |
+      if [ -n "$(find documentation/fr/captures documentation/en/captures -name '*.png' -print -quit)" ]; then
+        sh documentation/build.sh
+      else
+        CAPTURE_PLACEHOLDERS=1 sh documentation/build.sh
+      fi
   # The site built, to read on a branch before it reaches GitHub Pages (Browse > documentation/site/fr/index.html).
   artifacts:
     expose_as: Documentation
@@ -1160,6 +1173,11 @@ container-image:
   extends: .container-rules
   image: $BUILDAH_IMAGE
   needs: *after-disk-check
+  # The build downloads the Composer packages from GitHub: a passing network cut must not fail the pipeline
+  # (daily security pipeline 1666, timeouts on codeload.github.com and api.github.com).
+  retry:
+    max: 1
+    when: script_failure
   script:
     - sh tests/deployment/public-tree.sh
     - sh tests/deployment/backup-retry.sh

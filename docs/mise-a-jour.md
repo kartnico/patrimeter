@@ -58,3 +58,19 @@ patrimeter-update --rollback
 ```
 
 Les saisies faites depuis la mise à jour sont perdues.
+
+## 4. PHP et le système (Linux)
+
+Les correctifs de sécurité de PHP (dépôt de Surý) et de Debian arrivent par les paquets du système, sans attendre une
+version de Patrimeter. Appliquez-les au moins chaque semaine, et le jour même d'une alerte de sécurité de PHP, en
+**root** :
+
+```sh
+# Paquets du système, PHP compris, puis PHP-FPM relancé sur sa nouvelle version
+PHP=8.5
+apt-get update && apt-get upgrade
+systemctl restart "php$PHP-fpm"
+```
+
+Avec Docker, l'image publiée est reconstruite chaque jour avec les derniers paquets : `docker compose pull`, puis
+`docker compose up -d`.

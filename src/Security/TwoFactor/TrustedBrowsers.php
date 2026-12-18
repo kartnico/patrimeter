@@ -55,7 +55,11 @@ final class TrustedBrowsers
         return true;
     }
 
-    /** Trusts the browser of this request: the cookie to send back with the response. */
+    /**
+     * Trusts the browser of this request: the cookie to send back with the response. The database keeps the expiry
+     * that counts, on the application's clock; the cookie's own expiry is relative to the real time, by which the
+     * browser judges it (a date from the clock, frozen in the tests, would expire it at once).
+     */
     public function trust(Request $request, User $user): Cookie
     {
         $selector = bin2hex(random_bytes(self::SELECTOR_BYTES));
@@ -76,7 +80,7 @@ final class TrustedBrowsers
         return Cookie::create(
             $secure ? self::SECURE_COOKIE : self::COOKIE,
             "$selector.$secret",
-            $this->calendar->now()->getTimestamp() + self::DAYS * 86400,
+            '+' . self::DAYS . ' days',
             '/',
             null,
             $secure,

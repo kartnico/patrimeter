@@ -27,6 +27,8 @@ final class TrustedBrowsersTest extends FunctionalTestCase
         self::assertNotNull($cookie, 'cookie of the trusted browser');
         self::assertTrue($cookie->isHttpOnly());
         self::assertSame('strict', strtolower((string) $cookie->getSameSite()));
+        // Bug: the expiry came from the clock, frozen in the tests; past it, the browser dropped the cookie at once.
+        self::assertEqualsWithDelta(strtotime('+30 days'), (int) $cookie->getExpiresTime(), 5, 'thirty days in real time');
         self::assertMatchesRegularExpression('/\A[0-9a-f]{32}\.[A-Za-z0-9_-]{43}\z/', $cookie->getValue());
         // Only the fingerprint of the secret is stored, never the cookie.
         $row = self::service(Connection::class)->fetchAssociative('SELECT * FROM trusted_browsers');

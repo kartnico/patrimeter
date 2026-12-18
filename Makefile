@@ -93,4 +93,4 @@ perf: ## k6 load: 20 users, 10 years of history
 ci: lint cs stan psalm test w3c audit ## Pipeline checks except e2e, dast and perf
 
 docs: ## User documentation in French and English (Zensical, pip install zensical): documentation/site/
-	sh documentation/build.sh
+	CAPTURE_PLACEHOLDERS=1 sh documentation/build.sh

@@ -4,6 +4,32 @@ All notable changes to Patrimeter are recorded here (English translation of `CHA
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); numbering:
 [semantic versioning](https://semver.org/).
 
+## [4.0.2] - 2026-12-18
+
+### Security
+
+- **Symfony 7.4.27**: fixes the vulnerabilities published on December 10 and 16, 2026 (sessions, headers of a
+  trusted proxy, sign-in and sign-out, emails, HTTP client, Serializer, Validator…), one of them critical in the PSR-7
+  bridge.
+- **scheb/2fa-bundle 7.17**: fixes six vulnerabilities of the two-factor authentication published on December 16,
+  one of them high (rights granted while the second factor is being entered).
+- **PHP 8.5.14** in the container image: fixes the 15 CVEs published on December 17, five of them critical.
+  Patrimeter is only partly exposed (php-fpm and not the Apache module, SQLite and not MySQL, JIT disabled), but PHP
+  is updated without waiting: see **Installation**.
+- Development tools: vite 8.4.1 (critical vulnerability of its development server, which Patrimeter does not use).
+
+### Fixed
+
+- **Tests**: the "trusted browser" cookie expired, in the tests, one month after their frozen date (11/15/2026); the
+  pipelines failed since December 15. Its expiry now follows the real time, like the theme and language cookies.
+  Nothing changes in production.
+
+### Installation
+
+- On Linux, update PHP with the system packages (8.3.38, 8.4.29 or 8.5.14 at least), then restart PHP-FPM
+  ([Updating, § 4](docs/mise-a-jour.en.md#4-php-and-the-system-linux)); then install this version as usual. With
+  Docker, `docker compose pull`, then `docker compose up -d`.
+
 ## [4.0.1] - 2026-12-14
 
 ### Fixed
@@ -1953,6 +1979,8 @@ First version: native PHP, SQLite, single user.
 - Authentication with a single password (Argon2id), limited attempts, hardened sessions, CSRF token, security
   headers including a strict CSP.
 
+[4.0.2]: https://github.com/kartnico/patrimeter/compare/v4.0.1...v4.0.2
+[4.0.1]: https://github.com/kartnico/patrimeter/compare/v4.0.0...v4.0.1
 [4.0.0]: https://github.com/kartnico/patrimeter/compare/v3.14.0...v4.0.0
 [3.14.0]: https://github.com/kartnico/patrimeter/compare/v3.13.0...v3.14.0
 [3.13.0]: https://github.com/kartnico/patrimeter/compare/v3.12.0...v3.13.0

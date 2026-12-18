@@ -61,7 +61,7 @@ schedules*) ; une planification sans `SECURITY_SCAN` lancerait le pipeline compl
 | lint | `compose-config` | `docker/compose.yaml` résolu par `docker compose config` (binaire officiel épinglé, empreinte vérifiée), sans démon |
 | static-analysis | `phpstan` | PHPStan niveau max + règles strictes, pour PHP 8.3 à 8.5, plus la règle du projet interdisant le SQL hors des dépôts ; rapport Code Quality |
 | static-analysis | `psalm` | Psalm niveau 1 avec analyse de taint (injections SQL, XSS…) ; rapport SARIF |
-| static-analysis | `container-image` | image de conteneur ([docker.md](docker.md)) construite par Buildah sans démon ni mode privilégié, contrôlée à sa construction ; poussée dans le registre du projet sous `ci-<pipeline>` pour les jobs suivants (ou sous le commit avec `REGISTRY_PUSH=1`) ; paquets de l'image de base mis à jour (`apt-get upgrade`) ; archive `image/patrimeter-<version>.tar.gz` et son empreinte, gardée deux semaines. Pipeline complet, ou branche qui modifie l'image |
+| static-analysis | `container-image` | image de conteneur ([docker.md](docker.md)) construite par Buildah sans démon ni mode privilégié, contrôlée à sa construction ; poussée dans le registre du projet sous `ci-<pipeline>` pour les jobs suivants (ou sous le commit avec `REGISTRY_PUSH=1`) ; paquets de l'image de base mis à jour (`apt-get upgrade`) ; archive `image/patrimeter-<version>.tar.gz` et son empreinte, gardée deux semaines ; relancé une fois en cas d'échec (téléchargements de Composer depuis GitHub). Pipeline complet, ou branche qui modifie l'image |
 | test | `phpunit` | toutes les suites sur PHP 8.3 et 8.5 ; rapport JUnit |
 | test | `coverage` | toutes les suites sur PHP 8.4 avec pcov : rapports JUnit et Cobertura, seuils de couverture, captures HTML pour le W3C |
 | test | `sonarqube` | analyse [SonarQube](#sonarqube) (bugs, vulnérabilités, mauvaises pratiques, duplication, couverture PHP du job `coverage`) ; échoue si la barrière de qualité du serveur n'est pas franchie. Sur `main` et dans les pipelines complets |
@@ -566,7 +566,11 @@ Site Zensical bilingue publié sur GitHub Pages depuis les étiquettes protégé
   (`zensical.en.toml`, pages dans `documentation/en/`) ; leur sélecteur de langue reste sur la même page.
 - La racine (`documentation/racine/`) ouvre la langue du navigateur, comme l'application, et ses redirections
   (pages de redirection statiques) mènent les adresses d'avant la 2.7.0 au site français.
-- Construction en mode strict (`documentation/build.sh`) : un lien ou une ancre cassés la font échouer.
+- Construction en mode strict (`documentation/build.sh`) : un lien ou une ancre cassés, ou une image absente, la
+  font échouer. Les captures viennent du job `captures`. Dans le pipeline complet, le job `documentation` les attend
+  et construit avec elles : une capture citée mais absente fait échouer avant toute version. Sans elles (merge
+  requests, `make docs`), `CAPTURE_PLACEHOLDERS=1` met une image vide à la place de chaque capture citée ; la
+  publication exige les vraies.
 - **Markdown vérifié** dans le pipeline rapide (job `js-css-lint`, `make js`) : markdownlint
   ([`.markdownlint-cli2.jsonc`](../.markdownlint-cli2.jsonc)) sur les fichiers suivis du dépôt, `docs/` et
   `documentation/`, réglé pour Zensical (listes imbriquées à 4 espaces, encadrés et onglets, tableaux compacts,
@@ -576,7 +580,7 @@ Site Zensical bilingue publié sur GitHub Pages depuis les étiquettes protégé
 
 | Job | Pipeline | Rôle |
 |---|---|---|
-| `documentation` | tous (sauf sécurité quotidienne) | construit les deux sites, pour vérifier qu'ils se construisent |
+| `documentation` | tous (sauf sécurité quotidienne) | construit les deux sites, pour vérifier qu'ils se construisent ; avec les vraies captures dans le pipeline complet |
 | `captures` | complet et tag public | captures d'écran de l'application réelle, dans chaque langue, données de démonstration (`playwright.captures.config.mjs`) |
 | `github-publish` | tag public | publie atomiquement le code, le tag et les sites avec captures sur GitHub |
 
@@ -584,4 +588,5 @@ Les procédures d'exploitation (`docs/X.md` et leur traduction `docs/X.en.md`), 
 référence de l'API (générée depuis `docs/openapi.yaml` et `docs/openapi.en.yaml`) sont repris dans chaque site à la
 construction (`documentation/prepare.sh`) : une seule source. Les pages techniques en français seulement (liste
 `french_only`, dont celle-ci) restent dans le site français, et le site anglais y renvoie. En local : `make docs`
-(Zensical installé par `pip install zensical`), sites dans `documentation/site/`.
+(Zensical installé par `pip install zensical`, images vides à la place des captures absentes), sites dans
+`documentation/site/`.
