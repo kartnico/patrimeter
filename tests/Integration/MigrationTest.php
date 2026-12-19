@@ -101,6 +101,9 @@ final class MigrationTest extends TestCase
         self::assertArrayHasKey('instance_settings', $latest);
         self::assertMatchesRegularExpression('/\\bip\\b/', $latest['admin_journal']);
         self::assertStringContainsString('best_floor', $latest['game_settings']);
+        self::assertArrayHasKey('credit_scenarios', $latest);
+        $runner->migrateDown('DoctrineMigrations\\Version20261219190000');
+        self::assertArrayNotHasKey('credit_scenarios', $runner->normalizedSchema());
         $runner->migrateDown('DoctrineMigrations\\Version20261212120000');
         self::assertStringNotContainsString('floor', $runner->normalizedSchema()['game_settings']);
         $runner->migrateDown('DoctrineMigrations\\Version20261203170000');

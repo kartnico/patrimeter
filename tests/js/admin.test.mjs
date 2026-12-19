@@ -44,3 +44,50 @@ test.each([undefined, 'https://unexpected.example/release'])(
         expect(document.querySelector('a')).toBeNull();
     },
 );
+
+test('a settings group with a change not saved yet says so, and stops when the change is undone', () => {
+    document.body.innerHTML = `<form><input type="hidden" name="group" value="display">
+        <input type="checkbox" name="a" value="1" checked><input type="text" name="b" value="x">
+        <select name="c"><option value="1" selected>1</option><option value="2">2</option></select></form>`;
+    const form = document.querySelector('form');
+    window.PatrimeterAdmin.watchPending(form);
+    expect(form.hasAttribute('data-pending')).toBe(false);
+    form.elements.a.checked = false;
+    form.dispatchEvent(new Event('change'));
+    expect(form.hasAttribute('data-pending')).toBe(true);
+    form.elements.a.checked = true;
+    form.elements.b.value = 'y';
+    form.dispatchEvent(new Event('input'));
+    expect(form.hasAttribute('data-pending')).toBe(true);
+    form.elements.b.value = 'x';
+    form.elements.c.value = '2';
+    form.dispatchEvent(new Event('change'));
+    expect(form.hasAttribute('data-pending')).toBe(true);
+    form.elements.c.value = '1';
+    form.dispatchEvent(new Event('change'));
+    expect(form.hasAttribute('data-pending')).toBe(false);
+});
+
+test('the action on the accounts ticked counts them, and "Tout cocher" ticks the rows shown only', () => {
+    document.body.innerHTML = `<form id="bulk-users"><label data-select-all hidden><input type="checkbox">Tout cocher</label>
+        <button type="submit">Appliquer</button></form>
+        <table><tbody><tr><th><input type="checkbox" name="ids[]" value="a" form="bulk-users"></th></tr>
+        <tr><th><input type="checkbox" name="ids[]" value="b" form="bulk-users"></th></tr>
+        <tr hidden><th><input type="checkbox" name="ids[]" value="c" form="bulk-users"></th></tr></tbody></table>`;
+    const form = document.getElementById('bulk-users');
+    window.PatrimeterAdmin.watchBulk(form);
+    const submit = form.querySelector('button');
+    const all = form.querySelector('[data-select-all]');
+    expect(all.hidden).toBe(false);
+    expect([submit.textContent, submit.disabled]).toEqual(['Appliquer', true]);
+
+    const [a, b, c] = document.querySelectorAll('input[name="ids[]"]');
+    a.checked = true;
+    a.dispatchEvent(new Event('change', { bubbles: true }));
+    expect([submit.textContent, submit.disabled]).toEqual(['Appliquer (1)', false]);
+
+    all.querySelector('input').checked = true;
+    all.querySelector('input').dispatchEvent(new Event('change'));
+    expect([a.checked, b.checked, c.checked]).toEqual([true, true, false]);
+    expect(submit.textContent).toBe('Appliquer (2)');
+});

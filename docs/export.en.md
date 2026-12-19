@@ -11,7 +11,7 @@ safe and delete it after use. The export requires a recent confirmation of ident
 ```json
 {
   "format": "patrimeter",
-  "version": 6,
+  "version": 7,
   "exported_on": "2026-11-13",
   "accounts": [
     {
@@ -24,6 +24,7 @@ safe and delete it after use. The export requires a recent confirmation of ident
       "closed_on": null,
       "linked_asset_ref": null,
       "loan_mode": null,
+      "holder": {"key": "couple", "first_share": 500000},
       "statements": [{"month": "2026-10", "amount_cents": 32000000}],
       "shares": [{"month": "2020-03", "share_millionths": 500000}]
     }
@@ -94,12 +95,25 @@ safe and delete it after use. The export requires a recent confirmation of ident
       "pensions": [{ "adult": 1, "age": 64, "monthly_cents": 125000 }],
       "events": [{ "name": "Héritage", "year": 2030, "amount_cents": 5000000, "level": "actions" }]
     }
+  ],
+  "credits": [
+    {
+      "name": "Voiture de Sam",
+      "price_cents": 2400000,
+      "down_payment_cents": 400000,
+      "months": 48,
+      "rate_bps": 550,
+      "value_change_bps": -1500
+    }
   ]
 }
 ```
 
 - `ref`: identifier of the account in the file; `linked_asset_ref` refers to it for a loan linked to a
   property.
+- `holder` (since Patrimeter 4.2): who holds the account in the household, `null` for the whole household. `key` is
+  `adulte-1`, `adulte-2`, `enfant-<number>` (the number of the child in the budget) or `couple`, with then
+  `first_share`, the part of the first adult in millionths.
 - `type`: code of the account type (the same on every instance), not its number.
 - Amounts in cents, shares in millionths (500,000 = 50%), as in the [API](api.en.md).
 - `budget`: the household budget (user guide, Household budget page), or `null`. Adults numbered in order
@@ -128,6 +142,10 @@ safe and delete it after use. The export requires a recent confirmation of ident
   saving, yearly return of each level before inflation, inflation and withdrawal rate in basis points (250 = 2.5%),
   retirement pensions (`adult`: number of the adult, departure `age`, net amount a month) and one-off events (year,
   signed amount, level).
+- `credits` (since Patrimeter 4.2): the loan scenarios saved
+  ([Simulation](https://docs.patrimeter.fr/en/utilisation/simulation/)), ten at most: price, down payment, duration
+  in months, yearly rate and yearly change of the value in basis points (-1500 = -15%), `null` when the item does not
+  count in the net worth.
 - `<`, `>`, `&`, `'` and `"` are written `\u003C`, `\u003E`…: entered text can never be taken for HTML; the file
   reads back identically.
 
@@ -139,8 +157,9 @@ created again on the other instance.
 - Into an account that is **still empty**: the import does not merge with existing accounts, nor with a budget,
   goals, indicators or simulation scenarios already there.
 - A version 1 file (Patrimeter 2.7 and earlier, without a budget), 2 (Patrimeter 2.17 and earlier, without goals), 3
-  (Patrimeter 3.3 and earlier, without indicators), 4 (Patrimeter 3.9 and earlier, without scenarios) or 5 (Patrimeter
-  3.12 and earlier, without long-term assumptions) can still be imported.
+  (Patrimeter 3.3 and earlier, without indicators), 4 (Patrimeter 3.9 and earlier, without scenarios), 5 (Patrimeter
+  3.12 and earlier, without long-term assumptions) or 6 (Patrimeter 4.1 and earlier, without loan scenarios or
+  holders) can still be imported.
 - **All or nothing**: at the slightest rejection (unknown type, month outside the opening period…), nothing is
   imported and the account at fault is named.
 - Same checks as the API: the data is encrypted again with the key of the importing user.

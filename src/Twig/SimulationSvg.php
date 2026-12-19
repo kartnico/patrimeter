@@ -15,7 +15,8 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  *   axis a mark for each month that no reserve covers any more;
  * - the strip of a scenario card: the months on a neutral track, those no reserve covers in red, a notch at the end of
  *   each year.
- * The page says the same in words and in a table: colour never carries the information alone.
+ * Each part carries its key (data-part) for the highlight of the page (app.js initHighlights). The page says the same in
+ * words and in a table: colour never carries the information alone.
  */
 final class SimulationSvg
 {
@@ -42,17 +43,20 @@ final class SimulationSvg
             $points[] = [$month->precaution, $month->fondsEuros, $month->investments];
         }
         $svg = [];
-        // Bands from the top down, so that each lower one is drawn over the one above it.
-        foreach ([['sim-investments', 3], ['sim-fonds-euros', 2], ['sim-precaution', 1]] as [$class, $layers]) {
+        // Bands stacked from the bottom, each between the total below it and its own top: one faded by the highlight
+        // does not show another through it.
+        foreach (['precaution' => 1, 'fonds-euros' => 2, 'investments' => 3] as $part => $layers) {
             $top = [];
+            $bottom = [];
             foreach ($points as $index => $values) {
                 $top[] = sprintf('%.1f %.1f', $this->x($index), $this->y(array_sum(array_slice($values, 0, $layers)), $scale));
+                $bottom[] = sprintf('%.1f %.1f', $this->x($index), $this->y(array_sum(array_slice($values, 0, $layers - 1)), $scale));
             }
-            $svg[] = sprintf('<path class="sim-area %s" d="M%.1f %.1fL%sL%.1f %.1fZ"/>', $class, self::LEFT, self::BOTTOM, implode('L', $top), self::RIGHT, self::BOTTOM);
+            $svg[] = sprintf('<path class="sim-area sim-%1$s" data-part="%1$s" d="M%2$sL%3$sZ"/>', $part, implode('L', $top), implode('L', array_reverse($bottom)));
         }
         foreach ($result->months as $month) {
             if ($month->uncovered > 0) {
-                $svg[] = sprintf('<rect class="sim-uncovered" x="%.1f" y="%.1f" width="%.1f" height="%.1f"/>', $this->x($month->number - 1) + 1.0, self::MARK_Y, $this->x(1) - $this->x(0) - 2.0, self::MARK_HEIGHT);
+                $svg[] = sprintf('<rect class="sim-uncovered" data-part="uncovered" x="%.1f" y="%.1f" width="%.1f" height="%.1f"/>', $this->x($month->number - 1) + 1.0, self::MARK_Y, $this->x(1) - $this->x(0) - 2.0, self::MARK_HEIGHT);
             }
         }
         $svg[] = sprintf('<line class="sim-axis" x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f"/>', self::LEFT, self::BOTTOM, self::RIGHT, self::BOTTOM);
@@ -117,7 +121,7 @@ final class SimulationSvg
         );
     }
 
-    /** What the chart shows, said in words for screen readers. */
+    /** What the chart of the reserves shows, said in words for screen readers. */
     private function summary(SimulationResult $result): string
     {
         $parts = [$this->translator->trans('Épargne disponible sur 36 mois')];

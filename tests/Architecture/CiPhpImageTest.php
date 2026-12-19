@@ -73,7 +73,31 @@ final class CiPhpImageTest extends TestCase
         $text = implode("\n", array_map(static fn(mixed $line): string => is_string($line) ? $line : '', $script));
         self::assertStringContainsString('buildah manifest add ci-php-check "docker://$CI_PHP_IMAGE"', $text);
         self::assertStringNotContainsString('manifest inspect', $text);
-        self::assertLessThan(strpos($text, 'buildah build'), strpos($text, 'exit 0'), 'the build is skipped');
+        self::assertLessThan(strpos($text, 'buildah --storage-driver vfs build'), strpos($text, 'exit 0'), 'the build is skipped');
+    }
+
+    /**
+     * Regression (probe pipelines 1804 and 1806): with the storage driver from STORAGE_DRIVER alone, Buildah 1.46 mounts
+     * the build context with the fuse-overlayfs of its storage.conf, which fails on the runner (no privileged mode).
+     */
+    public function testEveryBuildGivesItsStorageDriverOnTheCommandLine(): void
+    {
+        $script = '';
+        foreach (self::ci() as $job) {
+            foreach (['before_script', 'script'] as $key) {
+                $commands = is_array($job) ? $job[$key] ?? null : null;
+                if (!is_array($commands)) {
+                    continue;
+                }
+                $lines = new \RecursiveIteratorIterator(new \RecursiveArrayIterator($commands, \RecursiveArrayIterator::CHILD_ARRAYS_ONLY));
+                foreach ($lines as $line) {
+                    $script .= (is_string($line) ? $line : '') . "\n";
+                }
+            }
+        }
+
+        self::assertSame(2, substr_count($script, 'buildah --storage-driver vfs build '), 'ci-php-image and container-image');
+        self::assertDoesNotMatchRegularExpression('/\bbuildah build\b/', $script);
     }
 
     /** @return array<mixed> */

@@ -4,6 +4,57 @@ Toutes les évolutions notables de Patrimeter sont consignées ici. Format :
 [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ; numérotation :
 [versionnage sémantique](https://semver.org/lang/fr/).
 
+## [4.2.0] - 2026-12-19
+
+### Ajouté
+
+- **Simulation de crédit** : un troisième onglet, **Crédit**, à côté de **Coup dur** et **Long terme**. Il chiffre un
+  achat à crédit : prix, apport facultatif (le montant à emprunter se calcule pendant la saisie), durée, taux et, si
+  vous le souhaitez, l'évolution de la valeur de l'objet. Pour trois exemples à la mesure de vos revenus (maison,
+  voiture, électroménager) ou pour votre propre achat : mensualité, coût des intérêts, part des revenus, budget avant
+  et avec le crédit, et votre patrimoine pendant le crédit, avec l'achat et sans lui ; l'écart est ce que l'achat
+  coûte. Le graphique donne les chiffres de chaque année au survol, et le tableau part du mois avant l'achat, pour voir
+  l'effet de l'apport. Un achat se garde sous un nom : vos scénarios de crédit s'affichent à côté des exemples et dans
+  **Saisie du mois**, onglet **Scénarios**, où **+ Nouveau scénario** propose aussi **Crédit**. Repères indicatifs, à
+  adapter à votre situation : ce n'est pas un conseil en investissement.
+- **Titulaire des comptes** : dans les formulaires de compte et de bien, une liste propose le titulaire dans le foyer :
+  le couple, avec la part de chacun, un adulte ou un enfant.
+- **Patrimoine par personne** : des filtres, comme ceux du flux du budget, montrent tout le foyer ou une personne ; la
+  pyramide et ses chiffres ne gardent alors que ses comptes et sa part de ceux du couple.
+- **Flux du budget mis en avant** : survoler une partie du graphique, y arriver au clavier ou cliquer dessus la met en
+  avant avec ses flux, comme la pyramide de la page Patrimoine. Des filtres par membre du foyer et par type (besoins,
+  envies, épargne, disponible) mettent en avant ce qu'ils concernent.
+- **Graphiques de la simulation mis en avant** : une partie survolée, ou sa légende survolée, prise au clavier ou
+  cliquée, ressort et les autres pâlissent.
+- **Bouclier du chiffrement** : en haut à droite, un bouclier rappelle que vos données sont chiffrées. Un clic dit
+  comment : votre clé, le chiffrement, ce que garde le serveur, ce qui se passe si vous perdez vos clés et, en HTTPS,
+  que la connexion est chiffrée elle aussi.
+- **Administration** : plusieurs utilisateurs se cochent pour une même action (suspendre, réactiver, réinitialiser la
+  double authentification, supprimer après confirmation) ; la variable `ADMIN_SHORTCUT`, désactivée par défaut, ajoute
+  un raccourci vers l'administration dans le menu **Mon compte**.
+
+### Modifié
+
+- **Menu « Simulation »** : l'entrée « Scénarios » de la barre principale prend le nom de sa page.
+- **Graphiques de la simulation** aux couleurs du flux du budget (vert, bleu, orange), à peine ajustées pour rester
+  distinctes pour les daltoniens.
+- **Administration** : le bouton de connexion dit « Se connecter », en bleu pour le distinguer de la connexion à
+  Patrimeter ; la page **État** met en gras les noms des variables d'environnement et met en avant la ligne survolée ;
+  un réglage modifié mais pas encore enregistré colore le bouton **Enregistrer**.
+- **Défis** : les étages de la pyramide des habitudes prennent les couleurs des niveaux de la page Patrimoine.
+- **Export** : le fichier passe en version 7, avec les scénarios de crédit et les titulaires ; ceux des versions 1 à 6
+  s'importent toujours.
+- **Développement** : images construites avec Buildah 1.46 ; Python 3.15 pour la documentation et Semgrep ; Psalm
+  7.44, PHPStan 2.4, PHPUnit 12.5.50 ; guzzlehttp/psr7 3.7.0 ; images de la CI à jour (Mailpit, Hadolint, Semgrep
+  1.188, Renovate) ; `AGENTS.md` interdit tout secret dans git.
+
+### Corrigé
+
+- **Champs de mois** : en changeant de page, le mois s'affichait un instant sous sa forme brute (« 2026-11 ») avant
+  le sélecteur (« Nov. 2026 ») ; le sélecteur s'affiche maintenant dès le chargement de la page.
+- **CI** : Semgrep plantait sous Python 3.15, qui donne une valeur énorme à une pile illimitée ; la pile de son moteur
+  est plafonnée.
+
 ## [4.1.0] - 2026-12-19
 
 ### Ajouté

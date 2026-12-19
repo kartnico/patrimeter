@@ -1,9 +1,13 @@
 # Simulation
 
-Menu **Scénarios** de la barre principale, entre Objectifs et Défis : et si un revenu du foyer baissait ? À partir de
-votre budget et de votre patrimoine du mois, Patrimeter projette les 36 mois suivants : combien de temps le foyer
-tiendrait, dans quel ordre puiser dans vos réserves, et ce que vous pourriez décider. Rien n'est modifié dans vos
-données.
+Menu **Simulation** de la barre principale, entre Objectifs et Défis, en trois onglets : **Coup dur**,
+[**Long terme**](#a-long-terme) et [**Crédit**](#credit). Rien n'est modifié dans vos données. Dans chaque graphique,
+survoler une partie ou sa légende la met en avant ; un clic sur la légende la garde, un second clic, un clic ailleurs ou
+**Échap** la relâche.
+
+**Coup dur** : et si un revenu du foyer baissait ? À partir de votre budget et de votre patrimoine du mois, Patrimeter
+projette les 36 mois suivants : combien de temps le foyer tiendrait, dans quel ordre puiser dans vos réserves, et ce que
+vous pourriez décider.
 
 > **Pas un conseil en investissement.** Repères indicatifs, à adapter à votre situation : ce n'est pas un conseil en
 > investissement. Avant une vente ou un rachat, rapprochez-vous de votre notaire, de votre banque ou d'un conseiller
@@ -41,8 +45,9 @@ ses résultats, sur toute la largeur, sous les cartes. **Gérer les scénarios**
 Vos scénarios se créent et se modifient dans **Saisie du mois**, onglet **Scénarios**, comme les
 [objectifs](objectifs.md) : la liste de vos scénarios, avec le statut de chacun ; le nom d'un scénario ouvre ses
 réglages. **+ Nouveau scénario** demande d'abord le genre : **Coup dur** en crée un à partir du premier scénario
-prêt, **Long terme** ouvre les [hypothèses à long terme](#a-long-terme) ; **Partir d'un scénario prêt à l'emploi**
-propose les trois coups durs prêts comme point de départ.
+prêt, **Long terme** ouvre les [hypothèses à long terme](#a-long-terme), **Crédit** ouvre l'onglet [Crédit](#credit) ;
+**Partir d'un scénario prêt à l'emploi** propose les trois coups durs prêts comme point de départ. Vos scénarios de
+crédit sont listés en bas de la page.
 
 ![Saisie des scénarios](../captures/saisie-scenarios-ordinateur.png)
 ![Nouveau scénario](../captures/saisie-scenario-nouveau-ordinateur.png)
@@ -73,7 +78,7 @@ la page Simulation le montre parmi les autres.
 - **Revenus du foyer au plus bas** (sur les 36 mois), **Manque au pire mois** et **Tenir sans rien vendre** : le nombre
   de mois que l'épargne de précaution et le fonds euros couvrent.
 - **Épargne disponible, mois par mois** : l'épargne de précaution, le fonds euros, puis les actions et placements
-  exotiques, empilés, dans trois intensités de bleu ; un repère rouge sous l'axe marque
+  exotiques, empilés, en vert, bleu et orange, les couleurs des flux du budget ; un repère rouge sous l'axe marque
   chaque mois que plus aucune réserve financière ne couvre. **Voir les chiffres mois par mois** ouvre le tableau des 36
   mois.
 
@@ -118,8 +123,8 @@ des prévisions.
 ![Simulation à long terme](../captures/simulation-long-terme-ordinateur.png)
 ![Hypothèses du long terme](../captures/saisie-scenario-long-terme-ordinateur.png)
 
-**Gérer les scénarios** mène à **Saisie du mois**, onglet **Scénarios** : **+ Nouveau scénario** demande s'il s'agit
-d'un scénario **coup dur** ou **long terme** ; la liste **Scénarios à long terme** ouvre les réglages de chacun, et
+**Gérer les scénarios** mène à **Saisie du mois**, onglet **Scénarios** : **+ Nouveau scénario** demande le genre de
+scénario ; la liste **Scénarios à long terme** ouvre les réglages de chacun, et
 **Voir les résultats** sa carte. Les hypothèses se règlent à gauche (dessous sur un téléphone), avec des curseurs ;
 les résultats suivent sans recharger la page, et rien n'est enregistré tant que vous n'enregistrez pas :
 
@@ -143,8 +148,8 @@ ans, le cas sans nouvelle épargne et celui d'un point de rendement en moins. **
 
 Viennent ensuite :
 
-- **Trois jeux d'hypothèses** : le patrimoine selon les hypothèses basses (tirets), les vôtres (trait plein) et les
-  hautes (tirets et points), la cible en pointillés, et un rond là où chacun l'atteint ;
+- **Trois jeux d'hypothèses** : le patrimoine selon les hypothèses basses (tirets orange), les vôtres (trait plein
+  bleu) et les hautes (tirets et points verts), la cible en pointillés, et un rond là où chacun l'atteint ;
 - **Trois niveaux de vie** : la cible et son année pour les besoins seuls (sobre), les besoins et les envies du budget
   (actuel), et 25 % de plus (confortable) ;
 - **Repères en chemin**, dans l'ordre des années : quand les revenus du patrimoine couvriraient les besoins seuls ; avec
@@ -173,3 +178,53 @@ Viennent ensuite :
 
 Repères indicatifs, à adapter à votre situation : ce n'est pas un conseil en investissement. Les rendements passés ne
 préjugent pas des rendements futurs.
+
+## Crédit
+
+L'onglet **Crédit** chiffre un achat à crédit : ce qu'il coûterait, la place que prendrait sa mensualité dans le budget
+du mois et son effet sur votre patrimoine. Rien n'est enregistré, sauf si vous gardez l'achat comme scénario.
+
+![Simulation de crédit](../captures/simulation-credit-ordinateur.png)
+
+En haut, trois **exemples à la mesure de vos revenus**, ceux du budget du mois :
+
+- **Maison** : une mensualité de 30 % des revenus, sur 20 ans à 3,5 %, qui garde son prix ;
+- **Voiture** : six mois de revenus, sur 5 ans à 6 %, qui perd 15 % de sa valeur chaque année ;
+- **Électroménager** : un demi-mois de revenus, sur 2 ans à 8 %, sans valeur comptée.
+
+Les montants sont arrondis (à 5 000 €, 500 € et 100 € près) et les taux ne sont que des exemples. Chaque carte dit si
+la mensualité serait **Couverte**, **Tendue** ou **Critique**. Dessous, le formulaire reprend l'exemple choisi :
+changez-le, puis **Calculer**, pour votre propre achat.
+
+- **Prix total** et **Apport** (facultatif) : **À emprunter** se calcule pendant la saisie ;
+- **Durée, en mois** et **Taux annuel** ;
+- **Évolution de sa valeur, par an** (facultatif) : par exemple -15 pour une voiture, 0 si l'objet garde son prix ;
+  laissée vide, l'objet ne compte pas dans votre patrimoine.
+
+Pour garder un achat, donnez-lui un **Nom du scénario**, puis **Enregistrer** : il apparaît sous **Vos scénarios**, à
+côté des exemples, et dans **Saisie du mois**, onglet **Scénarios**. Ouvert, il se modifie (**Enregistrer**), se copie
+(**Enregistrer comme nouveau scénario**) ou se supprime. Dix scénarios de crédit au plus, chiffrés comme vos autres
+données.
+
+Les résultats :
+
+- la mensualité est prise d'abord sur le **Disponible** du budget (ce qu'il ne répartit pas encore), puis sur
+  l'épargne, puis sur les envies ; les besoins ne changent pas. **Situation couverte** : les envies restent entières ;
+  **tendue** : il faudrait les réduire ; **critique** : même sans épargne ni envies, il manquerait de l'argent chaque
+  mois ;
+- **Mensualité**, **Coût des intérêts** sur toute la durée et **Part de vos revenus** ; au-delà de 35 %, crédits en
+  cours compris, les banques prêtent rarement. Un rappel signale aussi un apport plus grand que votre épargne et vos
+  placements ;
+- **Votre budget du mois, avec ce crédit** : besoins, envies, épargne et disponible, aujourd'hui et avec la mensualité ;
+- **Votre patrimoine pendant le crédit** : votre patrimoine net avec l'achat (la valeur de l'objet, moins ce qui reste
+  à rembourser) et sans l'achat (en épargnant les mensualités à la place), le reste à rembourser et la valeur de
+  l'objet, avant l'achat, à l'achat puis à la fin de chaque année. La zone colorée entre les deux patrimoines est ce
+  que l'achat coûte : les intérêts et la valeur perdue. Placez la souris sur le graphique, ou touchez-le, pour lire les
+  chiffres d'une année ; **Voir les chiffres année par année** ouvre le tableau.
+
+Calcul : mensualités constantes à taux fixe, arrondies au centime supérieur, la dernière soldant les arrondis ; hors
+assurance emprunteur, frais de dossier et de garantie. La valeur de l'objet change chaque année du même pourcentage ;
+ni votre autre épargne ni les rendements ne sont comptés.
+
+Repères indicatifs, à adapter à votre situation : ce n'est pas un conseil en investissement. Un crédit vous engage et
+doit être remboursé : vérifiez vos capacités de remboursement avant de vous engager.

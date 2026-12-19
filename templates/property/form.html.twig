@@ -54,6 +54,7 @@
                 {{ f.error(errors, 'share') }}
             </div>
         </div>
+        {{ include('_holder_field.html.twig', {holder: holder, errors: errors}, with_context = false) }}
     </section>
     <section class="sheet">
         <h2>{{ 'Crédits'|trans }}</h2>

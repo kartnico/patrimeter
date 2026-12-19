@@ -16,6 +16,7 @@ use Patrimeter\Domain\Game\SaverStage;
 use Patrimeter\Domain\Goal\GoalScope;
 use Patrimeter\Domain\Goal\GoalStatus;
 use Patrimeter\Domain\Level;
+use Patrimeter\Domain\Simulation\CreditExample;
 use Patrimeter\Domain\WealthDistribution;
 use Patrimeter\Domain\WorldWealthDistribution;
 use Patrimeter\Http\HistoryChart;
@@ -116,6 +117,7 @@ final class TranslationCompletenessTest extends KernelTestCase
             ...array_map(static fn(BudgetGroup $group): string => $group->label(), BudgetGroup::cases()),
             ...array_map(static fn(GoalStatus $status): string => $status->label(), GoalStatus::cases()),
             ...array_map(static fn(GoalScope $scope): string => $scope->label(), GoalScope::cases()),
+            ...array_merge(...array_map(static fn(CreditExample $example): array => [$example->label(), $example->rule()], CreditExample::cases())),
             ...array_column(HistoryChart::PERIODS, 0),
             ...array_values(HistoryChart::MODES),
             ...self::journalLabels(),

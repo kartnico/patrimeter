@@ -20,6 +20,8 @@ Sur ordinateur, le formulaire utilise la largeur disponible à côté du menu. S
   niveau Immobilier de la pyramide, et ses crédits sont des crédits de résidence secondaire ;
 - **Valeur totale du bien** : la valeur du bien entier, même si vous n'en possédez qu'une partie ;
 - **Votre part (%)** : 100 % par défaut, 50 % pour un bien à deux…
+- **Titulaire** (dès deux personnes dans le foyer) : le couple, avec la part de chacun, un adulte ou un enfant ; ses
+  crédits ont le même titulaire, à changer sur la page de chacun ;
 - **Crédits** : nom et capital restant dû de chacun ; **Ajouter un crédit** pour un crédit de plus.
 
 ![Nouveau bien](../captures/nouveau-bien-ordinateur.png)

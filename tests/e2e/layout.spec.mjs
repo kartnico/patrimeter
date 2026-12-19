@@ -12,6 +12,7 @@ const PAGES = [
     '/budget',
     '/budget/saisie',
     '/simulation',
+    '/simulation/credit',
     '/defis',
     '/securite',
 ];
@@ -81,12 +82,12 @@ test('téléphone : quatre entrées et « Plus » dans la barre, la saisie au ce
     // The monthly entry in the middle of the bar, within thumb's reach.
     const box = await entry.boundingBox();
     expect(Math.abs(box.x + box.width / 2 - 195)).toBeLessThan(40);
-    await expect(nav.getByRole('link', { name: 'Scénarios' })).toBeHidden();
+    await expect(nav.getByRole('link', { name: 'Simulation' })).toBeHidden();
     await nav.locator('.nav-more > summary').click();
     const items = nav.locator('.nav-more-items');
     // Opened from the bottom of the screen.
     expect((await items.boundingBox()).y + (await items.boundingBox()).height).toBeGreaterThan(800);
-    await nav.getByRole('link', { name: 'Scénarios' }).click();
+    await nav.getByRole('link', { name: 'Simulation' }).click();
     await expect(page).toHaveURL(/\/simulation$/);
     await expect(nav.locator('.nav-more > summary')).toHaveAttribute('data-current', '');
 });

@@ -1,8 +1,54 @@
-/* Patrimeter — status page of the administration: the browser asks GitHub for the latest published version and tells
+/* Patrimeter — administration. Status page: the browser asks GitHub for the latest published version and tells
    whether the instance is up to date. The server itself needs no Internet access; the address must be allowed by the
-   browser's network (docs/administration.md). Nothing is sent but the request itself. */
+   browser's network (docs/administration.md). Nothing is sent but the request itself. Settings page: a group with a
+   change not saved yet says so beside its button. Users page: the accounts ticked for one action. */
 (() => {
     'use strict';
+
+    // A field whose value differs from the one the page was given.
+    const changed = (field) => {
+        if (field.type === 'checkbox' || field.type === 'radio') {
+            return field.checked !== field.defaultChecked;
+        }
+        if (field.tagName === 'SELECT') {
+            return [...field.options].some((option) => option.selected !== option.defaultSelected);
+        }
+        return field.type !== 'hidden' && 'defaultValue' in field && field.value !== field.defaultValue;
+    };
+    // Users: the button of the action says how many accounts are ticked; "Tout cocher" ticks the rows shown (the
+    // filters of admin-table.js hide the others).
+    const watchBulk = (form) => {
+        const boxes = () => [...document.querySelectorAll(`input[form="${form.id}"][name="ids[]"]`)];
+        const shown = () => boxes().filter((box) => !box.closest('tr')?.hidden);
+        const all = form.querySelector('[data-select-all]');
+        const submit = form.querySelector('[type="submit"]');
+        const label = submit.textContent;
+        const update = () => {
+            const ticked = boxes().filter((box) => box.checked).length;
+            submit.textContent = ticked > 0 ? `${label} (${ticked})` : label;
+            submit.disabled = ticked === 0;
+            all.querySelector('input').checked = shown().length > 0 && shown().every((box) => box.checked);
+        };
+        all.hidden = false;
+        all.querySelector('input').addEventListener('change', (event) => {
+            shown().forEach((box) => {
+                box.checked = event.target.checked;
+            });
+            update();
+        });
+        document.addEventListener('change', (event) => {
+            if (event.target instanceof HTMLInputElement && event.target.getAttribute('form') === form.id) {
+                update();
+            }
+        });
+        update();
+    };
+    const watchPending = (form) => {
+        const update = () => form.toggleAttribute('data-pending', [...form.elements].some(changed));
+        form.addEventListener('input', update);
+        form.addEventListener('change', update);
+        update();
+    };
 
     const TIMEOUT = 8000;
 
@@ -16,6 +62,11 @@
     const compare = (a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2];
 
     document.addEventListener('DOMContentLoaded', () => {
+        document.querySelectorAll('.settings-group form[action]').forEach(watchPending);
+        const bulk = document.getElementById('bulk-users');
+        if (bulk) {
+            watchBulk(bulk);
+        }
         const output = document.querySelector('[data-version-check]');
         const current = output ? parse(output.dataset.currentVersion) : null;
         if (!output || !current || !window.fetch) {
@@ -61,4 +112,6 @@
             .catch(() => say('unknown'))
             .finally(() => window.clearTimeout(timer));
     });
+    // Pure part, exposed for the unit tests (tests/js/admin.test.mjs).
+    window.PatrimeterAdmin = { changed, watchPending, watchBulk };
 })();

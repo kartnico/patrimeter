@@ -86,6 +86,7 @@ docker compose exec app patrimeter-console app:alert 'Test'
 | `CARBURE_ALLOWED_HOSTS` | empty | Carbure instances allowed (empty: all but this machine) |
 | `DOCUMENTATION_URL`, `DOCUMENTATION_ON_LOGIN` | documentation site, `true` | link to this documentation |
 | `SHOW_VERSION` | `true` | version at the bottom of the pages |
+| `ADMIN_SHORTCUT` | `false` | shortcut to the administration in the **My account** menu of every user |
 | `UPDATE_CHECK_URL`, `UPDATE_CHECK_TOKEN` | empty | daily check for new versions ([monitoring](supervision.en.md)) |
 
 ## 4. Not to change
@@ -102,7 +103,7 @@ Two ways to set Patrimeter, which combine:
 | | Environment file | Administration interface |
 |---|---|---|
 | Where | `.env.local` (Linux) or `patrimeter.env` (Docker) | `/admin`, **Settings** page ([Administration](administration.en.md)) |
-| Which settings | all | sending emails (`SMTP_*`, `MAIL_FROM`, `ADMIN_EMAIL`), registration and demonstration (`REGISTRATION_ENABLED`, `REGISTRATION_ALLOWED_DOMAINS`, `DEMO_MODE`), API and MCP (`API_ENABLED`, `MCP_ENABLED`, `MCP_ALLOWED_ORIGINS`), display (`GAMIFICATION`, `DOCUMENTATION_URL`, `DOCUMENTATION_ON_LOGIN`, `SHOW_VERSION`) |
+| Which settings | all | sending emails (`SMTP_*`, `MAIL_FROM`, `ADMIN_EMAIL`), registration and demonstration (`REGISTRATION_ENABLED`, `REGISTRATION_ALLOWED_DOMAINS`, `DEMO_MODE`), API and MCP (`API_ENABLED`, `MCP_ENABLED`, `MCP_ALLOWED_ORIGINS`), display (`GAMIFICATION`, `DOCUMENTATION_URL`, `DOCUMENTATION_ON_LOGIN`, `SHOW_VERSION`, `ADMIN_SHORTCUT`) |
 | Taken into account | when the service or the container restarts | from the next page |
 | Priority | default value | **wins** over the file |
 

@@ -90,7 +90,7 @@ final class ProjectionStart
                 ? ($level === Level::Precaution->value ? (float) $rest : 0.0)
                 : (float) $rest * (float) $weights[$level] / (float) $weightTotal;
         }
-        $sum = array_sum($shares);
+        $sum = array_reduce($shares, static fn(float $total, float $share): float => $total + $share, 0.0);
         /** @var array<string, int> $split */
         $split = [];
         $given = 0;

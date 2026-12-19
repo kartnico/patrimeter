@@ -229,11 +229,13 @@
         document.querySelectorAll('form[data-entry-form]').forEach(initEntryForm);
         document.querySelectorAll('form[data-questions]').forEach(initQuestions);
         document.querySelectorAll('form[data-budget-form]').forEach(initBudgetForm);
+        document.querySelectorAll('form[data-credit-form]').forEach(initCreditForm);
+        document.querySelectorAll('select[data-holder-select]').forEach(initHolderField);
         document.querySelectorAll('select[data-combobox]').forEach(initCombobox);
         document.querySelectorAll('[data-month-picker]').forEach(initMonthPicker);
         document.querySelectorAll('[data-theme-toggle]').forEach(initThemeToggle);
         document.querySelectorAll('[data-locale-menu], [data-dropdown]').forEach(initDropdown);
-        document.querySelectorAll('[data-level-highlight]').forEach(initLevelHighlight);
+        initHighlights();
         document.querySelectorAll('[data-floor-board]').forEach(initFloorBoard);
         document.querySelectorAll('select[data-household-count]').forEach(initHouseholdCount);
         document.querySelectorAll('[data-month-field]').forEach(initMonthField);
@@ -563,18 +565,12 @@
         const firstOf = (year) => (years ? year - ((year - 1900) % 12) : year);
         let viewYear = firstOf(todayYear);
 
-        const toggle = document.createElement('button');
-        toggle.type = 'button';
-        toggle.className = 'btn month-picker-toggle month-field-toggle';
-        toggle.setAttribute('aria-expanded', 'false');
-        // The calendar icon comes from the page (icon set of the server), never redrawn here.
-        const icon = field.querySelector('[data-month-field-icon]')?.content.firstElementChild?.cloneNode(true);
-        const value = document.createElement('span');
+        // The button comes with the page (icon, value, hint): the raw field never flashes while this script loads.
+        const toggle = field.querySelector('[data-month-field-toggle]');
+        const value = toggle.querySelector('[data-month-field-value]');
         // The accessible name starts with the visible value (WCAG 2.5.3), then says what the button does.
-        const hint = document.createElement('span');
-        hint.className = 'visually-hidden';
+        const hint = toggle.querySelector('.visually-hidden');
         const label = input.labels?.[0];
-        hint.textContent = ` — ${labelOpen}`;
         if (label && input.id) {
             toggle.id = `${input.id}-toggle`;
             label.htmlFor = toggle.id;
@@ -583,7 +579,6 @@
             hint.id = `${input.id}-hint`;
             toggle.setAttribute('aria-labelledby', `${value.id} ${label.id} ${hint.id}`);
         }
-        toggle.append(...(icon ? [icon] : []), value, hint);
 
         // The value as shown: "Oct. 2026" or "1985"; the field's own text while it cannot be read.
         const shown = () => {
@@ -642,7 +637,7 @@
         input.hidden = true;
         // Hidden, it could not take the focus of a "required" message: the server checks the value.
         input.required = false;
-        field.append(toggle, panel);
+        field.append(panel);
         update();
 
         function choose(picked) {
@@ -929,6 +924,12 @@
             const sign = cents < 0 ? MINUS : signed && cents > 0 ? '+' : '';
             return sign + (english ? `€${amount}` : `${amount}${NBSP}€`);
         };
+        // Like the Twig "money_rounded" filter: "1 235 €", "€1,235".
+        const moneyRounded = (cents) => {
+            const euros = Math.floor((Math.abs(cents) + 50) / 100);
+            const amount = group(String(euros), english ? ',' : NNBSP);
+            return (cents < 0 && euros > 0 ? MINUS : '') + (english ? `€${amount}` : `${amount}${NBSP}€`);
+        };
         // Value of a field: no-break space as wide as a digit (aligned columns); loan preceded by "−".
         const fieldText = (cents, liability = false) => {
             const negative = liability ? cents > 0 : cents < 0;
@@ -981,7 +982,37 @@
             return cents < 0 ? -value : value;
         };
 
-        return { money, fieldText, parse, apply };
+        return { money, moneyRounded, fieldText, parse, apply };
+    }
+
+    /**
+     * Simulation › Crédit: the amount to borrow, the price less the down payment (an empty one is worth nothing),
+     * follows the two fields as they are typed; "—" while one of them is unreadable or the down payment is larger than
+     * the price. The server computes it again (CreditForm).
+     */
+    function initCreditForm(form) {
+        const { moneyRounded, parse } = amountTools();
+        const price = form.querySelector('[name="prix"]');
+        const down = form.querySelector('[name="apport"]');
+        const output = form.querySelector('[data-credit-borrowed]');
+        if (!price || !down || !output) {
+            return;
+        }
+        form.addEventListener('input', () => {
+            const total = parse(price.value);
+            const borrowed = total === null ? Number.NaN : total - (parse(down.value) ?? 0);
+            output.textContent = Number.isNaN(borrowed) || borrowed < 0 ? '—' : moneyRounded(borrowed);
+        });
+    }
+
+    /** Holder of an account: the first adult's part shows for the couple only (templates/_holder_field.html.twig). */
+    function initHolderField(select) {
+        const share = select.form?.querySelector('[data-holder-share]');
+        if (share) {
+            select.addEventListener('change', () => {
+                share.hidden = select.value !== 'couple';
+            });
+        }
     }
 
     /**
@@ -1234,66 +1265,111 @@
     }
 
     /**
-     * Wealth page: a level of the pyramid, hovered, focused or clicked, highlights the lines of that level in the
-     * other boxes (detail by level, split of the investments, year to date), and a line highlights its tier. A click
-     * keeps the highlight (aria-pressed on the tier would not be read inside the picture: the lines keep their text);
-     * a second click, a click elsewhere or Escape lets it go. The tiers of the pyramid carry their level in their class
-     * (pyr-<level>, PyramidSvg, whose output the v1 reference results pin down): it is copied into data-level here.
+     * Charts whose parts light up together: the wealth pyramid and the lines of its boxes, the budget flow, each
+     * simulation chart. Inside a box marked data-highlight, an element with data-part="<key> [<key>…]" belongs to each
+     * of its keys and answers to the first one: hovered, focused or clicked, it highlights every element of that key
+     * (is-highlighted; the box gets has-highlight and fades the rest). A click keeps the highlight (aria-pressed on a
+     * legend button); a second click, a click elsewhere or Escape lets it go. Filters (radio groups
+     * data-highlight-filter, hidden without this script) highlight what belongs to every key chosen, while nothing is
+     * hovered nor kept. The listeners sit on the document, so that the charts the scenario editor redraws
+     * (simulation.js) answer too. The tiers of the pyramid carry their level in their class (pyr-<level>, PyramidSvg,
+     * whose output the v1 reference results pin down): it is copied into data-part here.
      */
-    function initLevelHighlight(scope) {
-        scope.querySelectorAll('svg .pyr-tier').forEach((tier) => {
-            const level = Array.from(tier.classList).find((name) => name.startsWith('pyr-') && name !== 'pyr-tier');
-            if (level) {
-                tier.dataset.level = level.slice('pyr-'.length);
-            }
-        });
-        const items = Array.from(scope.querySelectorAll('[data-level]'));
-        if (items.length === 0) {
-            return;
-        }
-        let pinned = null;
-        const show = (level) => {
-            items.forEach((item) =>
-                item.classList.toggle('is-level-highlighted', level !== null && item.dataset.level === level),
-            );
-            scope.classList.toggle('has-level-highlight', level !== null);
+    function initHighlights() {
+        const pickable = 'svg [data-part], button[data-part]';
+        const kept = new Map();
+        const scopeOf = (element) => element?.closest?.('[data-highlight]') ?? null;
+        const keysOf = (part) => part.dataset.part.split(' ');
+        const keyOf = (element) => {
+            const part = element?.closest?.('[data-part]');
+            return part ? keysOf(part)[0] : null;
         };
-        const levelOf = (target) => target.closest('[data-level]')?.dataset.level ?? null;
-        scope.addEventListener('mouseover', (event) => {
-            const level = levelOf(event.target);
-            if (level !== null) {
-                show(level);
-            }
-        });
-        scope.addEventListener('mouseleave', () => show(pinned));
-        scope.addEventListener('mouseout', (event) => {
-            if (levelOf(event.target) !== null && levelOf(event.relatedTarget ?? scope) === null) {
-                show(pinned);
-            }
-        });
-        scope.addEventListener('focusin', (event) => {
-            const level = levelOf(event.target);
-            if (level !== null) {
-                show(level);
-            }
-        });
-        scope.addEventListener('focusout', () => show(pinned));
-        scope.querySelectorAll('svg [data-level]').forEach((tier) => {
-            tier.addEventListener('click', () => {
-                pinned = pinned === tier.dataset.level ? null : tier.dataset.level;
-                show(pinned ?? tier.dataset.level);
+        const show = (scope, key) => {
+            const keys =
+                key === null
+                    ? Array.from(
+                          scope.querySelectorAll('[data-highlight-filter] input:checked'),
+                          (input) => input.value,
+                      )
+                    : [key];
+            const wanted = keys.filter((value) => value !== '');
+            scope.querySelectorAll('[data-part]').forEach((part) => {
+                const own = keysOf(part);
+                part.classList.toggle(
+                    'is-highlighted',
+                    wanted.length > 0 && wanted.every((value) => own.includes(value)),
+                );
+                if (part.matches('button')) {
+                    part.setAttribute('aria-pressed', String(kept.get(scope) === own[0]));
+                }
             });
+            scope.classList.toggle('has-highlight', wanted.length > 0);
+        };
+        const rest = (scope) => show(scope, kept.get(scope) ?? null);
+        const point = (event) => {
+            const scope = scopeOf(event.target);
+            const key = keyOf(event.target);
+            if (scope && key !== null) {
+                show(scope, key);
+            }
+        };
+        document.querySelectorAll('[data-highlight]').forEach((scope) => {
+            scope.querySelectorAll('svg .pyr-tier').forEach((tier) => {
+                const level = Array.from(tier.classList).find((name) => name.startsWith('pyr-') && name !== 'pyr-tier');
+                if (level) {
+                    tier.dataset.part = level.slice('pyr-'.length);
+                }
+            });
+            scope.querySelectorAll('[data-highlight-filters]').forEach((box) => box.removeAttribute('hidden'));
+            show(scope, null);
+        });
+        document.addEventListener('mouseover', point);
+        document.addEventListener('focusin', point);
+        document.addEventListener('mouseout', (event) => {
+            const scope = scopeOf(event.target);
+            const next = event.relatedTarget;
+            if (scope && keyOf(event.target) !== null && (scopeOf(next) !== scope || keyOf(next) === null)) {
+                rest(scope);
+            }
+        });
+        document.addEventListener('focusout', (event) => {
+            const scope = scopeOf(event.target);
+            if (scope) {
+                rest(scope);
+            }
         });
         document.addEventListener('click', (event) => {
-            if (pinned !== null && !event.target.closest?.('svg [data-level]')) {
-                pinned = null;
-                show(levelOf(event.target));
+            const part = event.target.closest?.(pickable);
+            const scope = scopeOf(part);
+            kept.forEach((_, other) => {
+                if (other !== scope) {
+                    kept.delete(other);
+                    show(other, scopeOf(event.target) === other ? keyOf(event.target) : null);
+                }
+            });
+            if (scope) {
+                const key = keyOf(part);
+                if (kept.get(scope) === key) {
+                    kept.delete(scope);
+                } else {
+                    kept.set(scope, key);
+                }
+                show(scope, key);
+            }
+        });
+        document.addEventListener('change', (event) => {
+            const scope = event.target.closest?.('[data-highlight-filter]') ? scopeOf(event.target) : null;
+            if (scope) {
+                kept.delete(scope);
+                show(scope, null);
             }
         });
         document.addEventListener('keydown', (event) => {
-            if (event.key === 'Escape' && pinned !== null) {
-                pinned = null;
-                show(null);
+            if (event.key === 'Escape') {
+                kept.forEach((_, scope) => {
+                    kept.delete(scope);
+                    show(scope, null);
+                });
             }
         });
     }

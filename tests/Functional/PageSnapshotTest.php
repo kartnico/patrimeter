@@ -181,24 +181,33 @@ final class PageSnapshotTest extends FunctionalTestCase
         $this->saveSnapshot('rappel-desabonnement');
     }
 
-    /** Simulation page and scenarios entry: without a budget, ready-made scenarios, a critical one, the editor, the list. */
+    /**
+     * Simulation page and scenarios entry: without a budget, ready-made scenarios, a critical one, the editor, the list;
+     * the Crédit tab, with an example and with errors.
+     */
     public function testSimulationPagesRender(): void
     {
         $this->logIn();
         $this->client->request('GET', '/simulation');
         self::assertSelectorExists('.empty-state');
         $this->saveSnapshot('simulation-vide');
+        $this->client->request('GET', '/simulation/credit');
+        self::assertSelectorExists('.empty-state');
+        $this->saveSnapshot('simulation-credit-vide');
 
         $owner = self::owner();
         self::createBudget($owner, 'Camille', 'Logement', 'Loyer', 1_500_00, '2026-11');
         self::service(StatementRepository::class)->save($owner, self::createAccount('Livret A', 'livret_a'), Month::fromString('2026-11'), 4_000_00);
         self::service(StatementRepository::class)->save($owner, self::createAccount('Appartement', 'location_nue'), Month::fromString('2026-11'), 90_000_00);
-        foreach (['simulation' => '/simulation', 'simulation-critique' => '/simulation?scenario=plus-de-revenu', 'simulation-nouveau' => '/saisie/scenarios/nouveau'] as $name => $path) {
+        foreach (['simulation' => '/simulation', 'simulation-critique' => '/simulation?scenario=plus-de-revenu', 'simulation-nouveau' => '/saisie/scenarios/nouveau', 'simulation-credit' => '/simulation/credit'] as $name => $path) {
             $this->client->request('GET', $path);
             self::assertResponseIsSuccessful($name);
-            self::assertSelectorExists('svg.sim-chart');
+            self::assertSelectorExists($name === 'simulation-credit' ? 'canvas[data-credit-chart]' : 'svg.sim-chart');
             $this->saveSnapshot($name);
         }
+        $this->submit('/simulation/credit', ['prix' => '1 000', 'apport' => '950', 'duree' => '0', 'taux' => 'beaucoup', 'valeur' => '-80'], '/simulation/credit');
+        self::assertResponseStatusCodeSame(422);
+        $this->saveSnapshot('simulation-credit-erreurs');
         $this->client->request('GET', '/saisie/scenarios');
         self::assertSelectorExists('.scenario-model-list');
         $this->saveSnapshot('saisie-scenarios-vide');

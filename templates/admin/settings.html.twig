@@ -1,4 +1,5 @@
-{#- Each group uses the same settings table. The SMTP password is never rendered. -#}
+{#- Each group uses the same settings table. The SMTP password is never rendered. A group with a change not saved yet
+    says so beside its button (admin.js). -#}
 {% extends 'admin/_layout.html.twig' %}
 
 {% macro control(setting) %}
@@ -23,6 +24,8 @@
 {% endmacro %}
 
 {% block title %}{{ 'Réglages'|trans }}{% endblock %}
+
+{% block scripts %}<script src="{{ asset('js/admin.js') }}" defer></script>{% endblock %}
 
 {% block body %}
 {% import _self as settings_ui %}
@@ -67,6 +70,7 @@
         {% endif %}
         <div class="actions">
             <button type="submit" class="btn btn-primary">{{ 'Enregistrer'|trans }}</button>
+            <span class="settings-pending">{{ icon('warning') }}{{ 'Modification à enregistrer'|trans }}</span>
         </div>
     </form>
     {% for setting in group.settings|filter(group_setting => group_setting.from_interface) %}

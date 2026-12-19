@@ -6,9 +6,11 @@ namespace Patrimeter\Controller;
 
 use Doctrine\DBAL\Connection;
 use Patrimeter\Application\Calendar;
+use Patrimeter\Application\Form\HolderField;
 use Patrimeter\Application\Form\PropertyForm;
 use Patrimeter\Application\PropertyPortfolio;
 use Patrimeter\Domain\Account;
+use Patrimeter\Domain\Holder;
 use Patrimeter\Domain\Level;
 use Patrimeter\Domain\LoanMode;
 use Patrimeter\Domain\Month;
@@ -16,6 +18,7 @@ use Patrimeter\Domain\Nature;
 use Patrimeter\Domain\OwnershipShares;
 use Patrimeter\Infrastructure\Persistence\AccountRepository;
 use Patrimeter\Infrastructure\Persistence\AccountTypeRepository;
+use Patrimeter\Infrastructure\Persistence\BudgetRepository;
 use Patrimeter\Infrastructure\Persistence\OwnershipShareRepository;
 use Patrimeter\Infrastructure\Persistence\StatementRepository;
 use Patrimeter\Security\CurrentUser;
@@ -50,6 +53,7 @@ final class PropertyController extends AbstractController
         private readonly StatementRepository $statements,
         private readonly OwnershipShareRepository $shares,
         private readonly Connection $connection,
+        private readonly BudgetRepository $budgets,
     ) {}
 
     #[Route('/biens', name: 'app_properties', methods: ['GET'])]
@@ -61,9 +65,9 @@ final class PropertyController extends AbstractController
     }
 
     #[Route('/biens/nouveau', name: 'app_property_new', methods: ['GET'])]
-    public function create(): Response
+    public function create(Request $request): Response
     {
-        return $this->renderForm(null);
+        return $this->renderForm($request, null);
     }
 
     /** The property and its loans are saved together, or nothing is. */
@@ -84,10 +88,12 @@ final class PropertyController extends AbstractController
         if ($type === null) {
             $form->errors['type_id'] = 'Choisissez un type de bien.';
         }
+        $holder = HolderField::read($request->request->all(), $this->budgets->household($this->currentUser->id()));
+        $form->errors += $holder['errors'];
         if (!$form->isValid() || $type === null) {
-            return $this->renderForm($form, Response::HTTP_UNPROCESSABLE_ENTITY);
+            return $this->renderForm($request, $form, Response::HTTP_UNPROCESSABLE_ENTITY);
         }
-        $this->saveProperty($form, $type);
+        $this->saveProperty($form, $type, $holder['sent'] ? $holder['holder'] : null);
         $this->addFlash('success', t('Bien « %name% » créé.', ['%name%' => $form->name]));
 
         return $this->redirectToRoute('app_properties', status: Response::HTTP_SEE_OTHER);
@@ -139,8 +145,12 @@ final class PropertyController extends AbstractController
         return $this->redirectToRoute('app_account_edit', ['id' => $account->id], Response::HTTP_SEE_OTHER);
     }
 
-    /** @param array{id: int, code: string, label: string, default_level: string, nature: string} $type */
-    private function saveProperty(PropertyForm $form, array $type): void
+    /**
+     * The property and its loans, held by $holder (null: the household as a whole).
+     *
+     * @param array{id: int, code: string, label: string, default_level: string, nature: string} $type
+     */
+    private function saveProperty(PropertyForm $form, array $type, ?Holder $holder): void
     {
         $owner = $this->currentUser->id();
         $current = $this->calendar->currentMonth();
@@ -148,12 +158,15 @@ final class PropertyController extends AbstractController
         $month = $opened->compare($current) > 0 ? $opened : $current;
         $loanType = $this->loanType($type['code'], $type['default_level']);
 
-        $this->connection->transactional(function () use ($form, $owner, $type, $opened, $month, $loanType): void {
+        $this->connection->transactional(function () use ($form, $owner, $type, $opened, $month, $loanType, $holder): void {
             $assetId = $this->accounts->create($owner, [
                 'name' => $form->name, 'type_id' => $type['id'], 'level_code' => $type['default_level'],
                 'nature' => Nature::Asset->value, 'opened_on' => $form->openedOn,
             ]);
             $this->statements->save($owner, $assetId, $month, $form->valueCents);
+            if ($holder !== null) {
+                $this->accounts->setHolder($owner, $assetId, $holder);
+            }
             if ($form->share !== OwnershipShares::FULL) {
                 $this->shares->save($owner, $assetId, $opened, $form->share);
             }
@@ -163,6 +176,9 @@ final class PropertyController extends AbstractController
                     'nature' => Nature::Liability->value, 'opened_on' => $form->openedOn,
                 ]);
                 $this->accounts->linkLoan($owner, $loanId, $assetId, $loan['mode']);
+                if ($holder !== null) {
+                    $this->accounts->setHolder($owner, $loanId, $holder);
+                }
                 $this->statements->save($owner, $loanId, $month, $loan['cents']);
             }
         });
@@ -224,8 +240,10 @@ final class PropertyController extends AbstractController
         return ['name' => $field('name'), 'amount' => $field('amount'), 'mode' => $field('mode')];
     }
 
-    private function renderForm(?PropertyForm $form, int $status = Response::HTTP_OK): Response
+    /** The form, filled with what $form holds (and the holder $request sends), or empty. */
+    private function renderForm(Request $request, ?PropertyForm $form, int $status = Response::HTTP_OK): Response
     {
+        $sent = $request->request;
         $rows = $form->loanInputs ?? [];
         while (count($rows) < self::LOAN_ROWS) {
             $rows[] = ['name' => '', 'amount' => '', 'mode' => LoanMode::Prorata->value];
@@ -241,6 +259,13 @@ final class PropertyController extends AbstractController
             'loans' => $rows,
             'errors' => $form->errors ?? [],
             'current_month' => $this->calendar->currentMonth(),
+            'holder' => HolderField::view(
+                $this->budgets->household($this->currentUser->id()),
+                null,
+                $request->getLocale(),
+                $sent->has('holder') ? $sent->getString('holder') : null,
+                $sent->has('holder_share') ? $sent->getString('holder_share') : null,
+            ),
         ], new Response(status: $status));
     }
 }

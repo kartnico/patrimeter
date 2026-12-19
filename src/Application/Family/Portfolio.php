@@ -29,9 +29,10 @@ final class Portfolio
         public readonly array $members = [],
     ) {}
 
-    public function calculator(): NetWorthCalculator
+    /** @param array<int, int> $parts account => part of one person of the household (Holder::parts()); empty: all */
+    public function calculator(array $parts = []): NetWorthCalculator
     {
-        return new NetWorthCalculator($this->accounts, $this->valuation(), new OwnershipShares($this->shares));
+        return new NetWorthCalculator($this->accounts, $this->valuation(), new OwnershipShares($this->shares), $parts);
     }
 
     public function valuation(): Valuation

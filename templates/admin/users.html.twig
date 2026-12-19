@@ -1,11 +1,14 @@
 {#- Users of the instance (metadata only, never a portfolio). Read-only until the actions are unlocked with a code of the
-    admin's authenticator app (10 minutes); then the creation form and a list of actions in the last cell, the deletion
-    in a pop-up asking the identifier again. Variables: users (UserAdministration::all()), unlocked, unlocked_until. -#}
+    admin's authenticator app (10 minutes); then the creation form, a list of actions in the last cell, the deletion in
+    a pop-up asking the identifier again, and one action on the accounts ticked. Variables: users (UserAdministration::all()), unlocked, unlocked_until. -#}
 {% extends 'admin/_layout.html.twig' %}
 
 {% block title %}{{ 'Utilisateurs'|trans }}{% endblock %}
 
-{% block scripts %}<script src="{{ asset('js/admin-table.js') }}" defer></script>{% endblock %}
+{% block scripts %}
+<script src="{{ asset('js/admin-table.js') }}" defer></script>
+<script src="{{ asset('js/admin.js') }}" defer></script>
+{% endblock %}
 
 {% block body %}
 <div class="page-head">
@@ -53,6 +56,29 @@
     {% if users is empty %}
     <p class="muted">{{ 'Aucun utilisateur.'|trans }}</p>
     {% else %}
+    {% if unlocked and users|filter(admin_line => not admin_line.demo) is not empty %}
+    {#- Several accounts at once: a box in the first cell of each row, the action and its button here (admin.js counts
+        the boxes ticked and ticks those shown at once); deleting asks for the number of accounts typed again. -#}
+    <form method="post" action="{{ path('app_admin_users_bulk') }}" id="bulk-users" class="form admin-bulk">
+        <input type="hidden" name="_csrf" value="{{ csrf_token('patrimeter') }}">
+        <label class="admin-bulk-all" data-select-all hidden><input type="checkbox">{{ 'Tout cocher'|trans }}</label>
+        <div class="field">
+            <label for="bulk-action">{{ 'Action sur les comptes cochés'|trans }}</label>
+            <select id="bulk-action" name="action" required>
+                <option value="">{{ 'Choisir une action'|trans }}</option>
+                <option value="suspend">{{ 'Suspendre'|trans }}</option>
+                <option value="reactivate">{{ 'Réactiver'|trans }}</option>
+                <option value="totp">{{ 'Réinitialiser le TOTP'|trans }}</option>
+                <option value="delete">{{ 'Supprimer'|trans }}</option>
+            </select>
+        </div>
+        <div class="field admin-bulk-confirm">
+            <label for="bulk-confirm">{{ 'Pour supprimer, recopiez le nombre de comptes cochés'|trans }}</label>
+            <input type="text" id="bulk-confirm" name="confirm" inputmode="numeric" autocomplete="off" maxlength="6">
+        </div>
+        <button type="submit" class="btn btn-primary">{{ 'Appliquer'|trans }}</button>
+    </form>
+    {% endif %}
     {% set account_columns = ['Compte'|trans, 'État'|trans, 'Créé le'|trans, 'Dernière connexion'|trans, 'OTP'|trans, 'Passkeys'|trans, 'Actions'|trans] %}
     {% set short_headings = {3: 'Connexion'|trans} %}
     <table class="table journal admin-users" data-admin-table aria-labelledby="admin-user-list">
@@ -76,7 +102,10 @@
             {%- set admin_user_name = admin_user.email ?? admin_user.id -%}
             <tr{% if admin_user.suspended_at is not null %} class="is-failure"{% endif %}>
                 <th scope="row" class="admin-user-name">
+                    <div class="admin-user-cell">
+                    {%- if unlocked and not admin_user.demo %}<input type="checkbox" class="admin-user-check" name="ids[]" value="{{ admin_user.id }}" form="bulk-users" aria-label="{{ 'Cocher %identifier%'|trans({'%identifier%': admin_user_name}) }}">{% endif -%}
                     <button type="button" class="admin-user-identifier" data-value popovertarget="login-{{ loop.index }}" title="{{ admin_user_name }}">{{ admin_user_name }}</button>
+                    </div>
                     <div popover id="login-{{ loop.index }}" class="card admin-login-detail">{{ admin_user_name }}</div>
                 </th>
                 <td><span class="account-column-label" aria-hidden="true">{{ account_columns[1] }}</span>

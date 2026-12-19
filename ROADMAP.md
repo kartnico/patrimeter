@@ -34,7 +34,6 @@ Every screen, email, API or MCP answer that shows benchmarks, challenges, profil
   December 31; allocation benchmark (`Domain/RecommendedAllocation`) if Avenue des Investisseurs revises it.
 - **Upstream report**: Symfony Routing's PCRE2 warning on Debian 13 (`StaticPrefixCollection::handleError`), avoided
   since 3.10.1 by `RouteRequirementsTest`.
-- **Renovate's held update**: Buildah 1.46, once the `container-image` job is adapted to its fuse-overlayfs mount.
 - **Infrastructure side**: external probe (Uptime Kuma, Prometheus) wired to `/sante`; automated deployment from the
   CI archive.
 - **Tooling**: a dedicated public demo instance; YunoHost and Synology packages.

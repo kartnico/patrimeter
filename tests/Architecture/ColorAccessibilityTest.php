@@ -25,8 +25,8 @@ final class ColorAccessibilityTest extends TestCase
     private const array GROUPS = ['needs', 'wants', 'savings', 'available'];
 
     /**
-     * Reserves of the Simulation page (chart and strips of the scenarios): shades of one blue, with the months not
-     * covered (danger) and the months that draw on nothing (surface-2) beside them on the strips.
+     * Reserves of the Simulation page (chart and strips of the scenarios): the colours of the budget flows, with the
+     * months not covered (danger) and the months that draw on nothing (surface-2) beside them on the strips.
      */
     private const array SIMULATION = ['sim-precaution', 'sim-fonds-euros', 'sim-investments', 'danger', 'surface-2'];
 
@@ -42,6 +42,8 @@ final class ColorAccessibilityTest extends TestCase
         ['muted-strong', 'star-soft'],
         // primary, danger and carried on their soft background: also the status pills of the goals.
         ['primary', 'surface'], ['primary', 'primary-soft'], ['primary-text', 'primary'],
+        // Sign-in buttons of the administration.
+        ['admin-sign-in-text', 'admin-sign-in'],
         // Links under the pointer.
         ['primary-hover', 'bg'], ['primary-hover', 'surface'], ['primary-hover', 'surface-2'],
         ['danger', 'surface'], ['danger', 'danger-soft'],
@@ -54,9 +56,8 @@ final class ColorAccessibilityTest extends TestCase
         ['star', 'surface'], ['star', 'star-soft'], ['text', 'star-soft'],
         // Défis page: thresholds on the rail of a card, captions of the two statuses on their tinted background.
         ['star', 'surface-2'], ['muted', 'star-soft'], ['muted', 'primary-soft'],
-        // Pyramid of habits: floors to rebuild (hatched with the surface), the part built of the floor under construction,
-        // upcoming floors.
-        ['rebuild', 'rebuild-soft'], ['rebuild', 'surface'], ['text', 'floor-fill'], ['text', 'primary-soft'],
+        // Pyramid of habits: floors to rebuild (hatched with the surface), upcoming floors (and testHabitFloors).
+        ['rebuild', 'rebuild-soft'], ['rebuild', 'surface'], ['text', 'primary-soft'],
         ['muted-strong', 'surface-2'],
         // Family account: a member file to update, under the perimeter choice (page background).
         ['carried', 'bg'],
@@ -147,6 +148,25 @@ final class ColorAccessibilityTest extends TestCase
         }
     }
 
+    /**
+     * Floors of the pyramid of habits, each in the colour of the level at the same height (app.css): the text stays
+     * readable on a floor still faint (15 % of its colour) and on the part built of the floor under construction (a
+     * quarter of the colour over it), and the ring of the floor's badge stands out on its panel.
+     *
+     * @param array<string, string> $colors
+     */
+    #[DataProvider('themes')]
+    public function testHabitFloors(array $colors): void
+    {
+        foreach (array_slice(self::LEVELS, 0, 5) as $level) {
+            $faint = self::blend($colors["lvl-$level"], $colors['surface-2'], 0.15);
+            foreach ([['muted-strong', $faint], ['text', $faint], ['text', self::blend($colors["lvl-$level"], $faint, 0.25)]] as [$text, $background]) {
+                self::assertGreaterThanOrEqual(4.5, self::contrast($colors[$text], $background), "--$text sur l'étage --lvl-$level");
+            }
+            self::assertGreaterThanOrEqual(3.0, self::contrast($colors["lvl-$level"], $colors['surface-2']), "anneau --lvl-$level sur --surface-2");
+        }
+    }
+
     /** @param array<string, string> $colors */
     #[DataProvider('themes')]
     public function testLevelsStayDistinctForColourBlindPeople(array $colors): void
@@ -162,7 +182,7 @@ final class ColorAccessibilityTest extends TestCase
     }
 
     /**
-     * The three reserves of the simulation, told apart by their lightness alone (one blue, "ton sur ton"), and from the
+     * The three reserves of the simulation, told apart whatever the vision (colours of the budget flows), and from the
      * months not covered and the months without a draw.
      *
      * @param array<string, string> $colors
@@ -249,6 +269,17 @@ final class ColorAccessibilityTest extends TestCase
     private static function luminance(array $rgb): float
     {
         return 0.2126 * $rgb[0] + 0.7152 * $rgb[1] + 0.0722 * $rgb[2];
+    }
+
+    /** Colour $top laid with the opacity $ratio over $bottom, as the browser composes them (in sRGB). */
+    private static function blend(string $top, string $bottom, float $ratio): string
+    {
+        $mix = '#';
+        foreach ([1, 3, 5] as $offset) {
+            $mix .= sprintf('%02x', (int) round(hexdec(substr($top, $offset, 2)) * $ratio + hexdec(substr($bottom, $offset, 2)) * (1 - $ratio)));
+        }
+
+        return $mix;
     }
 
     private static function contrast(string $a, string $b): float

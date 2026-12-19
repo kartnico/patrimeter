@@ -199,6 +199,15 @@ final class MonthlyEntryTest extends FunctionalTestCase
         self::assertSame('[0-9]{4}-(0[1-9]|1[0-2])', $field->filter('input')->attr('pattern'));
     }
 
+    /** The calendar button comes with the page, its month written: no raw "2026-10" while app.js loads (4.2.0). */
+    public function testMonthFieldsShowTheirMonthOnTheCalendarButtonFromTheStart(): void
+    {
+        $field = $this->client->request('GET', '/saisie')->filter('form.copy-form [data-month-field]');
+
+        self::assertSame('2026-10', $field->filter('input')->attr('value'));
+        self::assertSame('Oct. 2026', $field->filter('button[data-month-field-toggle] [data-month-field-value]')->text());
+    }
+
     public function testNextMonthCanBeEnteredButNotTheOneAfter(): void
     {
         $crawler = $this->client->request('GET', '/saisie');

@@ -52,9 +52,11 @@
     --star-soft: #eef0ec;
     --star-fill: #a87a0a;
     /* Pyramid of habits: the part already built of the floor under construction, and a floor to rebuild. */
-    --floor-fill: #a9d6c6;
     --rebuild: #9a3f22;
     --rebuild-soft: #f8e3dc;
+    /* Sign-in of the administration: a soft light blue, apart from the green of the application. */
+    --admin-sign-in: #cfe3f9;
+    --admin-sign-in-text: #12385f;
     --focus: #1d5fd1;
     /* Border of the input fields: contrast of at least 3:1 with the background (WCAG 1.4.11). */
     --field-border: #78827c;
@@ -87,17 +89,17 @@
     --lvl-immobilier: #8a3a0f;
     --lvl-exotique: #8539ac;
     --lvl-text: #ffffff;
-    /* Simulation: one blue, darker as the reserve drawn on is deeper (told apart by lightness, whatever the vision). */
-    --sim-precaution: #4f8ac6;
-    --sim-fonds-euros: #246099;
-    --sim-investments: #00386e;
+    /* Simulation: the colours of the budget flows (--grp-*), from the emergency savings to the investments. */
+    --sim-precaution: #2f855a;
+    --sim-fonds-euros: #2b6cb0;
+    --sim-investments: #ae6b19;
 
     /*
      * Budget groups (50/30/20 rule) and remaining money: contrast of at least 3:1 on the surface (chart areas and
      * flows), groups distinct two by two for colour-blind people. Checked by ColorAccessibilityTest.
      */
     --grp-needs: #2b6cb0;
-    --grp-wants: #a8661a;
+    --grp-wants: #ae6b19;
     --grp-savings: #2f855a;
     --grp-available: #6b7280;
 
@@ -145,9 +147,10 @@
         --star: #f0c75e;
         --star-soft: #232b27;
         --star-fill: #e0ad2c;
-        --floor-fill: #2e6a58;
         --rebuild: #f4a98c;
         --rebuild-soft: #3d241b;
+        --admin-sign-in: #8fbde9;
+        --admin-sign-in-text: #0b1f33;
         --focus: #8ab4ff;
         --field-border: #7c8982;
         --lvl-residence: #9ad7f4;
@@ -157,12 +160,12 @@
         --lvl-immobilier: #c16f44;
         --lvl-exotique: #a475bd;
         --lvl-text: #0d1a15;
-        --sim-precaution: #4f84ba;
-        --sim-fonds-euros: #79b0e8;
-        --sim-investments: #a5ddff;
+        --sim-precaution: #6dd5a1;
+        --sim-fonds-euros: #7ab3ec;
+        --sim-investments: #e0a458;
         --grp-needs: #7ab3ec;
         --grp-wants: #e0a458;
-        --grp-savings: #6ccf98;
+        --grp-savings: #6dd5a1;
         --grp-available: #a3acb9;
         --shadow: none;
         --scrim: rgb(0 0 0 / 60%);
@@ -202,9 +205,10 @@
     --star: #f0c75e;
     --star-soft: #232b27;
     --star-fill: #e0ad2c;
-    --floor-fill: #2e6a58;
     --rebuild: #f4a98c;
     --rebuild-soft: #3d241b;
+    --admin-sign-in: #8fbde9;
+    --admin-sign-in-text: #0b1f33;
     --focus: #8ab4ff;
     --field-border: #7c8982;
     --lvl-residence: #9ad7f4;
@@ -214,12 +218,12 @@
     --lvl-immobilier: #c16f44;
     --lvl-exotique: #a475bd;
     --lvl-text: #0d1a15;
-    --sim-precaution: #4f84ba;
-    --sim-fonds-euros: #79b0e8;
-    --sim-investments: #a5ddff;
+    --sim-precaution: #6dd5a1;
+    --sim-fonds-euros: #7ab3ec;
+    --sim-investments: #e0a458;
     --grp-needs: #7ab3ec;
     --grp-wants: #e0a458;
-    --grp-savings: #6ccf98;
+    --grp-savings: #6dd5a1;
     --grp-available: #a3acb9;
     --shadow: none;
     --scrim: rgb(0 0 0 / 60%);
@@ -308,6 +312,31 @@ p { margin: 0 0 .75rem; }
 }
 .theme-toggle:hover, .locale-toggle:hover { background: var(--surface-2); }
 .locale-toggle { width: auto; gap: .3rem; padding: 0 .6rem; font-size: .85rem; font-weight: 700; letter-spacing: .02em; cursor: pointer; }
+/* Encryption reminder: a shield beside the display buttons that opens how the data is protected. */
+.shield-menu { position: relative; }
+.shield-menu > summary { list-style: none; }
+.shield-menu > summary::-webkit-details-marker { display: none; }
+.shield-toggle {
+    display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px;
+    border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--positive); cursor: pointer;
+}
+.shield-toggle:hover, .shield-menu[open] > summary { background: var(--surface-2); }
+.shield-panel {
+    position: absolute; right: 0; top: calc(100% + 4px); z-index: 20; width: 24rem; padding: .9rem 1rem;
+    max-height: calc(100vh - 5rem); overflow-y: auto; font-size: .9rem;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 8px; box-shadow: var(--shadow);
+}
+.shield-panel p { margin: 0 0 .6rem; }
+.shield-title { display: flex; align-items: center; gap: .45rem; font-weight: 700; }
+.shield-title .icon { flex: none; color: var(--positive); }
+.shield-facts { margin: 0; }
+.shield-facts dt { margin-top: .5rem; font-weight: 600; }
+.shield-facts dd { margin: 0; color: var(--muted); }
+.shield-panel .shield-more { margin: .75rem 0 0; }
+/* Phone: the panel spans the screen under the top bar, whatever the place of the shield in it. */
+@media (max-width: 759px) {
+    .shield-panel { position: fixed; top: 3.75rem; left: .5rem; right: .5rem; width: auto; }
+}
 /* Language menu: drop-down list under the button, above the content. */
 .locale-menu { position: relative; }
 .locale-menu > summary { list-style: none; }
@@ -511,8 +540,9 @@ p { margin: 0 0 .75rem; }
 @media (min-width: 1024px) {
     .is-auth:has(> .topbar) { display: grid; grid-template-columns: 15rem minmax(0, 1fr); align-items: start; }
     /* The width of its column, not of its widest content (its auto margins would size it to fit that content): a
-       wide block, such as the budget flows, scrolls in its own frame instead of widening the page. */
-    .is-auth:has(> .topbar) > .main { width: 100%; }
+       wide block, such as the budget flows, scrolls in its own frame instead of widening the page. Room at the top
+       for the encryption shield (below). */
+    .is-auth:has(> .topbar) > .main { width: 100%; padding-top: 4rem; }
     .is-auth > .topbar {
         display: grid;
         grid-template:
@@ -544,6 +574,9 @@ p { margin: 0 0 .75rem; }
     .is-auth > .topbar .theme-form { grid-area: theme; margin: 0; }
     .is-auth > .topbar .locale-menu { grid-area: locale; justify-self: start; }
     .is-auth > .topbar .account-items, .is-auth > .topbar .locale-form { top: auto; bottom: calc(100% + 4px); left: 0; }
+    /* The encryption shield stays in the top right corner of the screen, over the page, which leaves it room; its
+       panel unfolds downwards. */
+    .is-auth > .topbar .shield-menu { position: fixed; top: .75rem; right: 1rem; --unfold-from: -4px; }
 }
 
 /* ---------- Composants ---------- */
@@ -634,6 +667,8 @@ p { margin: 0 0 .75rem; }
 .btn-primary { background: var(--primary); border-color: var(--primary); color: var(--primary-text); }
 .btn-primary:hover { background: var(--primary); filter: brightness(1.08); }
 .btn-danger { color: var(--danger); border-color: var(--danger); }
+.btn-admin { background: var(--admin-sign-in); border-color: var(--admin-sign-in); color: var(--admin-sign-in-text); }
+.btn-admin:hover { background: var(--admin-sign-in); filter: brightness(.95); }
 .btn-small { min-height: 36px; padding: .3rem .7rem; font-size: .9rem; }
 .btn:disabled { cursor: default; opacity: .55; }
 .btn-block { width: 100%; }
@@ -661,7 +696,7 @@ p { margin: 0 0 .75rem; }
 /* Fields aligned at the top: a field without help is not stretched to the height of its neighbour. */
 .form-row { display: grid; gap: .75rem; align-items: start; }
 /* Rows of the people of the tax household beyond the numbers chosen (app.js). */
-.form-row[hidden], .household-people[hidden] { display: none; }
+.form-row[hidden], .form .field[hidden], .household-people[hidden] { display: none; }
 @media (min-width: 640px) { .form-row { grid-template-columns: 1fr 1fr; } }
 
 input[type="text"], input[type="email"], input[type="url"], input[type="password"], input[type="date"], input[type="month"], input[type="search"], input[type="number"], select, textarea {
@@ -827,6 +862,10 @@ a.mp-cell:hover, button.mp-cell:hover { background: var(--surface-2); }
 .copy-links a::before { content: "+"; margin-right: .3rem; font-weight: 700; }
 .month-field input { flex: 1; min-width: 0; }
 .month-field-toggle { flex: none; min-height: var(--control-height); }
+/* The page carries the calendar button: it replaces the text field from the first paint wherever scripts run, so the
+   raw "2026-10" never flashes while app.js loads; without scripts, the text field alone. */
+@media (scripting: none) { .month-field-toggle { display: none; } }
+@media (scripting: enabled) { .month-field input { display: none; } }
 /* A button that reads as a link (empty an optional year). */
 .link-button { padding: 0; border: 0; background: none; color: var(--primary); font: inherit; text-decoration: underline; cursor: pointer; }
 .month-field-panel[hidden] { display: none; }
@@ -1105,6 +1144,21 @@ kbd {
 .sankey-label text { fill: var(--text); font-family: inherit; font-size: 13px; }
 .sankey-name { font-weight: 600; }
 .sankey-detail { fill: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+.sankey-link.is-highlighted { stroke-opacity: .6; }
+/* Filters of the flow (app.js initHighlight): pills with their radio, the one chosen outlined. */
+.flow-filters { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; margin-bottom: .75rem; }
+.flow-filters[hidden] { display: none; }
+.flow-filters fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
+.flow-filters legend { padding: 0; margin-bottom: .3rem; font-size: .85rem; font-weight: 600; color: var(--muted); }
+.flow-filter-options { display: flex; flex-wrap: wrap; gap: .4rem; }
+.flow-filter-options :is(label, a) {
+    display: inline-flex; align-items: center; gap: .35rem; min-height: 2.25rem; padding: .2rem .75rem;
+    border: 1px solid var(--field-border); border-radius: 999px; cursor: pointer; font-size: .9rem;
+}
+.flow-filter-options a { color: var(--text); text-decoration: none; }
+.flow-filter-options :is(label:has(input:checked), a[aria-current="true"]) { border-color: var(--primary); box-shadow: inset 0 0 0 1px var(--primary); background: var(--primary-soft); font-weight: 600; }
+.flow-filter-options input { margin: 0; accent-color: var(--primary); }
+.flow-filter-options .group-dot { margin-right: 0; }
 
 .budget-rule-share { width: 45%; }
 .ledger .budget-rule-share { padding-left: 1rem; }
@@ -1297,15 +1351,16 @@ kbd {
 .pyr-exotique { --lvl-color: var(--lvl-exotique); }
 .pyramid text { fill: var(--lvl-text); text-anchor: middle; font-family: inherit; }
 .pyr-tier.is-empty text { fill: var(--muted); }
-/* A level hovered or clicked (app.js, data-level): its tier outlined, the others faded; its lines in the other boxes
-   on a tinted background with a bar on the left (not the colour alone). */
-.pyr-tier { cursor: pointer; }
-.has-level-highlight .pyr-tier:not(.is-level-highlighted) { opacity: .45; }
-.pyr-tier.is-level-highlighted polygon { stroke: var(--text); stroke-width: 2.5; stroke-dasharray: none; }
-.level-detail.is-level-highlighted > summary,
-tr.is-level-highlighted > * { background: var(--primary-soft); }
-.level-detail.is-level-highlighted > summary,
-tr.is-level-highlighted > :first-child { box-shadow: inset 4px 0 0 var(--primary); }
+/* Charts whose parts light up together (app.js initHighlight): a part hovered, focused or clicked keeps its colour, the
+   others fade; a tier of the pyramid is outlined, its lines in the other boxes on a tinted background with a bar on
+   the left (not the colour alone). */
+.pyr-tier, svg [data-part] { cursor: pointer; }
+.has-highlight svg [data-part]:not(.is-highlighted) { opacity: .45; }
+.pyr-tier.is-highlighted polygon { stroke: var(--text); stroke-width: 2.5; stroke-dasharray: none; }
+.level-detail.is-highlighted > summary,
+tr.is-highlighted > * { background: var(--primary-soft); }
+.level-detail.is-highlighted > summary,
+tr.is-highlighted > :first-child { box-shadow: inset 4px 0 0 var(--primary); }
 .pyr-label { font-size: 14px; font-weight: 700; }
 .pyr-amount { font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .pyr-share { font-size: 12px; }
@@ -1696,6 +1751,14 @@ a.wealth-tile-value { color: var(--text); }
    and its clip cuts 7 % of the base on each side, expressed in its own width. */
 .habit-floors { display: flex; flex-direction: column-reverse; align-items: center; gap: 4px; margin: 1rem 0; padding: 0; list-style: none; }
 .habit-floor { position: relative; display: flex; min-height: 3.6rem; background: var(--surface-2); color: var(--muted-strong); }
+/* Each floor, and its panel, takes the colour of the level at the same height of the wealth pyramid: faint until it
+   is built, then full (opacities kept in step with ColorAccessibilityTest). */
+[data-floor="discovery"] { --lvl-color: var(--lvl-residence); }
+[data-floor="organized"] { --lvl-color: var(--lvl-precaution); }
+[data-floor="protected"] { --lvl-color: var(--lvl-fonds_euros); }
+[data-floor="serene"] { --lvl-color: var(--lvl-actions); }
+[data-floor="builder"] { --lvl-color: var(--lvl-immobilier); }
+.habit-floor:is(.is-upcoming, .is-building)::before { content: ""; position: absolute; inset: 0; background: var(--lvl-color); opacity: .15; }
 .habit-floor-1 { width: 100%; clip-path: polygon(7% 0, 93% 0, 100% 100%, 0 100%); }
 .habit-floor-2 { width: 86%; clip-path: polygon(8.14% 0, 91.86% 0, 100% 100%, 0 100%); }
 .habit-floor-3 { width: 72%; clip-path: polygon(9.72% 0, 90.28% 0, 100% 100%, 0 100%); }
@@ -1713,9 +1776,9 @@ a.wealth-tile-value { color: var(--text); }
     display: inline-grid; place-items: center; width: 1.3rem; height: 1.3rem; margin-right: .4rem; border: 1.5px solid;
     border-radius: 6px; font-size: .75rem; line-height: 1; vertical-align: .1rem;
 }
-.habit-floor.is-built { background: var(--primary); color: var(--primary-text); }
-.habit-floor.is-building { background: var(--primary-soft); color: var(--text); }
-.habit-floor-fill { position: absolute; inset: 0; width: 100%; height: 100%; fill: var(--floor-fill); }
+.habit-floor.is-built { background: var(--lvl-color); color: var(--lvl-text); }
+.habit-floor.is-building { color: var(--text); }
+.habit-floor-fill { position: absolute; inset: 0; width: 100%; height: 100%; fill: var(--lvl-color); opacity: .25; }
 /* A floor to rebuild: hatched, in the colour of the floors to rebuild, its state in words. */
 .habit-floor.is-rebuild {
     background: repeating-linear-gradient(135deg, var(--rebuild-soft) 0 10px, var(--surface) 10px 14px); color: var(--rebuild);
@@ -1731,11 +1794,11 @@ a.wealth-tile-value { color: var(--text); }
     background: var(--surface-2); color: var(--muted-strong); font-size: 1.1rem; font-weight: 800; line-height: 1;
     font-variant-numeric: tabular-nums;
 }
-.is-built .floor-badge { background: var(--primary); color: var(--primary-text); }
-.is-building .floor-badge { background: var(--primary-soft); color: var(--primary); box-shadow: inset 0 0 0 2px var(--primary); }
+.is-built .floor-badge { background: var(--lvl-color); color: var(--lvl-text); }
+.is-building .floor-badge { color: var(--text); box-shadow: inset 0 0 0 2px var(--lvl-color); }
 .is-rebuild .floor-badge { background: var(--rebuild-soft); color: var(--rebuild); box-shadow: inset 0 0 0 2px var(--rebuild); }
 .floor-rank { margin: .1rem 0 0; color: var(--muted); font-size: .875rem; }
-.is-building .floor-rank { color: var(--primary); font-weight: 600; }
+.is-building .floor-rank { color: var(--text); font-weight: 600; }
 .is-rebuild .floor-rank { color: var(--rebuild); font-weight: 600; }
 .floor-requirement { margin: .9rem 0 0; font-size: 1.05rem; line-height: 1.45; }
 .floor-warning { display: flex; align-items: flex-start; gap: .5rem; margin: .75rem 0 0; padding: .6rem .8rem; }
@@ -1891,7 +1954,8 @@ a.wealth-tile-value { color: var(--text); }
 .scenario-model-list { margin: 0; padding-left: 1.2rem; display: grid; gap: .35rem; }
 
 /* Results: outlook, figures, chart and table, plan, levers. Faded while new results are on their way. */
-.sim-results { display: grid; gap: var(--block-gap); min-width: 0; }
+/* One column that a wide table or a chart cannot widen: they scroll or shrink inside it. */
+.sim-results { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--block-gap); min-width: 0; }
 .sim-results[aria-busy="true"] { opacity: .6; }
 .sim-outlook { margin: 0; }
 .sim-outlook p { margin: 0; }
@@ -1917,21 +1981,47 @@ a.wealth-tile-value { color: var(--text); }
 .sim-key.is-fonds-euros { background: var(--sim-fonds-euros); }
 .sim-key.is-investments { background: var(--sim-investments); }
 .sim-key.is-uncovered { background: var(--danger); }
+/* Credit: the capital repaid in the colour of the savings, the interest in that of the wants (budget flows). */
+.credit-fields { display: grid; gap: 0 .75rem; align-items: start; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); }
+.credit-borrowed output { display: block; padding: .5rem 0; font-size: 1.1rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.credit-save { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 0 .75rem; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--border); }
+.credit-save .field { flex: 1 1 16rem; margin: 0; }
+.credit-save .actions { margin-top: 1.55rem; }
+/* Net worth while a credit runs (credit.js): the colours of the budget flows, and four lines (solid, dots, dashes,
+   dashes and dots) that tell them apart without colour. */
+.goal-chart-legend .key-wealth { border-top-color: var(--grp-savings); }
+.goal-chart-legend .key-without { border-top: 3px dotted var(--grp-available); }
+.goal-chart-legend .key-owed { border-top: 3px dashed var(--grp-wants); }
+.goal-chart-legend .key-value {
+    height: 3px; border-top: 0;
+    background: repeating-linear-gradient(90deg, var(--grp-needs) 0 8px, transparent 8px 11px, var(--grp-needs) 11px 13px, transparent 13px 16px);
+}
+/* A legend that lights up its part of the chart (app.js initHighlights): outlined while lit, filled while kept. */
+.chart-key {
+    display: inline-flex; align-items: center; gap: .35rem; min-height: 2rem; margin: 0; padding: .1rem .5rem;
+    border: 1px solid transparent; border-radius: 999px; background: none; color: inherit; font: inherit; text-align: start;
+    cursor: pointer;
+}
+.chart-key .key { margin-right: 0; }
+.chart-key.is-highlighted { border-color: var(--primary); }
+.chart-key[aria-pressed="true"] { border-color: var(--primary); background: var(--primary-soft); color: var(--text); font-weight: 600; }
 /* Long term: levels stacked in their colours (as on the pyramid), the target dashed, the year it is reached marked. */
 .proj-area { fill: var(--lvl-color); stroke: var(--surface); stroke-width: 1; }
 .proj-target { stroke: var(--text); stroke-width: 2; stroke-dasharray: 8 5; }
 .proj-target-label { fill: var(--text); font-weight: 700; text-anchor: start; }
 .proj-reached { stroke: var(--text); stroke-width: 2; }
-/* Comparison of the three sets: the same colour, three lines (dashes, solid, dashes and dots), the target dotted. */
-.proj-line { fill: none; stroke: var(--primary); stroke-width: 3; stroke-linejoin: round; }
-.proj-line.is-low { stroke-dasharray: 10 6; stroke-width: 2.5; }
-.proj-line.is-high { stroke-dasharray: 12 4 2 4; stroke-width: 2.5; }
+/* Comparison of the three sets: the colours of the budget flows, and three lines (dashes, solid, dashes and dots) that
+   tell them apart without colour; the target dotted. */
+.proj-line { fill: none; stroke: var(--grp-needs); stroke-width: 3; stroke-linejoin: round; }
+.proj-line.is-low { stroke: var(--grp-wants); stroke-dasharray: 10 6; stroke-width: 2.5; }
+.proj-line.is-high { stroke: var(--grp-savings); stroke-dasharray: 12 4 2 4; stroke-width: 2.5; }
 .proj-compare-target { stroke: var(--text); stroke-width: 2; stroke-dasharray: 2 5; stroke-linecap: round; }
 .proj-reach { fill: var(--surface); stroke: var(--text); stroke-width: 2; }
-.goal-chart-legend .key-low { border-top: 3px dashed var(--primary); }
+.goal-chart-legend .key-yours { border-top-color: var(--grp-needs); }
+.goal-chart-legend .key-low { border-top: 3px dashed var(--grp-wants); }
 .goal-chart-legend .key-high {
     height: 3px; border-top: 0;
-    background: repeating-linear-gradient(90deg, var(--primary) 0 8px, transparent 8px 11px, var(--primary) 11px 13px, transparent 13px 16px);
+    background: repeating-linear-gradient(90deg, var(--grp-savings) 0 8px, transparent 8px 11px, var(--grp-savings) 11px 13px, transparent 13px 16px);
 }
 .goal-chart-legend .key-compare-target { border-top: 3px dotted var(--text); }
 .goal-chart-legend .key-band { height: .7rem; border-top: 0; background: var(--primary-soft); }
@@ -1947,9 +2037,8 @@ a.wealth-tile-value { color: var(--text); }
 .projection-list li:first-child { border-top: 0; }
 .projection-list .ledger-name { font-weight: 600; }
 .projection-list .btn { margin-left: auto; }
-.scenario-kinds { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; }
+.scenario-kinds { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); }
 .scenario-kinds h2 { margin: 0 0 .4rem; font-size: 1.1rem; }
-@media (min-width: 760px) { .scenario-kinds { grid-template-columns: 1fr 1fr; } }
 .sim-table { margin-top: .75rem; }
 .sim-table summary { cursor: pointer; font-weight: 600; }
 .sim-plan, .sim-levers { list-style: none; margin: 0; padding: 0; display: grid; gap: .65rem; }
@@ -1980,7 +2069,7 @@ a.wealth-tile-value { color: var(--text); }
     /* A button pressed sinks slightly. */
     .btn:active:not(:disabled) { transform: translateY(1px); }
     /* The menus of the header unfold from their button; a message appears the same way. */
-    .locale-menu[open] > .locale-form, .account-menu[open] > .account-items { animation: unfold .14s ease-out; }
+    .locale-menu[open] > .locale-form, .account-menu[open] > .account-items, .shield-menu[open] > .shield-panel { animation: unfold .14s ease-out; }
     .flash { animation: unfold .25s ease-out; }
     /* Monthly entry still to do: its dot pulses twice when the page opens, then stays still. */
     .nav-due { animation: pulse 1.2s ease-out .4s 2; }
@@ -2033,9 +2122,15 @@ a.wealth-tile-value { color: var(--text); }
 .admin-journal input[type="search"] { min-width: 8rem; padding-inline-start: 2rem; border-radius: 999px; font-weight: 400; }
 .admin-journal input[type="search"]:not(:placeholder-shown) { border-color: var(--primary); background: var(--primary-soft); }
 .admin-config th, .admin-config td { padding: .35rem .4rem; vertical-align: top; }
-.admin-config th[scope="row"] { white-space: nowrap; }
+.admin-config th[scope="row"] { white-space: nowrap; font-weight: 700; }
 .admin-config td:nth-child(2) { min-width: 7rem; overflow-wrap: anywhere; }
 .admin-config a { position: relative; }
+/* The row under the pointer, or holding the focus, stands out whole. */
+.admin-config tbody tr:is(:hover, :focus-within) > * { background: var(--primary-soft); }
+/* A settings group with a change not saved yet (admin.js): its button takes the colour of the warnings, and says so. */
+.settings-pending { display: none; align-items: center; gap: .35rem; color: var(--warning); font-weight: 600; }
+form[data-pending] .settings-pending { display: inline-flex; }
+form[data-pending] .actions .btn-primary { background: var(--warning); border-color: var(--warning); color: var(--surface); }
 .admin-topbar { flex-wrap: wrap; }
 .admin-topbar-link { gap: .35rem; }
 .admin-app-link { margin-top: .75rem; gap: .4rem; }
@@ -2057,6 +2152,14 @@ a.wealth-tile-value { color: var(--text); }
 @media (min-width: 62rem) {
     .admin-users th:first-child { width: 32%; }
 }
+/* Actions on the accounts ticked: the box before each identifier, the action and its button above the list; the
+   number to type again only to delete. */
+.admin-bulk { display: flex; flex-wrap: wrap; align-items: flex-end; gap: .75rem; margin: 0 0 1rem; }
+.admin-bulk .field { flex: 1 1 14rem; margin: 0; }
+.admin-bulk:not(:has(option[value="delete"]:checked)) .admin-bulk-confirm { display: none; }
+.admin-bulk-all:not([hidden]) { display: inline-flex; align-items: center; gap: .45rem; min-height: var(--control-height); font-weight: 600; }
+.admin-user-cell { display: flex; align-items: center; gap: .5rem; min-width: 0; }
+.admin-user-check, .admin-bulk-all input { flex: none; width: 1.15rem; height: 1.15rem; margin: 0; accent-color: var(--primary); }
 .admin-user-identifier {
     display: block; contain: inline-size; width: 100%; text-align: start; padding: 0; border: 0; background: transparent; color: inherit; font: inherit;
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer;

@@ -23,7 +23,7 @@ cours, celui où vous créez vos premiers comptes : ni flèches ni sélecteur (d
 
 Pour le mois en cours, avec un budget, la synthèse donne aussi **Indépendance financière** : la part de la cible déjà
 atteinte par votre patrimoine hors résidence principale, et l'année où il l'atteindrait avec vos dernières hypothèses
-enregistrées dans [Scénarios › Long terme](simulation.md#a-long-terme) (sinon avec les valeurs de départ, sans
+enregistrées dans [Simulation › Long terme](simulation.md#a-long-terme) (sinon avec les valeurs de départ, sans
 rendement). Le lien ouvre ces hypothèses.
 
 Depuis un autre mois, y compris le mois suivant, le sélecteur permet de revenir directement au mois en cours.
@@ -39,6 +39,12 @@ Règles de calcul :
 
 - la valeur d'un compte pour un mois est son solde de ce mois, sinon son **dernier solde connu** (reporté) ;
 - un compte compte à partir du mois de son ouverture, et jusqu'au mois qui précède sa clôture.
+
+Dès que le foyer du [budget](budget.md) compte deux personnes, un choix en tête de page montre **Tout le foyer** ou
+une personne : la pyramide et ses chiffres ne gardent alors que sa part de chaque compte, selon le **titulaire** de
+chacun ([Comptes](comptes.md)) : ses comptes en entier, sa part de ceux du couple, rien de ceux des autres. Un compte
+sans titulaire appartient au couple, moitié chacun. Le choix reste pour les visites suivantes ; le rang parmi les
+ménages, les recommandations et l'indépendance financière, qui concernent tout le foyer, ne s'affichent alors pas.
 
 Dans un [compte famille](famille.md), un choix en tête de page montre **toute la famille**, **un membre** ou **ce
 compte** ; il vaut aussi pour le rapport et le budget.

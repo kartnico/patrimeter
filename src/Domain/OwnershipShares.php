@@ -14,6 +14,7 @@ namespace Patrimeter\Domain;
 final class OwnershipShares
 {
     public const int FULL = 1_000_000;
+    public const int HALF = 500_000;
 
     /** @param array<int, array<string, int>> $byAccount account => (YYYY-MM => millionths) */
     public function __construct(private readonly array $byAccount = []) {}

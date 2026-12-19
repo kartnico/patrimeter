@@ -32,6 +32,13 @@ Un e-mail vous prévient de chaque changement de sécurité. Si vous n'en êtes 
 changer de mot de passe depuis Mon compte, ou, quand le changement a pu vous fermer l'accès (mot de passe changé ou
 réinitialisé, application d'authentification remplacée, compte supprimé), prévenir l'administrateur du serveur.
 
+## Vos données chiffrées
+
+Le bouclier en haut à droite de chaque page le rappelle : vos comptes, soldes, biens, budget, objectifs et scénarios
+sont chiffrés avec une clé qui n'appartient qu'à vous, verrouillée par votre mot de passe. Un clic sur le bouclier
+détaille ce que cela protège et ce qui reste lisible sur le serveur ; le détail technique est dans
+[Chiffrement](../exploitation/encryption.md).
+
 ## Sessions ouvertes
 
 Dans l'onglet **Connexion et sécurité**, le cadre **Sessions ouvertes** liste, comme le journal des connexions, chaque
@@ -87,7 +94,7 @@ de passe oublié, suppression du compte.
 ## Sur un téléphone
 
 La barre de navigation garde quatre entrées, **Patrimoine**, **Budget**, **Saisie** au centre, à portée du pouce, et
-**Objectifs**, et range les autres sous **Plus** : **Scénarios**, **Défis**, **Comptes** et **Biens immobiliers**. Les
+**Objectifs**, et range les autres sous **Plus** : **Simulation**, **Défis**, **Comptes** et **Biens immobiliers**. Les
 menus (**Mon compte**, langue, mois, **Plus**) s'ouvrent depuis le bas de l'écran ; toucher la zone
 assombrie derrière eux les referme. La saisie du mois présente chaque compte sur toute la largeur, son statut et son
 montant en dessous.

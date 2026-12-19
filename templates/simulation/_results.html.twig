@@ -60,14 +60,15 @@
     </div>
 </dl>
 
-<section class="card sim-chart-card" aria-labelledby="sim-chart-title">
+{#- The legend lights up its part of the chart, as the chart its own parts (app.js initHighlights, data-part). -#}
+<section class="card sim-chart-card" aria-labelledby="sim-chart-title" data-highlight>
     <h2 id="sim-chart-title">{{ 'Épargne disponible, mois par mois'|trans }}</h2>
     {{ simulation_chart(result) }}
     <ul class="sim-legend">
-        <li><span class="sim-key is-precaution" aria-hidden="true"></span>{{ 'Épargne de précaution'|trans }}</li>
-        <li><span class="sim-key is-fonds-euros" aria-hidden="true"></span>{{ 'Fonds euros'|trans({}, 'levels') }}</li>
-        <li><span class="sim-key is-investments" aria-hidden="true"></span>{{ 'Actions et placements exotiques'|trans }}</li>
-        <li><span class="sim-key is-uncovered" aria-hidden="true"></span>{{ 'Mois non couvert (repère sous l\'axe)'|trans }}</li>
+        <li><button type="button" class="chart-key" data-part="precaution" aria-pressed="false"><span class="sim-key is-precaution" aria-hidden="true"></span>{{ 'Épargne de précaution'|trans }}</button></li>
+        <li><button type="button" class="chart-key" data-part="fonds-euros" aria-pressed="false"><span class="sim-key is-fonds-euros" aria-hidden="true"></span>{{ 'Fonds euros'|trans({}, 'levels') }}</button></li>
+        <li><button type="button" class="chart-key" data-part="investments" aria-pressed="false"><span class="sim-key is-investments" aria-hidden="true"></span>{{ 'Actions et placements exotiques'|trans }}</button></li>
+        <li><button type="button" class="chart-key" data-part="uncovered" aria-pressed="false"><span class="sim-key is-uncovered" aria-hidden="true"></span>{{ 'Mois non couvert (repère sous l\'axe)'|trans }}</button></li>
     </ul>
     <details class="sim-table">
         <summary>{{ 'Voir les chiffres mois par mois'|trans }}</summary>

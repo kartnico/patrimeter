@@ -87,6 +87,7 @@ final class IncomeSimulation
             $properties,
             $wealth->liabilities() > 0,
             $household->isCouple() && $budget->splitRule === SplitRule::Fixed ? $budget->firstAdultShare : null,
+            $wealth->net(),
         );
     }
 

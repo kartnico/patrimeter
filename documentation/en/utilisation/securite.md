@@ -32,6 +32,13 @@ An email warns you of every security change. If you did not make it, it says wha
 account, or, when the change may have shut you out (password changed or reset, authenticator app replaced, account
 deleted), tell the server administrator.
 
+## Your encrypted data
+
+The shield at the top right of every page is a reminder: your accounts, balances, properties, budget, goals and
+scenarios are encrypted with a key that is yours alone, locked by your password. A click on the shield details what
+this protects and what stays readable on the server; the technical details are in
+[Encryption](../exploitation/encryption.md).
+
 ## Open sessions
 
 In the **Sign-in and security** tab, the **Open sessions** box lists, like the sign-in log, every device where you
@@ -82,7 +89,7 @@ forgotten password, deletion of the account.
 ## On a phone
 
 The navigation bar keeps four entries, **Net worth**, **Budget**, **Update** in the middle, within thumb's reach, and
-**Goals**, and puts the others under **More**: **Scenarios**, **Challenges**, **Accounts** and **Real estate**. The
+**Goals**, and puts the others under **More**: **Simulation**, **Challenges**, **Accounts** and **Real estate**. The
 menus (**My account**, language, month, **More**) open from the bottom of the screen; tapping the
 shaded area behind them closes them. The monthly update shows each account across the whole width, its status and its
 amount below it.

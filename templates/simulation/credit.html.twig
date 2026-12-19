@@ -1,0 +1,305 @@
+{#-
+    Simulation › Crédit: three example purchases sized on the household's income, the user's saved ones, the purchase
+    shown (an example, a saved one, or the one typed, sent by POST), then what its credit would cost, the room its
+    payment would take in the budget of the month and the net worth while it runs.
+    Variables: situation, examples and kept (lists of {example or scenario, result}), selected (CreditExample or null),
+    saved (CreditScenario opened, or null), full (no room for another one), max_scenarios, form (CreditForm), result
+    (CreditResult, null when the form has an error).
+-#}
+{% extends 'base.html.twig' %}
+{% import '_form_macros.html.twig' as f %}
+
+{%- macro duration(months) -%}
+    {{- months is divisible by(12) ? '%count% an|%count% ans'|trans({'%count%': months // 12}) : months|months_count -}}
+{%- endmacro -%}
+{% from _self import duration %}
+
+{% block title %}{{ 'Simulation de crédit'|trans }}{% endblock %}
+
+{% block scripts %}
+{% if result %}
+<script src="{{ asset('vendor/chart.js/chart.umd.min.js') }}" defer></script>
+<script src="{{ asset('js/credit.js') }}" defer></script>
+{% endif %}
+{% endblock %}
+
+{% block body %}
+<div class="page-head">
+    <h1>{{ 'Simulation'|trans }}</h1>
+    {{ include('simulation/_tabs.html.twig', {current: 'credit'}, with_context = false) }}
+</div>
+<p class="page-intro">{{ 'Et si vous empruntiez ? À partir de votre budget de %month%, voyez ce que coûterait un crédit et la place que prendrait sa mensualité. Vos données ne sont pas modifiées.'|trans({'%month%': situation.month|month_label}) }}</p>
+
+<section class="sim-scenarios" aria-labelledby="credit-examples-title">
+    <h2 id="credit-examples-title">{{ 'Exemples à la mesure de vos revenus'|trans }}</h2>
+    <ul class="sim-cards">
+    {%- for credit_card in examples %}
+        {%- set credit_example = credit_card.example -%}
+        {%- set credit_card_result = credit_card.result -%}
+        {%- set credit_card_outlook = credit_card_result.outlook.value -%}
+        {%- set credit_card_selected = selected is same as(credit_example) -%}
+        <li>
+            <a class="sim-card{{ credit_card_selected ? ' is-selected' }}" href="{{ path('app_credit', {exemple: credit_example.value}) }}"{% if credit_card_selected %} aria-current="true"{% endif %}>
+                <span class="sim-card-title">{{ credit_example.label|trans }}</span>
+                <span class="sim-chip is-{{ credit_card_result.outlook.severity.value }}">{{ icon(credit_card_outlook == 'critical' ? 'alert' : (credit_card_outlook == 'tight' ? 'warning' : 'good')) }}{{ credit_card_result.outlook.label|trans }}</span>
+                <span class="sim-card-figures">{{ '%amount% sur %duration%'|trans({'%amount%': credit_card_result.purchase.price|money_rounded, '%duration%': duration(credit_card_result.credit.months)}) }} · {{ '%amount% par mois'|trans({'%amount%': credit_card_result.payment|money_rounded}) }}</span>
+                <span class="sim-card-reach muted small">{{ credit_example.rule|trans }}</span>
+            </a>
+        </li>
+    {%- endfor %}
+    </ul>
+</section>
+
+{% if kept is not empty %}
+<section class="sim-scenarios" aria-labelledby="credit-kept-title">
+    <h2 id="credit-kept-title">{{ 'Vos scénarios'|trans }}</h2>
+    <ul class="sim-cards">
+    {%- for credit_kept in kept %}
+        {%- set credit_scenario = credit_kept.scenario -%}
+        {%- set credit_kept_result = credit_kept.result -%}
+        {%- set credit_kept_outlook = credit_kept_result.outlook.value -%}
+        {%- set credit_kept_selected = saved is not null and saved.id == credit_scenario.id -%}
+        <li>
+            <a class="sim-card{{ credit_kept_selected ? ' is-selected' }}" href="{{ path('app_credit', {scenario: credit_scenario.id}) }}#credit"{% if credit_kept_selected %} aria-current="true"{% endif %}>
+                <span class="sim-card-title">{{ credit_scenario.name }}</span>
+                <span class="sim-chip is-{{ credit_kept_result.outlook.severity.value }}">{{ icon(credit_kept_outlook == 'critical' ? 'alert' : (credit_kept_outlook == 'tight' ? 'warning' : 'good')) }}{{ credit_kept_result.outlook.label|trans }}</span>
+                <span class="sim-card-figures">{{ '%amount% sur %duration%'|trans({'%amount%': credit_scenario.purchase.price|money_rounded, '%duration%': duration(credit_kept_result.credit.months)}) }} · {{ '%amount% par mois'|trans({'%amount%': credit_kept_result.payment|money_rounded}) }}</span>
+            </a>
+        </li>
+    {%- endfor %}
+    </ul>
+</section>
+{% endif %}
+
+<section class="card" id="credit" aria-labelledby="credit-form-title">
+    <h2 id="credit-form-title">{{ saved ? saved.name : (selected ? 'Exemple : %name%'|trans({'%name%': selected.label|trans}) : 'Votre crédit'|trans) }}</h2>
+    {#- The amount to borrow follows the price and the down payment as they are typed (app.js initCreditForm). -#}
+    <form method="post" action="{{ path('app_credit_compute') }}#credit" class="form" novalidate data-credit-form>
+        <input type="hidden" name="_csrf" value="{{ csrf_token('patrimeter') }}">
+        {%- if saved %}<input type="hidden" name="scenario" value="{{ saved.id }}">{% endif %}
+        <div class="credit-fields">
+            <div class="field">
+                <label for="credit-price">{{ 'Prix total'|trans }}</label>
+                <div class="amount-field">
+                    <input type="text" id="credit-price" name="prix" inputmode="decimal" autocomplete="off" value="{{ form.values.prix }}"{{ f.described(form.errors, 'prix', null) }}>
+                    <span class="amount-unit" aria-hidden="true">€</span>
+                </div>
+                {{ f.error(form.errors, 'prix') }}
+            </div>
+            <div class="field">
+                <label for="credit-down">{{ 'Apport'|trans }}</label>
+                <div class="amount-field">
+                    <input type="text" id="credit-down" name="apport" inputmode="decimal" autocomplete="off" value="{{ form.values.apport }}"{{ f.described(form.errors, 'apport', 'credit-down-hint') }}>
+                    <span class="amount-unit" aria-hidden="true">€</span>
+                </div>
+                {{ f.error(form.errors, 'apport') }}
+                <p class="hint" id="credit-down-hint">{{ 'Facultatif.'|trans }}</p>
+            </div>
+            <div class="field credit-borrowed">
+                <label for="credit-borrowed">{{ 'À emprunter'|trans }}</label>
+                <output id="credit-borrowed" for="credit-price credit-down" data-credit-borrowed>{{ form.borrowed is null or form.borrowed < 0 ? '—' : form.borrowed|money_rounded }}</output>
+            </div>
+            <div class="field">
+                <label for="credit-months">{{ 'Durée, en mois'|trans }}</label>
+                <input type="text" id="credit-months" name="duree" inputmode="numeric" maxlength="3" autocomplete="off" value="{{ form.values.duree }}"{{ f.described(form.errors, 'duree', 'credit-months-hint') }}>
+                {{ f.error(form.errors, 'duree') }}
+                <p class="hint" id="credit-months-hint">{{ '240 mois font 20 ans.'|trans }}</p>
+            </div>
+            <div class="field">
+                <label for="credit-rate">{{ 'Taux annuel'|trans }}</label>
+                <div class="amount-field">
+                    <input type="text" id="credit-rate" name="taux" inputmode="decimal" maxlength="6" autocomplete="off" value="{{ form.values.taux }}"{{ f.described(form.errors, 'taux', 'credit-rate-hint') }}>
+                    <span class="amount-unit" aria-hidden="true">%</span>
+                </div>
+                {{ f.error(form.errors, 'taux') }}
+                <p class="hint" id="credit-rate-hint">{{ 'Hors assurance emprunteur.'|trans }}</p>
+            </div>
+            <div class="field">
+                <label for="credit-value">{{ 'Évolution de sa valeur, par an'|trans }}</label>
+                <div class="amount-field">
+                    <input type="text" id="credit-value" name="valeur" maxlength="6" autocomplete="off" value="{{ form.values.valeur }}"{{ f.described(form.errors, 'valeur', 'credit-value-hint') }}>
+                    <span class="amount-unit" aria-hidden="true">%</span>
+                </div>
+                {{ f.error(form.errors, 'valeur') }}
+                <p class="hint" id="credit-value-hint">{{ 'Facultatif : -15 pour une voiture, 0 si l\'objet garde son prix.'|trans }}</p>
+            </div>
+        </div>
+        <button type="submit" class="btn btn-primary">{{ 'Calculer'|trans }}</button>
+        {#- Saving (not in the demonstration): under a name, the scenario opened or a new one. -#}
+        {%- if demo_allows('app_credit_create') %}
+        <div class="credit-save">
+            <div class="field">
+                <label for="credit-name">{{ 'Nom du scénario'|trans }}</label>
+                <input type="text" id="credit-name" name="nom" maxlength="60" autocomplete="off" value="{{ form.values.nom }}"{{ f.described(form.errors, 'nom', 'credit-name-hint') }}>
+                {{ f.error(form.errors, 'nom') }}
+                <p class="hint" id="credit-name-hint">{{ 'Pour le retrouver ici et dans Saisie du mois › Scénarios.'|trans }}</p>
+            </div>
+            <div class="actions">
+            {%- if saved %}
+                <button type="submit" class="btn" formaction="{{ path('app_credit_update', {id: saved.id}) }}">{{ 'Enregistrer'|trans }}</button>
+            {%- endif %}
+            {%- if not full %}
+                <button type="submit" class="btn" formaction="{{ path('app_credit_create') }}">{{ saved ? 'Enregistrer comme nouveau scénario'|trans : 'Enregistrer'|trans }}</button>
+            {%- elseif not saved %}
+                <p class="hint">{{ 'Vous avez déjà %count% scénarios de crédit : supprimez-en un pour en ajouter.'|trans({'%count%': max_scenarios}) }}</p>
+            {%- endif %}
+            </div>
+        </div>
+        {%- endif %}
+    </form>
+    {%- if saved and demo_allows('app_credit_delete') %}
+    <form method="post" action="{{ path('app_credit_delete', {id: saved.id}) }}" class="sim-delete" data-confirm="{{ 'Supprimer le scénario « %name% » ?'|trans({'%name%': saved.name}) }}">
+        <input type="hidden" name="_csrf" value="{{ csrf_token('patrimeter') }}">
+        <button type="submit" class="btn btn-small btn-danger">{{ 'Supprimer ce scénario'|trans }}</button>
+    </form>
+    {%- endif %}
+</section>
+
+{% if result %}
+{%- set credit_outlook = result.outlook.value -%}
+{%- set credit_budget = {'%amount%': result.payment|money_rounded} -%}
+<div class="sim-results" id="resultats">
+    <section class="advice is-{{ result.outlook.severity.value }} sim-outlook" aria-labelledby="credit-outlook-title">
+        <h2 id="credit-outlook-title" class="sim-outlook-title">
+            {%- if credit_outlook == 'critical' %}{{ icon('alert') }}{{ 'Situation critique'|trans }}
+            {%- elseif credit_outlook == 'tight' %}{{ icon('warning') }}{{ 'Situation tendue'|trans }}
+            {%- else %}{{ icon('good') }}{{ 'Situation couverte'|trans }}{% endif -%}
+        </h2>
+        <p>
+            {%- if credit_outlook == 'critical' -%}
+            {{ 'Même sans épargne ni envies, il manquerait %amount% chaque mois pour payer la mensualité.'|trans({'%amount%': result.shortfall|money_rounded}) }}
+            {%- elseif credit_outlook == 'tight' and result.fromSavings > 0 -%}
+            {{ 'La mensualité de %amount% prendrait toute votre épargne du mois et %wants% sur vos envies.'|trans(credit_budget|merge({'%wants%': result.fromWants|money_rounded})) }}
+            {%- elseif credit_outlook == 'tight' -%}
+            {{ 'La mensualité de %amount% prendrait %wants% sur vos envies chaque mois.'|trans(credit_budget|merge({'%wants%': result.fromWants|money_rounded})) }}
+            {%- elseif result.fromSavings > 0 -%}
+            {{ 'La mensualité de %amount% tiendrait en épargnant %savings% de moins chaque mois.'|trans(credit_budget|merge({'%savings%': result.fromSavings|money_rounded})) }}
+            {%- else -%}
+            {{ 'La mensualité de %amount% tient dans le disponible de votre budget.'|trans(credit_budget) }}
+            {%- endif -%}
+        </p>
+    </section>
+
+    <dl class="summary-figures sim-figures">
+        <div>
+            <dt>{{ 'Mensualité'|trans }}</dt>
+            <dd>{{ '%amount% par mois'|trans(credit_budget) }}</dd>
+        </div>
+        <div>
+            <dt>{{ 'Coût des intérêts'|trans }}</dt>
+            <dd>{{ result.credit.interest|money_rounded }}</dd>
+        </div>
+        <div>
+            <dt>{{ 'Part de vos revenus'|trans }}</dt>
+            <dd>{{ result.share is null ? '—' : (result.share / 100)|percent(0) }}</dd>
+        </div>
+    </dl>
+    {%- if result.isAboveUsualShare %}
+    <p class="notice">{{ 'Au-delà de 35 % des revenus, crédits en cours compris, les banques prêtent rarement.'|trans }}</p>
+    {%- endif %}
+    {%- if result.isDownPaymentAboveReserves %}
+    <p class="notice">{{ 'L\'apport dépasse votre épargne et vos placements (%amount%).'|trans({'%amount%': situation.financialReserves|money_rounded}) }}</p>
+    {%- endif %}
+
+    <section class="card" aria-labelledby="credit-budget-title">
+        <h2 id="credit-budget-title">{{ 'Votre budget du mois, avec ce crédit'|trans }}</h2>
+        <div class="table-scroll">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th scope="col">{{ 'Poste'|trans }}</th>
+                        <th scope="col" class="num">{{ 'Aujourd\'hui'|trans }}</th>
+                        <th scope="col" class="num">{{ 'Avec ce crédit'|trans }}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <th scope="row">{{ 'Besoins'|trans }}</th>
+                        <td class="num">{{ situation.needs|money_rounded }}</td>
+                        <td class="num">{{ situation.needs|money_rounded }}</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">{{ 'Envies'|trans }}</th>
+                        <td class="num">{{ situation.wants|money_rounded }}</td>
+                        <td class="num">{{ (situation.wants - result.fromWants)|money_rounded }}</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">{{ 'Épargne'|trans }}</th>
+                        <td class="num">{{ situation.savings|money_rounded }}</td>
+                        <td class="num">{{ (situation.savings - result.fromSavings)|money_rounded }}</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">{{ 'Disponible'|trans }}</th>
+                        <td class="num">{{ result.unallocated|money_rounded }}</td>
+                        <td class="num">{{ (result.unallocated - result.fromFree)|money_rounded }}</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">{{ 'Mensualité du crédit'|trans }}</th>
+                        <td class="num">—</td>
+                        <td class="num">{{ result.payment|money_rounded }}</td>
+                    </tr>
+                    {%- if result.shortfall > 0 %}
+                    <tr>
+                        <th scope="row">{{ 'Manque chaque mois'|trans }}</th>
+                        <td class="num">—</td>
+                        <td class="num">{{ result.shortfall|money_rounded }}</td>
+                    </tr>
+                    {%- endif %}
+                </tbody>
+            </table>
+        </div>
+        <p class="muted small">{{ 'La mensualité est prise d\'abord sur le disponible, puis sur l\'épargne, puis sur les envies ; les besoins ne changent pas.'|trans }}</p>
+    </section>
+
+    {#- The chart gives the figures of a year under the pointer (credit.js), its legend lights up its lines (app.js
+        initHighlights), the table gives every figure. -#}
+    {%- set credit_value = result.purchase.valueChange is not null -%}
+    {%- set credit_chart = credit_chart(result) -%}
+    <section class="card sim-chart-card" aria-labelledby="credit-chart-title" data-highlight>
+        <h2 id="credit-chart-title">{{ 'Votre patrimoine pendant le crédit'|trans }}</h2>
+        <div class="goal-chart-box">
+            <canvas data-credit-chart="{{ credit_chart|json_encode }}" role="img" aria-label="{{ credit_chart.summary }}"></canvas>
+        </div>
+        <ul class="goal-chart-legend">
+            <li><button type="button" class="chart-key" data-part="wealth" aria-pressed="false"><span class="key key-wealth" aria-hidden="true"></span>{{ 'Patrimoine net avec l\'achat (trait plein)'|trans }}</button></li>
+            <li><button type="button" class="chart-key" data-part="without" aria-pressed="false"><span class="key key-without" aria-hidden="true"></span>{{ 'Sans l\'achat, en épargnant les mensualités (pointillés)'|trans }}</button></li>
+            <li><button type="button" class="chart-key" data-part="owed" aria-pressed="false"><span class="key key-owed" aria-hidden="true"></span>{{ 'Reste à rembourser (tirets)'|trans }}</button></li>
+            {%- if credit_value %}
+            <li><button type="button" class="chart-key" data-part="value" aria-pressed="false"><span class="key key-value" aria-hidden="true"></span>{{ 'Valeur de l\'objet (tirets et points)'|trans }}</button></li>
+            {%- endif %}
+        </ul>
+        <p class="muted small">{{ 'La zone colorée entre les deux patrimoines est ce que l\'achat vous coûte : les intérêts et la valeur perdue par l\'objet. Votre autre épargne et les rendements ne sont pas comptés.'|trans }}{% if not credit_value %} {{ 'Sans évolution de sa valeur, l\'objet ne compte pas dans votre patrimoine.'|trans }}{% endif %}</p>
+        <details class="sim-table">
+            <summary>{{ 'Voir les chiffres année par année'|trans }}</summary>
+            <div class="table-scroll">
+                <table class="table">
+                    <caption class="visually-hidden">{{ 'Reste à rembourser, valeur de l\'objet et patrimoine net avec et sans l\'achat, avant l\'achat, à l\'achat puis à la fin de chaque année du crédit'|trans }}</caption>
+                    <thead>
+                        <tr>
+                            <th scope="col">{{ 'Quand'|trans }}</th>
+                            <th scope="col" class="num">{{ 'Reste à rembourser'|trans }}</th>
+                            {%- if credit_value %}<th scope="col" class="num">{{ 'Valeur de l\'objet'|trans }}</th>{% endif %}
+                            <th scope="col" class="num">{{ 'Avec l\'achat'|trans }}</th>
+                            <th scope="col" class="num">{{ 'Sans l\'achat'|trans }}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    {%- for credit_row, credit_title in credit_chart.titles %}
+                        <tr>
+                            <th scope="row">{{ credit_title }}</th>
+                            <td class="num">{{ credit_chart.owed[credit_row] is null ? '—' : credit_chart.owed[credit_row]|money_rounded }}</td>
+                            {%- if credit_value %}<td class="num">{{ credit_chart.value[credit_row] is null ? '—' : credit_chart.value[credit_row]|money_rounded }}</td>{% endif %}
+                            <td class="num">{{ credit_chart.wealth[credit_row]|money_rounded }}</td>
+                            <td class="num">{{ credit_chart.without[credit_row]|money_rounded }}</td>
+                        </tr>
+                    {%- endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </details>
+    </section>
+
+    <p class="notice">{{ 'Repères indicatifs, à adapter à votre situation : ce n\'est pas un conseil en investissement. Hors assurance emprunteur, frais de dossier et de garantie. Un crédit vous engage et doit être remboursé : vérifiez vos capacités de remboursement avant de vous engager.'|trans }}</p>
+</div>
+{% endif %}
+{% endblock %}

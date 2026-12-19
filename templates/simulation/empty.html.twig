@@ -1,16 +1,20 @@
-{#- Simulation page without a budget: the simulation starts from the household's incomes and spending. -#}
+{#-
+    Simulation page without a budget: the simulation starts from the household's incomes and spending.
+    Variable: current ('credit' for the Crédit tab, the Coup dur tab otherwise).
+-#}
 {% extends 'base.html.twig' %}
 
 {% block title %}{{ 'Simulation'|trans }}{% endblock %}
 
 {% block body %}
+{%- set sim_credit = (current ?? 'hard') == 'credit' -%}
 <div class="page-head">
     <h1>{{ 'Simulation'|trans }}</h1>
-    {{ include('simulation/_tabs.html.twig', {current: 'hard'}, with_context = false) }}
+    {{ include('simulation/_tabs.html.twig', {current: sim_credit ? 'credit' : 'hard'}, with_context = false) }}
 </div>
 
 <div class="card empty-state">
-    <p>{{ 'Et si un revenu du foyer baissait ? La simulation part de votre budget : renseignez d\'abord votre foyer et le budget du mois.'|trans }}</p>
+    <p>{{ sim_credit ? 'Et si vous empruntiez ? La simulation part de votre budget : renseignez d\'abord votre foyer et le budget du mois.'|trans : 'Et si un revenu du foyer baissait ? La simulation part de votre budget : renseignez d\'abord votre foyer et le budget du mois.'|trans }}</p>
     <a class="btn btn-primary" href="{{ path('app_budget') }}">{{ 'Ouvrir le budget'|trans }}</a>
 </div>
 {% endblock %}

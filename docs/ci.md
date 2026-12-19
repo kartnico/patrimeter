@@ -21,7 +21,7 @@ schedules*) ; une planification sans `SECURITY_SCAN` lancerait le pipeline compl
 ## Environnement des jobs
 
 - **Versions des jobs** : Debian 13 (la version recommandée, comme l'image de conteneur et le job `deployment`),
-  Node 26 (LTS) pour les outils JavaScript, Python 3.14 pour la documentation et Semgrep. Toutes les versions
+  Node 26 (LTS) pour les outils JavaScript, Python 3.15 pour la documentation et Semgrep. Toutes les versions
   épinglées (images, outils, scripts) se mettent à jour avec un recul d'au moins deux semaines sur leur publication.
 - **PHP vient du dépôt d'Ondřej Surý**, installé sur l'image Debian officielle par
   [`ci/install-php.sh`](../ci/install-php.sh), exactement comme en production. Les jobs PHP partent d'une
@@ -443,7 +443,7 @@ Règles ([`renovate.json`](../renovate.json)) :
   majeures, les rafraîchissements des fichiers de verrouillage et les changements de production ou de publication
   restent à relire et à fusionner manuellement ;
 - versions retenues, chacune avec sa raison dans `renovate.json` : celles qui exigent PHP 8.4 (doctrine-bundle 3,
-  endroid/qr-code 6.1, jusqu'à la 5.0.0) et Buildah 1.46, que le job `container-image` doit d'abord adopter ;
+  endroid/qr-code 6.1, jusqu'à la 5.0.0) ;
 - messages de commit `build(deps): …` (Conventional Commits) ; une faille connue (base OSV) déclenche une MR sans
   attendre le groupe ni le délai de 14 jours. Pour Composer, OSV cible les dépendances directes ; les indirectes
   relèvent du rafraîchissement du verrou et de l’audit Composer ;

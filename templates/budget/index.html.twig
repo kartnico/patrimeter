@@ -74,11 +74,41 @@
     {% endif %}
 </section>
 
-{#- Flow of the incomes to the groups and the categories; the chart scrolls on a phone. -#}
+{#-
+    Flow of the incomes to the groups and the categories; the chart scrolls on a phone. A part hovered or clicked, or
+    the filters by member and by type (shown by app.js), highlight what they concern (initHighlight, data-part).
+-#}
 {% if overview.income > 0 or overview.spending > 0 %}
-<section class="sheet budget-flows" aria-labelledby="budget-flows-title">
+{%- set flow_filters = budget_sankey_filters(overview) -%}
+<section class="sheet budget-flows" aria-labelledby="budget-flows-title" data-highlight>
     <h2 id="budget-flows-title">{{ 'Flux du budget'|trans }}</h2>
     <p class="sheet-lead">{{ 'Où vont vos revenus : besoins, envies et épargne, puis chaque catégorie.'|trans }}</p>
+    {%- if flow_filters.members|length > 1 or flow_filters.types|length > 1 %}
+    <div class="flow-filters" data-highlight-filters hidden>
+        {%- if flow_filters.members|length > 1 %}
+        <fieldset data-highlight-filter>
+            <legend>{{ 'Membre du foyer'|trans }}</legend>
+            <div class="flow-filter-options">
+                <label><input type="radio" name="flux-membre" value="" checked>{{ 'Tous'|trans }}</label>
+                {%- for flow_key, flow_name in flow_filters.members %}
+                <label><input type="radio" name="flux-membre" value="{{ flow_key }}">{{ flow_name }}</label>
+                {%- endfor %}
+            </div>
+        </fieldset>
+        {%- endif %}
+        {%- if flow_filters.types|length > 1 %}
+        <fieldset data-highlight-filter>
+            <legend>{{ 'Type'|trans }}</legend>
+            <div class="flow-filter-options">
+                <label><input type="radio" name="flux-type" value="" checked>{{ 'Tous'|trans }}</label>
+                {%- for flow_key, flow_name in flow_filters.types %}
+                <label><input type="radio" name="flux-type" value="{{ flow_key }}"><span class="group-dot is-{{ flow_key }}" aria-hidden="true"></span>{{ flow_name }}</label>
+                {%- endfor %}
+            </div>
+        </fieldset>
+        {%- endif %}
+    </div>
+    {%- endif %}
     <div class="sankey-scroll" tabindex="0" role="region" aria-label="{{ 'Flux du budget, défilement horizontal'|trans }}">
         {{ budget_sankey(overview) }}
     </div>

@@ -10,7 +10,7 @@
 ] -%}
 {#- Simulation of an income loss, once the account is ready. -#}
 {%- if account_ready() -%}
-{%- set nav = nav|merge([{section: 'simulation', href: path('app_simulation'), label: 'Scénarios'|trans, short: 'Scénarios'|trans, icon: 'simulation', more: true}]) -%}
+{%- set nav = nav|merge([{section: 'simulation', href: path('app_simulation'), label: 'Simulation'|trans, short: 'Simulation'|trans, icon: 'simulation', more: true}]) -%}
 {%- endif -%}
 {#- Challenges and stars, when the instance and the user keep them on (GameExtension). -#}
 {%- if account_ready() and game_enabled() -%}
@@ -74,6 +74,8 @@
         same page when it shows a month. -#}
     {%- set topbar_month = current_month() -%}
     <p class="topbar-month"><a href="{{ current_month_path(app.request.pathInfo, topbar_month.toString) }}" title="{{ 'Revenir au mois en cours'|trans }}"><time datetime="{{ topbar_month.toString }}"><span class="visually-hidden">{{ 'Mois en cours :'|trans }} </span><span class="topbar-month-long">{{ topbar_month|month_label|capitalize }}</span><span class="topbar-month-short">{{ topbar_month|month_short|capitalize }}</span></time></a></p>
+    {#- Reminder that the data is encrypted, and how: a shield on the right, like the display buttons. -#}
+    {{ include('_encryption_shield.html.twig') }}
     {% endif %}
     {% block display_preferences %}
     {#- Light / dark switch: a form without JavaScript, instant switch with it (app.js). -#}
@@ -109,7 +111,8 @@
     {% endblock %}
     {% if app.user %}
     {#-
-        Account menu: profile, AI agents (when the API or the MCP is enabled) and sign out. A <details> menu like the
+        Account menu: profile, AI agents (when the API or the MCP is enabled), the administration (ADMIN_SHORTCUT) and
+        sign out. A <details> menu like the
         language one: works without JavaScript; app.js closes it on an outside click or with Escape.
     -#}
     <details class="account-menu" data-dropdown>
@@ -138,6 +141,9 @@
             <a href="{{ path('app_security_agents') }}"{% if current_path == '/securite/agents-ia' %} aria-current="page"{% endif %}>
                 {{ icon('agents') }}{{ 'Agents IA'|trans }}
             </a>
+            {% endif %}
+            {% if admin_shortcut() %}
+            <a href="{{ path('app_admin') }}">{{ icon('shield') }}{{ 'Administration'|trans }}</a>
             {% endif %}
             {% endif %}
             {%- set layout_documentation = documentation_url() -%}

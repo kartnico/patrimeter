@@ -35,6 +35,7 @@ final class PortfolioReset
             $this->connection->executeStatement('DELETE FROM savings_goals WHERE user_id = ?', [$owner->value]);
             $this->connection->executeStatement('DELETE FROM simulation_scenarios WHERE user_id = ?', [$owner->value]);
             $this->connection->executeStatement('DELETE FROM projection_scenarios WHERE user_id = ?', [$owner->value]);
+            $this->connection->executeStatement('DELETE FROM credit_scenarios WHERE user_id = ?', [$owner->value]);
             $alongside();
         });
     }

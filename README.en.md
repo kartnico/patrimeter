@@ -22,16 +22,18 @@ What's new: [CHANGELOG.en.md](CHANGELOG.en.md); roadmap: [ROADMAP.md](ROADMAP.md
 ## Features
 
 - **Monthly net worth**: accounts, loans and real estate, pyramid, history, report to share as a picture, with or
-  without the amounts.
+  without the amounts; for the whole household or one person's part.
 - **Quick monthly update**: a single form, "=" for an unchanged balance, last balance carried over.
 - **Guided first steps**: build your pyramid level by level, enter everything on one page, or answer a few simple
   questions.
 - **Household budget**: with or without a joint account, 50/30/20 rule, emergency savings; savings goals (an amount,
   months of spending or financial independence) and trends.
 - **Challenges and stars** for good habits, can be turned off.
-- **Scenarios**: a hard knock (how long the household would hold an income loss, a plan and options drawn from your
-  wealth) and the long term (your net worth over 10 to 40 years under your assumptions, pensions and events included,
-  and the year of financial independence). Indicative landmarks, not investment advice.
+- **Simulation**: a hard knock (how long the household would hold an income loss, a plan and options drawn from your
+  wealth), the long term (your net worth over 10 to 40 years under your assumptions, pensions and events included, and
+  the year of financial independence) and a purchase on credit (its cost, the room its monthly payment would take in
+  the budget and what it does to your net worth, with examples sized on your income). Indicative landmarks, not
+  investment advice.
 - **Privacy and security**: several users kept apart, data encrypted for each of them, two-factor authentication and
   passkeys.
 - **Administration**: a separate administration account, without any portfolio, created with a setup code; it

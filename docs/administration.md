@@ -32,6 +32,8 @@ Avant validation du code d'installation, seul le contrôle HTTPS est visible.
 ## 2. Se connecter
 
 Cliquez sur **Administration** en pied de page de l'accueil ou de la page de connexion, ou ouvrez directement `/admin`.
+Avec `ADMIN_SHORTCUT=true` ([Réglages](reglages.md)), le menu **Mon compte** de chaque utilisateur y mène aussi. Les
+boutons **Se connecter** de l'administration sont bleus, pour ne pas les confondre avec ceux de l'application.
 Utilisez le compte d'administration : saisissez son identifiant et son mot de passe, puis le code de son application
 d'authentification dans les 5 minutes.
 
@@ -62,13 +64,14 @@ l'anglais sans quitter la page. Après connexion, **Aller à l'application** ouv
 
 | Page | Contenu |
 |---|---|
-| **État** | version de Patrimeter et, vérifiée par le navigateur, la dernière version publiée ([§ 3.1](#31-version-a-jour)) ; type d'installation (archive ou conteneur), PHP, taille de la base, espace libre, nombre d'utilisateurs ; configuration actuelle : variable, valeur configurée, origine (Système ou Modifiée) et lien lorsque le réglage est modifiable ; mot de passe SMTP masqué |
+| **État** | version de Patrimeter et, vérifiée par le navigateur, la dernière version publiée ([§ 3.1](#31-version-a-jour)) ; type d'installation (archive ou conteneur), PHP, taille de la base, espace libre, nombre d'utilisateurs ; configuration actuelle : variable, valeur configurée, origine (Système ou Modifiée) et lien lorsque le réglage est modifiable, la ligne sous la souris mise en avant ; mot de passe SMTP masqué |
 | **Utilisateurs** | tableau des comptes, une ligne chacun, en lecture seule ; actions déverrouillées pendant 10 minutes par un code de l'application d'authentification, puis un menu Actions dans la dernière colonne |
 | **Réglages** | réglages fonctionnels de l'instance, qui remplacent ceux du fichier d'environnement ([Réglages](reglages.md#5-dans-ladministration)) : à côté de chaque champ, la valeur de l'environnement et, si elle est remplacée, « Rétablir » ; interrupteurs pour activer ou désactiver ; e-mail de test vers l'adresse de votre choix |
 | **Journal** | les 200 dernières actions du compte d'administration, avec leur date, leur objet et l'adresse IP d'où elles ont été faites |
 
-Dans **Réglages**, enregistrez chaque rubrique séparément. Le bouton de rétablissement d'une ligne ne concerne que
-ce réglage. Celui du haut rétablit **toutes les rubriques** après confirmation, mot de passe SMTP enregistré compris.
+Dans **Réglages**, enregistrez chaque rubrique séparément : tant qu'une rubrique a une modification à enregistrer, son
+bouton **Enregistrer** devient orange et le dit à côté. Le bouton de rétablissement d'une ligne ne concerne que ce
+réglage. Celui du haut rétablit **toutes les rubriques** après confirmation, mot de passe SMTP enregistré compris.
 Pour suspendre les envois sans effacer les réglages, désactivez SMTP dans **Envoi des e-mails** et enregistrez. La
 réinitialisation des mots de passe par e-mail est alors indisponible. **État** continue d'afficher la configuration
 enregistrée, jamais le mot de passe.
@@ -132,8 +135,12 @@ tout nouveau compte.
 - **Supprimer** : le compte et toutes ses données sont supprimés **tout de suite**, sans retour possible. Une fenêtre
   demande de recopier l'identifiant du compte.
 
-Chaque action est inscrite au journal d'administration et, si le compte a une adresse e-mail et que l'envoi est
-configuré, signalée à l'utilisateur par e-mail.
+Pour plusieurs comptes à la fois, cochez la case devant leur identifiant (**Tout cocher** coche les lignes affichées
+par les filtres), choisissez l'action au-dessus du tableau, puis **Appliquer** : le bouton indique le nombre de comptes
+cochés. Pour les supprimer, recopiez ce nombre. Les comptes de démonstration ne se cochent pas.
+
+Chaque action est inscrite au journal d'administration, compte par compte, et, si le compte a une adresse e-mail et que
+l'envoi est configuré, signalée à l'utilisateur par e-mail.
 
 ## 4. La ligne de commande
 

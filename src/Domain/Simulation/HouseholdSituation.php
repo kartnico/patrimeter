@@ -44,6 +44,8 @@ final class HouseholdSituation
         public readonly bool $hasLoans = false,
         /** Fixed share of the first adult in the joint account, in millionths; null when it follows the incomes. */
         public readonly ?int $fixedFirstShare = null,
+        /** Net worth of the month, every level and every loan included (the Crédit tab draws it). */
+        public readonly int $netWorth = 0,
     ) {
         if (!isset($adults[Household::FIRST_ADULT]) || count($adults) > 2 || (count($adults) === 2 && !isset($adults[Household::SECOND_ADULT]))) {
             throw new \InvalidArgumentException('Un foyer compte un ou deux adultes.');

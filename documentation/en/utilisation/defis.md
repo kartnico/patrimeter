@@ -29,11 +29,11 @@ The pyramid is worked out again **every month** from your entries. Each floor st
   target. The floors above wait until it holds again; your stars stay earned;
 - **Later**: a higher floor, not reached yet.
 
-At the top of the page, the total of your stars. Each floor carries its number, from 1 at the base to 5 at the top.
-Next to the pyramid, the details of a floor: its number, its state,
-its condition, a bar for the floor under construction when it can be counted (months entered, months of spending set
-aside…) and its challenges. It first shows the floor under construction (or to rebuild); move the mouse over another
-floor, or touch it on a phone, to show that one.
+At the top of the page, the total of your stars. Each floor carries its number, from 1 at the base to 5 at the top, and
+the colour of the level at the same height in the pyramid of the **Net worth** page: pale until it is built. Next to the
+pyramid, the details of a floor: its number, its state, its condition, a bar for the floor under construction when it
+can be counted (months entered, months of spending set aside…) and its challenges. It first shows the floor under
+construction (or to rebuild); move the mouse over another floor, or touch it on a phone, to show that one.
 
 ## The challenges
 

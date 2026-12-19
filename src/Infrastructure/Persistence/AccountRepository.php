@@ -7,6 +7,7 @@ namespace Patrimeter\Infrastructure\Persistence;
 use Doctrine\DBAL\Connection;
 use Patrimeter\Domain\Account;
 use Patrimeter\Domain\AccountsChanged;
+use Patrimeter\Domain\Holder;
 use Patrimeter\Domain\Level;
 use Patrimeter\Domain\LoanMode;
 use Patrimeter\Domain\Month;
@@ -25,7 +26,7 @@ use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
  * after decryption. Each write publishes AccountsChanged.
  *
  * @phpstan-type AccountData array{name: string, type_id: int, level_code: string, nature: string, opened_on: string}
- * @phpstan-type AccountPayload array{name: string, type_id: int, level_code: string, nature: string, opened_on: string, closed_on: ?string, linked_asset_id: ?int, loan_mode: string}
+ * @phpstan-type AccountPayload array{name: string, type_id: int, level_code: string, nature: string, opened_on: string, closed_on: ?string, linked_asset_id: ?int, loan_mode: string, holder: ?array{key: string, first_share?: int}}
  */
 final class AccountRepository
 {
@@ -75,7 +76,7 @@ final class AccountRepository
             // The identifier is part of the ciphertext's context: the row is reserved first.
             $this->connection->executeStatement('INSERT INTO accounts (user_id, ciphertext) VALUES (?, ?)', [$owner->value, self::PLACEHOLDER]);
             $id = (int) $this->connection->lastInsertId();
-            $this->store($owner, $id, $data + ['closed_on' => null, 'linked_asset_id' => null, 'loan_mode' => LoanMode::Prorata->value]);
+            $this->store($owner, $id, $data + ['closed_on' => null, 'linked_asset_id' => null, 'loan_mode' => LoanMode::Prorata->value, 'holder' => null]);
 
             return $id;
         });
@@ -86,7 +87,7 @@ final class AccountRepository
     {
         $account = $this->find($owner, $id);
         if ($account !== null) {
-            $this->store($owner, $id, $data + ['closed_on' => $account->closedOn, 'linked_asset_id' => $account->linkedAssetId, 'loan_mode' => $account->loanMode->value]);
+            $this->store($owner, $id, $data + ['closed_on' => $account->closedOn, 'linked_asset_id' => $account->linkedAssetId, 'loan_mode' => $account->loanMode->value, 'holder' => $account->holder?->payload()]);
         }
     }
 
@@ -151,6 +152,15 @@ final class AccountRepository
         }
     }
 
+    /** Who in the household holds the account; null: the household as a whole. */
+    public function setHolder(UserId $owner, int $id, ?Holder $holder): void
+    {
+        $account = $this->find($owner, $id);
+        if ($account !== null) {
+            $this->store($owner, $id, ['holder' => $holder?->payload()] + self::payload($account));
+        }
+    }
+
     /** Links a loan to a property, or unlinks it ($assetId null). */
     public function linkLoan(UserId $owner, int $id, ?int $assetId, LoanMode $mode): void
     {
@@ -180,6 +190,7 @@ final class AccountRepository
             'closed_on' => $account->closedOn,
             'linked_asset_id' => $account->linkedAssetId,
             'loan_mode' => $account->loanMode->value,
+            'holder' => $account->holder?->payload(),
         ];
     }
 
@@ -214,6 +225,7 @@ final class AccountRepository
             $owner,
             self::linkedAsset($payload['linked_asset_id'] ?? null),
             ($payload['loan_mode'] ?? null) === LoanMode::Own->value ? LoanMode::Own : LoanMode::Prorata,
+            Holder::fromPayload($payload['holder'] ?? null),
         );
     }
 

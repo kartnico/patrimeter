@@ -37,7 +37,11 @@ ou aux pages d'installation, lire leur détail :
   (`1 234,56 €`, `€1,234.56`). Tout texte affiché passe par le traducteur (`|trans`, `t()`, `Http\Sentences`) ; clé =
   texte français ; traductions complètes dans `translations/*.en.yaml`, domaines `messages`, `validators`, `levels` et
   `account_types` (`TranslationCompletenessTest`).
-- **Secrets** uniquement dans l'environnement (`.env.local`), jamais dans le dépôt ni dans les journaux.
+- **Secrets** uniquement dans l'environnement (`.env.local`), jamais dans le dépôt ni dans les journaux. **Jamais de
+  secret dans git** : ni dans un fichier suivi (même supprimé ensuite, il reste dans l'historique), ni dans un message
+  de commit, d'étiquette ou de merge request, ni dans une URL que git garde (`git clone`, `git remote add` et
+  `git pull` écrivent le jeton en clair dans `.git/config` ou les reflogs). Avec un jeton : `git fetch <url>` puis
+  `git merge --ff-only`, ou `git push <url>`, qui ne le gardent pas. Un secret passé par git se révoque aussitôt.
 
 ## Conventions
 

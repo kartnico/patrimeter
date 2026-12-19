@@ -30,6 +30,7 @@ const APP_PAGES = [
     '/famille',
     '/defis',
     '/simulation',
+    '/simulation/credit',
     '/saisie/scenarios',
     '/saisie/scenarios/nouveau',
     '/bienvenue/pyramide',

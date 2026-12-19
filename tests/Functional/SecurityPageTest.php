@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Patrimeter\Tests\Functional;
 
 use Doctrine\DBAL\Connection;
+use Patrimeter\Application\Settings\InstanceSettings;
 use Patrimeter\Tests\Support\FunctionalTestCase;
 use Patrimeter\Tests\Support\TestUsers;
 use Symfony\Component\HttpFoundation\Response;
@@ -73,6 +74,18 @@ final class SecurityPageTest extends FunctionalTestCase
         self::assertSelectorExists('details.account-menu summary[data-current]');
         $this->client->request('GET', '/');
         self::assertSelectorNotExists('details.account-menu summary[data-current]');
+    }
+
+    /** The shortcut to the administration shows in the menu only when the instance turns it on (ADMIN_SHORTCUT). */
+    public function testTheAdministrationShortcutIsOffUnlessTurnedOn(): void
+    {
+        $this->logIn();
+        $this->client->request('GET', '/securite');
+        self::assertSelectorNotExists('.account-items a[href="/admin"]');
+
+        self::assertNull(self::service(InstanceSettings::class)->save('ADMIN_SHORTCUT', '1'));
+        $this->client->request('GET', '/securite');
+        self::assertSelectorTextSame('.account-items a[href="/admin"]', 'Administration');
     }
 
     public function testPasswordChangeKeepsThisSessionAndEndsTheOthers(): void

@@ -24,7 +24,7 @@ use function Symfony\Component\Translation\t;
 
 /**
  * Users of the instance, managed by the administrator (UserAdministration): list, creation with an activation link,
- * suspension, reactivation, TOTP reset and deletion. The page is read-only until the admin unlocks the actions with a
+ * suspension, reactivation, TOTP reset and deletion, one account or several ticked at once. The page is read-only until the admin unlocks the actions with a
  * code of their authenticator app (10 minutes); deleting also asks the identifier typed again. The activation link is
  * shown once, in the message after the creation.
  */
@@ -33,6 +33,13 @@ final class AdminUserController extends AbstractController
     private const string UUID = '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}';
     public const int UNLOCK_LIFETIME = 600;
     private const string UNLOCKED_UNTIL_KEY = '_patrimeter_admin_unlocked_until';
+    /** Actions on several accounts at once, with what they say once done (translation keys). */
+    private const array BULK = [
+        'suspend' => '%count% compte suspendu : ses sessions sont terminées.|%count% comptes suspendus : leurs sessions sont terminées.',
+        'reactivate' => '%count% compte réactivé.|%count% comptes réactivés.',
+        'totp' => 'Application d\'authentification retirée de %count% compte : une nouvelle sera demandée à la prochaine connexion.|Application d\'authentification retirée de %count% comptes : une nouvelle sera demandée à la prochaine connexion.',
+        'delete' => '%count% compte et ses données supprimés.|%count% comptes et leurs données supprimés.',
+    ];
 
     public function __construct(
         private readonly UserAdministration $administration,
@@ -184,6 +191,48 @@ final class AdminUserController extends AbstractController
             return $this->redirectToRoute('app_admin_users', status: Response::HTTP_SEE_OTHER);
         }
         return $this->done($this->administration->delete($user), t('Compte et données supprimés.'));
+    }
+
+    /**
+     * One action on the accounts ticked in the list, demonstration accounts left out. Deleting asks for the number of
+     * accounts typed again; each account is recorded in the journal as by its own action.
+     */
+    #[Route('/admin/utilisateurs/lot', name: 'app_admin_users_bulk', methods: ['POST'])]
+    public function bulk(Request $request): Response
+    {
+        if (!$this->isUnlocked($request)) {
+            return $this->locked();
+        }
+        $ticked = array_filter($request->request->all('ids'), static fn(mixed $id): bool => is_string($id) && preg_match('/\A' . self::UUID . '\z/', $id) === 1);
+        $ids = [];
+        foreach ($this->administration->all() as $line) {
+            if (!$line['demo'] && in_array($line['id'], $ticked, true)) {
+                $ids[] = UserId::fromString($line['id']);
+            }
+        }
+        $action = $request->request->getString('action');
+        if ($ids === [] || !isset(self::BULK[$action])) {
+            $this->addFlash('error', t('Cochez au moins un compte et choisissez une action.'));
+
+            return $this->redirectToRoute('app_admin_users', status: Response::HTTP_SEE_OTHER);
+        }
+        if ($action === 'delete' && trim($request->request->getString('confirm')) !== (string) count($ids)) {
+            $this->addFlash('error', t('Le nombre saisi n\'est pas celui des comptes cochés : rien n\'a été supprimé.'));
+
+            return $this->redirectToRoute('app_admin_users', status: Response::HTTP_SEE_OTHER);
+        }
+        $done = 0;
+        foreach ($ids as $id) {
+            $done += (int) match ($action) {
+                'suspend' => $this->administration->suspend($id),
+                'reactivate' => $this->administration->reactivate($id),
+                'totp' => $this->administration->resetTotp($id),
+                default => $this->administration->delete($id),
+            };
+        }
+        $this->addFlash('success', t(self::BULK[$action], ['%count%' => $done]));
+
+        return $this->redirectToRoute('app_admin_users', status: Response::HTTP_SEE_OTHER);
     }
 
     private function isUnlocked(Request $request): bool

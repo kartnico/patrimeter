@@ -1,6 +1,6 @@
 {#-
-    Saisie du mois › Scénarios › + Nouveau scénario: which kind of scenario. Variables: month, hard_knock, long_term
-    (each true when it can be added).
+    Saisie du mois › Scénarios › + Nouveau scénario: which kind of scenario. Variables: month, hard_knock, long_term,
+    credit (each true when it can be added).
 -#}
 {% extends 'base.html.twig' %}
 
@@ -29,6 +29,15 @@
         <a class="btn btn-primary" href="{{ path('app_projection_new') }}">{{ 'Créer un scénario à long terme'|trans }}</a>
         {% else %}
         <p class="hint">{{ 'Vous avez déjà dix scénarios à long terme : supprimez-en un pour en ajouter.'|trans }}</p>
+        {% endif %}
+    </li>
+    <li class="card">
+        <h2>{{ 'Crédit'|trans }}</h2>
+        <p>{{ 'Et si vous empruntiez ? Ce que coûterait un achat à crédit, la place de sa mensualité dans votre budget et votre patrimoine pendant le crédit.'|trans }}</p>
+        {% if credit %}
+        <a class="btn btn-primary" href="{{ path('app_credit') }}#credit">{{ 'Créer un scénario de crédit'|trans }}</a>
+        {% else %}
+        <p class="hint">{{ 'Il faut un budget du mois, et moins de dix scénarios de crédit.'|trans }}</p>
         {% endif %}
     </li>
 </ul>

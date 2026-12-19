@@ -53,10 +53,10 @@ final class DashboardTest extends FunctionalTestCase
 
         self::assertResponseIsSuccessful();
         self::assertSelectorTextContains('h1', 'Novembre 2026');
-        // Each level: its tier of the pyramid (class pyr-<level>) and its lines in the other boxes (data-level), for the
+        // Each level: its tier of the pyramid (class pyr-<level>) and its lines in the other boxes (data-part), for the
         // highlight (app.js).
-        self::assertCount(1, $crawler->filter('[data-level-highlight] svg.pyramid g.pyr-tier.pyr-precaution'));
-        self::assertCount(1, $crawler->filter('details.level-detail[data-level="precaution"]'));
+        self::assertCount(1, $crawler->filter('[data-highlight] svg.pyramid g.pyr-tier.pyr-precaution'));
+        self::assertCount(1, $crawler->filter('details.level-detail[data-part="precaution"]'));
         self::assertSame("11\u{202F}500,00\u{00A0}€", trim($crawler->filter('.summary-total')->text()));
         $variations = $crawler->filter('.summary-variation')->each(static fn($node): string => preg_replace('/[ \t\r\n]+/', ' ', trim($node->text())) ?? '');
         self::assertSame("+500,00\u{00A0}€ (+4,55\u{00A0}%) vs octobre 2026", $variations[0]);

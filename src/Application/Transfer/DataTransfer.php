@@ -15,6 +15,7 @@ use Patrimeter\Application\PortfolioService;
 use Patrimeter\Application\ValidationFailed;
 use Patrimeter\Domain\Goal\GoalScope;
 use Patrimeter\Domain\Goal\SavingsGoal;
+use Patrimeter\Domain\Holder;
 use Patrimeter\Domain\Indicator\CustomIndicator;
 use Patrimeter\Domain\Level;
 use Patrimeter\Domain\Money;
@@ -22,6 +23,8 @@ use Patrimeter\Domain\Month;
 use Patrimeter\Domain\Projection\ProjectionScenario;
 use Patrimeter\Domain\Simulation\IncomeLossScenario;
 use Patrimeter\Domain\UserId;
+use Patrimeter\Infrastructure\Persistence\AccountRepository;
+use Patrimeter\Infrastructure\Persistence\CreditScenarioRepository;
 use Patrimeter\Infrastructure\Persistence\CustomIndicatorRepository;
 use Patrimeter\Infrastructure\Persistence\ProjectionScenarioRepository;
 use Patrimeter\Infrastructure\Persistence\SavingsGoalRepository;
@@ -39,12 +42,12 @@ use Patrimeter\Infrastructure\Persistence\SimulationScenarioRepository;
 final class DataTransfer
 {
     public const string FORMAT = 'patrimeter';
-    public const int VERSION = 6;
+    public const int VERSION = 7;
     /**
      * Readable versions: 1 is 2 without budget, 2 is 3 without savings goals, 3 is 4 without custom indicators, 4 is 5
-     * without simulation scenarios, 5 is 6 without long-term assumptions.
+     * without simulation scenarios, 5 is 6 without long-term assumptions, 6 is 7 without loan scenarios and holders.
      */
-    public const array READABLE_VERSIONS = [1, 2, 3, 4, 5, 6];
+    public const array READABLE_VERSIONS = [1, 2, 3, 4, 5, 6, 7];
     public const int MAX_BYTES = 2 * 1024 * 1024;
     public const int MAX_ACCOUNTS = 500;
     public const int MAX_ROWS_PER_ACCOUNT = 1200;
@@ -58,12 +61,18 @@ final class DataTransfer
         private readonly CustomIndicatorRepository $indicators,
         private readonly SimulationScenarioRepository $scenarios,
         private readonly ProjectionScenarioRepository $projections,
+        private readonly CreditScenarioRepository $credits,
+        private readonly AccountRepository $accounts,
     ) {}
 
     /** @return array<string, mixed> */
     public function export(UserId $owner): array
     {
         $codes = array_column($this->portfolio->accountTypes(), 'code', 'id');
+        $holders = [];
+        foreach ($this->accounts->all($owner) as $account) {
+            $holders[$account->id] = $account->holder?->payload();
+        }
         $accounts = [];
         foreach ($this->portfolio->accountList($owner) as $line) {
             $detail = $this->portfolio->accountDetail($owner, self::int($line['id'] ?? null));
@@ -78,6 +87,7 @@ final class DataTransfer
                 'closed_on' => $detail['closed_on'],
                 'linked_asset_ref' => $detail['linked_asset_id'],
                 'loan_mode' => $detail['loan_mode'],
+                'holder' => $holders[self::int($detail['id'] ?? null)] ?? null,
                 'statements' => $detail['statements'],
                 'shares' => $detail['shares'],
             ];
@@ -110,6 +120,7 @@ final class DataTransfer
             ], $this->indicators->all($owner)),
             'scenarios' => array_map(SimulationScenarioRepository::payload(...), $this->scenarios->all($owner)),
             'projections' => array_map(ProjectionScenarioRepository::payload(...), $this->projections->all($owner)),
+            'credits' => array_map(CreditScenarioRepository::payload(...), $this->credits->all($owner)),
         ];
     }
 
@@ -131,6 +142,7 @@ final class DataTransfer
             [$data['indicators'], $this->indicators->count($owner), 'L\'import se fait dans un compte encore vide : celui-ci a déjà des indicateurs personnalisés.'],
             [$data['scenarios'], $this->scenarios->count($owner), 'L\'import se fait dans un compte encore vide : celui-ci a déjà des scénarios de simulation.'],
             [$data['projections'], $this->projections->count($owner), 'L\'import se fait dans un compte encore vide : celui-ci a déjà des hypothèses à long terme.'],
+            [$data['credits'], $this->credits->count($owner), 'L\'import se fait dans un compte encore vide : celui-ci a déjà des scénarios de crédit.'],
         ] as [$imported, $existing, $refusal]) {
             if ($imported !== [] && $existing > 0) {
                 throw new ValidationFailed(['file' => $refusal]);
@@ -143,8 +155,9 @@ final class DataTransfer
         $indicators = $data['indicators'];
         $scenarios = $data['scenarios'];
         $projections = $data['projections'];
+        $credits = $data['credits'];
 
-        return $this->connection->transactional(function () use ($owner, $accounts, $types, $budget, $goals, $indicators, $scenarios, $projections): int {
+        return $this->connection->transactional(function () use ($owner, $accounts, $types, $budget, $goals, $indicators, $scenarios, $projections, $credits): int {
             /** @var array<string, int> $ids identifier of each account created, by reference in the file */
             $ids = [];
             foreach (array_keys($accounts) as $index) {
@@ -169,6 +182,11 @@ final class DataTransfer
                 )));
                 $id = self::int($created['id'] ?? null);
                 $ids[$ref] = $id;
+                // Holder in the household (since 4.2.0); one that cannot be read leaves the account to the household.
+                $holder = self::holder($account['holder'] ?? null, $budget);
+                if ($holder !== null) {
+                    $this->accounts->setHolder($owner, $id, $holder);
+                }
                 foreach (self::rows($account['statements'] ?? [], $label) as $row) {
                     $this->guard($label, fn() => $this->portfolio->saveStatement($owner, $id, self::text($row['month'] ?? null), new StatementPayload($row['amount_cents'] ?? null)));
                 }
@@ -204,6 +222,13 @@ final class DataTransfer
             }
             foreach (array_keys($projections) as $index) {
                 $this->projections->create($owner, self::projection($projections[$index], $index));
+            }
+            foreach (array_keys($credits) as $index) {
+                try {
+                    $this->credits->create($owner, CreditScenarioRepository::fromPayload(0, is_array($credits[$index]) ? $credits[$index] : []));
+                } catch (\InvalidArgumentException|\UnexpectedValueException) {
+                    throw new ValidationFailed(['file' => sprintf('Scénario de crédit %d : illisible ou invalide.', $index + 1)]);
+                }
             }
 
             return count($accounts);
@@ -295,6 +320,28 @@ final class DataTransfer
         }
 
         return new SavingsGoal(0, $name, $target, $targetMonth, $scope, $scope === GoalScope::Level ? $level : null, $scope === GoalScope::Accounts ? $accounts : [], $startMonth, $start, is_int($spending) ? $spending : null, is_int($rate) ? $rate : null, is_int($return) ? $return : null);
+    }
+
+    /**
+     * Holder of an account of the file; a child, named by their reference in the file, takes the number the budget's
+     * import gives them (their rank in the file, BudgetTransfer). A child missing from the file: no holder.
+     */
+    private static function holder(mixed $value, mixed $budget): ?Holder
+    {
+        $holder = Holder::fromPayload($value);
+        $child = $holder?->child();
+        if ($child === null) {
+            return $holder;
+        }
+        $index = array_search((string) $child, self::childRefs(is_array($budget) ? ($budget['children'] ?? null) : null), true);
+
+        return $index === false ? null : Holder::ofChild($index + 1);
+    }
+
+    /** @return list<string> reference of each child of the file's budget, in their order */
+    private static function childRefs(mixed $children): array
+    {
+        return is_array($children) ? array_map(static fn(mixed $row): string => is_array($row) ? FileReference::key($row['ref'] ?? null) : '', array_values($children)) : [];
     }
 
     /**

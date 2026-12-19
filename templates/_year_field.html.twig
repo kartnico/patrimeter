@@ -1,14 +1,18 @@
 {#-
     Optional YYYY year field (a birth year), usable without JavaScript; app.js shows it as the month picker of the page
-    heads ("1985"), a button that opens a calendar of 12 years, with a way to empty it again.
+    heads ("1985"), a button that opens a calendar of 12 years, with a way to empty it again. The button comes with the
+    page, like the month field's (_month_field.html.twig).
     Variables: id, name, value, attributes (extra attributes of the field: aria-invalid… from the form's macros).
 -#}
 <div class="month-field" data-month-field data-mode="year" data-today="{{ current_month_value() }}"
      data-label-open="{{ 'Choisir l\'année dans un calendrier'|trans }}" data-label-empty="{{ 'Choisir l\'année'|trans }}"
      data-label-previous="{{ 'Années précédentes'|trans }}" data-label-next="{{ 'Années suivantes'|trans }}"
      data-label-clear="{{ 'Aucune année'|trans }}">
-    {#- The calendar icon of the button that app.js adds, from the icon set. -#}
-    <template data-month-field-icon>{{ icon('calendar') }}</template>
     <input type="text" id="{{ id }}" name="{{ name }}" value="{{ value }}" inputmode="numeric" maxlength="4"
            pattern="[0-9]{4}" placeholder="{{ 'AAAA'|trans }}" autocomplete="off"{{ attributes ?? '' }}>
+    <button type="button" class="btn month-picker-toggle month-field-toggle" aria-expanded="false" data-month-field-toggle>
+        {{- icon('calendar') -}}
+        <span data-month-field-value>{{ month_field_label(value, true) ?? 'Choisir l\'année'|trans }}</span>
+        <span class="visually-hidden"> — {{ 'Choisir l\'année dans un calendrier'|trans }}</span>
+    </button>
 </div>

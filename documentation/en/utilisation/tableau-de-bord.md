@@ -23,7 +23,7 @@ where you create your first accounts: no arrows and no selector (the same for th
 
 For the current month, with a budget, the summary also gives **Financial independence**: the share of the target
 already reached by your net worth without the main residence, and the year it would reach it with your assumptions
-saved last in [Scenarios › Long term](simulation.md#in-the-long-term) (otherwise with the starting values, without
+saved last in [Simulation › Long term](simulation.md#in-the-long-term) (otherwise with the starting values, without
 return). The link opens these assumptions.
 
 From any other month, including next month, the selector lets you return directly to the current month.
@@ -40,6 +40,13 @@ Calculation rules:
 - the value of an account for a month is its balance for that month, otherwise its **last known balance** (carried
   over);
 - an account counts from the month it was opened, and up to the month before it was closed.
+
+As soon as the household of the [budget](budget.md) has two people, a choice at the top of the page shows the **Whole
+household** or one person: the pyramid and its figures then keep only their part of each account, according to the
+**holder** of each one ([Accounts](comptes.md)): their own accounts in full, their part of the couple's, nothing of
+the others'. An account without a holder belongs to the couple, half each. The choice stays for the next visits; the
+rank among households, the recommendations and financial independence, which concern the whole household, are then
+not shown.
 
 In a [family account](famille.md), a choice at the top of the page shows the **whole family**, **one member** or
 **this account**; it also applies to the report and the budget.

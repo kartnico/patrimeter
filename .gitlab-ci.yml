@@ -51,15 +51,15 @@ variables:
   RECOMMENDED_PHP_VERSION: "8.5"
   # Node 26 (LTS) on Debian 13: PHP is also installed on it from the Surý repository.
   NODE_IMAGE: "public.ecr.aws/docker/library/node:26-trixie-slim@sha256:d1bc497dd8ceb2b022365a924f667bca16d1cfe64079911ede70f426a8346818"
-  PYTHON_IMAGE: "public.ecr.aws/docker/library/python:3.14-slim-trixie@sha256:03d49e06b761277805c529646a538515c22d7b1e2240fc62b704b0e027a2ae2e"
-  VNU_IMAGE: "ghcr.io/validator/validator@sha256:d97d70b2f58b8468c6fbc6a6fdf5c3bd594647aa6cc5acadca608b90f62a943f"
+  PYTHON_IMAGE: "public.ecr.aws/docker/library/python:3.15-slim-trixie@sha256:b70a7fb3e60ceaf202ec9643be7d05cfddd334840ec58c54cda64242d743e41d"
+  VNU_IMAGE: "ghcr.io/validator/validator@sha256:337fe2ca0a192bc888ab8c06da6780c70b8cc0fa759d8c41e8601b7de67e3cdb"
   GITLEAKS_IMAGE: "ghcr.io/gitleaks/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f"
-  MAILPIT_IMAGE: "ghcr.io/axllent/mailpit:v1.35.0@sha256:e8e223dffcee725fc0e54371980e4c640a8994bcc38426a381f71988ef0749ec"
+  MAILPIT_IMAGE: "ghcr.io/axllent/mailpit:v1.35.1@sha256:1f1a10999bb1ff72519f4d2693b1e08d878dd90f3beeb6abb5ecf1889f960721"
   # Trivy: never the compromised versions 0.69.4 to 0.69.6.
   TRIVY_IMAGE: "ghcr.io/aquasecurity/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36"
   ZAP_IMAGE: "ghcr.io/zaproxy/zaproxy:2.17.1@sha256:d0fa70b1d435b883ed66ab97f8b50a5406dc75e9fbaeef80a8884293c8f9437c"
   # Analyse of docker/Dockerfile (job « hadolint ») and validation of docker/compose.yaml (job « compose-config »).
-  HADOLINT_IMAGE: "ghcr.io/hadolint/hadolint:v2.16.1-debian@sha256:951bcea0b2477d88ccee6bb87c5b089a2f7820e47a0690ad57ba3e1595124d90"
+  HADOLINT_IMAGE: "ghcr.io/hadolint/hadolint:v2.17.0-debian@sha256:60a367c4f6679361127a2ab02bf783bbcea8f08bc6abc244416824423861c92b"
   # renovate: datasource=docker depName=docker/compose-bin
   COMPOSE_VERSION: "v5.8.1"
   COMPOSE_SHA256: "cf2713394ca63900da5d00e0be12045634cea93a504e1ab2f2ae24eed7f2d359"
@@ -69,10 +69,12 @@ variables:
   CI_PHP_IMAGE: "$CI_REGISTRY_IMAGE/ci-php:d9bcdeff0d09"
   # Container image built on every full pipeline, tested (smoke test, Trivy) before any publication.
   CI_IMAGE: "$CI_REGISTRY_IMAGE:ci-$CI_PIPELINE_ID"
-  # Building the container image without a daemon nor privileged mode ("container-image" job).
-  BUILDAH_IMAGE: "quay.io/buildah/stable:v1.43.5-immutable@sha256:7c2b605262748ace2c5c57c5550942d0adad57aec82ede3070927722306c0ffb"
+  # Building the container image without a daemon nor privileged mode ("container-image" job). "buildah build" takes
+  # its storage driver on the command line: from STORAGE_DRIVER alone, Buildah 1.46 mounts the build context with the
+  # fuse-overlayfs of its storage.conf, which fails without privileges (probe pipelines 1804 and 1806).
+  BUILDAH_IMAGE: "quay.io/buildah/stable:v1.46.1-immutable@sha256:12132e724a8a5c7e6970c3fced03f3db6c8077d9afa08803df274df4cf3de846"
   # renovate: datasource=pypi depName=semgrep
-  SEMGREP_VERSION: "1.187.0"
+  SEMGREP_VERSION: "1.188.0"
   # OpenSSF Scorecard (scorecard job): release pinned by its version and the SHA-256 of its Linux archive.
   # renovate: datasource=docker depName=ghcr.io/ossf/scorecard extractVersion=^v(?<version>.+)$
   SCORECARD_VERSION: "5.7.0"
@@ -80,7 +82,7 @@ variables:
   # Deployed instance scanned by Nuclei on the security schedule and on demand (job "nuclei-production", docs/ci.md); empty: no scan.
   PRODUCTION_URL: "https://patrimeter.example.org"
   # Renovate (job "renovate", daily schedule with RENOVATE=1, renovate.json): pinned image.
-  RENOVATE_IMAGE: "ghcr.io/renovatebot/renovate:45.30.11-full@sha256:db6745214721a8c66cf0b8e4980fb6688aaf8cdea54a771d73155b7a622088d9"
+  RENOVATE_IMAGE: "ghcr.io/renovatebot/renovate:45.43.3-full@sha256:5478e77e47400fda5be75970a48c3d503bf5a78d2eddb631c9ea77ab96d80fb6"
   # Generator of the user documentation (documentation/, published by GitHub Pages).
   # renovate: datasource=pypi depName=zensical
   ZENSICAL_VERSION: "0.1.6"
@@ -198,7 +200,7 @@ ci-php-image:
         echo "Image CI déjà publiée : $CI_PHP_IMAGE"
         exit 0
       fi
-    - buildah build --layers=false --build-arg "DEBIAN_IMAGE=$DEBIAN_IMAGE" --file ci/php/Dockerfile --tag ci-php .
+    - buildah --storage-driver vfs build --layers=false --build-arg "DEBIAN_IMAGE=$DEBIAN_IMAGE" --file ci/php/Dockerfile --tag ci-php .
     - buildah push ci-php "docker://$CI_PHP_IMAGE"
 
 # Renovate (pinned image, renovate.json): merge requests updating the PHP libraries and their dependencies, the Node
@@ -809,6 +811,9 @@ semgrep:
   script:
     - pip install --quiet --root-user-action=ignore "semgrep==$SEMGREP_VERSION"
     - mkdir -p reports
+    # Python 3.15 reports an unlimited stack as a huge number instead of -1, so Semgrep raises the stack limit of its
+    # engine to about 6 EB and semgrep-core crashes (exit -11): a ~1 GB hard limit restores the 1 GB of Python 3.14.
+    - ulimit -Hs 1000000
     - semgrep scan --metrics=off --config p/php --config p/owasp-top-ten --config p/security-audit --json --output reports/semgrep.json src templates assets/js public config migrations
   artifacts:
     when: always
@@ -1211,7 +1216,7 @@ container-image:
     - if [ -f "$context/tree/ci/prepare-public-tree.sh" ]; then sh "$context/tree/ci/prepare-public-tree.sh" "$context/tree"; fi
     - mkdir -p image .cache/composer
     - >-
-      buildah build --layers=false --build-arg "PATRIMETER_RELEASE=$version"
+      buildah --storage-driver vfs build --layers=false --build-arg "PATRIMETER_RELEASE=$version"
       --volume "$CI_PROJECT_DIR/.cache/composer:/var/cache/composer"
       --build-arg "DEBIAN_IMAGE=$RECOMMENDED_DEBIAN_IMAGE" --build-arg "PHP_VERSION=$RECOMMENDED_PHP_VERSION"
       --file "$context/tree/$dockerfile" --tag "patrimeter:$version" "$context/tree"

@@ -35,6 +35,7 @@ const screens = [
     ['simulation', '/simulation'],
     ['simulation-critique', '/simulation?scenario=plus-de-revenu'],
     ['simulation-long-terme', '/simulation/long-terme'],
+    ['simulation-credit', '/simulation/credit'],
     ['saisie-scenario-long-terme', '/saisie/scenarios/long-terme/nouveau'],
     ['bienvenue-organisation', '/bienvenue/organisation'],
     ['bienvenue-pyramide', '/bienvenue/pyramide'],

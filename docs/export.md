@@ -12,7 +12,7 @@ l'identité (mot de passe, 5 minutes).
 ```json
 {
   "format": "patrimeter",
-  "version": 6,
+  "version": 7,
   "exported_on": "2026-11-13",
   "accounts": [
     {
@@ -25,6 +25,7 @@ l'identité (mot de passe, 5 minutes).
       "closed_on": null,
       "linked_asset_ref": null,
       "loan_mode": null,
+      "holder": {"key": "couple", "first_share": 500000},
       "statements": [{"month": "2026-10", "amount_cents": 32000000}],
       "shares": [{"month": "2020-03", "share_millionths": 500000}]
     }
@@ -95,11 +96,24 @@ l'identité (mot de passe, 5 minutes).
       "pensions": [{ "adult": 1, "age": 64, "monthly_cents": 125000 }],
       "events": [{ "name": "Héritage", "year": 2030, "amount_cents": 5000000, "level": "actions" }]
     }
+  ],
+  "credits": [
+    {
+      "name": "Voiture de Sam",
+      "price_cents": 2400000,
+      "down_payment_cents": 400000,
+      "months": 48,
+      "rate_bps": 550,
+      "value_change_bps": -1500
+    }
   ]
 }
 ```
 
 - `ref` : identifiant du compte dans le fichier ; `linked_asset_ref` y renvoie pour un crédit lié à un bien.
+- `holder` (depuis Patrimeter 4.2) : le titulaire du compte dans le foyer, `null` pour tout le foyer. `key` vaut
+  `adulte-1`, `adulte-2`, `enfant-<numéro>` (le numéro de l'enfant dans le budget) ou `couple`, avec alors
+  `first_share`, la part du premier adulte en millionièmes.
 - `type` : code du type de compte (identique sur toutes les instances), et non son numéro.
 - Montants en centimes, parts en millionièmes (500 000 = 50 %), comme dans l'[API](api.md).
 - `budget` : le budget du foyer (guide d'utilisation, page Budget du foyer), ou `null`. Adultes numérotés dans
@@ -129,6 +143,10 @@ l'identité (mot de passe, 5 minutes).
   mensuelle, rendement annuel de chaque niveau avant inflation, inflation et taux de retrait en points de base
   (250 = 2,5 %), pensions de retraite (`adult` : numéro de l'adulte, `age` de départ, montant net par mois) et
   événements ponctuels (année, montant signé, niveau).
+- `credits` (depuis Patrimeter 4.2) : les scénarios de crédit enregistrés
+  ([Simulation](https://docs.patrimeter.fr/fr/utilisation/simulation/)), dix au plus : prix, apport, durée en mois,
+  taux annuel et évolution annuelle de la valeur en points de base (-1500 = -15 %), `null` si l'objet ne compte pas
+  dans le patrimoine.
 - `<`, `>`, `&`, `'` et `"` sont écrits `\u003C`, `\u003E`… : du texte saisi ne peut jamais être pris pour du
   HTML ; le fichier se relit à l'identique.
 
@@ -140,8 +158,9 @@ jetons d'API), qui se recrée sur l'autre instance.
 - Dans un compte **encore vide** : l'import ne fusionne pas avec des comptes existants, ni avec un budget, des
   objectifs, des indicateurs ou des scénarios de simulation déjà présents.
 - Un fichier de la version 1 (Patrimeter 2.7 et avant, sans budget), 2 (Patrimeter 2.17 et avant, sans objectifs),
-  3 (Patrimeter 3.3 et avant, sans indicateurs), 4 (Patrimeter 3.9 et avant, sans scénarios) ou 5 (Patrimeter 3.12
-  et avant, sans hypothèses à long terme) s'importe toujours.
+  3 (Patrimeter 3.3 et avant, sans indicateurs), 4 (Patrimeter 3.9 et avant, sans scénarios), 5 (Patrimeter 3.12
+  et avant, sans hypothèses à long terme) ou 6 (Patrimeter 4.1 et avant, sans scénarios de crédit ni titulaires)
+  s'importe toujours.
 - **Tout ou rien** : au moindre refus (type inconnu, mois hors de la période d'ouverture…), rien n'est
   importé et le compte en cause est cité.
 - Mêmes contrôles que l'API : les données sont rechiffrées avec la clé de l'utilisateur qui importe.

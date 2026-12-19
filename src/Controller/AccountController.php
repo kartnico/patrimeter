@@ -7,6 +7,7 @@ namespace Patrimeter\Controller;
 use Patrimeter\Application\AccountBook;
 use Patrimeter\Application\Calendar;
 use Patrimeter\Application\Form\AccountForm;
+use Patrimeter\Application\Form\HolderField;
 use Patrimeter\Application\Refused;
 use Patrimeter\Application\ValidationFailed;
 use Patrimeter\Domain\Account;
@@ -14,6 +15,7 @@ use Patrimeter\Domain\Month;
 use Patrimeter\Domain\UserId;
 use Patrimeter\Infrastructure\Persistence\AccountRepository;
 use Patrimeter\Infrastructure\Persistence\AccountTypeRepository;
+use Patrimeter\Infrastructure\Persistence\BudgetRepository;
 use Patrimeter\Security\CurrentUser;
 use Patrimeter\Security\OwnedResourceVoter;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -44,6 +46,7 @@ final class AccountController extends AbstractController
     public function __construct(
         private readonly AccountBook $book,
         private readonly AccountRepository $accounts,
+        private readonly BudgetRepository $budgets,
         private readonly AccountTypeRepository $types,
         private readonly Calendar $calendar,
         private readonly CurrentUser $currentUser,
@@ -59,25 +62,29 @@ final class AccountController extends AbstractController
     }
 
     #[Route('/comptes/nouveau', name: 'app_account_new', methods: ['GET'])]
-    public function create(): Response
+    public function create(Request $request): Response
     {
         return $this->renderForm(null, [
             'name' => '', 'type_id' => '', 'level_code' => '', 'nature' => '',
             'opened_on' => $this->calendar->today(), 'initial_amount' => '',
-        ], []);
+        ], [], $request);
     }
 
     #[Route('/comptes/nouveau', name: 'app_account_create', methods: ['POST'])]
     public function store(Request $request): Response
     {
         $form = $this->form($request, true);
-        if (!$form->isValid()) {
-            return $this->renderForm(null, $form->raw, $form->errors, Response::HTTP_UNPROCESSABLE_ENTITY);
+        $holder = HolderField::read($request->request->all(), $this->budgets->household($this->owner()));
+        if (!$form->isValid() || $holder['errors'] !== []) {
+            return $this->renderForm(null, $form->raw, $form->errors + $holder['errors'], $request, Response::HTTP_UNPROCESSABLE_ENTITY);
         }
         try {
-            $this->book->create($this->owner(), $form);
+            $id = $this->book->create($this->owner(), $form);
         } catch (ValidationFailed $failure) {
-            return $this->renderForm(null, $form->raw, $failure->errors, Response::HTTP_UNPROCESSABLE_ENTITY);
+            return $this->renderForm(null, $form->raw, $failure->errors, $request, Response::HTTP_UNPROCESSABLE_ENTITY);
+        }
+        if ($holder['sent']) {
+            $this->accounts->setHolder($this->owner(), $id, $holder['holder']);
         }
         $this->addFlash('success', t('Compte « %name% » créé.', ['%name%' => $form->data['name']]));
 
@@ -85,9 +92,9 @@ final class AccountController extends AbstractController
     }
 
     #[Route('/comptes/{id}', name: 'app_account_edit', requirements: ['id' => self::ID], methods: ['GET'])]
-    public function edit(int $id): Response
+    public function edit(Request $request, int $id): Response
     {
-        return $this->renderAccount($this->findOr404($id));
+        return $this->renderAccount($this->findOr404($id), $request);
     }
 
     #[Route('/comptes/{id}', name: 'app_account_update', requirements: ['id' => self::ID], methods: ['POST'])]
@@ -95,13 +102,17 @@ final class AccountController extends AbstractController
     {
         $account = $this->findOr404($id);
         $form = $this->form($request, false);
-        if (!$form->isValid()) {
-            return $this->renderForm($account, $form->raw, $form->errors, Response::HTTP_UNPROCESSABLE_ENTITY);
+        $holder = HolderField::read($request->request->all(), $this->budgets->household($this->owner()));
+        if (!$form->isValid() || $holder['errors'] !== []) {
+            return $this->renderForm($account, $form->raw, $form->errors + $holder['errors'], $request, Response::HTTP_UNPROCESSABLE_ENTITY);
         }
         try {
             $this->book->update($this->owner(), $account, $form);
         } catch (ValidationFailed $failure) {
-            return $this->renderForm($account, $form->raw, $failure->errors, Response::HTTP_UNPROCESSABLE_ENTITY);
+            return $this->renderForm($account, $form->raw, $failure->errors, $request, Response::HTTP_UNPROCESSABLE_ENTITY);
+        }
+        if ($holder['sent']) {
+            $this->accounts->setHolder($this->owner(), $account->id, $holder['holder']);
         }
         $this->addFlash('success', t('Compte mis à jour.'));
 
@@ -171,10 +182,10 @@ final class AccountController extends AbstractController
         try {
             $proposal = $this->book->readStatement($account, $content, $request->getLocale());
         } catch (Refused $refused) {
-            return $this->renderAccount($account, ['statement_file_error' => $refused->reason], Response::HTTP_UNPROCESSABLE_ENTITY);
+            return $this->renderAccount($account, $request, ['statement_file_error' => $refused->reason], Response::HTTP_UNPROCESSABLE_ENTITY);
         }
 
-        return $this->renderAccount($account, ['statement_proposal' => $proposal]);
+        return $this->renderAccount($account, $request, ['statement_proposal' => $proposal]);
     }
 
     #[Route(
@@ -212,7 +223,7 @@ final class AccountController extends AbstractController
      *
      * @param array<string, mixed> $extra other variables of the page (statement read from a file…)
      */
-    private function renderAccount(Account $account, array $extra = [], int $status = Response::HTTP_OK): Response
+    private function renderAccount(Account $account, Request $request, array $extra = [], int $status = Response::HTTP_OK): Response
     {
         return $this->renderForm($account, [
             'name' => $account->name,
@@ -221,7 +232,7 @@ final class AccountController extends AbstractController
             'nature' => $account->nature->value,
             'opened_on' => $account->openedOn,
             'initial_amount' => '',
-        ], [], $status, $extra);
+        ], [], $request, $status, $extra);
     }
 
     private function redirectToAccount(Account $account): Response
@@ -232,11 +243,20 @@ final class AccountController extends AbstractController
     /**
      * @param array<string, string> $values
      * @param array<string, string> $errors
-     * @param array<string, mixed>  $extra  other variables of the page
+     * @param array<string, mixed>  $extra   other variables of the page
+     * @param Request               $request its language; the holder it sends, shown again (otherwise the account's)
      */
-    private function renderForm(?Account $account, array $values, array $errors, int $status = Response::HTTP_OK, array $extra = []): Response
+    private function renderForm(?Account $account, array $values, array $errors, Request $request, int $status = Response::HTTP_OK, array $extra = []): Response
     {
-        $page = $extra + ['values' => $values, 'errors' => $errors] + $this->book->formView($this->owner(), $account);
+        $sent = $request->request;
+        $holder = HolderField::view(
+            $this->budgets->household($this->owner()),
+            $account?->holder,
+            $request->getLocale(),
+            $sent->has('holder') ? $sent->getString('holder') : null,
+            $sent->has('holder_share') ? $sent->getString('holder_share') : null,
+        );
+        $page = $extra + ['values' => $values, 'errors' => $errors, 'holder' => $holder] + $this->book->formView($this->owner(), $account);
 
         return $this->render('account/form.html.twig', $page)->setStatusCode($status);
     }

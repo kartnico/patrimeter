@@ -92,6 +92,8 @@
             </div>
         </div>
 
+        {{ include('_holder_field.html.twig', {holder: holder, errors: errors}, with_context = false) }}
+
         <div class="form-row">
             <div class="field">
                 <label for="opened_on">{{ 'Date d\'ouverture'|trans }}</label>

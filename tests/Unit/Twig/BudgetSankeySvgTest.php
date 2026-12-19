@@ -43,6 +43,24 @@ final class BudgetSankeySvgTest extends TestCase
         self::assertStringNotContainsString('<b>', $svg, 'texte échappé');
     }
 
+    /** Each part carries its keys for the highlight: its own first, then its group and its member. */
+    public function testEachPartCarriesWhatItBelongsTo(): void
+    {
+        $overview = self::overview([1 => 300_000, 2 => 100_000], [1 => 150_000, 2 => 50_000, 3 => 40_000, 4 => 0]);
+        $doc = new \DOMDocument();
+        $doc->loadXML(self::render($overview));
+
+        $parts = array_map(static fn(\DOMElement $node): string => $node->getAttribute('data-part'), self::classes($doc, 'rect', 'sankey-node'));
+        self::assertSame(['member-1', 'member-2', 'budget', 'needs', 'wants', 'available', 'category-1 needs', 'category-3 needs', 'category-2 wants member-2'], $parts);
+        self::assertSame('category-2 wants member-2', self::classes($doc, 'path', 'sankey-link')[7]->getAttribute('data-part'), 'a flow: the keys of the node it leads to');
+        self::assertCount(9, self::classes($doc, 'g', 'sankey-label'));
+
+        $translator = new IdentityTranslator();
+        $filters = (new BudgetSankeySvg($translator))->filters($overview);
+        self::assertSame(['member-1' => 'Alex <b>', 'member-2' => 'Sam'], $filters['members']);
+        self::assertSame(['needs' => 'Besoins', 'wants' => 'Envies', 'available' => 'Disponible'], $filters['types'], 'only what the flow shows');
+    }
+
     public function testFlowsAreProportionalToTheirAmount(): void
     {
         $svg = self::render(self::overview([1 => 300_000, 2 => 100_000], [1 => 150_000, 2 => 50_000, 3 => 40_000, 4 => 0]));

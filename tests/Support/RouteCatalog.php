@@ -72,7 +72,7 @@ final class RouteCatalog
     public const array ADMIN = [
         'app_admin_login', 'app_admin_login_code', 'app_admin_recovery', 'app_admin_logout', 'app_admin', 'app_admin_journal',
         'app_admin_users', 'app_admin_users_unlock', 'app_admin_users_lock', 'app_admin_user_create', 'app_admin_user_activation', 'app_admin_user_suspend', 'app_admin_user_reactivate',
-        'app_admin_user_totp_reset', 'app_admin_user_delete',
+        'app_admin_user_totp_reset', 'app_admin_user_delete', 'app_admin_users_bulk',
         'app_admin_settings', 'app_admin_settings_save', 'app_admin_setting_restore', 'app_admin_settings_restore_all', 'app_admin_settings_test_email',
     ];
 
@@ -97,6 +97,7 @@ final class RouteCatalog
         'app_simulation_scenario_update', 'app_simulation_scenario_delete',
         'app_simulation_scenario_kind', 'app_projection', 'app_projection_new', 'app_projection_create', 'app_projection_edit',
         'app_projection_update', 'app_projection_compute', 'app_projection_results', 'app_projection_delete',
+        'app_credit', 'app_credit_compute', 'app_credit_create', 'app_credit_update', 'app_credit_delete',
     ];
 
     private const array SAMPLE_PARAMETERS = [

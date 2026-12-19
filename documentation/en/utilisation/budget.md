@@ -76,7 +76,10 @@ with a single button, **Create my tax household**, which leads to the creation o
   **overspend** if the budget exceeds income); net worth for the month, with a link to the Net worth page.
 - **Budget flows**: from each adult's income to the household budget, then to needs, wants, savings and available,
   with their share of income and their target, then to the categories. The width of a flow is proportional to its
-  amount. On a phone, the chart scrolls horizontally.
+  amount. On a phone, the chart scrolls horizontally. Hovering a part or clicking it highlights it with its flows; a
+  click keeps it, a second click, a click elsewhere or **Escape** removes it. The **Household member** and **Type**
+  filters (**Needs**, **Wants**, **Savings**, **Available**) highlight the incomes and categories of a member, a group,
+  or both at once.
 - **50/30/20 rule**: each group's share of income, and the line of its target.
 - **Joint account**: each adult's payment. In proportion to income, the first adult's share is rounded to the
   nearest cent; the second pays the rest, so the two payments always add up to the total. Without a joint account,

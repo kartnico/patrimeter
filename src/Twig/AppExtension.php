@@ -69,11 +69,13 @@ final class AppExtension extends AbstractExtension
             new TwigFunction('value_badge', $this->valueBadge(...), ['is_safe' => ['html']]),
             new TwigFunction('pyramid', fn(NetWorthSnapshot $snapshot, bool $amounts = true): string => $this->pyramid->render($snapshot, $amounts), ['is_safe' => ['html']]),
             new TwigFunction('budget_sankey', fn(BudgetOverview $overview): string => $this->sankey->render($overview), ['is_safe' => ['html']]),
+            new TwigFunction('budget_sankey_filters', $this->sankey->filters(...)),
             new TwigFunction('precaution_gauge', fn(PrecautionCoverage $coverage): string => $this->gauge->render($coverage), ['is_safe' => ['html']]),
             new TwigFunction('budget_groups', static fn(): array => BudgetGroup::cases()),
             new TwigFunction('month_picker', fn(Month $selected, Month $max, ?Month $first, string $base, ?Month $today = null): MonthPicker => new MonthPicker($selected, $max, $first, $base, $this->locale(), $today)),
             new TwigFunction('theme_preference', ThemePreference::current(...)),
             new TwigFunction('month_names', $this->monthNames(...)),
+            new TwigFunction('month_field_label', $this->monthFieldLabel(...)),
             new TwigFunction('current_month_value', fn(): string => $this->calendar->currentMonth()->toString()),
             // Current month (Calendar), shown in the middle of the top bar.
             new TwigFunction('current_month', fn(): Month => $this->calendar->currentMonth()),
@@ -110,6 +112,22 @@ final class AppExtension extends AbstractExtension
         }
 
         return ['short' => $short, 'long' => $long];
+    }
+
+    /**
+     * Value of a month field (or of a year field) as its calendar button shows it, like app.js: "Oct. 2026", the text
+     * itself while it is not a month, null if empty. The page carries the button from the start (_month_field.html.twig).
+     */
+    public function monthFieldLabel(\Stringable|string|int|null $value, bool $years = false): ?string
+    {
+        $typed = trim((string) $value);
+        $month = $years ? null : Month::tryFromString($typed);
+        if ($month === null) {
+            return $typed === '' ? null : $typed;
+        }
+        $label = $month->shortLabel($this->locale());
+
+        return mb_strtoupper(mb_substr($label, 0, 1)) . mb_substr($label, 1);
     }
 
     /** Interface language: "fr" or "en". */

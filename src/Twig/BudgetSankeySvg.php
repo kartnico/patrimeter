@@ -19,6 +19,9 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  * and their target, the categories. The thickness of a flow is proportional to its amount. Each label, on a solid
  * background, sits to the right of its node (over the flows leaving it), the budget's above it; labels too close
  * together are moved apart.
+ *
+ * Each node, flow and label carries the keys of what it belongs to (data-part: its own key first, then its group and
+ * its member), for the highlight of the page (app.js initHighlight) and the filters above the flow (filters()).
  */
 final class BudgetSankeySvg
 {
@@ -88,8 +91,9 @@ final class BudgetSankeySvg
             $x1 = self::COLUMNS[$target['column']];
             $middle = ($x0 + $x1) / 2.0;
             $paths[] = sprintf(
-                '<path class="sankey-link %s" d="M%.1f %.1fC%.1f %.1f %.1f %.1f %.1f %.1f" stroke-width="%.1f"/>',
+                '<path class="sankey-link %s" data-part="%s" d="M%.1f %.1fC%.1f %.1f %.1f %.1f %.1f %.1f" stroke-width="%.1f"/>',
                 $link['class'],
+                $link['part'],
                 $x0,
                 $y0,
                 $middle,
@@ -105,8 +109,9 @@ final class BudgetSankeySvg
         $shapes = [];
         foreach ($nodes as $key => $node) {
             $shapes[] = sprintf(
-                '<rect class="sankey-node %s" x="%.1f" y="%.1f" width="%.1f" height="%.1f"><title>%s</title></rect>',
+                '<rect class="sankey-node %s" data-part="%s" x="%.1f" y="%.1f" width="%.1f" height="%.1f"><title>%s</title></rect>',
                 $node['class'],
+                $node['part'],
                 self::COLUMNS[$node['column']],
                 $boxes[$key]['y'],
                 self::NODE,
@@ -123,7 +128,7 @@ final class BudgetSankeySvg
         ];
         // Household budget: one line above its node.
         $budget = $nodes['budget'];
-        $labels[] = $this->label(self::COLUMNS[1] + self::NODE / 2.0, $boxes['budget']['y'] - 12.0, 'middle', $budget['name'] . ' · ' . $budget['detail'], null);
+        $labels[] = $this->label(self::COLUMNS[1] + self::NODE / 2.0, $boxes['budget']['y'] - 12.0, 'middle', $budget['name'] . ' · ' . $budget['detail'], null, $budget['part']);
 
         $locale = $this->translator->getLocale();
         $title = $this->translator->trans('Répartition des revenus du foyer, %month%', ['%month%' => $overview->budget->month->label($locale)]);
@@ -144,7 +149,7 @@ final class BudgetSankeySvg
     /**
      * Nodes (by key, in display order) and flows.
      *
-     * @return array{array<string, array{column: int, name: string, detail: string, title: string, value: int, class: string}>, list<array{from: string, to: string, value: int, class: string}>}
+     * @return array{array<string, array{column: int, name: string, detail: string, title: string, value: int, class: string, part: string}>, list<array{from: string, to: string, value: int, class: string, part: string}>}
      */
     private function graph(BudgetOverview $overview, int $total): array
     {
@@ -152,8 +157,8 @@ final class BudgetSankeySvg
         $household = $overview->household;
         $nodes = [];
         $links = [];
-        $add = static function (string $key, int $column, string $name, string $detail, int $value, string $class) use (&$nodes): void {
-            $nodes[$key] = ['column' => $column, 'name' => $name, 'detail' => $detail, 'title' => $name . ' : ' . $detail, 'value' => $value, 'class' => $class];
+        $add = static function (string $key, int $column, string $name, string $detail, int $value, string $class, string $part) use (&$nodes): void {
+            $nodes[$key] = ['column' => $column, 'name' => $name, 'detail' => $detail, 'title' => $name . ' : ' . $detail, 'value' => $value, 'class' => $class, 'part' => $part];
         };
 
         $childIncomes = array_filter(
@@ -166,22 +171,22 @@ final class BudgetSankeySvg
                 $name = $household->isCouple() || $childIncomes !== []
                     ? $this->translator->trans('Revenus de %name%', ['%name%' => $household->adultName($adult)])
                     : $this->translator->trans('Revenus');
-                $add("income-$adult", 0, $name, Money::formatRounded($income, $locale), $income, 'is-income');
-                $links[] = ['from' => "income-$adult", 'to' => 'budget', 'value' => $income, 'class' => 'is-income'];
+                $add("income-$adult", 0, $name, Money::formatRounded($income, $locale), $income, 'is-income', "member-$adult");
+                $links[] = ['from' => "income-$adult", 'to' => 'budget', 'value' => $income, 'class' => 'is-income', 'part' => "member-$adult"];
             }
         }
         // Incomes of the children of working age.
         foreach ($childIncomes as $child => $income) {
             $name = $this->translator->trans('Revenus de %name%', ['%name%' => (string) $household->childName($child)]);
-            $add("income-child-$child", 0, $name, Money::formatRounded($income, $locale), $income, 'is-income');
-            $links[] = ['from' => "income-child-$child", 'to' => 'budget', 'value' => $income, 'class' => 'is-income'];
+            $add("income-child-$child", 0, $name, Money::formatRounded($income, $locale), $income, 'is-income', "member-child-$child");
+            $links[] = ['from' => "income-child-$child", 'to' => 'budget', 'value' => $income, 'class' => 'is-income', 'part' => "member-child-$child"];
         }
         $overrun = $overview->spending() - $overview->income;
         if ($overrun > 0) {
-            $add('overrun', 0, $this->translator->trans('Dépassement'), Money::formatRounded($overrun, $locale), $overrun, 'is-overrun');
-            $links[] = ['from' => 'overrun', 'to' => 'budget', 'value' => $overrun, 'class' => 'is-overrun'];
+            $add('overrun', 0, $this->translator->trans('Dépassement'), Money::formatRounded($overrun, $locale), $overrun, 'is-overrun', 'overrun');
+            $links[] = ['from' => 'overrun', 'to' => 'budget', 'value' => $overrun, 'class' => 'is-overrun', 'part' => 'overrun'];
         }
-        $add('budget', 1, $this->translator->trans('Budget du foyer'), Money::formatRounded($total, $locale), $total, 'is-budget');
+        $add('budget', 1, $this->translator->trans('Budget du foyer'), Money::formatRounded($total, $locale), $total, 'is-budget', 'budget');
 
         foreach (BudgetGroup::cases() as $group) {
             $cents = $overview->groupTotal($group);
@@ -192,26 +197,62 @@ final class BudgetSankeySvg
                     '%share%' => $share,
                     '%target%' => $group->target(),
                 ]);
-                $add('group-' . $group->value, 2, $this->translator->trans($group->label()), $detail, $cents, 'is-' . $group->value);
-                $links[] = ['from' => 'budget', 'to' => 'group-' . $group->value, 'value' => $cents, 'class' => 'is-' . $group->value];
+                $add('group-' . $group->value, 2, $this->translator->trans($group->label()), $detail, $cents, 'is-' . $group->value, $group->value);
+                $links[] = ['from' => 'budget', 'to' => 'group-' . $group->value, 'value' => $cents, 'class' => 'is-' . $group->value, 'part' => $group->value];
             }
         }
         $available = $overview->available();
         if ($available > 0) {
             $detail = Money::formatRounded($available, $locale) . ' · ' . Money::formatPercent($overview->shareOfIncome($available), 1, $locale);
-            $add('available', 2, $this->translator->trans('Disponible'), $detail, $available, 'is-available');
-            $links[] = ['from' => 'budget', 'to' => 'available', 'value' => $available, 'class' => 'is-available'];
+            $add('available', 2, $this->translator->trans('Disponible'), $detail, $available, 'is-available', 'available');
+            $links[] = ['from' => 'budget', 'to' => 'available', 'value' => $available, 'class' => 'is-available', 'part' => 'available'];
         }
 
         foreach (self::sortedCategories($overview) as $category) {
             $cents = $overview->categoryTotal($category->id);
             $amount = Money::formatRounded($cents, $locale);
             $detail = $category->adult === null ? $amount : $household->adultName($category->adult) . ' · ' . $amount;
-            $add('category-' . $category->id, 3, $category->name, $detail, $cents, 'is-' . $category->group->value);
-            $links[] = ['from' => 'group-' . $category->group->value, 'to' => 'category-' . $category->id, 'value' => $cents, 'class' => 'is-' . $category->group->value];
+            $part = 'category-' . $category->id . ' ' . $category->group->value . ($category->adult === null ? '' : ' member-' . $category->adult);
+            $add('category-' . $category->id, 3, $category->name, $detail, $cents, 'is-' . $category->group->value, $part);
+            $links[] = ['from' => 'group-' . $category->group->value, 'to' => 'category-' . $category->id, 'value' => $cents, 'class' => 'is-' . $category->group->value, 'part' => $part];
         }
 
         return [$nodes, $links];
+    }
+
+    /**
+     * Choices of the filters above the flow, by the key of the parts they highlight: the members with an income or a
+     * category of their own, then the groups and the available money, as far as the flow shows them.
+     *
+     * @return array{members: array<string, string>, types: array<string, string>}
+     */
+    public function filters(BudgetOverview $overview): array
+    {
+        $household = $overview->household;
+        $categories = self::sortedCategories($overview);
+        $members = [];
+        foreach ($household->adultIds() as $adult) {
+            $own = array_filter($categories, static fn(BudgetCategory $category): bool => $category->adult === $adult);
+            if ($overview->budget->income($adult) > 0 || $own !== []) {
+                $members['member-' . $adult] = $household->adultName($adult);
+            }
+        }
+        foreach (array_keys($household->children) as $child) {
+            if ($overview->budget->childIncome($child) > 0) {
+                $members['member-child-' . $child] = (string) $household->childName($child);
+            }
+        }
+        $types = [];
+        foreach (BudgetGroup::cases() as $group) {
+            if ($overview->groupTotal($group) > 0) {
+                $types[$group->value] = $this->translator->trans($group->label());
+            }
+        }
+        if ($overview->available() > 0) {
+            $types['available'] = $this->translator->trans('Disponible');
+        }
+
+        return ['members' => $members, 'types' => $types];
     }
 
     /**
@@ -233,8 +274,8 @@ final class BudgetSankeySvg
     /**
      * Labels of a column, to the right of their node, at least LABEL_GAP apart and kept inside the drawing.
      *
-     * @param array<string, array{column: int, name: string, detail: string, title: string, value: int, class: string}> $nodes
-     * @param array<string, array{y: float, height: float}>                                                                $boxes
+     * @param array<string, array{column: int, name: string, detail: string, title: string, value: int, class: string, part: string}> $nodes
+     * @param array<string, array{y: float, height: float}>                                                                              $boxes
      *
      * @return list<string>
      */
@@ -244,7 +285,7 @@ final class BudgetSankeySvg
         $ys = [];
         foreach ($nodes as $key => $node) {
             if ($node['column'] === $column) {
-                $texts[] = [$node['name'], $node['detail']];
+                $texts[] = [$node['name'], $node['detail'], $node['part']];
                 $ys[] = $boxes[$key]['y'] + $boxes[$key]['height'] / 2.0 - 4.0;
             }
         }
@@ -261,15 +302,15 @@ final class BudgetSankeySvg
 
         $x = self::COLUMNS[$column] + self::NODE + self::LABEL_OFFSET;
         $labels = [];
-        foreach ($texts as $index => [$name, $detail]) {
-            $labels[] = $this->label($x, $ys[$index], 'start', $name, $detail);
+        foreach ($texts as $index => [$name, $detail, $part]) {
+            $labels[] = $this->label($x, $ys[$index], 'start', $name, $detail, $part);
         }
 
         return $labels;
     }
 
     /** Label on a solid background: name (shortened if needed) and amount on a second line, or a single full line. */
-    private function label(float $x, float $y, string $anchor, string $name, ?string $detail): string
+    private function label(float $x, float $y, string $anchor, string $name, ?string $detail, string $part): string
     {
         $short = $detail !== null && mb_strlen($name) > self::NAME_LENGTH ? rtrim(mb_substr($name, 0, self::NAME_LENGTH - 1)) . '…' : $name;
         // Estimated width (the server does not measure the text, in bold for the name): a little wide rather than too narrow.
@@ -278,7 +319,8 @@ final class BudgetSankeySvg
         $lines = $detail === null ? 1 : 2;
 
         return sprintf(
-            '<g class="sankey-label"><rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" rx="4"/><text x="%.1f" y="%.1f" text-anchor="%s"><tspan class="sankey-name">%s</tspan>%s</text></g>',
+            '<g class="sankey-label" data-part="%s"><rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" rx="4"/><text x="%.1f" y="%.1f" text-anchor="%s"><tspan class="sankey-name">%s</tspan>%s</text></g>',
+            $part,
             $left,
             $y - 14.0,
             $width,

@@ -20,7 +20,7 @@
             <label for="password">{{ 'Mot de passe'|trans }}</label>
             <input type="password" id="password" name="password" autocomplete="current-password" required{% if last_login %} autofocus{% endif %}>
         </div>
-        <button type="submit" class="btn btn-primary btn-block">{{ 'Continuer'|trans }}</button>
+        <button type="submit" class="btn btn-admin btn-block">{{ 'Se connecter'|trans }}</button>
     </form>
     <a class="btn btn-block admin-app-link" href="{{ path('app_login') }}">{{ icon('home') }}{{ 'Aller à l\'application Patrimeter'|trans }}</a>
     <p class="login-alt"><a href="{{ path('app_admin_recovery') }}">{{ 'Mot de passe du compte d\'administration oublié'|trans }}</a></p>

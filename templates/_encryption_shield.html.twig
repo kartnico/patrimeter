@@ -1,0 +1,40 @@
+{#-
+    Reminder that the user's data is encrypted, at the top right of every page once signed in: a shield that opens how
+    (docs/encryption.md). A <details> menu like the language one: works without JavaScript; app.js closes it on an
+    outside click or with Escape.
+-#}
+{%- set shield_demo = demo_end_time() is not null -%}
+<details class="shield-menu" data-dropdown>
+    <summary class="shield-toggle" title="{{ 'Vos données sont chiffrées'|trans }}">
+        {{ icon('shield-check') }}
+        <span class="visually-hidden">{{ 'Vos données sont chiffrées'|trans }}</span>
+    </summary>
+    <div class="shield-panel">
+        <p class="shield-title">{{ icon('shield-check') }}{{ 'Vos données sont chiffrées'|trans }}</p>
+        <p>{{ 'Comptes, soldes, biens, budget, objectifs et scénarios sont chiffrés avant d\'être enregistrés, avec une clé qui n\'appartient qu\'à vous.'|trans }}</p>
+        <dl class="shield-facts">
+            {% if shield_demo %}
+            <dt>{{ 'Compte de démonstration'|trans }}</dt>
+            <dd>{{ 'Sa clé, tirée au hasard, ne vit que dans la session : tout est effacé à la déconnexion.'|trans }}</dd>
+            {% else %}
+            <dt>{{ 'Votre clé'|trans }}</dt>
+            <dd>{{ '256 bits, propre à votre compte et verrouillée par votre mot de passe (ou une passkey, ou votre clé de récupération) : le serveur ne la garde jamais en clair.'|trans }}</dd>
+            {% endif %}
+            <dt>{{ 'Le chiffrement'|trans }}</dt>
+            <dd>{{ 'XChaCha20-Poly1305, avec libsodium. Chaque donnée est liée à votre compte et à sa place : copiée ailleurs ou modifiée, elle ne se lit plus.'|trans }}</dd>
+            <dt>{{ 'Sur le serveur'|trans }}</dt>
+            <dd>{{ 'Ni la base, ni les sauvegardes, ni les journaux ne contiennent de montant, de nom de compte ou de budget en clair. Restent lisibles : votre adresse e-mail, le nombre de comptes, les mois saisis et le journal des connexions.'|trans }}</dd>
+            {% if not shield_demo %}
+            <dt>{{ 'Clés perdues'|trans }}</dt>
+            <dd>{{ 'Sans votre mot de passe ni votre clé de récupération, personne ne peut rouvrir vos données, pas même l\'administrateur.'|trans }}</dd>
+            {% endif %}
+            {% if app.request.secure %}
+            <dt>{{ 'Connexion au serveur'|trans }}</dt>
+            <dd>{{ 'Chiffrée elle aussi (HTTPS).'|trans }}</dd>
+            {% endif %}
+        </dl>
+        {% if documentation_url() %}
+        <p class="shield-more"><a href="{{ documentation_url('exploitation/encryption/') }}">{{ 'En savoir plus sur le chiffrement'|trans }}</a></p>
+        {% endif %}
+    </div>
+</details>

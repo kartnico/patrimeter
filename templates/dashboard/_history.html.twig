@@ -64,7 +64,7 @@
         <li><span class="key key-projection" aria-hidden="true"></span>{{ 'Vos hypothèses (pointillés)'|trans }}</li>
         <li><span class="key key-band" aria-hidden="true"></span>{{ 'Entre hypothèses basses et hautes (zone)'|trans }}</li>
     </ul>
-    <p class="muted small">{{ 'Hypothèses de l\'onglet Scénarios › Long terme (%name%) : épargne de %amount% par mois, inflation de %inflation%.'|trans({'%name%': long_term_set ? long_term_set.name : 'valeurs de départ'|trans, '%amount%': future.assumptions.monthlySaving|money_rounded, '%inflation%': (future.assumptions.inflation / 100)|percent(1)}) }}
+    <p class="muted small">{{ 'Hypothèses de Simulation › Long terme (%name%) : épargne de %amount% par mois, inflation de %inflation%.'|trans({'%name%': long_term_set ? long_term_set.name : 'valeurs de départ'|trans, '%amount%': future.assumptions.monthlySaving|money_rounded, '%inflation%': (future.assumptions.inflation / 100)|percent(1)}) }}
         <a href="{{ path('app_projection', long_term_set ? {hypotheses: long_term_set.id} : {}) }}">{{ 'Les modifier'|trans }}</a>.
         {% if future.assumptions.hasNoReturn %}{{ 'Projection sans rendement : saisissez vos hypothèses.'|trans }}{% endif %}
         {{ 'Repères indicatifs, à adapter à votre situation : ce n\'est pas un conseil en investissement.'|trans }} {{ 'Avant impôts et prélèvements sociaux. Les rendements passés ne préjugent pas des rendements futurs.'|trans }}</p>

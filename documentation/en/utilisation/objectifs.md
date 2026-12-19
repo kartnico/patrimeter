@@ -1,6 +1,6 @@
 # Savings goals
 
-**Goals** menu of the main bar, between Budget and Scenarios: an amount to reach by a date, and every month, Patrimeter
+**Goals** menu of the main bar, between Budget and Simulation: an amount to reach by a date, and every month, Patrimeter
 tells you whether you are on track. Nothing more to enter: the follow-up is computed from your monthly balances.
 
 ![Savings goals](../captures/objectifs-ordinateur.png)

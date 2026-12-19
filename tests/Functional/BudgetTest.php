@@ -173,6 +173,10 @@ final class BudgetTest extends FunctionalTestCase
         self::assertStringContainsString('15,15', $left);
         self::assertStringContainsString('4,81', $left);
         self::assertSelectorExists('svg.sankey[role="img"]');
+        // Filters of the flow, shown by app.js: each member, then each type the flow shows, "Tous" first.
+        self::assertSelectorExists('section.budget-flows[data-highlight] .flow-filters[hidden]');
+        self::assertSame(['Tous', 'Flo', 'Nico'], $crawler->filter('input[name="flux-membre"]')->each(static fn($radio): string => self::plain($radio->ancestors()->first()->text())));
+        self::assertSame(['', 'needs', 'wants', 'savings', 'available'], $crawler->filter('input[name="flux-type"]')->each(static fn($radio): string => (string) $radio->attr('value')));
         self::assertSelectorTextContains('.budget-status', 'saisi ce mois-ci');
 
         $budget = self::service(BudgetRepository::class)->budgetAt(self::owner(), Month::fromString('2026-11'));

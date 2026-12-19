@@ -31,8 +31,10 @@ Before the setup code is accepted, only the HTTPS check is visible.
 
 ## 2. Signing in
 
-Select **Administration** in the footer of the home or sign-in page, or open `/admin` directly. Use the separate
-administration account: enter its login and password, then its authenticator code within 5 minutes.
+Select **Administration** in the footer of the home or sign-in page, or open `/admin` directly. With
+`ADMIN_SHORTCUT=true` ([Settings](reglages.en.md)), the **My account** menu of every user leads there too. The
+**Sign in** buttons of the administration are blue, so as not to mistake them for those of the application. Use the
+separate administration account: enter its login and password, then its authenticator code within 5 minutes.
 
 - a code works only once;
 - after several errors, attempts are delayed (by IP address and by login);
@@ -60,12 +62,13 @@ settings.
 
 | Page | Content |
 |---|---|
-| **Status** | Patrimeter version and, checked by the browser, the latest published version ([§ 3.1](#31-up-to-date-version)); type of installation (archive or container), PHP, database size, free space, number of users; current configuration: variable, configured value, source (System or Overridden) and a link when the setting can be edited; the SMTP password is hidden |
+| **Status** | Patrimeter version and, checked by the browser, the latest published version ([§ 3.1](#31-up-to-date-version)); type of installation (archive or container), PHP, database size, free space, number of users; current configuration: variable, configured value, source (System or Overridden) and a link when the setting can be edited, the row under the mouse highlighted; the SMTP password is hidden |
 | **Users** | table of the accounts, one row each, read-only; actions unlocked for 10 minutes by a code from the authenticator app, then an Actions menu in the last column |
 | **Settings** | functional settings of the instance, which replace those of the environment file ([Settings](reglages.en.md#5-in-the-administration)): beside each field, the environment's value and, when replaced, "Restore"; switches to turn features on or off; test email to the address of your choice |
 | **Log** | the last 200 actions of the administration account, with their date, subject and the IP address they were made from |
 
-In **Settings**, save each section separately. Use the restore button on a row to revert just that setting.
+In **Settings**, save each section separately: while a section has a change not saved yet, its **Save** button turns
+orange and says so beside it. Use the restore button on a row to revert just that setting.
 The restore button at the top resets **all sections** after confirmation, including the saved SMTP password.
 To pause email without deleting settings, turn off SMTP in **Sending emails** and save. Password reset emails
 are unavailable until sending resumes. **Status** still shows the saved configuration, never the password.
@@ -129,8 +132,12 @@ sign-in, the user sets up their authenticator app, as any new account.
 - **Delete**: the account and all its data are deleted **at once**, with no way back. A window asks for the account's
   identifier again.
 
-Each action is written to the administration log and, when the account has an email address and sending is set up,
-told to the user by email.
+For several accounts at once, tick the box before their identifier (**Tick all** ticks the rows the filters show),
+choose the action above the table, then **Apply**: the button gives the number of accounts ticked. To delete them,
+type that number again. Demonstration accounts cannot be ticked.
+
+Each action is written to the administration log, account by account, and, when the account has an email address and
+sending is set up, told to the user by email.
 
 ## 4. The command line
 

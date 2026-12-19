@@ -14,8 +14,9 @@ use Twig\TwigFunction;
 /**
  * Chart of the Long term tab, in SVG drawn on the server (no inline style: colours through the classes of the levels,
  * both themes): the levels of the net worth without the main residence stacked year after year, the target of
- * financial independence as a dashed line, and a vertical line at the year it is reached. The page says the same in
- * words and in a table: colour never carries the information alone.
+ * financial independence as a dashed line, and a vertical line at the year it is reached. Each part carries its key
+ * (data-part: the level, the set of assumptions, the target) for the highlight of the page (app.js initHighlights).
+ * The page says the same in words and in a table: colour never carries the information alone.
  */
 final class ProjectionSvg extends AbstractExtension
 {
@@ -67,15 +68,15 @@ final class ProjectionSvg extends AbstractExtension
                 $bottom[] = sprintf('%.1f %.1f', $x($index), $y($below[$index]));
                 $below[$index] = $upper;
             }
-            $svg[] = sprintf('<path class="proj-area level-%s" d="M%sL%sZ"/>', $level->value, implode('L', $top), implode('L', array_reverse($bottom)));
+            $svg[] = sprintf('<path class="proj-area level-%1$s" data-part="%1$s" d="M%2$sL%3$sZ"/>', $level->value, implode('L', $top), implode('L', array_reverse($bottom)));
         }
         if ($target !== null) {
-            $svg[] = sprintf('<line class="proj-target" x1="%.1f" y1="%.1f" x2="%.1f" y2="%2$.1f"/>', self::LEFT, $y($target), self::RIGHT);
+            $svg[] = sprintf('<line class="proj-target" data-part="target" x1="%.1f" y1="%.1f" x2="%.1f" y2="%2$.1f"/>', self::LEFT, $y($target), self::RIGHT);
             $svg[] = $this->text(self::LEFT + 4.0, $y($target) - 6.0, 'sim-label proj-target-label', $this->translator->trans('Cible : %amount%', ['%amount%' => Money::formatRounded($target, $locale)]));
         }
         $reached = $view->independenceYear();
         if ($reached !== null && $reached - $view->startYear() <= $count) {
-            $svg[] = sprintf('<line class="proj-reached" x1="%.1f" y1="%.1f" x2="%1$.1f" y2="%.1f"/>', $x($reached - $view->startYear()), self::TOP, self::BOTTOM);
+            $svg[] = sprintf('<line class="proj-reached" data-part="target" x1="%.1f" y1="%.1f" x2="%1$.1f" y2="%.1f"/>', $x($reached - $view->startYear()), self::TOP, self::BOTTOM);
         }
         $svg[] = sprintf('<line class="sim-axis" x1="%.1f" y1="%.1f" x2="%.1f" y2="%2$.1f"/>', self::LEFT, self::BOTTOM, self::RIGHT);
         $svg[] = $this->text(self::LEFT, self::LABEL_Y, 'sim-label is-start', (string) $view->startYear());
@@ -120,18 +121,18 @@ final class ProjectionSvg extends AbstractExtension
             $svg[] = $this->text(self::LEFT - 6.0, $y($value) + 4.0, 'sim-label is-end', Money::formatRounded($value, $locale));
         }
         if ($target !== null) {
-            $svg[] = sprintf('<line class="proj-compare-target" x1="%.1f" y1="%.1f" x2="%.1f" y2="%2$.1f"/>', self::LEFT, $y($target), self::RIGHT);
+            $svg[] = sprintf('<line class="proj-compare-target" data-part="target" x1="%.1f" y1="%.1f" x2="%.1f" y2="%2$.1f"/>', self::LEFT, $y($target), self::RIGHT);
         }
         foreach ($runs as $kind => $run) {
             $points = [];
             for ($index = 0; $index <= $count; ++$index) {
                 $points[] = sprintf('%.1f,%.1f', $x($index), $y($run->year($index)->total()));
             }
-            $svg[] = sprintf('<polyline class="proj-line is-%s" points="%s"/>', $kind, implode(' ', $points));
+            $svg[] = sprintf('<polyline class="proj-line is-%1$s" data-part="%1$s" points="%2$s"/>', $kind, implode(' ', $points));
             $reached = $run->independenceYear;
             if ($reached !== null && $target !== null && $reached - $view->startYear() <= $count) {
                 $offset = $reached - $view->startYear();
-                $svg[] = sprintf('<circle class="proj-reach" cx="%.1f" cy="%.1f" r="6"/>', $x($offset), $y($run->year($offset)->target ?? $target));
+                $svg[] = sprintf('<circle class="proj-reach" data-part="%s" cx="%.1f" cy="%.1f" r="6"/>', $kind, $x($offset), $y($run->year($offset)->target ?? $target));
             }
         }
         $svg[] = sprintf('<line class="sim-axis" x1="%.1f" y1="%.1f" x2="%.1f" y2="%2$.1f"/>', self::LEFT, self::BOTTOM, self::RIGHT);

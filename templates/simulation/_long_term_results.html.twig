@@ -38,14 +38,15 @@
     {% endfor %}
 </dl>
 
-<section class="card sim-chart-card" aria-labelledby="lt-chart-title">
+{#- Each legend lights up its part of the chart, as the chart its own parts (app.js initHighlights, data-part). -#}
+<section class="card sim-chart-card" aria-labelledby="lt-chart-title" data-highlight>
     <h2 id="lt-chart-title">{{ 'Patrimoine hors résidence principale, en euros d\'aujourd\'hui'|trans }}</h2>
     {{ projection_chart(view) }}
     <ul class="sim-legend">
         {% for lt_level in view.levels %}
-        <li><span class="sim-key level-{{ lt_level.value }}" aria-hidden="true"></span>{{ lt_level.value == 'immobilier' ? 'Immobilier (net des crédits)'|trans : lt_level.label|trans({}, 'levels') }}</li>
+        <li><button type="button" class="chart-key" data-part="{{ lt_level.value }}" aria-pressed="false"><span class="sim-key level-{{ lt_level.value }}" aria-hidden="true"></span>{{ lt_level.value == 'immobilier' ? 'Immobilier (net des crédits)'|trans : lt_level.label|trans({}, 'levels') }}</button></li>
         {% endfor %}
-        {% if lt_target is not null %}<li><span class="sim-key proj-key-target" aria-hidden="true"></span>{{ 'Cible d\'indépendance financière (tirets)'|trans }}</li>{% endif %}
+        {% if lt_target is not null %}<li><button type="button" class="chart-key" data-part="target" aria-pressed="false"><span class="sim-key proj-key-target" aria-hidden="true"></span>{{ 'Cible d\'indépendance financière (tirets)'|trans }}</button></li>{% endif %}
     </ul>
     <details class="sim-table">
         <summary>{{ 'Voir les chiffres tous les cinq ans'|trans }}</summary>
@@ -72,14 +73,14 @@
     </details>
 </section>
 
-<section class="card sim-chart-card" aria-labelledby="lt-compare-title">
+<section class="card sim-chart-card" aria-labelledby="lt-compare-title" data-highlight>
     <h2 id="lt-compare-title">{{ 'Trois jeux d\'hypothèses, en euros d\'aujourd\'hui'|trans }}</h2>
     {{ projection_comparison(view) }}
     <ul class="goal-chart-legend">
-        <li><span class="key key-low" aria-hidden="true"></span>{{ 'Hypothèses basses : vos rendements − 1,5 point (tirets)'|trans }}</li>
-        <li><span class="key" aria-hidden="true"></span>{{ 'Vos hypothèses (trait plein)'|trans }}</li>
-        <li><span class="key key-high" aria-hidden="true"></span>{{ 'Hypothèses hautes : vos rendements + 1,5 point (tirets et points)'|trans }}</li>
-        {% if lt_target is not null %}<li><span class="key key-compare-target" aria-hidden="true"></span>{{ 'Cible (pointillés), atteinte au rond'|trans }}</li>{% endif %}
+        <li><button type="button" class="chart-key" data-part="low" aria-pressed="false"><span class="key key-low" aria-hidden="true"></span>{{ 'Hypothèses basses : vos rendements − 1,5 point (tirets)'|trans }}</button></li>
+        <li><button type="button" class="chart-key" data-part="yours" aria-pressed="false"><span class="key key-yours" aria-hidden="true"></span>{{ 'Vos hypothèses (trait plein)'|trans }}</button></li>
+        <li><button type="button" class="chart-key" data-part="high" aria-pressed="false"><span class="key key-high" aria-hidden="true"></span>{{ 'Hypothèses hautes : vos rendements + 1,5 point (tirets et points)'|trans }}</button></li>
+        {% if lt_target is not null %}<li><button type="button" class="chart-key" data-part="target" aria-pressed="false"><span class="key key-compare-target" aria-hidden="true"></span>{{ 'Cible (pointillés), atteinte au rond'|trans }}</button></li>{% endif %}
     </ul>
     <p class="muted small">{{ 'Les hypothèses basses et hautes décalent vos propres rendements. Ce ne sont pas des prévisions.'|trans }}</p>
 </section>

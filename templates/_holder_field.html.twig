@@ -1,0 +1,30 @@
+{#-
+    "Titulaire" of an account or a property (Application\Form\HolderField): the couple, with the first adult's part, or
+    one person of the household. Nothing under two people in the household. The part shows for the couple only
+    (app.js initHolderField). Variables: holder (HolderField::view()), errors.
+-#}
+{% import '_form_macros.html.twig' as f %}
+{% if holder.choices is not empty %}
+<div class="form-row">
+    <div class="field">
+        <label for="holder">{{ 'Titulaire'|trans }}</label>
+        <select id="holder" name="holder" data-holder-select>
+            {%- for holder_key, holder_name in holder.choices %}
+            <option value="{{ holder_key }}"{{ holder_key == holder.key ? ' selected' }}>{{ holder_name ?? '%first% et %second%'|trans({'%first%': holder.first, '%second%': holder.second}) }}</option>
+            {%- endfor %}
+        </select>
+        <p class="hint">{{ 'À qui il appartient dans le foyer. La page Patrimoine peut montrer la part de chacun.'|trans }}</p>
+    </div>
+    {%- if holder.choices.couple is defined %}
+    <div class="field" data-holder-share{% if holder.key != 'couple' %} hidden{% endif %}>
+        <label for="holder_share">{{ 'Part de %name%'|trans({'%name%': holder.first}) }}</label>
+        <div class="amount-field">
+            <input type="text" id="holder_share" name="holder_share" value="{{ holder.share }}" inputmode="decimal" maxlength="8" autocomplete="off"{{ f.described(errors, 'holder_share', 'holder-share-hint') }}>
+            <span class="amount-unit" aria-hidden="true">%</span>
+        </div>
+        {{ f.error(errors, 'holder_share') }}
+        <p class="hint" id="holder-share-hint">{{ 'Le reste revient à %name%.'|trans({'%name%': holder.second}) }}</p>
+    </div>
+    {%- endif %}
+</div>
+{% endif %}

@@ -35,6 +35,20 @@
     {% endif %}
 </div>
 {{ include('_perimeter.html.twig') }}
+{#- One person of the household (Http\PersonSelection): the figures are their part of each account. -#}
+{% if has_accounts and people is not empty %}
+<nav class="flow-filters person-filter" aria-label="{{ 'Membre du foyer'|trans }}">
+    <div class="flow-filter-options">
+        {%- for choice in people %}
+        <a href="{{ path('app_dashboard', {mois: month.toString, personne: choice.key}) }}"{% if choice.current %} aria-current="true"{% endif %}>{{ choice.name ?? 'Tout le foyer'|trans }}</a>
+        {%- endfor %}
+    </div>
+</nav>
+{%- if person is not null %}
+{%- set person_name = {'%name%': (people|filter(choice => choice.current)|first).name} %}
+<p class="perimeter-note small">{{ person starts with 'enfant-' ? 'Comptes de %name%. Le titulaire d\'un compte se choisit sur sa page.'|trans(person_name) : 'Part de %name% : ses comptes en entier et sa part de ceux du couple. Le titulaire d\'un compte se choisit sur sa page.'|trans(person_name) }}</p>
+{%- endif %}
+{% endif %}
 {% if game_moment %}{{ include('challenges/_moment.html.twig', {game: game_moment.game, stars: game_moment.stars}, with_context = false) }}{% endif %}
 
 {% if not has_accounts and not own %}
@@ -220,8 +234,8 @@
 {% endif %}
 
 {#- A level of the pyramid, hovered or clicked, highlights its lines in the other boxes, and the other way round
-    (app.js, data-level). -#}
-<div class="dashboard-grid" data-level-highlight>
+    (app.js initHighlight, data-part). -#}
+<div class="dashboard-grid" data-highlight>
     <section class="card pyramid-card" aria-label="{{ 'Pyramide du patrimoine'|trans }}">
         {{ pyramid(snapshot) }}
         {% if snapshot.net <= 0 %}
@@ -235,7 +249,7 @@
         {% for level in levels()|reverse %}
         {% set total = snapshot.level(level) %}
         {% set level_variation = total.net - previous.level(level).net %}
-        <details class="level-detail level-{{ level.value }}" data-level="{{ level.value }}">
+        <details class="level-detail level-{{ level.value }}" data-part="{{ level.value }}">
             <summary>
                 <span class="level-name"><span class="level-dot" aria-hidden="true"></span>{{ level.label|trans({}, 'levels') }}</span>
                 <span class="level-figures">
@@ -278,7 +292,7 @@
         {{ include('dashboard/_allocation.html.twig') }}
     </div>
     {% endif %}
-    {{ include('dashboard/_advice.html.twig') }}
+    {% if person is null %}{{ include('dashboard/_advice.html.twig') }}{% endif %}
 </div>
 
 {#- Change of the net worth over 3, 6 and 12 months, when at least one period is known. -#}

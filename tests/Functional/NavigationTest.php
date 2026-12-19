@@ -28,7 +28,7 @@ final class NavigationTest extends FunctionalTestCase
 
         $links = $crawler->filter('nav.nav > a');
         self::assertSame(['/', '/budget', '/objectifs', '/simulation', '/defis', '/saisie'], $links->each(static fn($link): ?string => $link->attr('href')));
-        self::assertSame(['Patrimoine', 'Budget', 'Objectifs', 'Scénarios', 'Défis', 'Saisie du mois'], $links->filter('.nav-long')->each(static fn($label): string => $label->text()));
+        self::assertSame(['Patrimoine', 'Budget', 'Objectifs', 'Simulation', 'Défis', 'Saisie du mois'], $links->filter('.nav-long')->each(static fn($label): string => $label->text()));
         self::assertSame('a', $crawler->filter('nav.nav > *')->last()->nodeName(), 'on the right of every menu, "My assets" included');
         self::assertStringContainsString('nav-entry', (string) $links->last()->attr('class'), 'put forward, entered or not');
         self::assertSame('page', $links->eq(0)->attr('aria-current'));
@@ -61,8 +61,9 @@ final class NavigationTest extends FunctionalTestCase
         self::assertSame('Nov. 2026', $month->filter('.topbar-month-short')->text());
         self::assertSame('/?mois=2026-11', $crawler->filter('header.topbar > p.topbar-month > a')->attr('href'), 'back to the current month');
         self::assertSame('Mois en cours :', trim($month->filter('.visually-hidden')->text()));
-        // Between the navigation and the buttons.
-        self::assertSame(['a', 'nav', 'p', 'form'], array_slice($crawler->filter('header.topbar > *')->each(static fn($node): string => $node->nodeName()), 0, 4));
+        // Between the navigation and the buttons, the encryption shield first among them.
+        self::assertSame(['a', 'nav', 'p', 'details', 'form'], array_slice($crawler->filter('header.topbar > *')->each(static fn($node): string => $node->nodeName()), 0, 5));
+        self::assertSame('shield-menu', $crawler->filter('header.topbar > details')->first()->attr('class'));
 
         $this->client->getCookieJar()->clear();
         $this->client->request('GET', '/connexion');

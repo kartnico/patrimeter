@@ -16,6 +16,7 @@ use Patrimeter\Domain\Budget\MonthlyBudget;
 use Patrimeter\Domain\Budget\SplitRule;
 use Patrimeter\Domain\Goal\GoalScope;
 use Patrimeter\Domain\Goal\SavingsGoal;
+use Patrimeter\Domain\Holder;
 use Patrimeter\Domain\Indicator\CustomIndicator;
 use Patrimeter\Domain\Level;
 use Patrimeter\Domain\Month;
@@ -23,10 +24,14 @@ use Patrimeter\Domain\Projection\OneOffEvent;
 use Patrimeter\Domain\Projection\Pension;
 use Patrimeter\Domain\Projection\ProjectionAssumptions;
 use Patrimeter\Domain\Projection\ProjectionScenario;
+use Patrimeter\Domain\Simulation\CreditScenario;
 use Patrimeter\Domain\Simulation\IncomeLossScenario;
 use Patrimeter\Domain\Simulation\IncomePeriod;
+use Patrimeter\Domain\Simulation\Purchase;
 use Patrimeter\Http\LocalePreference;
+use Patrimeter\Infrastructure\Persistence\AccountRepository;
 use Patrimeter\Infrastructure\Persistence\BudgetRepository;
+use Patrimeter\Infrastructure\Persistence\CreditScenarioRepository;
 use Patrimeter\Infrastructure\Persistence\CustomIndicatorRepository;
 use Patrimeter\Infrastructure\Persistence\ProjectionScenarioRepository;
 use Patrimeter\Infrastructure\Persistence\SavingsGoalRepository;
@@ -91,7 +96,7 @@ final class DataTransferTest extends FunctionalTestCase
 
         $this->logIn();
         $export = $this->export();
-        self::assertSame(6, $export['version']);
+        self::assertSame(7, $export['version']);
         self::assertIsArray($export['budget']);
         self::assertSame(['Flo', 'Nico'], $export['budget']['adults']);
         self::assertSame([1985, 1983], $export['budget']['adult_birth_years']);
@@ -217,6 +222,58 @@ final class DataTransferTest extends FunctionalTestCase
         $this->import(json_encode($export, JSON_THROW_ON_ERROR));
         self::assertResponseRedirects('/comptes', Response::HTTP_SEE_OTHER);
         self::assertSame($export['projections'], $this->export()['projections']);
+    }
+
+    /** A child keeps holding their account: they are renumbered by the import of the budget, so is their holder. */
+    public function testTheHoldersTravelWithTheExport(): void
+    {
+        $owner = self::owner();
+        TestUsers::unlock(static::getContainer(), $owner);
+        self::service(BudgetRepository::class)->saveHousehold($owner, new Household([Household::FIRST_ADULT => 'Camille', Household::SECOND_ADULT => 'Sam'], [2 => 'Léa'], nextChildId: 3));
+        $accounts = self::service(AccountRepository::class);
+        foreach (['Livret de Léa' => Holder::ofChild(2), 'Compte joint' => Holder::of('couple', 600_000), 'Livret A' => null] as $name => $holder) {
+            $accounts->setHolder($owner, self::createAccount($name, 'livret_a', '2024-01-01'), $holder);
+        }
+        $this->logIn();
+        $export = $this->export();
+        /** @var list<array{name: string, holder: mixed}> $exported */
+        $exported = $export['accounts'];
+        self::assertSame(['Compte joint' => ['key' => 'couple', 'first_share' => 600_000], 'Livret A' => null, 'Livret de Léa' => ['key' => 'enfant-2']], array_column($exported, 'holder', 'name'));
+
+        $newcomer = TestUsers::create(static::getContainer(), self::NEWCOMER);
+        $this->restoreSession([]);
+        $this->logIn(self::NEWCOMER);
+        $this->import(json_encode($export, JSON_THROW_ON_ERROR));
+        self::assertResponseRedirects('/comptes', Response::HTTP_SEE_OTHER);
+        TestUsers::unlock(static::getContainer(), $newcomer);
+        $holders = [];
+        foreach ($accounts->all($newcomer) as $account) {
+            $holders[$account->name] = $account->holder?->payload();
+        }
+        self::assertSame(['Compte joint' => ['key' => 'couple', 'first_share' => 600_000], 'Livret A' => null, 'Livret de Léa' => ['key' => 'enfant-1']], $holders);
+    }
+
+    public function testTheCreditScenariosTravelWithTheExport(): void
+    {
+        $owner = self::owner();
+        self::createAccount('Livret A', 'livret_a', '2024-01-01');
+        TestUsers::unlock(static::getContainer(), $owner);
+        self::service(CreditScenarioRepository::class)->create($owner, new CreditScenario(0, 'Voiture de Sam', new Purchase(24_000_00, 4_000_00, 48, 550, -1_500)));
+        $this->logIn();
+        $export = $this->export();
+        $expected = [['name' => 'Voiture de Sam', 'price_cents' => 24_000_00, 'down_payment_cents' => 4_000_00, 'months' => 48, 'rate_bps' => 550, 'value_change_bps' => -1_500]];
+        self::assertSame($expected, $export['credits']);
+
+        TestUsers::create(static::getContainer(), self::NEWCOMER);
+        $this->restoreSession([]);
+        $this->logIn(self::NEWCOMER);
+        // A credit out of bounds refuses the whole file; the same file, set right, comes in whole.
+        $this->import(json_encode(['credits' => [['months' => 400] + $expected[0]]] + $export, JSON_THROW_ON_ERROR));
+        $this->client->followRedirect();
+        self::assertStringContainsString('Scénario de crédit 1 : illisible ou invalide.', $this->flashes());
+        $this->import(json_encode($export, JSON_THROW_ON_ERROR));
+        self::assertResponseRedirects('/comptes', Response::HTTP_SEE_OTHER);
+        self::assertSame($expected, $this->export()['credits']);
     }
 
     public function testAFaultyScenarioImportsNothing(): void

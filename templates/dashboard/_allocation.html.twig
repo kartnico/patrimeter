@@ -6,7 +6,7 @@
         <thead><tr><th scope="col">{{ 'Niveau'|trans }}</th><th scope="col" class="num">{{ 'Vous'|trans }}</th><th scope="col" class="num">{{ 'Repère'|trans }}</th></tr></thead>
         <tbody>
             {% for row in allocation %}
-            <tr class="level-{{ row.level.value }}" data-level="{{ row.level.value }}">
+            <tr class="level-{{ row.level.value }}" data-part="{{ row.level.value }}">
                 <th scope="row"><span class="level-dot" aria-hidden="true"></span>{{ row.level.label|trans({}, 'levels') }}</th>
                 <td class="num">{{ row.actual|percent(0) }}</td>
                 <td class="num">{{ row.recommended|percent(0) }}</td>
@@ -23,7 +23,7 @@
         <thead><tr><th scope="col">{{ 'Niveau'|trans }}</th><th scope="col" class="num">{{ year_to_date.endOfPreviousYear ? 'Depuis fin %month%'|trans({'%month%': year_to_date.reference|month_short}) : 'Depuis %month%'|trans({'%month%': year_to_date.reference|month_short}) }}</th></tr></thead>
         <tbody>
             {% for change_row in year_to_date.levels %}
-            <tr class="level-{{ change_row.level.value }}" data-level="{{ change_row.level.value }}">
+            <tr class="level-{{ change_row.level.value }}" data-part="{{ change_row.level.value }}">
                 <th scope="row"><span class="level-dot" aria-hidden="true"></span>{{ change_row.level.label|trans({}, 'levels') }}</th>
                 <td class="num {{ change_row.change|sign_class }}">{{ change_row.change|money(true) }}</td>
             </tr>

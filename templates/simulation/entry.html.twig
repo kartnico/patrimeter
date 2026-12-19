@@ -9,7 +9,7 @@
 {% block body %}
 <div class="page-head">
     <h1>{{ 'Saisie'|trans }} <span class="muted">{{ month|month_label|capitalize }}</span></h1>
-    {% if (situation is not null and not full) or projections|length < projections_max %}<a class="btn btn-small btn-primary" href="{{ path('app_simulation_scenario_kind') }}">+ {{ 'Nouveau scénario'|trans }}</a>{% endif %}
+    {% if (situation is not null and (not full or credits|length < credits_max)) or projections|length < projections_max %}<a class="btn btn-small btn-primary" href="{{ path('app_simulation_scenario_kind') }}">+ {{ 'Nouveau scénario'|trans }}</a>{% endif %}
 </div>
 {{ include('_entry_parts.html.twig') }}
 
@@ -82,6 +82,24 @@
             <a class="ledger-name" href="{{ path('app_projection_edit', {id: projection.id}) }}">{{ projection.name }}</a>
             <span class="muted small">{{ '%years% ans · %amount% / mois · inflation %inflation%'|trans({'%years%': projection.assumptions.horizon, '%amount%': projection.assumptions.monthlySaving|money_rounded, '%inflation%': (projection.assumptions.inflation / 100)|percent(1)}) }}</span>
             <a class="btn btn-small" href="{{ path('app_projection', {hypotheses: projection.id}) }}">{{ 'Voir les résultats'|trans }}</a>
+        </li>
+        {% endfor %}
+    </ul>
+    {% endif %}
+</section>
+
+{#- Credit: the user's purchases on credit, each opening Simulation › Crédit. -#}
+<section class="sheet" aria-labelledby="credit-list-title">
+    <h2 id="credit-list-title">{{ 'Scénarios de crédit'|trans }}</h2>
+    {% if credits is empty %}
+    <p class="muted">{{ 'Pas encore de scénario de crédit. Créez-en un avec + Nouveau scénario, puis Crédit.'|trans }}</p>
+    {% else %}
+    <ul class="projection-list">
+        {% for credit in credits %}
+        {%- set credit_months = credit.purchase.credit.months -%}
+        <li>
+            <a class="ledger-name" href="{{ path('app_credit', {scenario: credit.id}) }}#credit">{{ credit.name }}</a>
+            <span class="muted small">{{ '%amount% sur %duration%'|trans({'%amount%': credit.purchase.price|money_rounded, '%duration%': credit_months is divisible by(12) ? '%count% an|%count% ans'|trans({'%count%': credit_months // 12}) : credit_months|months_count}) }} · {{ '%amount% par mois'|trans({'%amount%': credit.purchase.credit.monthlyPayment|money_rounded}) }}</span>
         </li>
         {% endfor %}
     </ul>

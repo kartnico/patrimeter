@@ -15,6 +15,7 @@ use Patrimeter\Domain\Month;
 use Patrimeter\Domain\Nature;
 use Patrimeter\Domain\OwnershipShares;
 use Patrimeter\Infrastructure\Persistence\AccountTypeRepository;
+use Patrimeter\Infrastructure\Persistence\CreditScenarioRepository;
 use Patrimeter\Infrastructure\Persistence\CustomIndicatorRepository;
 use Patrimeter\Infrastructure\Persistence\ProjectionScenarioRepository;
 use Patrimeter\Infrastructure\Persistence\SavingsGoalRepository;
@@ -40,7 +41,7 @@ final class ExportReader
     /**
      * Decoded file, format and version checked.
      *
-     * @return array{accounts: list<mixed>, budget: array<mixed>|null, goals: list<mixed>, indicators: list<mixed>, scenarios: list<mixed>, projections: list<mixed>, exported_on: ?string}
+     * @return array{accounts: list<mixed>, budget: array<mixed>|null, goals: list<mixed>, indicators: list<mixed>, scenarios: list<mixed>, projections: list<mixed>, credits: list<mixed>, exported_on: ?string}
      *
      * @throws ValidationFailed
      */
@@ -80,6 +81,10 @@ final class ExportReader
         if (!is_array($projections) || !array_is_list($projections) || count($projections) > ProjectionScenarioRepository::MAX_SCENARIOS) {
             throw new ValidationFailed(['file' => 'Hypothèses à long terme illisibles ou trop nombreuses.']);
         }
+        $credits = $data['credits'] ?? [];
+        if (!is_array($credits) || !array_is_list($credits) || count($credits) > CreditScenarioRepository::MAX_SCENARIOS) {
+            throw new ValidationFailed(['file' => 'Scénarios de crédit illisibles ou trop nombreux.']);
+        }
         return [
             'accounts' => $data['accounts'],
             'budget' => $data['budget'] ?? null,
@@ -87,6 +92,7 @@ final class ExportReader
             'indicators' => $indicators,
             'scenarios' => $scenarios,
             'projections' => $projections,
+            'credits' => $credits,
             'exported_on' => isset($data['exported_on']) && is_string($data['exported_on']) && DateInput::isValid($data['exported_on']) ? $data['exported_on'] : null,
         ];
     }

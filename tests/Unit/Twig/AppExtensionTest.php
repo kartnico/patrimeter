@@ -57,6 +57,16 @@ final class AppExtensionTest extends TestCase
         self::assertStringContainsString('carried over · Oct 2026', self::extension('en')->valueBadge(new AccountValue(1, Month::fromString('2026-10'), true)));
     }
 
+    public function testMonthFieldLabelIsTheOneTheCalendarButtonShows(): void
+    {
+        self::assertSame('Oct. 2026', self::extension('fr')->monthFieldLabel('2026-10'));
+        self::assertSame('Oct 2026', self::extension('en')->monthFieldLabel(Month::fromString('2026-10')));
+        self::assertSame('2026-13', self::extension('fr')->monthFieldLabel(' 2026-13 '), 'not a month: the text itself');
+        self::assertNull(self::extension('fr')->monthFieldLabel(''));
+        self::assertSame('1985', self::extension('fr')->monthFieldLabel(1985, true));
+        self::assertNull(self::extension('fr')->monthFieldLabel(null, true));
+    }
+
     public function testRegistersFiltersAndFunctions(): void
     {
         $extension = self::extension('fr');
@@ -66,7 +76,7 @@ final class AppExtensionTest extends TestCase
             array_map(static fn(TwigFilter $f): string => $f->getName(), $extension->getFilters()),
         );
         self::assertSame(
-            ['levels', 'household_child_rows', 'value_badge', 'pyramid', 'budget_sankey', 'precaution_gauge', 'budget_groups', 'month_picker', 'theme_preference', 'month_names', 'current_month_value', 'current_month', 'qr_code', 'has_security_key', 'share_percent', 'share_percent_label', 'account_ready'],
+            ['levels', 'household_child_rows', 'value_badge', 'pyramid', 'budget_sankey', 'budget_sankey_filters', 'precaution_gauge', 'budget_groups', 'month_picker', 'theme_preference', 'month_names', 'month_field_label', 'current_month_value', 'current_month', 'qr_code', 'has_security_key', 'share_percent', 'share_percent_label', 'account_ready'],
             array_map(static fn(TwigFunction $f): string => $f->getName(), $extension->getFunctions()),
         );
     }

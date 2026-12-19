@@ -51,6 +51,7 @@ final class InstanceSettings implements ResetInterface
         'DOCUMENTATION_URL' => ['group' => 'display', 'type' => 'url', 'label' => 'Adresse de la documentation'],
         'DOCUMENTATION_ON_LOGIN' => ['group' => 'display', 'type' => 'bool', 'label' => 'Lien vers la documentation sur la page de connexion'],
         'SHOW_VERSION' => ['group' => 'display', 'type' => 'bool', 'label' => 'Version au pied des pages'],
+        'ADMIN_SHORTCUT' => ['group' => 'display', 'type' => 'bool', 'label' => 'Raccourci vers l\'administration dans le menu Mon compte'],
     ];
 
     /** Group titles, in French (translation keys). */

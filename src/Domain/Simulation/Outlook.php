@@ -8,7 +8,8 @@ use Patrimeter\Domain\AdviceSeverity;
 
 /**
  * How serious a scenario is, from the deepest reserve the household would have to use: the emergency savings alone
- * (covered), the euro funds too (tight), or more, investments or a property (critical).
+ * (covered), the euro funds too (tight), or more, investments or a property (critical). For a credit (CreditResult):
+ * its payment fits without touching the wants (covered), the wants must shrink (tight), or money is missing (critical).
  */
 enum Outlook: string
 {

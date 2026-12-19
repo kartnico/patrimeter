@@ -20,6 +20,8 @@ On desktop, the form uses the space beside the menu. On a phone, the fields are 
   loans are second home mortgages;
 - **Total value of the property**: the value of the whole property, even if you only own part of it;
 - **Your share (%)**: 100% by default, 50% for a property owned by two…
+- **Holder** (from two people in the household): the couple, with each one's part, one adult or a child; its loans
+  get the same holder, to change on the page of each;
 - **Loans**: name and outstanding principal of each one; **Add a loan** for one more loan.
 
 ![New property](../captures/nouveau-bien-ordinateur.png)

@@ -92,6 +92,8 @@ final class AdminAccessTest extends FunctionalTestCase
 
     public function testTheAdminSignsInWithThePasswordThenACode(): void
     {
+        $this->client->request('GET', '/admin/connexion');
+        self::assertSelectorTextSame('.login-card button[type="submit"]', 'Se connecter');
         $this->submit('/admin/connexion', ['login' => TestAdmin::LOGIN, 'password' => TestAdmin::PASSWORD], '/admin/connexion');
         self::assertResponseRedirects('/admin/connexion/code', Response::HTTP_SEE_OTHER);
         $this->client->request('GET', '/admin');

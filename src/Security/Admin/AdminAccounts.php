@@ -65,6 +65,10 @@ final class AdminAccounts
         $stored = $this->admins->setupCode();
         $normalized = self::normalizeCode($typed);
 
+        // Not a MAC, whatever Psalm infers from the prefix written in codeHash(): the prefix only keeps this hash apart
+        // from other uses, and the secret is the code itself (16 random characters out of 32, i.e. 80 bits, short-lived
+        // and used once), hence the finding left aside.
+        /** @psalm-suppress TaintedHardcodedSecret */
         return $stored !== null && $stored['expires_at'] > $this->now() && strlen($normalized) === self::CODE_LENGTH
             && hash_equals($stored['code_hash'], self::codeHash($normalized));
     }

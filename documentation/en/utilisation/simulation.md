@@ -1,8 +1,13 @@
 # Simulation
 
-**Scenarios** menu of the main bar, between Goals and Challenges: what if one of the household's incomes fell? From your
-budget and your wealth of the month, Patrimeter projects the next 36 months: how long the household would hold, in which
-order to draw on your reserves, and what you could decide. Nothing in your data is changed.
+**Simulation** menu of the main bar, between Goals and Challenges, in three tabs: **Hard knock**,
+[**Long term**](#in-the-long-term) and [**Loan**](#loan). Nothing in your data is changed. In each chart, hovering a
+part or its legend highlights it; a click on the legend keeps it, a second click, a click elsewhere or **Escape**
+removes it.
+
+**Hard knock**: what if one of the household's incomes fell? From your budget and your wealth of the month, Patrimeter
+projects the next 36 months: how long the household would hold, in which order to draw on your reserves, and what you
+could decide.
 
 > **Not investment advice.** Indicative landmarks, to adapt to your situation: this is not investment advice. Before
 > a sale or a withdrawal, talk to your notary, your bank or a licensed adviser. The amounts are yours: Patrimeter
@@ -38,8 +43,8 @@ its results, on the whole width, under the cards. **Manage the scenarios** leads
 Your scenarios are created and changed in **Monthly update**, **Scenarios** tab, like the [goals](objectifs.md): the
 list of your scenarios, with the status of each; the name of a scenario opens its settings. **+ New scenario** first
 asks for the kind: **Hard knock** creates one from the first ready-made scenario, **Long term** opens the
-[long-term assumptions](#in-the-long-term); **Start from a ready-made scenario** offers the three ready-made hard knocks
-as a starting point.
+[long-term assumptions](#in-the-long-term), **Loan** opens the [Loan](#loan) tab; **Start from a ready-made scenario**
+offers the three ready-made hard knocks as a starting point. Your loan scenarios are listed at the bottom of the page.
 
 ![Scenarios entry](../captures/saisie-scenarios-ordinateur.png)
 ![New scenario](../captures/saisie-scenario-nouveau-ordinateur.png)
@@ -69,8 +74,8 @@ confirmation). Once saved, the list of your scenarios is shown; the Simulation p
 - **Lowest household income** (over the 36 months), **Shortfall in the worst month** and **Holding without selling
   anything**: the number of months the emergency savings and the guaranteed funds cover.
 - **Savings available, month by month**: the emergency savings, the guaranteed funds, then the equities and alternative
-  assets, stacked, in three shades of blue; a red mark below the axis shows each month that no
-  financial reserve covers any more. **See the figures month by month** opens the table of the 36 months.
+  assets, stacked, in green, blue and orange, the colours of the budget flows; a red mark below the axis shows each month
+  that no financial reserve covers any more. **See the figures month by month** opens the table of the 36 months.
 
 The calculation, every month: the incomes of the budget, the one of the adult concerned replaced by the scenario's,
 against the spending (needs, wants after the cut, savings unless paused). The shortfall is drawn in order: emergency
@@ -112,8 +117,8 @@ low and high ones shift your own returns: they are not forecasts.
 ![Long-term simulation](../captures/simulation-long-terme-ordinateur.png)
 ![Long-term assumptions](../captures/saisie-scenario-long-terme-ordinateur.png)
 
-**Manage the scenarios** leads to **Monthly update**, **Scenarios** tab: **+ New scenario** asks whether it is a
-**hard knock** or a **long term** scenario; the **Long-term scenarios** list opens the settings of each one, and **See
+**Manage the scenarios** leads to **Monthly update**, **Scenarios** tab: **+ New scenario** asks for the kind of
+scenario; the **Long-term scenarios** list opens the settings of each one, and **See
 the results** its card. The assumptions are set on the left (below on a phone), with sliders; the results follow
 without reloading the page, and nothing is saved until you save it:
 
@@ -137,8 +142,8 @@ with no new saving and that of one point of return less. **Track as a goal** pre
 
 Then come:
 
-- **Three sets of assumptions**: the net worth under the low assumptions (dashes), yours (solid line) and the high ones
-  (dashes and dots), the target dotted, and a ring where each one reaches it;
+- **Three sets of assumptions**: the net worth under the low assumptions (orange dashes), yours (blue solid line) and
+  the high ones (green dashes and dots), the target dotted, and a ring where each one reaches it;
 - **Three living standards**: the target and its year for the needs alone (frugal), the budget's needs and wants
   (current), and 25% more (comfortable);
 - **Milestones on the way**, in the order of the years: when the income of the net worth would cover the needs alone;
@@ -165,3 +170,51 @@ Then come:
 
 Indicative benchmarks, to adapt to your situation: this is not investment advice. Past returns are no guide to future
 returns.
+
+## Loan
+
+The **Loan** tab works out a purchase on credit: what it would cost, the room its monthly payment would take in the
+budget of the month and what it does to your net worth. Nothing is saved, unless you keep the purchase as a scenario.
+
+![Loan simulation](../captures/simulation-credit-ordinateur.png)
+
+At the top, three **examples sized on your income**, the income of the budget of the month:
+
+- **House**: a monthly payment of 30% of the income, over 20 years at 3.5%, keeping its price;
+- **Car**: six months of income, over 5 years at 6%, losing 15% of its value each year;
+- **Household appliances**: half a month of income, over 2 years at 8%, with no value counted.
+
+The amounts are rounded (to the nearest €5,000, €500 and €100 below) and the rates are only examples. Each card tells
+whether the monthly payment would be **Covered**, **Tight** or **Critical**. Below, the form takes up the example
+chosen: change it, then **Calculate**, for your own purchase.
+
+- **Total price** and **Down payment** (optional): **To borrow** is worked out as you type;
+- **Duration, in months** and **Yearly rate**;
+- **Change in its value, per year** (optional): for example -15 for a car, 0 if the item keeps its price; left empty,
+  the item does not count in your net worth.
+
+To keep a purchase, give it a **Name of the scenario**, then **Save**: it appears under **Your scenarios**, next to the
+examples, and in **Monthly update**, **Scenarios** tab. Once open, it can be changed (**Save**), copied (**Save as a new
+scenario**) or deleted. Ten loan scenarios at most, encrypted like the rest of your data.
+
+The results:
+
+- the monthly payment is taken first from what is **Available** in the budget (what it does not allocate yet), then
+  from the savings, then from the wants; the needs do not change. **Covered situation**: the wants stay whole;
+  **tight**: they would have to be cut; **critical**: even without savings or wants, money would be missing each month;
+- **Monthly payment**, **Cost of the interest** over the whole duration and **Share of your income**; above 35%,
+  current loans included, banks seldom lend. A reminder also points out a down payment larger than your savings and
+  investments;
+- **Your budget of the month, with this loan**: needs, wants, savings and available, today and with the monthly payment;
+- **Your net worth while the loan runs**: your net worth with the purchase (the value of the item, less what is left to
+  repay) and without it (saving the monthly payments instead), what is left to repay and the value of the item, before
+  the purchase, at the purchase, then at the end of each year. The shaded area between the two net worths is what the
+  purchase costs: the interest and the value lost. Move the mouse over the chart, or touch it, to read the figures of a
+  year; **See the figures year by year** opens the table.
+
+Calculation: constant monthly payments at a fixed rate, rounded up to the cent, the last one settling the rounding;
+loan insurance, arrangement and guarantee fees not included. The value of the item changes by the same percentage every
+year; neither your other savings nor the returns are counted.
+
+Indicative benchmarks, to adapt to your situation: this is not investment advice. A loan commits you and must be repaid:
+check that you can repay it before committing yourself.

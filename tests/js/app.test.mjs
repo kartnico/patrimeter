@@ -465,33 +465,33 @@ url = "https://patrimeter.example/mcp"</code></pre>
 
 describe('pyramide du patrimoine', () => {
     const page = () =>
-        start(`<div data-level-highlight>
+        start(`<div data-highlight>
             <svg><g class="pyr-tier pyr-actions"><polygon/></g><g class="pyr-tier pyr-exotique is-empty"><polygon/></g></svg>
-            <details class="level-detail" data-level="actions"><summary>Actions</summary></details>
-            <details class="level-detail" data-level="exotique"><summary>Exotique</summary></details>
-            <table><tr data-level="actions"><th>Actions</th></tr></table>
+            <details class="level-detail" data-part="actions"><summary>Actions</summary></details>
+            <details class="level-detail" data-part="exotique"><summary>Exotique</summary></details>
+            <table><tr data-part="actions"><th>Actions</th></tr></table>
         </div><p id="ailleurs">Ailleurs</p>`);
     const highlighted = () =>
-        Array.from(document.querySelectorAll('.is-level-highlighted'), (element) => element.tagName.toLowerCase());
+        Array.from(document.querySelectorAll('.is-highlighted'), (element) => element.tagName.toLowerCase());
     const over = (element) => element.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
 
     test('survoler un niveau surligne ses lignes dans les autres cadres, et réciproquement', () => {
         page();
-        over(document.querySelector('g[data-level="actions"] polygon'));
+        over(document.querySelector('g[data-part="actions"] polygon'));
 
         expect(highlighted()).toEqual(['g', 'details', 'tr']);
-        expect(document.querySelector('[data-level-highlight]').classList.contains('has-level-highlight')).toBe(true);
+        expect(document.querySelector('[data-highlight]').classList.contains('has-highlight')).toBe(true);
 
-        over(document.querySelector('details[data-level="exotique"] summary'));
+        over(document.querySelector('details[data-part="exotique"] summary'));
         expect(highlighted()).toEqual(['g', 'details']);
-        expect(document.querySelector('.is-level-highlighted').dataset.level).toBe('exotique');
+        expect(document.querySelector('.is-highlighted').dataset.part).toBe('exotique');
     });
 
     test('un clic garde le niveau surligné, un clic ailleurs ou Échap le relâche', () => {
         page();
-        const tier = document.querySelector('g[data-level="actions"]');
+        const tier = document.querySelector('g[data-part="actions"]');
         tier.dispatchEvent(new MouseEvent('click', { bubbles: true }));
-        document.querySelector('[data-level-highlight]').dispatchEvent(new MouseEvent('mouseleave'));
+        document.querySelector('[data-highlight]').dispatchEvent(new MouseEvent('mouseleave'));
         expect(highlighted()).toEqual(['g', 'details', 'tr']);
 
         document.getElementById('ailleurs').dispatchEvent(new MouseEvent('click', { bubbles: true }));
@@ -500,6 +500,118 @@ describe('pyramide du patrimoine', () => {
         tier.dispatchEvent(new MouseEvent('click', { bubbles: true }));
         document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
         expect(highlighted()).toEqual([]);
+    });
+});
+
+describe('graphiques dont les parties s’éclairent ensemble', () => {
+    const page = () =>
+        start(`<section data-highlight>
+            <div data-highlight-filters hidden>
+                <fieldset data-highlight-filter>
+                    <input type="radio" name="m" value="" checked><input type="radio" name="m" value="member-1">
+                </fieldset>
+                <fieldset data-highlight-filter>
+                    <input type="radio" name="t" value="" checked><input type="radio" name="t" value="needs">
+                </fieldset>
+            </div>
+            <svg><path data-part="member-1"/><path data-part="needs"/><path data-part="category-3 needs member-1"/><path data-part="category-4 needs"/></svg>
+            <button type="button" data-part="needs">Besoins</button>
+        </section>`);
+    const lit = () => Array.from(document.querySelectorAll('svg .is-highlighted'), (part) => part.dataset.part);
+    const choose = (name, index) => {
+        const radio = document.querySelectorAll(`input[name="${name}"]`)[index];
+        radio.checked = true;
+        radio.dispatchEvent(new Event('change', { bubbles: true }));
+    };
+
+    test('les filtres, montrés par le script, éclairent ce qui appartient à toutes les clés choisies', () => {
+        page();
+        expect(document.querySelector('[data-highlight-filters]').hidden).toBe(false);
+        expect(lit()).toEqual([]);
+
+        choose('m', 1);
+        expect(lit()).toEqual(['member-1', 'category-3 needs member-1']);
+        choose('t', 1);
+        expect(lit()).toEqual(['category-3 needs member-1']);
+        choose('m', 0);
+        expect(lit()).toEqual(['needs', 'category-3 needs member-1', 'category-4 needs']);
+    });
+
+    test('une partie survolée éclaire sa première clé ; le bouton de légende la garde au clic, Échap la relâche', () => {
+        page();
+        const over = (element) => element.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
+        over(document.querySelector('path[data-part="category-4 needs"]'));
+        expect(lit()).toEqual(['category-4 needs']);
+
+        const button = document.querySelector('button[data-part]');
+        button.click();
+        document.querySelector('[data-highlight]').dispatchEvent(new MouseEvent('mouseleave'));
+        expect(lit()).toEqual(['needs', 'category-3 needs member-1', 'category-4 needs']);
+        expect(button.getAttribute('aria-pressed')).toBe('true');
+
+        document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+        expect(lit()).toEqual([]);
+        expect(button.getAttribute('aria-pressed')).toBe('false');
+    });
+
+    test('chaque graphique a sa boîte, et ceux que l’éditeur de scénarios redessine répondent aussi', () => {
+        start('<div data-simulation-results></div>');
+        // Drawn after the page has loaded, as simulation.js does.
+        document.querySelector('[data-simulation-results]').innerHTML = `
+            <section data-highlight id="reserves"><svg><path data-part="precaution"/><path data-part="fonds-euros"/></svg>
+                <button type="button" data-part="fonds-euros" aria-pressed="false">Fonds euros</button></section>
+            <section data-highlight id="credit"><svg><polyline data-part="owed"/><polyline data-part="wealth"/></svg></section>`;
+        const reserves = document.getElementById('reserves');
+        const credit = document.getElementById('credit');
+        const out = (element, next) =>
+            element.dispatchEvent(new MouseEvent('mouseout', { bubbles: true, relatedTarget: next }));
+
+        credit.querySelector('[data-part="owed"]').dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
+        expect(lit()).toEqual(['owed']);
+        expect([reserves.classList.contains('has-highlight'), credit.classList.contains('has-highlight')]).toEqual([
+            false,
+            true,
+        ]);
+        out(credit.querySelector('[data-part="owed"]'), document.body);
+        expect(lit()).toEqual([]);
+
+        const button = reserves.querySelector('button');
+        button.click();
+        expect(lit()).toEqual(['fonds-euros']);
+        expect(button.getAttribute('aria-pressed')).toBe('true');
+        document.body.click();
+        expect(button.getAttribute('aria-pressed')).toBe('false');
+    });
+});
+
+describe('simulation de crédit', () => {
+    const page = (lang = 'fr') =>
+        start(
+            `<form data-credit-form><input name="prix" value=""><input name="apport" value="">
+                <output data-credit-borrowed>—</output></form>`,
+            lang,
+        );
+    const borrowed = () => document.querySelector('[data-credit-borrowed]').textContent;
+
+    test('le montant à emprunter suit le prix et l’apport, « — » tant qu’il ne se lit pas', () => {
+        page();
+        type(document.querySelector('[name="prix"]'), '32 500');
+        expect(borrowed()).toBe(`32${NNBSP}500${NBSP}€`);
+        type(document.querySelector('[name="apport"]'), '5 000,40');
+        expect(borrowed()).toBe(`27${NNBSP}500${NBSP}€`);
+        type(document.querySelector('[name="apport"]'), 'beaucoup');
+        expect(borrowed()).toBe('—');
+        type(document.querySelector('[name="apport"]'), '40 000');
+        expect(borrowed()).toBe('—');
+        type(document.querySelector('[name="prix"]'), '');
+        expect(borrowed()).toBe('—');
+    });
+
+    test('en anglais', () => {
+        page('en');
+        type(document.querySelector('[name="prix"]'), '32,500');
+        type(document.querySelector('[name="apport"]'), '2,500.50');
+        expect(borrowed()).toBe('€30,000');
     });
 });
 
@@ -535,27 +647,25 @@ describe('foyer fiscal', () => {
 });
 
 describe('month and year fields shown as the month picker', () => {
-    const field = (mode, value) =>
+    // As the server writes it (_month_field.html.twig): the text field, then the calendar button with its value.
+    const field = (mode, value, shown) =>
         `<form><div class="month-field" data-month-field ${mode === 'year' ? 'data-mode="year" data-label-clear="Aucune année"' : ''}
             data-today="2026-11" data-short-names="janv.|févr.|mars|avr.|mai|juin|juil.|août|sept.|oct.|nov.|déc."
             data-long-names="janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre"
             data-label-open="Choisir dans un calendrier" data-label-empty="Choisir" data-label-previous="Avant" data-label-next="Après">
             <input id="value" name="value" value="${value}" required>
+            <button type="button" class="btn month-picker-toggle month-field-toggle" aria-expanded="false" data-month-field-toggle><svg class="icon"><path d="M4 6h16"/></svg><span data-month-field-value>${shown}</span><span class="visually-hidden"> — Choisir dans un calendrier</span></button>
         </div></form>`;
 
-    test('the button takes the calendar icon given by the page', () => {
-        start(
-            field('month', '2026-10').replace(
-                '<input',
-                '<template data-month-field-icon><svg class="icon"><path d="M4 6h16"/></svg></template><input',
-            ),
-        );
+    test('the button of the page is the one used, icon included: nothing is redrawn', () => {
+        start(field('month', '2026-10', 'Oct. 2026'));
 
+        expect(document.querySelectorAll('.month-field-toggle')).toHaveLength(1);
         expect(document.querySelector('.month-field-toggle svg.icon')).not.toBeNull();
     });
 
     test('a month shows as "Oct. 2026", and a click in the calendar fills the field sent', () => {
-        start(field('month', '2026-10'));
+        start(field('month', '2026-10', 'Oct. 2026'));
         const input = document.getElementById('value');
         const toggle = document.querySelector('.month-field-toggle');
         expect(input.hidden).toBe(true);
@@ -569,7 +679,7 @@ describe('month and year fields shown as the month picker', () => {
     });
 
     test('the calendar button keeps the field label when the input is hidden', () => {
-        start(`<label for="value">Mois cible</label>${field('month', '2026-10')}`);
+        start(`<label for="value">Mois cible</label>${field('month', '2026-10', 'Oct. 2026')}`);
         const toggle = document.querySelector('.month-field-toggle');
         expect(document.querySelector('label').control).toBe(toggle);
         const name = toggle
@@ -580,7 +690,7 @@ describe('month and year fields shown as the month picker', () => {
     });
 
     test('a year shows as such, picks from 12 years, and can be emptied', () => {
-        start(field('year', '1985'));
+        start(field('year', '1985', '1985'));
         const input = document.getElementById('value');
         const toggle = document.querySelector('.month-field-toggle');
         expect(toggle.textContent).toContain('1985');

@@ -24,6 +24,7 @@ La date d’ouverture ne peut pas être postérieure au premier solde saisi.
 | Type | Types prédéfinis ; il propose le niveau et la nature. Au niveau Exotique, des biens tangibles : or, argent et autres métaux précieux, bijoux, montres, œuvres d'art et objets de collection, vins et spiritueux, voiture, moto (saisissez leur valeur de revente estimée). Gérant ou associé d'une société : **Parts de société non cotée** (votre quote-part de sa valeur) et, si vous lui avez prêté de l'argent, **Compte courant d'associé**, tous deux au niveau Exotique, à changer si vous le souhaitez. Un clic sur le champ (ou sur sa flèche) affiche toute la liste, en plusieurs colonnes sur un écran large ; tapez pour ne garder que les types qui contiennent le texte (« livret », « pea », « credit »…), sans tenir compte des majuscules ni des accents ; flèches et Entrée pour choisir au clavier |
 | Niveau de la pyramide | Résidence principale, épargne de précaution, fonds euros, actions, immobilier, exotique |
 | Nature | **Actif** (compte, placement, bien) ou **passif** (crédit, dette) |
+| Titulaire | À qui il appartient dans le foyer : le couple (avec la part de chacun, moitié par défaut), un adulte ou un enfant. Proposé dès que le foyer du [budget](budget.md) compte deux personnes ; la page [Patrimoine](tableau-de-bord.md) peut alors montrer la part de chacun |
 | Date d'ouverture | Le compte compte à partir de ce mois |
 | Solde actuel | Facultatif : solde du mois en cours |
 

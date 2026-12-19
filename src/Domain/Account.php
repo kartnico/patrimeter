@@ -28,6 +28,8 @@ final class Account
         public readonly ?UserId $ownerId = null,
         public readonly ?int $linkedAssetId = null,
         public readonly LoanMode $loanMode = LoanMode::Prorata,
+        /** Who in the household holds it; null: the household as a whole. */
+        public readonly ?Holder $holder = null,
     ) {}
 
     public function isLiability(): bool

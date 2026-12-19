@@ -4,6 +4,57 @@ All notable changes to Patrimeter are recorded here (English translation of `CHA
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); numbering:
 [semantic versioning](https://semver.org/).
 
+## [4.2.0] - 2026-12-19
+
+### Added
+
+- **Loan simulation**: a third tab, **Loan**, beside **Hard knock** and **Long term**. It works out a purchase on
+  credit: price, optional down payment (the amount to borrow is worked out as you type), duration, rate and, if you
+  wish, the change in the value of the item. For three examples sized on your income (house, car, household
+  appliances) or for your own purchase: monthly payment, cost of the interest, share of the income, budget before and
+  with the loan, and your net worth while the loan runs, with the purchase and without it; the gap is what the
+  purchase costs. The chart gives the figures of each year on hover, and the table starts from the month before the
+  purchase, to see the effect of the down payment. A purchase can be kept under a name: your loan scenarios show next
+  to the examples and in **Monthly update**, **Scenarios** tab, where **+ New scenario** also offers **Loan**.
+  Indicative benchmarks, to adapt to your situation: this is not investment advice.
+- **Holder of the accounts**: in the account and property forms, a list offers the holder in the household: the
+  couple, with each one's part, one adult or a child.
+- **Net worth by person**: filters, like those of the budget flow, show the whole household or one person; the pyramid
+  and its figures then keep only their accounts and their part of the couple's.
+- **Budget flows highlighted**: hovering a part of the chart, reaching it with the keyboard or clicking it highlights it
+  with its flows, like the pyramid of the Net worth page. Filters by household member and by type (needs, wants,
+  savings, available) highlight what they concern.
+- **Simulation charts highlighted**: a part hovered, or its legend hovered, reached with the keyboard or clicked,
+  stands out and the others fade.
+- **Encryption shield**: at the top right, a shield reminds you that your data is encrypted. A click tells how: your
+  key, the encryption, what the server keeps, what happens if you lose your keys and, over HTTPS, that the connection
+  is encrypted too.
+- **Administration**: several users can be ticked for the same action (suspend, reactivate, reset the two-factor
+  authentication, delete after confirmation); the `ADMIN_SHORTCUT` variable, off by default, adds a shortcut to the
+  administration in the **My account** menu.
+
+### Changed
+
+- **"Simulation" menu**: the "Scenarios" entry of the main bar takes the name of its page.
+- **Simulation charts** in the colours of the budget flow (green, blue, orange), barely adjusted to stay distinct for
+  colour-blind people.
+- **Administration**: the sign-in button says "Sign in", in blue to tell it from the sign-in to Patrimeter; the
+  **Status** page shows the names of the environment variables in bold and highlights the row hovered; a setting
+  changed but not saved yet colours the **Save** button.
+- **Challenges**: the floors of the habit pyramid take the colours of the levels of the Net worth page.
+- **Export**: the file moves to version 7, with the loan scenarios and the holders; those of versions 1 to 6 can still
+  be imported.
+- **Development**: images built with Buildah 1.46; Python 3.15 for the documentation and Semgrep; Psalm 7.44,
+  PHPStan 2.4, PHPUnit 12.5.50; guzzlehttp/psr7 3.7.0; CI images up to date (Mailpit, Hadolint, Semgrep 1.188,
+  Renovate); `AGENTS.md` forbids any secret in git.
+
+### Fixed
+
+- **Month fields**: when changing page, the month showed for an instant in its raw form ("2026-11") before the picker
+  ("Nov. 2026"); the picker now shows as soon as the page loads.
+- **CI**: Semgrep crashed under Python 3.15, which gives a huge value to an unlimited stack; the stack of its engine
+  is capped.
+
 ## [4.1.0] - 2026-12-19
 
 ### Added

@@ -22,16 +22,18 @@ Nouveautés : [CHANGELOG.md](CHANGELOG.md) ; feuille de route : [ROADMAP.md](ROA
 ## Fonctionnalités
 
 - **Patrimoine net mensuel** : comptes, crédits et biens immobiliers, pyramide, historique, rapport à partager en
-  image, avec ou sans les montants.
+  image, avec ou sans les montants ; pour tout le foyer ou la part d'une personne.
 - **Saisie du mois rapide** : un seul formulaire, « = » pour un solde inchangé, dernier solde reporté.
 - **Premiers pas guidés** : construire sa pyramide niveau par niveau, tout saisir sur une page, ou répondre à
   quelques questions simples.
 - **Budget du foyer** : avec ou sans compte commun, règle 50/30/20, épargne de précaution ; objectifs d'épargne
   (montant, mois de dépenses ou indépendance financière) et tendances.
 - **Défis et étoiles** pour les bonnes habitudes, désactivables.
-- **Scénarios** : un coup dur (combien de temps le foyer tiendrait une perte de revenu, un plan et des pistes tirées de
-  votre patrimoine) et le long terme (votre patrimoine sur 10 à 40 ans selon vos hypothèses, pensions et événements
-  compris, et l'année de l'indépendance financière). Repères indicatifs, pas un conseil en investissement.
+- **Simulation** : un coup dur (combien de temps le foyer tiendrait une perte de revenu, un plan et des pistes tirées de
+  votre patrimoine), le long terme (votre patrimoine sur 10 à 40 ans selon vos hypothèses, pensions et événements
+  compris, et l'année de l'indépendance financière) et un achat à crédit (son coût, la place de sa mensualité dans le
+  budget et son effet sur votre patrimoine, avec des exemples à la mesure de vos revenus). Repères indicatifs, pas un
+  conseil en investissement.
 - **Vie privée et sécurité** : plusieurs utilisateurs cloisonnés, données chiffrées pour chacun, double
   authentification et passkeys.
 - **Administration** : un compte d'administration distinct, sans patrimoine, créé avec un code d'installation ; il

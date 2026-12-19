@@ -77,7 +77,10 @@ avec un seul bouton, **Créer mon foyer fiscal**, qui mène à la création du b
   **dépassement** si le budget excède les revenus) ; patrimoine net du mois, avec un lien vers la page Patrimoine.
 - **Flux du budget** : des revenus de chaque adulte au budget du foyer, puis aux besoins, envies, épargne et
   disponible, avec leur part des revenus et leur cible, puis aux catégories. L'épaisseur d'un flux est
-  proportionnelle à son montant. Sur un téléphone, le graphique défile horizontalement.
+  proportionnelle à son montant. Sur un téléphone, le graphique défile horizontalement. Survoler une partie ou cliquer
+  dessus la met en avant avec ses flux ; un clic la garde, un second clic, un clic ailleurs ou **Échap** la relâche.
+  Les filtres **Membre du foyer** et **Type** (**Besoins**, **Envies**, **Épargne**, **Disponible**) mettent en avant
+  les revenus et les catégories d'un membre, une famille, ou les deux à la fois.
 - **Règle 50/30/20** : la part des revenus de chaque famille, et le trait de sa cible.
 - **Compte commun** : le versement de chaque adulte. Au prorata, la part du premier adulte est arrondie au centime le
   plus proche ; le second verse le reste, si bien que les deux versements font toujours le total. Sans compte commun,

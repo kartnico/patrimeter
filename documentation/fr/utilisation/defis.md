@@ -30,10 +30,11 @@ La pyramide se recalcule **chaque mois** avec vos saisies. Chaque étage dit son
   acquises ;
 - **À venir** : un étage plus haut, pas encore atteint.
 
-En haut de la page, le total de vos étoiles. Chaque étage porte son numéro, de 1 à la base à 5 au sommet. À côté de la
-pyramide, le détail d'un étage : son numéro, son état, sa condition, une barre pour l'étage en construction quand elle
-se compte (mois saisis, mois de dépenses de côté…) et ses défis. Il montre d'abord l'étage en construction (ou à
-reconstruire) ; passez la souris sur un autre étage, ou touchez-le sur un téléphone, pour afficher le sien.
+En haut de la page, le total de vos étoiles. Chaque étage porte son numéro, de 1 à la base à 5 au sommet, et la couleur
+du niveau placé à la même hauteur dans la pyramide de la page **Patrimoine** : pâle tant qu'il n'est pas construit. À
+côté de la pyramide, le détail d'un étage : son numéro, son état, sa condition, une barre pour l'étage en construction
+quand elle se compte (mois saisis, mois de dépenses de côté…) et ses défis. Il montre d'abord l'étage en construction
+(ou à reconstruire) ; passez la souris sur un autre étage, ou touchez-le sur un téléphone, pour afficher le sien.
 
 ## Les défis
 

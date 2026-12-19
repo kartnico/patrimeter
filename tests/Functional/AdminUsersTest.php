@@ -183,6 +183,41 @@ final class AdminUsersTest extends FunctionalTestCase
         self::assertSame('Utilisateur supprimé', self::service(AdminJournal::class)->latest()[0]['label']);
     }
 
+    /** One action on several accounts ticked; deleting them asks for their number, and demonstration accounts are left out. */
+    public function testOneActionAppliesToTheAccountsTicked(): void
+    {
+        $first = TestUsers::findOrCreate(static::getContainer());
+        $users = self::service(UserRepository::class);
+        $this->submit('/admin/utilisateurs', ['identifier' => 'second@example.test'], '/admin/utilisateurs');
+        $second = $users->findByEmail('second@example.test')['id'] ?? null;
+        self::assertNotNull($second);
+        $crawler = $this->client->request('GET', '/admin/utilisateurs');
+        self::assertCount(2, $crawler->filter('.admin-users input.admin-user-check[form="bulk-users"]'));
+        self::assertSame(['', 'suspend', 'reactivate', 'totp', 'delete'], $crawler->filter('#bulk-action option')->extract(['value']));
+        $ids = [$first->value, $second->value];
+
+        $this->submit('/admin/utilisateurs/lot', ['action' => 'suspend', 'ids' => $ids], '/admin/utilisateurs');
+        $this->client->followRedirect();
+        self::assertSelectorTextContains('.flash-success', '2 comptes suspendus');
+        self::assertTrue($users->isSuspended($first) && $users->isSuspended($second));
+
+        $this->submit('/admin/utilisateurs/lot', ['action' => 'delete', 'ids' => $ids, 'confirm' => '1'], '/admin/utilisateurs');
+        $this->client->followRedirect();
+        self::assertSelectorTextContains('.flash-error', 'rien n\'a été supprimé');
+        self::assertNotNull($users->find($first));
+
+        $this->submit('/admin/utilisateurs/lot', ['action' => 'delete', 'ids' => [...$ids, 'not-an-id'], 'confirm' => '2'], '/admin/utilisateurs');
+        $this->client->followRedirect();
+        self::assertSelectorTextContains('.flash-success', '2 comptes et leurs données supprimés');
+        self::assertNull($users->find($first));
+        self::assertNull($users->find($second));
+        self::assertSame(['Utilisateur supprimé', 'Utilisateur supprimé'], array_slice(array_column(self::service(AdminJournal::class)->latest(), 'label'), 0, 2), 'each account in the journal');
+
+        $this->submit('/admin/utilisateurs/lot', ['action' => 'suspend', 'ids' => []], '/admin/utilisateurs');
+        $this->client->followRedirect();
+        self::assertSelectorTextContains('.flash-error', 'Cochez au moins un compte');
+    }
+
     public function testASuspensionEndsASessionStillSettingUpItsAuthenticatorApp(): void
     {
         $this->client->getCookieJar()->clear();

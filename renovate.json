@@ -240,13 +240,6 @@
             "overridePackageName": "node"
         },
         {
-            "description": "Buildah 1.46 mounts the build context with fuse-overlayfs, which fails on the runner (no privileged mode, pipeline 883): held at 1.43 until the container-image job is adapted (ROADMAP)",
-            "matchDepNames": [
-                "quay.io/buildah/stable"
-            ],
-            "allowedVersions": "<1.44"
-        },
-        {
             "description": "Managers that would find nothing useful here, or another pinning than ours",
             "matchManagers": [
                 "dockerfile",
