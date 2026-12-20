@@ -5,7 +5,7 @@
 # Recommended versions: Debian 13 and PHP 8.5 (the same as the CI: .gitlab-ci.yml, RECOMMENDED_DEBIAN_IMAGE and
 # RECOMMENDED_PHP_VERSION). Base image pinned by its digest. PHP 8.3 to 8.5 and any recent Debian work:
 # --build-arg DEBIAN_IMAGE=… --build-arg PHP_VERSION=….
-ARG DEBIAN_IMAGE=public.ecr.aws/docker/library/debian:13-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0
+ARG DEBIAN_IMAGE=public.ecr.aws/docker/library/debian:13-slim@sha256:353279db7fe205451ab3aaf24621c31ce51c344b72fc8a1e9e8003dc03833747
 ARG PHP_VERSION=8.5
 
 # ---------------------------------------------------------------- build: dependencies and assets

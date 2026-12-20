@@ -1,7 +1,8 @@
 # CI image of Patrimeter (job "ci-php-image", docs/ci.md): Debian 13 with PHP 8.3, 8.4 and 8.5 from Ondřej Surý's
 # repository, the extensions the jobs ask for, and Composer, installed by the very scripts of the jobs
 # (ci/install-php.sh, ci/install-composer.sh): on this image, they only select the version. Never used in production.
-ARG DEBIAN_IMAGE=public.ecr.aws/docker/library/debian:13-slim@sha256:a72b4433de1cf7d6bae0c4cee74d0547f58601a643b3375f070c51600d63b6b2
+# The job gives DEBIAN_IMAGE, that of .gitlab-ci.yml: no default here, it would go stale.
+ARG DEBIAN_IMAGE
 FROM ${DEBIAN_IMAGE}
 LABEL org.opencontainers.image.title="Patrimeter CI PHP" \
       org.opencontainers.image.source="https://gitlab.example.org/kartzone/patrimeter" \

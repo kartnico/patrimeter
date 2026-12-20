@@ -8,19 +8,18 @@ use Patrimeter\Tests\Support\CiPipeline;
 use PHPUnit\Framework\TestCase;
 
 /**
- * Daily Renovate pipeline (schedule with RENOVATE=1, docs/ci.md): only Renovate runs, with the two light jobs that
- * every pipeline has (the CI image check and the space check of "composer"); and Renovate runs nowhere else. The rules
- * of .gitlab-ci.yml are evaluated for the variables of each pipeline (the subset of expressions the file uses).
+ * Daily Renovate pipeline (schedule with RENOVATE=1, docs/ci.md): Renovate runs, with the two light jobs that every
+ * pipeline has (the CI image check and the space check of "composer") and the two that the badges of main read
+ * (coverage, scorecard); and Renovate runs nowhere else. The rules of .gitlab-ci.yml are evaluated for the variables of
+ * each pipeline (the subset of expressions the file uses).
  */
 final class RenovatePipelineTest extends TestCase
 {
-    private const array ALWAYS = ['ci-php-image', 'composer'];
-
-    public function testOnlyRenovateRunsInTheDailyPipeline(): void
+    public function testOnlyRenovateAndTheBadgesRunInTheDailyPipeline(): void
     {
         $running = CiPipeline::runningJobs(['CI_PIPELINE_SOURCE' => 'schedule', 'CI_COMMIT_BRANCH' => 'main', 'RENOVATE' => '1']);
 
-        self::assertSame([...self::ALWAYS, 'renovate'], $running);
+        self::assertSame(['ci-php-image', 'composer', 'coverage', 'renovate', 'scorecard'], $running);
     }
 
     /** A PHP update of Renovate also writes the license notices again (MR !101 failed on ThirdPartyLicensesTest). */

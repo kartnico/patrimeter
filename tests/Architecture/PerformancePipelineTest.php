@@ -18,7 +18,7 @@ final class PerformancePipelineTest extends TestCase
     private const array BEFORE_K6 = ['test', 'e2e', 'security'];
 
     /** Jobs never in the same pipeline as k6 (daily security scan, where k6 does not run). */
-    private const array NEVER_WITH_K6 = ['nuclei-production', 'github-security'];
+    private const array NEVER_WITH_K6 = ['nuclei-production', 'github-security', 'phpunit-next'];
 
     public function testK6WaitsForEveryJobThatLoadsTheRunner(): void
     {
@@ -26,11 +26,14 @@ final class PerformancePipelineTest extends TestCase
         $needs = self::needs($ci['k6'] ?? null);
 
         foreach ($ci as $name => $job) {
-            if (!is_string($name) || !is_array($job) || !in_array($job['stage'] ?? null, self::BEFORE_K6, true) || in_array($name, self::NEVER_WITH_K6, true)) {
+            // Stage of the job, or of the template it extends (.e2e).
+            $stage = is_array($job) ? $job['stage'] ?? (is_string($job['extends'] ?? null) && is_array($ci[$job['extends']] ?? null) ? $ci[$job['extends']]['stage'] ?? null : null) : null;
+            if (!is_string($name) || str_starts_with($name, '.') || !in_array($stage, self::BEFORE_K6, true) || in_array($name, self::NEVER_WITH_K6, true)) {
                 continue;
             }
             self::assertContains($name, $needs, "k6 must wait for $name (needs, optional: true if it does not always run)");
         }
+        self::assertContains('playwright', $needs, 'stage inherited from .e2e');
     }
 
     public function testThePublicDocumentationWaitsForItsScreenshots(): void

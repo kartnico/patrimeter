@@ -3,14 +3,14 @@
 Le pipeline GitLab ([`.gitlab-ci.yml`](../.gitlab-ci.yml)) s'exécute à chaque push, sur toutes les
 branches, et sur chaque merge request, sans pipeline en double. Un nouveau push annule le pipeline
 en cours de la même branche. **Tous les jobs sont bloquants**, sauf `phpunit-next`, sur la prochaine
-version de PHP (8.6), qui prévient sans bloquer.
+version de PHP (8.6), qui prévient sans bloquer, une fois par jour.
 
 | Pipeline | Quand | Jobs | Durée |
 |---|---|---|---|
 | Rapide | branches et merge requests | `ci-php-image`, `composer`, `php-lint`, `coding-style`, `symfony-lint`, `phpstan`, `psalm`, `phpunit`, `coverage`, `w3c`, `documentation`, `gitleaks`, et les audits de dépendances obligatoires : `composer-audit`, `npm-audit`, `dependency-audit` ([chaîne d'approvisionnement](#chaine-dapprovisionnement)) | 15 min environ |
 | Complet | `main`, `stable` ou `FULL_PIPELINE=1` | tous, plus `captures`, `release` et `container-image` | 70 min environ |
 | Étiquette | étiquette `vX.Y.Z` | `ci-php-image`, `composer`, l'image et son smoke test, les analyses de sécurité, la barrière, le rapport, `release` et `container-publish` | 30 min environ |
-| Sécurité | planification quotidienne (`SECURITY_SCAN=1`) | analyses de sécurité, alertes du dépôt GitHub public (`github-security`), barrière et rapport | voir plus bas |
+| Sécurité | planification quotidienne (`SECURITY_SCAN=1`) | analyses de sécurité, alertes du dépôt GitHub public (`github-security`), barrière et rapport, `coverage` et `scorecard` (badges), `phpunit-next` | voir plus bas |
 
 Le pipeline complet ajoute les parcours de bout en bout, le déploiement réel, les analyses de sécurité, la
 charge et l'archive de livraison. Pour l'obtenir sur une branche avant de fusionner (changement de
@@ -28,10 +28,16 @@ schedules*) ; une planification sans `SECURITY_SCAN` lancerait le pipeline compl
   **image CI prête à l'emploi** ([`ci/php/Dockerfile`](../ci/php/Dockerfile)) : PHP 8.3, 8.4 et 8.5, pcov, Composer,
   déjà installés par ces mêmes scripts. Le job `ci-php-image` la construit avec Buildah et la pousse dans le registre
   du projet (`ci-php:<empreinte>`) seulement si elle n'y est pas encore : son étiquette est l'empreinte du Dockerfile,
-  des deux scripts, de la clé et de l'image Debian (`CI_PHP_IMAGE`, vérifiée par `CiPhpImageTest`), donc toute
+  des deux scripts, de la clé et de l'image Debian (`CI_PHP_IMAGE`, vérifiée par `CiImagesTest`), donc toute
   modification de l'un d'eux produit une nouvelle image. Le jour (`SECURITY_SCAN=1`), elle est reconstruite pour
   prendre les correctifs de Debian et de Surý. Dans un job, `install-php.sh` ne fait alors que choisir la version
-  demandée (`update-alternatives`). La clé du dépôt
+  demandée (`update-alternatives`). Les jobs Playwright (`playwright`, `captures`) partent de même de l'image
+  `ci-e2e` ([`ci/e2e/Dockerfile`](../ci/e2e/Dockerfile)) : l'image Node, avec PHP et les paquets Debian dont Chromium
+  a besoin (ceux de `npx playwright install-deps chromium`). Le job `ci-e2e-image` la construit dans leurs pipelines,
+  seulement si son étiquette manque (`CI_E2E_IMAGE` : empreinte du Dockerfile, de `install-php.sh`, de la clé, de
+  l'image Node et de la version de PHP). Le navigateur reste dans le cache des jobs, à la version de
+  `package-lock.json` ; si une nouvelle version de Playwright demande d'autres paquets, le job les installe et les
+  nomme dans son journal. La clé du dépôt
   est versionnée dans `ci/` (empreinte `1505 8500 A023 5D97 F5D1 0063 B188 E2B6 95BD 4743`,
   valable jusqu'au 04/02/2028 : la remplacer par la nouvelle clé publiée par Surý avant cette date).
   Les jobs qui installent encore PHP eux-mêmes gardent les paquets téléchargés en cache GitLab (`.cache/apt`, une
@@ -50,6 +56,7 @@ schedules*) ; une planification sans `SECURITY_SCAN` lancerait le pipeline compl
 | Stage | Job | Rôle |
 |---|---|---|
 | prepare | `ci-php-image` | image CI des jobs PHP ([ci/php/Dockerfile](../ci/php/Dockerfile)), construite et poussée seulement si son étiquette manque au registre, ou le jour ; quelques secondes sinon |
+| prepare | `ci-e2e-image` | image CI des jobs Playwright ([ci/e2e/Dockerfile](../ci/e2e/Dockerfile)), dans leurs pipelines, construite et poussée seulement si son étiquette manque au registre |
 | prepare | `composer` | contrôle de la place sur le runner, `composer validate --strict`, installation des dépendances |
 | prepare | `npm` | outils Node : ESLint, Prettier, Stylelint, Vitest, Playwright et axe-core (jamais en production) |
 | lint | `php-lint` | syntaxe de tous les fichiers PHP sur chaque version prise en charge : PHP 8.3, 8.4 et 8.5 |
@@ -57,7 +64,7 @@ schedules*) ; une planification sans `SECURITY_SCAN` lancerait le pipeline compl
 | lint | `symfony-lint` | gabarits Twig, fichiers YAML (configuration, traductions, `docs/openapi.yaml`), cohérence du conteneur d'injection, dépréciations signalées à sa compilation (`tools/container-deprecations.sh`) ; migrations sur une base neuve : toutes jouées et connues (`doctrine:migrations:up-to-date`) ; leur retour arrière est testé par `MigrationTest` |
 | lint | `openapi-lint` | vacuum ([`ci/install-vacuum.sh`](../ci/install-vacuum.sh), version et empreinte figées, hors ligne) sur `docs/openapi.yaml` et sa traduction : toutes les règles OpenAPI et les règles OWASP API Security ([`ci/vacuum/ruleset.yaml`](../ci/vacuum/ruleset.yaml)), plus deux règles du projet (champs en `snake_case`, exemple complet pour chaque réponse réussie et chaque corps de requête) ; toute remarque, même un simple conseil, fait échouer, sauf les exceptions justifiées une à une ([`ci/vacuum/ignore.yaml`](../ci/vacuum/ignore.yaml)) ; rapports Code Quality et JUnit, rapport HTML dans les artefacts ; en local : `make openapi` |
 | lint | `js-css-lint` | ESLint (`eslint.config.mjs`, configuration « flat », règles recommandées), Prettier (`.prettierrc.json`), Stylelint (`.stylelintrc.json`, configuration standard adaptée au style compact du projet), markdownlint (`.markdownlint-cli2.jsonc` : Markdown du dépôt et du site de documentation, voir [Documentation d'utilisation](#documentation-dutilisation)) |
-| lint | `hadolint` | `docker/Dockerfile` et `ci/php/Dockerfile`, au seuil le plus strict (`.hadolint.yaml`) : toute remarque fait échouer ; étiquettes OCI exigées |
+| lint | `hadolint` | `docker/Dockerfile`, `ci/php/Dockerfile` et `ci/e2e/Dockerfile`, au seuil le plus strict (`.hadolint.yaml`) : toute remarque fait échouer ; étiquettes OCI exigées |
 | lint | `compose-config` | `docker/compose.yaml` résolu par `docker compose config` (binaire officiel épinglé, empreinte vérifiée), sans démon |
 | static-analysis | `phpstan` | PHPStan niveau max + règles strictes, pour PHP 8.3 à 8.5, plus la règle du projet interdisant le SQL hors des dépôts ; rapport Code Quality |
 | static-analysis | `psalm` | Psalm niveau 1 avec analyse de taint (injections SQL, XSS…) ; rapport SARIF |
@@ -69,7 +76,7 @@ schedules*) ; une planification sans `SECURITY_SCAN` lancerait le pipeline compl
 | test | `vitest` | tests unitaires du JavaScript du navigateur (`tests/js`) dans un DOM simulé (jsdom) ; rapport JUnit |
 | test | `infection` | tests de mutation de `src/Domain` et `src/Infrastructure/Crypto` (`infection.json5`) : MSI d'au moins 92 % ; rapport Code Quality |
 | test | `container-smoke` | l'image démarre vraiment (service GitLab, point d'entrée `web`) : page de connexion et en-têtes de sécurité, supervision, assets servis, fichiers internes refusés (`ci/container-smoke.sh`) |
-| test | `phpunit-next` | toutes les suites sur la prochaine version de PHP ; échec autorisé |
+| test | `phpunit-next` | toutes les suites sur la prochaine version de PHP, chaque jour (pipeline de sécurité) ; échec autorisé |
 | e2e | `playwright` | parcours dans Chromium, application en mode production, Mailpit, authentificateur WebAuthn virtuel avec PRF ; accessibilité de toutes les pages avec axe-core (WCAG 2.2 A et AA, thèmes clair et sombre) |
 | e2e | `deployment` | installation réelle sur Debian, dans sa version recommandée, selon la documentation : nginx et php-fpm du dépôt, proxy inverse et TLS, sauvegarde, restauration, mise à jour |
 | security | `composer-audit` | vulnérabilités connues des dépendances (`composer audit`) ; dans chaque pipeline, merge requests comprises |
@@ -109,7 +116,9 @@ l'image de conteneur) ; la suivante (`phpunit-next`) est essayée sans bloquer.
 
 Les seuils sont dans la variable `COVERAGE_THRESHOLDS` et contrôlés par
 [`tools/coverage-check.php`](../tools/coverage-check.php). Le taux global s'affiche dans GitLab
-(colonne « Coverage ») et les lignes couvertes dans le diff des merge requests.
+(colonne « Coverage ») et les lignes couvertes dans le diff des merge requests. Le badge de couverture lit le dernier
+pipeline réussi de `main` : `coverage` tourne donc aussi dans les pipelines du jour (sécurité et Renovate), sans quoi
+il afficherait « unknown » après eux.
 
 ## Rapports dans GitLab
 
@@ -421,17 +430,17 @@ GitLab ne déploie rien sur les installations : voir [Docker](docker.md#4-mettre
 [Renovate](https://docs.renovatebot.com/) (job `renovate`, image épinglée par empreinte, configuration
 [`renovate.json`](../renovate.json)) ouvre les merge requests de mise à jour des dépendances. Une planification
 GitLab le lance **chaque jour** à 3 h, heure de Paris (fini avant le pipeline de sécurité du jour, à 6 h), sur
-`main` avec la variable `RENOVATE=1` : seul ce job tourne dans ce pipeline, les autres s'en excluent par la règle
-`.not-renovate` (vérifié par `RenovatePipelineTest`). Renovate ouvre les MR automatiquement ; par défaut, une personne
-les relit et les fusionne. Seuls les correctifs de Prettier, Stylelint et markdownlint-cli2 sont fusionnés
-sans intervention après un pipeline vert. Il suit :
+`main` avec la variable `RENOVATE=1` : seuls ce job et ceux que lisent les badges de `main` (`coverage`, `scorecard`)
+tournent dans ce pipeline, les autres s'en excluent par la règle `.not-renovate` (vérifié par `RenovatePipelineTest`).
+Renovate ouvre les MR automatiquement ; par défaut, une personne les relit et les fusionne. Seuls les correctifs de
+Prettier, Stylelint et markdownlint-cli2 sont fusionnés sans intervention après un pipeline vert. Il suit :
 
 | Quoi | Où | Comment |
 |---|---|---|
 | Bibliothèques PHP et leurs dépendances | `composer.json`, `composer.lock` | dans les contraintes de `composer.json` (plateforme PHP 8.3, Symfony 7.4 LTS) : le fichier de verrouillage suit ; tout le fichier de verrouillage est rafraîchi chaque jour (dépendances indirectes) |
 | Outils Node (tests, lint) | `package.json`, `package-lock.json` | versions mineures et correctifs groupés |
 | Images de la CI | variables `*_IMAGE` de `.gitlab-ci.yml` | étiquette et empreinte (`@sha256:…`) |
-| Outils de la CI | Composer, k6, Nuclei, vacuum, SonarScanner (`ci/install-*.sh`), OpenSSF Scorecard, Docker Compose, Semgrep, Zensical, Renovate lui-même | version ; l'empreinte SHA-256 du binaire est recalculée par [`ci/renovate-post-upgrade.sh`](../ci/renovate-post-upgrade.sh), qui recalcule aussi l'étiquette de l'image CI (`CI_PHP_IMAGE`) |
+| Outils de la CI | Composer, k6, Nuclei, vacuum, SonarScanner (`ci/install-*.sh`), OpenSSF Scorecard, Docker Compose, Semgrep, Zensical, Renovate lui-même | version ; l'empreinte SHA-256 du binaire est recalculée par [`ci/renovate-post-upgrade.sh`](../ci/renovate-post-upgrade.sh), qui recalcule aussi les étiquettes des images CI (`CI_PHP_IMAGE`, `CI_E2E_IMAGE`) |
 | Image du conteneur | `ARG DEBIAN_IMAGE` de `docker/Dockerfile`, avec l'image Debian de la CI | étiquette et empreinte, en un seul groupe |
 
 Règles ([`renovate.json`](../renovate.json)) :
@@ -473,7 +482,8 @@ Jeton, à créer une fois :
 Le job `scorecard` ([`ci/scorecard.py`](../ci/scorecard.py)) note les pratiques de sécurité du projet avec
 [OpenSSF Scorecard](https://scorecard.dev/) : protection des branches, revue de code, tests en CI, outil de mise à
 jour des dépendances, épinglage des dépendances, politique de sécurité, publications signées, vulnérabilités connues…
-Il tourne dans **chaque pipeline de `main`**, celui du jour compris, et ne bloque jamais (`allow_failure`).
+Il tourne dans **chaque pipeline de `main`**, ceux du jour compris (sécurité et Renovate) : GitLab sert le badge
+depuis le dernier pipeline réussi de `main`. Il ne bloque jamais (`allow_failure`).
 Scorecard est téléchargé depuis ses publications GitHub, à la version `SCORECARD_VERSION`, et vérifié par son empreinte
 `SCORECARD_SHA256` (`.gitlab-ci.yml`).
 
@@ -488,7 +498,10 @@ Résultats dans les artefacts du job (`scorecard/scorecard.txt`, `scorecard.json
 `scorecard/badge.svg` du dernier pipeline réussi de `main`, servi par GitLab aux membres du projet. Sans
 `SCORECARD_TOKEN`, le badge affiche « non mesuré ». Sur une instance GitLab auto-hébergée, certaines vérifications ne
 s'appliquent pas (SAST, Dangerous-Workflow, Token-Permissions sont propres à GitHub) : elles comptent pour « - 1 » et
-n'entrent pas dans la note.
+n'entrent pas dans la note. Scorecard 5.7 ne sait pas chercher les vulnérabilités d'un dépôt GitLab
+([ossf/scorecard#5489](https://github.com/ossf/scorecard/issues/5489)) : le script relit alors ce contrôle sur le code
+extrait (`--local`) et recalcule la note avec les poids de Scorecard (testé hors ligne par
+[`tests/deployment/scorecard.py`](../tests/deployment/scorecard.py)).
 
 ## SonarQube
 

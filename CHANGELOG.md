@@ -4,6 +4,32 @@ Toutes les évolutions notables de Patrimeter sont consignées ici. Format :
 [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ; numérotation :
 [versionnage sémantique](https://semver.org/lang/fr/).
 
+## [4.2.1] - 2026-12-20
+
+### Modifié
+
+- **Graphiques** : Chart.js 4.6.3, qui corrige le survol et les info-bulles.
+- **Développement** : CI plus rapide. Les tests de bout en bout et les captures partent d'une image CI où PHP et les
+  paquets de Chromium sont déjà installés (environ 14 minutes de moins pour chacun) ; les tests des migrations
+  n'attendent plus le disque à chaque écriture (3 minutes de moins par job PHPUnit) ; `phpunit-next` (PHP 8.6) tourne
+  une fois par jour. Twig 3.32, Psalm 7.45, Playwright 1.65.2, Prettier 3.10.2, Stylelint 18.2 ; image Debian de base
+  à jour.
+
+### Corrigé
+
+- **Badges du projet** : le badge de couverture affichait « unknown » après chaque pipeline quotidien, et celui
+  d'OpenSSF Scorecard disparaissait entre 3 h et 6 h 40 environ ; les deux jobs qui les produisent tournent maintenant
+  dans chaque pipeline de `main`. Un badge OpenSSF Scorecard rejoint ceux du projet.
+- **OpenSSF Scorecard** : la vérification des vulnérabilités connues échouait sur GitLab, à cause d'une anomalie de
+  Scorecard 5.7 ; elle est refaite sur le dépôt cloné, et la note la compte de nouveau.
+- **CHANGELOG** : le titre de la version 4.2.0 n'avait pas de lien de comparaison et s'affichait entre crochets ; un
+  test vérifie maintenant ce lien pour chaque version.
+
+### Sécurité
+
+- **Outils de développement** : `katex` imposé en 0.19.1 (`overrides` de `package.json`) pour l'avis
+  GHSA-238p-pmpm-9mq7, de faible gravité ; markdownlint le charge sans s'en servir. `npm audit` ne signale plus rien.
+
 ## [4.2.0] - 2026-12-19
 
 ### Ajouté
@@ -2125,6 +2151,8 @@ Première version : PHP natif, SQLite, mono-utilisateur.
 - Authentification par mot de passe unique (Argon2id), limitation des tentatives, sessions
   durcies, jeton CSRF, en-têtes de sécurité dont une CSP stricte.
 
+[4.2.1]: https://github.com/kartnico/patrimeter/compare/v4.2.0...v4.2.1
+[4.2.0]: https://github.com/kartnico/patrimeter/compare/v4.1.0...v4.2.0
 [4.1.0]: https://github.com/kartnico/patrimeter/compare/v4.0.2...v4.1.0
 [4.0.2]: https://github.com/kartnico/patrimeter/compare/v4.0.1...v4.0.2
 [4.0.1]: https://github.com/kartnico/patrimeter/compare/v4.0.0...v4.0.1

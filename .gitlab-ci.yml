@@ -44,29 +44,31 @@ variables:
   GIT_CONFIG_KEY_0: http.version
   GIT_CONFIG_VALUE_0: HTTP/1.1
   RUNNER_MIN_FREE_GB: "5"
-  DEBIAN_IMAGE: "public.ecr.aws/docker/library/debian:13-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0"
+  DEBIAN_IMAGE: "public.ecr.aws/docker/library/debian:13-slim@sha256:353279db7fe205451ab3aaf24621c31ce51c344b72fc8a1e9e8003dc03833747"
   # Recommended versions of the project: those of the published container image and of the checked installation
   # ("deployment" job).
-  RECOMMENDED_DEBIAN_IMAGE: "public.ecr.aws/docker/library/debian:13-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0"
+  RECOMMENDED_DEBIAN_IMAGE: "public.ecr.aws/docker/library/debian:13-slim@sha256:353279db7fe205451ab3aaf24621c31ce51c344b72fc8a1e9e8003dc03833747"
   RECOMMENDED_PHP_VERSION: "8.5"
   # Node 26 (LTS) on Debian 13: PHP is also installed on it from the Surý repository.
   NODE_IMAGE: "public.ecr.aws/docker/library/node:26-trixie-slim@sha256:d1bc497dd8ceb2b022365a924f667bca16d1cfe64079911ede70f426a8346818"
-  PYTHON_IMAGE: "public.ecr.aws/docker/library/python:3.15-slim-trixie@sha256:b70a7fb3e60ceaf202ec9643be7d05cfddd334840ec58c54cda64242d743e41d"
+  PYTHON_IMAGE: "public.ecr.aws/docker/library/python:3.15-slim-trixie@sha256:614f36057c9e5cc2d5e0f537d9e6986170e27bc010d05aefe969ab3e11da9f5f"
   VNU_IMAGE: "ghcr.io/validator/validator@sha256:337fe2ca0a192bc888ab8c06da6780c70b8cc0fa759d8c41e8601b7de67e3cdb"
   GITLEAKS_IMAGE: "ghcr.io/gitleaks/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f"
   MAILPIT_IMAGE: "ghcr.io/axllent/mailpit:v1.35.1@sha256:1f1a10999bb1ff72519f4d2693b1e08d878dd90f3beeb6abb5ecf1889f960721"
   # Trivy: never the compromised versions 0.69.4 to 0.69.6.
   TRIVY_IMAGE: "ghcr.io/aquasecurity/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36"
   ZAP_IMAGE: "ghcr.io/zaproxy/zaproxy:2.17.1@sha256:d0fa70b1d435b883ed66ab97f8b50a5406dc75e9fbaeef80a8884293c8f9437c"
-  # Analyse of docker/Dockerfile (job « hadolint ») and validation of docker/compose.yaml (job « compose-config »).
+  # Analysis of the Dockerfiles (job « hadolint ») and validation of docker/compose.yaml (job « compose-config »).
   HADOLINT_IMAGE: "ghcr.io/hadolint/hadolint:v2.17.0-debian@sha256:60a367c4f6679361127a2ab02bf783bbcea8f08bc6abc244416824423861c92b"
   # renovate: datasource=docker depName=docker/compose-bin
   COMPOSE_VERSION: "v5.8.1"
   COMPOSE_SHA256: "cf2713394ca63900da5d00e0be12045634cea93a504e1ab2f2ae24eed7f2d359"
-  # CI image of the PHP jobs (ci/php/Dockerfile, job "ci-php-image"): PHP 8.3 to 8.5 from Surý and Composer already
-  # installed. Its tag is the start of the SHA-256 of what builds it (CiPhpImageTest computes it): any change gives a
-  # new image, built by the first pipeline that needs it.
-  CI_PHP_IMAGE: "$CI_REGISTRY_IMAGE/ci-php:d9bcdeff0d09"
+  # CI images, each tagged with the start of the SHA-256 of what builds it (CiImagesTest computes it): any change gives
+  # a new image, built by the first pipeline that needs it. PHP jobs (ci/php/Dockerfile): PHP 8.3 to 8.5 from Surý and
+  # Composer already installed. Playwright jobs (ci/e2e/Dockerfile): the Node image, with PHP and the system packages
+  # of Chromium.
+  CI_PHP_IMAGE: "$CI_REGISTRY_IMAGE/ci-php:dc0fcc638a77"
+  CI_E2E_IMAGE: "$CI_REGISTRY_IMAGE/ci-e2e:8c0cd7d545d5"
   # Container image built on every full pipeline, tested (smoke test, Trivy) before any publication.
   CI_IMAGE: "$CI_REGISTRY_IMAGE:ci-$CI_PIPELINE_ID"
   # Building the container image without a daemon nor privileged mode ("container-image" job). "buildah build" takes
@@ -82,7 +84,7 @@ variables:
   # Deployed instance scanned by Nuclei on the security schedule and on demand (job "nuclei-production", docs/ci.md); empty: no scan.
   PRODUCTION_URL: "https://patrimeter.example.org"
   # Renovate (job "renovate", daily schedule with RENOVATE=1, renovate.json): pinned image.
-  RENOVATE_IMAGE: "ghcr.io/renovatebot/renovate:45.43.3-full@sha256:5478e77e47400fda5be75970a48c3d503bf5a78d2eddb631c9ea77ab96d80fb6"
+  RENOVATE_IMAGE: "ghcr.io/renovatebot/renovate:45.44.2-full@sha256:18797d2d1e349bf5a864638e6bf6841cf527429afb019b4a6faf3da2d898f634"
   # Generator of the user documentation (documentation/, published by GitHub Pages).
   # renovate: datasource=pypi depName=zensical
   ZENSICAL_VERSION: "0.1.6"
@@ -144,9 +146,9 @@ default:
     - if: $SECURITY_SCAN == "1"
       when: never
 
-# Daily Renovate pipeline (schedule with RENOVATE=1, docs/ci.md): only the "renovate" job runs; every other job
-# excludes itself through this rule (directly, or through .full-pipeline, .full-pipeline-always, .not-security-scan),
-# checked by RenovatePipelineTest.
+# Daily Renovate pipeline (schedule with RENOVATE=1, docs/ci.md): the "renovate" job runs, with the two jobs that the
+# badges of main read (coverage, scorecard); every other job excludes itself through this rule (directly, or through
+# .full-pipeline, .full-pipeline-always, .not-security-scan), checked by RenovatePipelineTest.
 .not-renovate:
   rules:
     - if: $RENOVATE == "1"
@@ -167,22 +169,20 @@ default:
     - job: composer
       artifacts: false
 
-# Debian 13 + PHP from the Surý repository (CI image: already installed, install-php.sh only selects the version);
-# Composer dependencies provided by the "composer" job.
+# Debian 13 + PHP from the Surý repository (CI image: already installed, install-php.sh only selects the version, so
+# there is no apt cache to restore); Composer dependencies provided by the "composer" job.
 .php:
   image: $CI_PHP_IMAGE
   needs: [composer]
-  cache:
-    key: apt-php$PHP_VERSION-trixie
-    paths: [.cache/apt]
   before_script:
     - sh ci/install-php.sh "$PHP_VERSION"
 
 # ---------------------------------------------------------------- prepare
 
-# CI image of the PHP jobs, built by Buildah (vfs storage, chroot isolation, no privileged mode) and pushed into the
-# project's registry, only when its tag is not there yet; on the security schedule, rebuilt with the packages of the day.
-ci-php-image:
+# CI images (ci/*/Dockerfile), built by Buildah (vfs storage, chroot isolation, no privileged mode) and pushed into the
+# project's registry, only when their tag is not there yet; on the security schedule, rebuilt with the packages of the
+# day. Each job gives TARGET_IMAGE (where it goes), DOCKERFILE and BUILD_ARGS.
+.ci-image:
   stage: prepare
   image: $BUILDAH_IMAGE
   needs: []
@@ -195,20 +195,42 @@ ci-php-image:
     # Is the tag already in the registry? "buildah manifest inspect" only reads manifest lists, never a single image:
     # adding the image to a local list reads its manifest and configuration only, without the layers.
     - |
-      if [ "${SECURITY_SCAN:-0}" != 1 ] && buildah manifest create ci-php-check > /dev/null \
-          && buildah manifest add ci-php-check "docker://$CI_PHP_IMAGE"; then
-        echo "Image CI déjà publiée : $CI_PHP_IMAGE"
+      if [ "${SECURITY_SCAN:-0}" != 1 ] && buildah manifest create ci-image-check > /dev/null \
+          && buildah manifest add ci-image-check "docker://$TARGET_IMAGE"; then
+        echo "Image CI déjà publiée : $TARGET_IMAGE"
         exit 0
       fi
-    - buildah --storage-driver vfs build --layers=false --build-arg "DEBIAN_IMAGE=$DEBIAN_IMAGE" --file ci/php/Dockerfile --tag ci-php .
-    - buildah push ci-php "docker://$CI_PHP_IMAGE"
+    # BUILD_ARGS unquoted on purpose: one word per option and per value, none of them has a space.
+    - buildah --storage-driver vfs build --layers=false $BUILD_ARGS --file "$DOCKERFILE" --tag ci-image .
+    - buildah push ci-image "docker://$TARGET_IMAGE"
+
+# Image of the PHP jobs: in every pipeline.
+ci-php-image:
+  extends: .ci-image
+  variables:
+    TARGET_IMAGE: $CI_PHP_IMAGE
+    DOCKERFILE: ci/php/Dockerfile
+    BUILD_ARGS: --build-arg DEBIAN_IMAGE=$DEBIAN_IMAGE
+
+# Image of the Playwright jobs: in their pipelines (those of captures include those of playwright).
+ci-e2e-image:
+  extends: .ci-image
+  rules:
+    - !reference [.public-tag, rules]
+    - !reference [.not-tag, rules]
+    - !reference [.not-security-scan, rules]
+    - !reference [.full-pipeline, rules]
+  variables:
+    TARGET_IMAGE: $CI_E2E_IMAGE
+    DOCKERFILE: ci/e2e/Dockerfile
+    BUILD_ARGS: --build-arg NODE_IMAGE=$NODE_IMAGE --build-arg PHP_VERSION=$PHP_VERSION
 
 # Renovate (pinned image, renovate.json): merge requests updating the PHP libraries and their dependencies, the Node
 # tools, the images and tools of the CI and the base image of the container. Only in the daily schedule (RENOVATE=1);
 # every other job excludes itself there (.not-renovate). Token: DEPENDENCY_BOT_TOKEN (api, write_repository);
 # "-full" image: Node, PHP and Composer already installed (RENOVATE_BINARY_SOURCE global), so that the lock files are
 # updated without downloading any tool from GitHub, whose anonymous limit broke them (MR 98); no GitHub token. The checksums of the tools downloaded by
-# the CI and the tag of the CI image are recomputed after each update (ci/renovate-post-upgrade.sh).
+# the CI and the tags of the CI images are recomputed after each update (ci/renovate-post-upgrade.sh).
 renovate:
   stage: prepare
   image:
@@ -237,11 +259,9 @@ composer:
   extends: .php
   needs: [ci-php-image]
   cache:
-    - key: apt-php$PHP_VERSION-trixie
-      paths: [.cache/apt]
-    - key:
-        files: [composer.lock]
-      paths: [.cache/composer]
+    key:
+      files: [composer.lock]
+    paths: [.cache/composer]
   before_script:
     # Before any write: a full disk shows up here, not an hour later.
     - sh ci/check-runner-disk.sh "$RUNNER_MIN_FREE_GB"
@@ -368,7 +388,7 @@ js-css-lint:
     # Markdown of the repository and of the documentation site (.markdownlint-cli2.jsonc).
     - npx markdownlint-cli2
 
-# Dockerfile: hadolint, at the strictest threshold (.hadolint.yaml: any remark, even of style, makes it fail).
+# Dockerfiles: hadolint, at the strictest threshold (.hadolint.yaml: any remark, even of style, makes it fail).
 hadolint:
   stage: lint
   rules:
@@ -378,8 +398,7 @@ hadolint:
   image: $HADOLINT_IMAGE
   needs: []
   script:
-    - hadolint docker/Dockerfile
-    - hadolint ci/php/Dockerfile
+    - hadolint docker/Dockerfile ci/php/Dockerfile ci/e2e/Dockerfile
 
 # compose.yaml validated without a daemon: docker compose (official binary, checksum verified) reads and resolves it.
 compose-config:
@@ -456,25 +475,32 @@ phpunit:
     reports:
       junit: junit.xml
 
-# Next PHP version: a failure warns, without blocking (not supported by the project yet).
-# Only the deprecations of the project's code count: those of the dependencies wait for their updates.
+# Next PHP version: a failure warns, without blocking (not supported by the project yet), once a day, in the security
+# pipeline: a warning that every pipeline of main would only repeat. Only the deprecations of the project's code count:
+# those of the dependencies wait for their updates.
 phpunit-next:
   rules:
-    - !reference [.not-tag, rules]
-    - !reference [.not-security-scan, rules]
-    - !reference [.full-pipeline, rules]
+    - !reference [.not-renovate, rules]
+    - if: $SECURITY_SCAN == "1"
   extends: phpunit
   parallel:
     matrix:
       - PHP_VERSION: ["8.6"]
+  # Not in the CI image: its packages are downloaded, and kept for the next pipelines.
+  cache:
+    key: apt-php$PHP_VERSION-trixie
+    paths: [.cache/apt]
   allow_failure: true
   script:
     - sed 's/<source /<source ignoreIndirectDeprecations="true" /' phpunit.dist.xml > phpunit.xml
     - vendor/bin/phpunit --log-junit junit.xml
 
+# Also in the daily pipelines of main (security, Renovate): GitLab's coverage badge reads the latest successful
+# pipeline of main, and would say "unknown" after them.
 coverage:
   stage: test
   rules:
+    - if: $CI_PIPELINE_SOURCE == "schedule" && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
     - !reference [.not-tag, rules]
     - !reference [.not-security-scan, rules]
     - when: on_success
@@ -611,30 +637,36 @@ documentation:
 
 # Flows in Chromium (WebAuthn virtual authenticator with PRF), application in production mode, Mailpit for the
 # emails.
+# Playwright jobs: image of ci/e2e/Dockerfile (PHP, system packages of Chromium); the browser, in the cache, follows
+# package-lock.json.
+.e2e:
+  stage: e2e
+  image: $CI_E2E_IMAGE
+  needs: [ci-e2e-image, composer, npm]
+  variables:
+    PLAYWRIGHT_BROWSERS_PATH: "$CI_PROJECT_DIR/.cache/ms-playwright"
+  cache:
+    key:
+      files: [package-lock.json]
+    paths: [.cache/ms-playwright]
+  before_script:
+    - sh ci/install-php.sh "$PHP_VERSION" "php$PHP_VERSION-opcache"
+    # System packages already in the image: installed here only if a new version of Playwright asks for more.
+    - npx playwright install-deps --dry-run chromium || npx playwright install-deps chromium
+    - npx playwright install chromium
+
 playwright:
+  extends: .e2e
   rules:
     - !reference [.not-tag, rules]
     - !reference [.not-security-scan, rules]
     - !reference [.full-pipeline, rules]
-  stage: e2e
-  image: $NODE_IMAGE
-  needs: [composer, npm]
   services:
     - name: $MAILPIT_IMAGE
       alias: mailpit
   variables:
     SMTP_HOST: mailpit
     MAILPIT_API: "http://mailpit:8025"
-    PLAYWRIGHT_BROWSERS_PATH: "$CI_PROJECT_DIR/.cache/ms-playwright"
-  cache:
-    - key: apt-php$PHP_VERSION-e2e-trixie
-      paths: [.cache/apt]
-    - key:
-        files: [package-lock.json]
-      paths: [.cache/ms-playwright]
-  before_script:
-    - sh ci/install-php.sh "$PHP_VERSION" "php$PHP_VERSION-opcache"
-    - npx playwright install --with-deps chromium
   script:
     - npx playwright test
   after_script:
@@ -684,25 +716,12 @@ deployment:
 
 # Screenshots of the documentation, taken on the real application (playwright.captures.config.mjs).
 captures:
+  extends: .e2e
   rules:
     - !reference [.public-tag, rules]
     - !reference [.not-tag, rules]
     - !reference [.not-security-scan, rules]
     - !reference [.full-pipeline, rules]
-  stage: e2e
-  image: $NODE_IMAGE
-  needs: [composer, npm]
-  variables:
-    PLAYWRIGHT_BROWSERS_PATH: "$CI_PROJECT_DIR/.cache/ms-playwright"
-  cache:
-    - key: apt-php$PHP_VERSION-e2e-trixie
-      paths: [.cache/apt]
-    - key:
-        files: [package-lock.json]
-      paths: [.cache/ms-playwright]
-  before_script:
-    - sh ci/install-php.sh "$PHP_VERSION" "php$PHP_VERSION-opcache"
-    - npx playwright install --with-deps chromium
   script:
     - npx playwright test --config playwright.captures.config.mjs
   artifacts:
@@ -863,27 +882,28 @@ trivy-image:
     when: always
     paths: [reports/]
 
-# GitLab templates: reports also as artifacts, to pass them to the gate.
-# OpenSSF Scorecard of the project (ci/scorecard.py): on main and on the security schedule, with the read-only token
-# SCORECARD_TOKEN (docs/ci.md). Its badge.svg is the README badge (latest artifact of main), so the job runs in every
-# pipeline of main. Informative: it never blocks, and without a token the badge says "not measured".
+# OpenSSF Scorecard of the project (ci/scorecard.py), with the read-only token SCORECARD_TOKEN (docs/ci.md). Its
+# badge.svg is the README badge: GitLab serves it from the latest successful pipeline of main, so the job runs in every
+# pipeline of main, the daily ones included. Informative: it never blocks, and without a token the badge says "not
+# measured".
 scorecard:
   stage: security
   image: $PYTHON_IMAGE
   needs: *after-disk-check
   rules:
-    - !reference [.not-renovate, rules]
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
   allow_failure: true
   script:
+    - python3 -B tests/deployment/scorecard.py
     - python3 -I ci/scorecard.py
   artifacts:
     when: always
     expire_in: 1 year
     paths: [scorecard/]
 
-# Rules replaced: those of the templates remove them from merge request pipelines, unrelated to ours; k6 and the
-# gate depend on them, and GitLab would refuse a pipeline that waits for them in vain.
+# GitLab templates: reports also as artifacts, to pass them to the gate. Rules replaced: those of the templates remove
+# them from merge request pipelines, unrelated to ours; k6 and the gate depend on them, and GitLab would refuse a
+# pipeline that waits for them in vain.
 semgrep-sast:
   stage: security
   needs: *after-disk-check

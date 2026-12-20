@@ -19,11 +19,11 @@ final class TagPipelineTest extends TestCase
     private const array ON_TAG = [
         'ci-php-image', 'composer', 'container-image', 'container-smoke', 'trivy-image', 'npm-audit', 'semgrep',
         'semgrep-sast', 'secret_detection', 'trivy', 'zap', 'nuclei', 'security-gate', 'pipeline-report', 'release',
-        'container-publish', 'github-publish', 'captures', 'npm', 'dependency-audit',
+        'container-publish', 'github-publish', 'captures', 'ci-e2e-image', 'npm', 'dependency-audit',
     ];
 
     /** Jobs that never run on a tag by their own rules (main only, or the daily security scan only). */
-    private const array NEVER_ON_TAG = ['scorecard', 'renovate', 'nuclei-production', 'github-security'];
+    private const array NEVER_ON_TAG = ['scorecard', 'renovate', 'nuclei-production', 'github-security', 'phpunit-next'];
 
     public function testOnlyThePublicationJobsRunOnATag(): void
     {
@@ -36,7 +36,7 @@ final class TagPipelineTest extends TestCase
         foreach ($jobs as $name => $job) {
             $excluded = self::excludedOnTag($job);
             if (in_array($name, self::ON_TAG, true)) {
-                if (in_array($name, ['captures', 'npm'], true)) {
+                if (in_array($name, ['captures', 'ci-e2e-image', 'npm'], true)) {
                     $rules = $job['rules'] ?? null;
                     self::assertIsArray($rules);
                     self::assertEquals(new TaggedValue('reference', ['.public-tag', 'rules']), $rules[0] ?? null);

@@ -4,29 +4,40 @@ declare(strict_types=1);
 
 namespace Patrimeter\Tests\Architecture;
 
+use Patrimeter\Tests\Support\CiPipeline;
 use PHPUnit\Framework\TestCase;
-use Symfony\Component\Yaml\Tag\TaggedValue;
 use Symfony\Component\Yaml\Yaml;
 
 /**
- * OpenSSF Scorecard: the job runs in every pipeline of main (the README badge is its latest artifact there), with a
- * release pinned by its version and its SHA-256, never blocks, and the private CI documentation links to the badge.
+ * OpenSSF Scorecard: the job runs with a release pinned by its version and its SHA-256, never blocks, and the private
+ * CI documentation links to the badge. The badges of main (Scorecard, coverage) are read by GitLab in the latest
+ * successful pipeline of main: every pipeline of main, the daily ones included, produces them.
  */
 final class ScorecardJobTest extends TestCase
 {
-    public function testTheJobRunsOnMainWithAPinnedReleaseAndProducesTheBadge(): void
+    public function testEveryPipelineOfMainProducesWhatItsBadgesRead(): void
+    {
+        $pipelines = [
+            'push' => ['CI_PIPELINE_SOURCE' => 'push'],
+            'security' => ['CI_PIPELINE_SOURCE' => 'schedule', 'SECURITY_SCAN' => '1'],
+            'Renovate' => ['CI_PIPELINE_SOURCE' => 'schedule', 'RENOVATE' => '1'],
+        ];
+        foreach ($pipelines as $name => $variables) {
+            $running = CiPipeline::runningJobs($variables + ['CI_COMMIT_BRANCH' => 'main']);
+            self::assertContains('scorecard', $running, $name);
+            self::assertContains('coverage', $running, $name);
+        }
+        self::assertNotContains('scorecard', CiPipeline::runningJobs(['CI_PIPELINE_SOURCE' => 'push', 'CI_COMMIT_BRANCH' => 'feat/x']));
+    }
+
+    public function testTheJobUsesAPinnedReleaseAndProducesTheBadge(): void
     {
         $ci = Yaml::parseFile(__DIR__ . '/../../.gitlab-ci.yml', Yaml::PARSE_CUSTOM_TAGS);
         self::assertIsArray($ci);
         $job = $ci['scorecard'] ?? null;
         self::assertIsArray($job);
-        self::assertEquals(
-            [new TaggedValue('reference', ['.not-renovate', 'rules']), ['if' => '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH']],
-            $job['rules'] ?? null,
-            'every pipeline of main, the Monday one included, except the Renovate one',
-        );
         self::assertTrue($job['allow_failure'] ?? false, 'informative: never blocks');
-        self::assertSame(['python3 -I ci/scorecard.py'], $job['script'] ?? null);
+        self::assertSame(['python3 -B tests/deployment/scorecard.py', 'python3 -I ci/scorecard.py'], $job['script'] ?? null);
         $artifacts = $job['artifacts'] ?? null;
         self::assertIsArray($artifacts);
         self::assertSame(['scorecard/'], $artifacts['paths'] ?? null);

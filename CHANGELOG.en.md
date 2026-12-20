@@ -4,6 +4,31 @@ All notable changes to Patrimeter are recorded here (English translation of `CHA
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); numbering:
 [semantic versioning](https://semver.org/).
 
+## [4.2.1] - 2026-12-20
+
+### Changed
+
+- **Charts**: Chart.js 4.6.3, which fixes hovering and tooltips.
+- **Development**: faster CI. The end-to-end tests and the screenshots start from a CI image where PHP and the
+  packages of Chromium are already installed (about 14 minutes less for each); the migration tests no longer wait for
+  the disk at each write (3 minutes less per PHPUnit job); `phpunit-next` (PHP 8.6) runs once a day. Twig 3.32, Psalm
+  7.45, Playwright 1.65.2, Prettier 3.10.2, Stylelint 18.2; up-to-date Debian base image.
+
+### Fixed
+
+- **Project badges**: the coverage badge said "unknown" after each daily pipeline, and the OpenSSF Scorecard badge
+  went missing from about 3:00 to 6:40; the two jobs that produce them now run in every pipeline of `main`. An OpenSSF
+  Scorecard badge joins those of the project.
+- **OpenSSF Scorecard**: the check of known vulnerabilities failed on GitLab, because of a bug of Scorecard 5.7; it is
+  run again on the cloned repository, and the score counts it again.
+- **CHANGELOG**: the heading of version 4.2.0 had no comparison link and showed between brackets; a test now checks
+  this link for every version.
+
+### Security
+
+- **Development tools**: `katex` forced to 0.19.1 (`overrides` of `package.json`) for advisory GHSA-238p-pmpm-9mq7, of
+  low severity; markdownlint loads it without using it. `npm audit` no longer reports anything.
+
 ## [4.2.0] - 2026-12-19
 
 ### Added
@@ -2057,6 +2082,8 @@ First version: native PHP, SQLite, single user.
 - Authentication with a single password (Argon2id), limited attempts, hardened sessions, CSRF token, security
   headers including a strict CSP.
 
+[4.2.1]: https://github.com/kartnico/patrimeter/compare/v4.2.0...v4.2.1
+[4.2.0]: https://github.com/kartnico/patrimeter/compare/v4.1.0...v4.2.0
 [4.1.0]: https://github.com/kartnico/patrimeter/compare/v4.0.2...v4.1.0
 [4.0.2]: https://github.com/kartnico/patrimeter/compare/v4.0.1...v4.0.2
 [4.0.1]: https://github.com/kartnico/patrimeter/compare/v4.0.0...v4.0.1

@@ -247,9 +247,10 @@ La CI est décrite dans [ci.md](ci.md). Avant de la modifier :
 - **Nouveau job** : il reçoit la règle `.not-renovate`, car le pipeline quotidien de Renovate ne lance que lui
   (`RenovatePipelineTest`), et la règle `.not-tag`, qui réduit le pipeline d'étiquette, sauf s'il sert la livraison
   (liste de `TagPipelineTest`).
-- **Image CI** `ci-php` (`ci/php/Dockerfile`) : les jobs PHP partent d'elle, et le job `ci-php-image` la construit si
-  son étiquette manque au registre. Modifier ce Dockerfile, `ci/install-php.sh`, `ci/install-composer.sh` ou la clé
-  de Surý change l'étiquette attendue dans `CI_PHP_IMAGE` : `CiPhpImageTest` donne la nouvelle.
+- **Images CI** `ci-php` (`ci/php/Dockerfile`, jobs PHP) et `ci-e2e` (`ci/e2e/Dockerfile`, jobs Playwright) : les
+  jobs `ci-php-image` et `ci-e2e-image` les construisent si leur étiquette manque au registre. Modifier un de ces
+  Dockerfiles, `ci/install-php.sh`, `ci/install-composer.sh`, la clé de Surý ou une image de base change l'étiquette
+  attendue (`CI_PHP_IMAGE`, `CI_E2E_IMAGE`) : `sh ci/renovate-post-upgrade.sh` la recalcule, `CiImagesTest` la vérifie.
 - **Chaque jour** : à 3 h, Renovate seul (`RENOVATE=1`, `renovate.json`, jeton `DEPENDENCY_BOT_TOKEN`,
   [Renovate](ci.md#renovate)) ; à 6 h (`SECURITY_SCAN=1`), analyses de sécurité, image de la dernière version
   reconstruite et republiée, et Nuclei sur l'instance déployée (`nuclei-production`, `PRODUCTION_URL`)

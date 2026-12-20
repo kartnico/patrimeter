@@ -22,8 +22,14 @@ final class VersionTest extends FunctionalTestCase
         self::assertMatchesRegularExpression('/^\d+\.\d+\.\d+$/', $version);
 
         foreach (['CHANGELOG.md', 'CHANGELOG.en.md'] as $changelog) {
-            self::assertSame(1, preg_match('/^## \[(\d+\.\d+\.\d+)\] - \d{4}-\d{2}-\d{2}$/m', (string) file_get_contents("$root/$changelog"), $match));
+            $text = (string) file_get_contents("$root/$changelog");
+            self::assertSame(1, preg_match('/^## \[(\d+\.\d+\.\d+)\] - \d{4}-\d{2}-\d{2}$/m', $text, $match));
             self::assertSame($match[1], $version, "VERSION suit la dernière version de $changelog (docs/developpement.md, « Publier une version »)");
+            // Each version title links to its changes (definition at the end of the file): without it, the published
+            // page shows the number between brackets (4.2.0).
+            preg_match_all('/^## \[(\d+\.\d+\.\d+)\]/m', $text, $titles);
+            preg_match_all('/^\[(\d+\.\d+\.\d+)\]: https:\/\/\S+$/m', $text, $links);
+            self::assertSame([], array_values(array_diff($titles[1], $links[1])), "$changelog : lien de comparaison manquant");
         }
     }
 

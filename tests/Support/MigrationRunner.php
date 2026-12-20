@@ -20,10 +20,7 @@ use Doctrine\Migrations\Version\Version;
 use Patrimeter\Infrastructure\Persistence\Row;
 use Patrimeter\Infrastructure\Persistence\SqlOnlySchemaDiffProvider;
 
-/**
- * Applies the repository's migrations to a temporary SQLite database, without going through the kernel: serves the
- * migration tests (empty database, or copy of a database of an earlier version).
- */
+/** Applies the repository's migrations to a temporary SQLite database, without going through the kernel. */
 final class MigrationRunner
 {
     private const string MIGRATIONS_DIRECTORY = __DIR__ . '/../../migrations';
@@ -36,7 +33,10 @@ final class MigrationRunner
             ['driver' => 'pdo_sqlite', 'path' => $databaseFile],
             (new DbalConfiguration())->setMiddlewares([new EnableForeignKeys()]),
         );
-
+        // A throwaway database: no wait for the disk at each commit. Transactions and rollbacks behave the same; on the
+        // slow disk of the CI runner, the syncs made these tests last three minutes instead of a few seconds.
+        $this->connection->executeStatement('PRAGMA synchronous = OFF');
+        $this->connection->executeStatement('PRAGMA journal_mode = MEMORY');
     }
 
     /**
@@ -62,20 +62,9 @@ final class MigrationRunner
         return $dependencies;
     }
 
-    /** Creates a temporary database, possibly filled by an SQL script. */
-    public static function temporary(?string $sqlFile = null): self
+    public static function temporary(): self
     {
-        $file = sys_get_temp_dir() . '/patrimeter-migration-' . bin2hex(random_bytes(6)) . '.sqlite';
-        if ($sqlFile !== null) {
-            $sql = file_get_contents($sqlFile);
-            if ($sql === false) {
-                throw new \RuntimeException("Script SQL illisible : $sqlFile");
-            }
-            $pdo = new \PDO('sqlite:' . $file);
-            $pdo->exec($sql);
-        }
-
-        return new self($file);
+        return new self(sys_get_temp_dir() . '/patrimeter-migration-' . bin2hex(random_bytes(6)) . '.sqlite');
     }
 
     public function migrateToLatest(): void
@@ -143,10 +132,8 @@ final class MigrationRunner
     public function delete(): void
     {
         $this->connection->close();
-        foreach ([$this->databaseFile, $this->databaseFile . '-wal', $this->databaseFile . '-shm'] as $file) {
-            if (is_file($file)) {
-                unlink($file);
-            }
+        if (is_file($this->databaseFile)) {
+            unlink($this->databaseFile);
         }
     }
 }

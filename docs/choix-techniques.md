@@ -87,7 +87,7 @@ Contraintes qui guident presque tous ces choix :
 |---|---|---|---|
 | Code du navigateur | HTML, CSS et JavaScript sans framework, amélioration progressive | React, Vue, Svelte, htmx, Stimulus et Turbo | Chaque écran fonctionne sans JavaScript ; pas de build ; compatible avec une CSP stricte |
 | Assets | AssetMapper de Symfony, **sans importmap** | Webpack Encore, Vite, importmap | Fichiers versionnés par empreinte, sans Node ni build ; l'importmap impose un script en ligne, refusé par la CSP |
-| Graphiques | Chart.js 4.6.2 copié dans `assets/vendor/`, empreinte vérifiée | Apache ECharts, D3, uPlot, SVG dessiné côté serveur | Bibliothèque légère et maintenue, déjà utilisée par la v1 (3.x, plus maintenue) ; aucun CDN ; la pyramide reste un SVG produit côté serveur |
+| Graphiques | Chart.js 4.6.3 copié dans `assets/vendor/`, empreinte vérifiée | Apache ECharts, D3, uPlot, SVG dessiné côté serveur | Bibliothèque légère et maintenue, déjà utilisée par la v1 (3.x, plus maintenue) ; aucun CDN ; la pyramide reste un SVG produit côté serveur |
 | Thème clair et sombre | Variables CSS, thème écrit par le serveur dans `data-theme` | Bascule en JavaScript, deux feuilles de style | Aucun flash au chargement, aucun script en ligne ; bouton qui reste un formulaire sans JavaScript |
 | Langue et formats | Français seulement, montants au format français | Traductions (XLIFF) | Public francophone ; une seule langue évite toute une couche de traduction |
 

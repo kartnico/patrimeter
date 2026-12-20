@@ -5,7 +5,7 @@
 # - the SHA-256 checksums of the tools that the CI downloads (Composer, k6, Nuclei, vacuum, SonarScanner, OpenSSF
 #   Scorecard, Docker Compose), only for a version that just changed: the new release is downloaded and its checksum
 #   written next to it;
-# - the tag of the CI image (CI_PHP_IMAGE), the SHA-256 of what builds it (CiPhpImageTest);
+# - the tags of the CI images (CI_PHP_IMAGE, CI_E2E_IMAGE), the SHA-256 of what builds them (CiImagesTest);
 # - THIRD-PARTY-LICENSES.md, written again from composer.lock when it changed (ThirdPartyLicensesTest).
 # Usage: sh ci/renovate-post-upgrade.sh (from the root of the repository)
 set -eu
@@ -80,10 +80,16 @@ if changed '  COMPOSE_VERSION:' .gitlab-ci.yml; then
     echo "Docker Compose $version: $sum"
 fi
 
-# Tag of the CI image: start of the SHA-256 of its Dockerfile, of the two scripts, of the key and of DEBIAN_IMAGE.
-tag="$({ cat ci/php/Dockerfile ci/install-php.sh ci/install-composer.sh ci/debsuryorg-archive-keyring.gpg; printf '%s' "$(ci_value DEBIAN_IMAGE)"; } | sha256sum | cut -c1-12)"
-sed -i "s#^  CI_PHP_IMAGE: \"\$CI_REGISTRY_IMAGE/ci-php:[0-9a-f]*\"\$#  CI_PHP_IMAGE: \"\$CI_REGISTRY_IMAGE/ci-php:$tag\"#" .gitlab-ci.yml
-echo "CI image: ci-php:$tag"
+# Tags of the CI images: start of the SHA-256 of their files, then of the variables given to their build.
+ci_image() {
+    name="$1" variables="$2"
+    shift 2
+    tag="$({ cat "$@"; for variable in $variables; do printf '%s' "$(ci_value "$variable")"; done; } | sha256sum | cut -c1-12)"
+    sed -i "s#^\(  CI_[A-Z0-9]*_IMAGE: \"\$CI_REGISTRY_IMAGE/$name:\)[0-9a-f]*\"\$#\1$tag\"#" .gitlab-ci.yml
+    echo "CI image: $name:$tag"
+}
+ci_image ci-php DEBIAN_IMAGE ci/php/Dockerfile ci/install-php.sh ci/install-composer.sh ci/debsuryorg-archive-keyring.gpg
+ci_image ci-e2e "NODE_IMAGE PHP_VERSION" ci/e2e/Dockerfile ci/install-php.sh ci/debsuryorg-archive-keyring.gpg
 
 # Third-party license notices: they follow composer.lock (PHP is part of Renovate's full image).
 if ! git diff --quiet -- composer.lock; then

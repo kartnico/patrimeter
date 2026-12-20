@@ -6,6 +6,10 @@ GitLab project with a read-only token (SCORECARD_TOKEN: read_api and read_reposi
 the JSON result, a text summary, and badge.svg, the badge that the README shows (latest artifact of main).
 Without a token, the badge says "not measured" and the job succeeds: nothing is pretended.
 
+Scorecard 5.7 cannot look for vulnerabilities in a GitLab repository (ossf/scorecard#5489: osv-scanner walks the
+root of the filesystem and fails). When that check fails, a second run reads it from the checked-out tree (--local),
+and the score is recomputed with Scorecard's own weights.
+
 Usage: python3 ci/scorecard.py, or python3 ci/scorecard.py --badge-from RESULT.json (badge and summary only, to try
 them without network nor token).
 """
@@ -23,6 +27,15 @@ from xml.sax.saxutils import escape
 
 OUTPUT = Path("scorecard")
 RELEASE = "https://github.com/ossf/scorecard/releases/download/v{version}/scorecard_{version}_linux_amd64.tar.gz"
+# Risk of each check (docs/checks/internal/checks.yaml of Scorecard) and its weight in the score.
+WEIGHTS = {"Critical": 10, "High": 7.5, "Medium": 5, "Low": 2.5}
+RISKS = {
+    "Binary-Artifacts": "High", "Branch-Protection": "High", "CI-Tests": "Low", "CII-Best-Practices": "Low",
+    "Code-Review": "High", "Contributors": "Low", "Dangerous-Workflow": "Critical", "Dependency-Update-Tool": "High",
+    "Fuzzing": "Medium", "License": "Low", "Maintained": "High", "Packaging": "Medium",
+    "Pinned-Dependencies": "Medium", "SAST": "Medium", "SBOM": "Medium", "Security-Policy": "Medium",
+    "Signed-Releases": "High", "Token-Permissions": "High", "Vulnerabilities": "High", "Webhooks": "Critical",
+}
 
 
 def badge(score):
@@ -55,6 +68,37 @@ def summary(result):
     for check in sorted(result.get("checks", []), key=lambda c: c.get("name", "")):
         lines.append(f"{check.get('score', -1):>3}  {check.get('name')} : {check.get('reason')}")
     return "\n".join(lines) + "\n"
+
+
+def score(checks):
+    """Score as Scorecard computes it: mean of the checks weighted by their risk, those at -1 (not run) left out."""
+    weighed = [(WEIGHTS[RISKS[c["name"]]], c["score"]) for c in checks if c.get("score", -1) >= 0]
+    total = sum(weight for weight, _ in weighed)
+    return round(sum(weight * value for weight, value in weighed) / total, 1) if total else -1
+
+
+def with_vulnerabilities(result, local):
+    """The result, with the Vulnerabilities check of the local run in place of the failed one, and its score again.
+    Unchanged if the weights above no longer give Scorecard's own score: a new check or weight must not pass silently."""
+    checks = result.get("checks", [])
+    found = [c for c in (local or {}).get("checks", []) if c.get("name") == "Vulnerabilities" and c.get("score", -1) >= 0]
+    if not found or any(c.get("name") not in RISKS for c in checks) or score(checks) != result.get("score"):
+        return result
+    checks = [c for c in checks if c.get("name") != "Vulnerabilities"] + found
+    return {**result, "checks": checks, "score": score(checks)}
+
+
+def failed(result, name="Vulnerabilities"):
+    """Whether this check (any check: None) could not run."""
+    return any(name in (None, c.get("name")) and c.get("score", -1) < 0 and "internal error" in str(c.get("reason"))
+               for c in result.get("checks", []))
+
+
+def parse(output):
+    try:
+        return json.loads(output) if output.strip() else None
+    except json.JSONDecodeError:
+        return None
 
 
 def write(result):
@@ -91,37 +135,30 @@ def main():
     repository = f"{os.environ['CI_SERVER_HOST']}/{os.environ['CI_PROJECT_PATH']}"
     with tempfile.TemporaryDirectory() as directory:
         binary = download(os.environ["SCORECARD_VERSION"], os.environ["SCORECARD_SHA256"], directory)
-        # Run from an empty folder: some checks (Vulnerabilities, through osv-scanner) walk the current folder.
-        workspace = Path(directory) / "workspace"
-        workspace.mkdir()
+
+        def scorecard(*arguments, **variables):
+            return subprocess.run(
+                [str(binary), *arguments, "--format=json", "--show-details"],
+                cwd=directory,
+                env={"PATH": os.environ.get("PATH", ""), "HOME": directory, **variables},
+                capture_output=True, text=True, timeout=900, check=False,
+            )
+
         # Since 5.7, Scorecard only sends the token to the GitLab named by GL_HOST (GitLab.com otherwise).
-        run = subprocess.run(
-            [str(binary), f"--repo={repository}", "--format=json", "--show-details"],
-            cwd=workspace,
-            env={
-                "PATH": os.environ.get("PATH", ""),
-                "HOME": directory,
-                "GITLAB_AUTH_TOKEN": token,
-                "GL_HOST": os.environ["CI_SERVER_HOST"],
-            },
-            capture_output=True,
-            text=True,
-            timeout=900,
-            check=False,
-        )
+        run = scorecard(f"--repo={repository}", GITLAB_AUTH_TOKEN=token, GL_HOST=os.environ["CI_SERVER_HOST"])
+        result, errors = parse(run.stdout), run.stderr
+        if result is not None and failed(result):
+            local = scorecard(f"--local={os.getcwd()}", "--checks=Vulnerabilities")
+            result, errors = with_vulnerabilities(result, parse(local.stdout)), errors + local.stderr
     # Scorecard exits with 1 when a check could not run, but still gives the result of the others: kept, the check in
     # error counting for "-1" (not applicable). Without any result, the badge says "not measured".
-    result = None
-    try:
-        result = json.loads(run.stdout) if run.stdout.strip() else None
-    except json.JSONDecodeError:
-        result = None
     write(result)
-    if run.returncode != 0:
+    if result is None or failed(result, None):
         # The token never appears: Scorecard does not print it, and only the end of its error output is shown.
-        print(run.stderr[-2000:], file=sys.stderr)
-        if result is None:
-            sys.exit(f"Scorecard a échoué (code {run.returncode}).")
+        print(errors[-2000:], file=sys.stderr)
+    if result is None:
+        sys.exit(f"Scorecard a échoué (code {run.returncode}).")
+    if failed(result, None):
         print("Scorecard : une vérification n'a pas pu tourner ; les autres sont gardées.", file=sys.stderr)
 
 
