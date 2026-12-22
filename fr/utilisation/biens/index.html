@@ -59,12 +59,6 @@
     
     
       
-        
-        
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Inter:300,300i,400,400i,500,500i,700,700i%7CJetBrains+Mono:400,400i,700,700i&amp;display=fallback">
-        <style>:root{--md-text-font:"Inter";--md-code-font:"JetBrains Mono"}</style>
-      
     
     
     <script>__md_scope=new URL("../..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
@@ -1177,6 +1171,33 @@
   
   
     <li class="md-nav__item">
+      <a href="../../exploitation/synology/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Installer sur un NAS Synology
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../exploitation/administration/" class="md-nav__link">
         
   
@@ -1636,30 +1657,24 @@
 
 
 <h1 id="biens-immobiliers">Biens immobiliers<a class="headerlink" href="#biens-immobiliers" title="Permanent link">&para;</a></h1>
-<p>Onglet <strong>Biens immobiliers</strong> de <a href="../securite/">Mon compte</a> : un tableau par bien, présenté comme la liste des
-<a href="../comptes/">comptes</a>. Le bien d'abord, avec <strong>votre part</strong> de sa valeur et la valeur retenue pour vous, puis ses
-crédits (chacun avec sa façon d'être compté et son capital restant dû), chacun avec son statut (<strong>saisi</strong> ou
-<strong>reporté</strong>) ; en bas, sa <strong>valeur nette</strong>, celle que retient la pyramide. Le nom d'un bien ou d'un crédit ouvre sa
-fiche. Les biens (résidence principale, location, SCPI, SCI…)
-se créent ici seulement, avec leur part et leurs crédits ; le formulaire de compte ne les propose pas.</p>
+<p>L'onglet <strong>Biens immobiliers</strong> de <a href="../securite/">Mon compte</a> liste vos biens : résidence principale, location, SCPI,
+SCI… Pour chaque bien, il montre <strong>votre part</strong> de sa valeur, ses crédits et sa <strong>valeur nette</strong>, celle que compte la
+pyramide. Le nom d'un bien ou d'un crédit ouvre sa fiche.</p>
 <p><img alt="Biens immobiliers" src="../../captures/biens-ordinateur.png" /></p>
 <h2 id="creer-un-bien-et-ses-credits">Créer un bien et ses crédits<a class="headerlink" href="#creer-un-bien-et-ses-credits" title="Permanent link">&para;</a></h2>
-<p>Sur ordinateur, le formulaire utilise la largeur disponible à côté du menu. Sur téléphone, les champs s'empilent.
-<strong>Nouveau bien</strong> crée en une fois le bien et ses crédits :</p>
+<p>Les biens se créent ici, et non avec le formulaire de compte. <strong>Nouveau bien</strong> crée en une fois le bien et ses
+crédits :</p>
 <ul>
-<li><strong>Type</strong> : résidence principale, résidence secondaire, location meublée (LMNP) ou nue, SCPI, SCI, SIIC. Un clic
-  sur le champ (ou sur sa flèche) affiche toute la liste ; tapez pour ne garder que les types qui contiennent le texte
-  (« scpi », « location »…), sans tenir compte des majuscules ni des accents. Une <strong>résidence secondaire</strong> compte au
-  niveau Immobilier de la pyramide, et ses crédits sont des crédits de résidence secondaire ;</li>
+<li><strong>Type</strong> : résidence principale, résidence secondaire, location meublée (LMNP) ou nue, SCPI, SCI, SIIC. Tapez
+  quelques lettres pour filtrer la liste. Une résidence secondaire compte au niveau Immobilier de la pyramide ;</li>
 <li><strong>Valeur totale du bien</strong> : la valeur du bien entier, même si vous n'en possédez qu'une partie ;</li>
-<li><strong>Votre part (%)</strong> : 100 % par défaut, 50 % pour un bien à deux…</li>
-<li><strong>Titulaire</strong> (dès deux personnes dans le foyer) : le couple, avec la part de chacun, un adulte ou un enfant ; ses
-  crédits ont le même titulaire, à changer sur la page de chacun ;</li>
-<li><strong>Crédits</strong> : nom et capital restant dû de chacun ; <strong>Ajouter un crédit</strong> pour un crédit de plus.</li>
+<li><strong>Votre part (%)</strong> : 100 % par défaut, 50 % pour un bien à deux ;</li>
+<li><strong>Titulaire</strong>, dès deux personnes dans le foyer : le couple, un adulte ou un enfant ;</li>
+<li><strong>Crédits</strong> : le nom et le capital restant dû de chacun. <strong>Ajouter un crédit</strong> en ajoute un.</li>
 </ul>
 <p><img alt="Nouveau bien" src="../../captures/nouveau-bien-ordinateur.png" /></p>
 <h2 id="part-et-credits">Part et crédits<a class="headerlink" href="#part-et-credits" title="Permanent link">&para;</a></h2>
-<p>Chaque crédit lié se compte de l'une de deux façons :</p>
+<p>Un crédit se compte de l'une de deux façons :</p>
 <table>
 <thead>
 <tr>
@@ -1669,25 +1684,24 @@ se créent ici seulement, avec leur part et leurs crédits ; le formulaire de co
 </thead>
 <tbody>
 <tr>
-<td><strong>le total, compté selon ma part</strong> (prorata)</td>
+<td><strong>Le total, compté selon ma part</strong></td>
 <td>capital restant dû × votre part du bien</td>
 </tr>
 <tr>
-<td><strong>ma propre part</strong></td>
+<td><strong>Ma part, comptée telle quelle</strong></td>
 <td>tel quel</td>
 </tr>
 </tbody>
 </table>
-<p>Exemple : bien de 200 000 € détenu à 50 %, prêt commun de 100 000 € (au prorata) et prêt personnel de
+<p>Exemple : un bien de 200 000 € détenu à 50 %, un prêt commun de 100 000 € (le total) et un prêt personnel de
 10 000 € (votre part) :</p>
 <ul>
 <li>valeur retenue : 200 000 × 50 % = <strong>100 000 €</strong> ;</li>
 <li>crédits : 100 000 × 50 % + 10 000 = <strong>60 000 €</strong> ;</li>
 <li>valeur nette pour vous : <strong>40 000 €</strong>.</li>
 </ul>
-<p>La part peut changer dans le temps (rachat de part, donation) : sur la page du bien, <strong>Votre part du bien</strong>
-enregistre une nouvelle part à partir d'un mois. Un crédit existant se rattache à un bien depuis sa propre
-page (<strong>Bien financé</strong>).</p>
+<p>Si votre part change (rachat, donation), <strong>Votre part du bien</strong>, sur la page du bien, l'enregistre à partir d'un mois.
+Pour rattacher un crédit existant à un bien, choisissez le bien dans <strong>Bien financé</strong>, sur la page du crédit.</p>
 
 
 

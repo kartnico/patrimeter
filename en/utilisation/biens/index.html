@@ -59,12 +59,6 @@
     
     
       
-        
-        
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Inter:300,300i,400,400i,500,500i,700,700i%7CJetBrains+Mono:400,400i,700,700i&amp;display=fallback">
-        <style>:root{--md-text-font:"Inter";--md-code-font:"JetBrains Mono"}</style>
-      
     
     
     <script>__md_scope=new URL("../..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
@@ -1177,6 +1171,33 @@
   
   
     <li class="md-nav__item">
+      <a href="../../exploitation/synology/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Installing on a Synology NAS
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../exploitation/administration/" class="md-nav__link">
         
   
@@ -1636,30 +1657,23 @@
 
 
 <h1 id="real-estate">Real estate<a class="headerlink" href="#real-estate" title="Permanent link">&para;</a></h1>
-<p><strong>Real estate</strong> tab of <a href="../securite/">My account</a>: one table per property, laid out like the list of
-<a href="../comptes/">accounts</a>. The property first, with <strong>your share</strong> of its value and the value counted for you, then its
-loans (each one with the way it is counted and its outstanding principal), each with its status (<strong>entered</strong> or
-<strong>carried over</strong>); at the bottom, its <strong>net value</strong>, the one the pyramid counts. The name of a property or of a loan
-opens its page. Properties (main residence, rental, SCPI, SCI…) are only
-created here, with their share and their loans; the account form does not offer them.</p>
+<p>The <strong>Real estate</strong> tab of <a href="../securite/">My account</a> lists your properties: main residence, rental, SCPI, SCI… For
+each property, it shows <strong>your share</strong> of its value, its loans and its <strong>net value</strong>, the one the pyramid counts. The
+name of a property or of a loan opens its page.</p>
 <p><img alt="Properties" src="../../captures/biens-ordinateur.png" /></p>
 <h2 id="creating-a-property-and-its-loans">Creating a property and its loans<a class="headerlink" href="#creating-a-property-and-its-loans" title="Permanent link">&para;</a></h2>
-<p>On desktop, the form uses the space beside the menu. On a phone, the fields are stacked.
-<strong>New property</strong> creates the property and its loans in one go:</p>
+<p>Properties are created here, not with the account form. <strong>New property</strong> creates the property and its loans in one go:</p>
 <ul>
-<li><strong>Type</strong>: main residence, second home, furnished (LMNP) or unfurnished rental, SCPI, SCI, SIIC. A click on the
-  field (or on its arrow) shows the whole list; type to keep only the types that contain the text ("scpi",
-  "rental"…), ignoring case and accents. A <strong>second home</strong> counts in the Real estate level of the pyramid, and its
-  loans are second home mortgages;</li>
-<li><strong>Total value of the property</strong>: the value of the whole property, even if you only own part of it;</li>
-<li><strong>Your share (%)</strong>: 100% by default, 50% for a property owned by two…</li>
-<li><strong>Holder</strong> (from two people in the household): the couple, with each one's part, one adult or a child; its loans
-  get the same holder, to change on the page of each;</li>
-<li><strong>Loans</strong>: name and outstanding principal of each one; <strong>Add a loan</strong> for one more loan.</li>
+<li><strong>Type</strong>: main residence, second home, furnished (LMNP) or unfurnished rental, SCPI, SCI, SIIC. Type a few letters to
+  filter the list. A second home counts in the Real estate level of the pyramid;</li>
+<li><strong>Total value of the property</strong>: the value of the whole property, even if you own only part of it;</li>
+<li><strong>Your share (%)</strong>: 100% by default, 50% for a property owned by two;</li>
+<li><strong>Holder</strong>, once the household has two people: the couple, an adult or a child;</li>
+<li><strong>Loans</strong>: the name and outstanding principal of each one. <strong>Add a loan</strong> adds one.</li>
 </ul>
 <p><img alt="New property" src="../../captures/nouveau-bien-ordinateur.png" /></p>
 <h2 id="share-and-loans">Share and loans<a class="headerlink" href="#share-and-loans" title="Permanent link">&para;</a></h2>
-<p>Each linked loan is counted in one of two ways:</p>
+<p>A loan is counted in one of two ways:</p>
 <table>
 <thead>
 <tr>
@@ -1669,25 +1683,25 @@ created here, with their share and their loans; the account form does not offer 
 </thead>
 <tbody>
 <tr>
-<td><strong>the total, counted according to my share</strong> (prorata)</td>
+<td><strong>The total, counted according to my share</strong></td>
 <td>outstanding principal × your share of the property</td>
 </tr>
 <tr>
-<td><strong>my own share</strong></td>
+<td><strong>My share, counted as is</strong></td>
 <td>as is</td>
 </tr>
 </tbody>
 </table>
-<p>Example: a €200,000 property owned at 50%, a joint loan of €100,000 (prorata) and a personal loan of €10,000
-(your share):</p>
+<p>Example: a €200,000 property owned at 50%, a joint loan of €100,000 (the total) and a personal loan of €10,000 (your
+share):</p>
 <ul>
 <li>value counted: 200,000 × 50% = <strong>€100,000</strong>;</li>
 <li>loans: 100,000 × 50% + 10,000 = <strong>€60,000</strong>;</li>
 <li>net value for you: <strong>€40,000</strong>.</li>
 </ul>
-<p>The share can change over time (buying a share, donation): on the property's page, <strong>Your share of the
-property</strong> records a new share from a given month. An existing loan is linked to a property from its own page
-(<strong>Financed property</strong>).</p>
+<p>If your share changes (buying a share, donation), <strong>Your share of the property</strong>, on the property's page, records it
+from a given month. To link an existing loan to a property, choose the property in <strong>Financed property</strong>, on the
+loan's page.</p>
 
 
 

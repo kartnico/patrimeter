@@ -59,12 +59,6 @@
     
     
       
-        
-        
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Inter:300,300i,400,400i,500,500i,700,700i%7CJetBrains+Mono:400,400i,700,700i&amp;display=fallback">
-        <style>:root{--md-text-font:"Inter";--md-code-font:"JetBrains Mono"}</style>
-      
     
     
     <script>__md_scope=new URL("../..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
@@ -1118,6 +1112,33 @@
   
   
     <li class="md-nav__item">
+      <a href="../../exploitation/synology/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Installer sur un NAS Synology
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../exploitation/administration/" class="md-nav__link">
         
   
@@ -1547,8 +1568,8 @@ Non : un compte non saisi garde son dernier solde connu (reporté). Saisissez ce
 <p><strong>Comment saisir un crédit ?</strong>
 Comme un compte de nature passif, avec le capital restant dû en positif : Patrimeter le soustrait.</p>
 <p><strong>J'ai oublié mon mot de passe.</strong>
-Lien « Mot de passe oublié ? » ; avec votre clé de récupération, vous gardez vos données
-(<a href="../securite/#mot-de-passe-oublie">sécurité</a>).</p>
+Lien <strong>Mot de passe oublié ?</strong> de la page de connexion ou, sans e-mails, lien donné par l'administrateur ; avec votre
+clé de récupération, vous gardez vos données (<a href="../securite/#mot-de-passe-oublie">sécurité</a>).</p>
 <p><strong>J'ai perdu mon téléphone.</strong>
 Connectez-vous avec un code de secours, puis changez d'application dans Mon compte.</p>
 <p><strong>L'administrateur peut-il voir mes montants ?</strong>
@@ -1558,22 +1579,22 @@ voit en revanche votre adresse, le nombre de vos comptes et les mois saisis, et 
 <p><strong>Puis-je changer de serveur ?</strong>
 Oui : <a href="../donnees/">exportez vos données</a>, puis importez-les sur la nouvelle instance.</p>
 <p><strong>Le site est-il utilisable sans JavaScript ?</strong>
-Oui : chaque écran fonctionne sans JavaScript, qui n'ajoute que du confort (graphique, calendriers des mois, listes de
-types à saisie).</p>
+Oui, sauf les passkeys et les clés de sécurité, qui en ont besoin. Ailleurs, JavaScript n'ajoute que du confort
+(graphique, calendriers des mois, listes de types à saisie).</p>
 <p><strong>Quelle version de Patrimeter est installée ?</strong>
-Elle est affichée en bas de chaque page, page de connexion comprise (« Patrimeter, version X.Y.Z »).</p>
+En bas de chaque page, page de connexion comprise (« version X.Y.Z »), sauf si l'administrateur l'a masquée.</p>
 <p><strong>J'ai commencé Patrimeter en novembre : comment saisir les mois d'avant ?</strong>
 Allez sur le mois voulu, puis <strong>Copier les soldes d'un autre mois</strong> depuis novembre : les comptes ouverts depuis sont
 repris, et la validation avance leur date d'ouverture (<a href="../saisie/#copier-les-soldes-dun-autre-mois">saisie du mois</a>).</p>
 <p><strong>Après une mise à jour, l'écran n'a pas changé.</strong>
 Rechargez la page en forçant le cache du navigateur (Ctrl+Maj+R). Si rien ne change, l'administrateur vérifie
-la mise à jour du serveur (<a href="../../exploitation/mise-a-jour/#2-sur-linux">vérifier la mise à jour</a>).</p>
+la <a href="../../exploitation/mise-a-jour/">mise à jour du serveur</a>.</p>
 <p><strong>Comment passer en anglais ?</strong>
 Cliquez sur le bouton de langue (globe et <strong>FR</strong>), à côté de celui du thème, puis sur <strong>English</strong> ; même chemin
 pour revenir au <strong>Français</strong>. Le choix est retenu sur l'appareil.</p>
-<p><strong>Pourquoi le menu « Saisie du mois » est-il en gras, avec un point rouge ?</strong>
-Aucun solde du mois en cours n'est encore saisi : il vous le rappelle, et redevient normal dès la saisie. Un rappel
-par e-mail est aussi possible (<a href="../securite/#rappel-mensuel">Mon compte, rappel mensuel</a>).</p>
+<p><strong>Pourquoi le menu « Saisie du mois » porte-t-il un point rouge ?</strong>
+Aucun solde du mois en cours n'est encore saisi : le point vous le rappelle, et disparaît dès la saisie. Un rappel par
+e-mail est aussi possible (<a href="../securite/#rappel-mensuel">Mon compte, rappel mensuel</a>).</p>
 <p><strong>Où sont mes objectifs d'épargne ?</strong>
 Menu <strong>Objectifs</strong> pour les suivre ; <strong>Saisie du mois</strong>, onglet <strong>Objectifs</strong>, pour les créer et les modifier
 (<a href="../objectifs/">objectifs d'épargne</a>).</p>

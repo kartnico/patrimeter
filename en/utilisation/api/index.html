@@ -59,12 +59,6 @@
     
     
       
-        
-        
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Inter:300,300i,400,400i,500,500i,700,700i%7CJetBrains+Mono:400,400i,700,700i&amp;display=fallback">
-        <style>:root{--md-text-font:"Inter";--md-code-font:"JetBrains Mono"}</style>
-      
     
     
     <script>__md_scope=new URL("../..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
@@ -1216,6 +1210,33 @@
   
   
     <li class="md-nav__item">
+      <a href="../../exploitation/synology/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Installing on a Synology NAS
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../exploitation/administration/" class="md-nav__link">
         
   
@@ -1714,32 +1735,24 @@
 
 
 <h1 id="api-and-assistants-mcp">API and assistants (MCP)<a class="headerlink" href="#api-and-assistants-mcp" title="Permanent link">&para;</a></h1>
-<p>Patrimeter offers a <strong>REST API</strong> and an <strong>MCP service</strong> (for an assistant such as Claude) with the same
-authentication as the site:</p>
+<p>Patrimeter offers a <strong>REST API</strong> and an <strong>MCP service</strong>, so that an assistant such as Claude can read your data, or
+enter some. Access is given:</p>
 <ul>
-<li><strong>personal token</strong>, created in My account, "AI agents" tab (read only, or read and write,
-  limited lifetime);</li>
-<li>or <strong>access granted to an application</strong>, after signing in and consenting in the browser (OAuth 2.1).</li>
+<li>by a <strong>personal token</strong>, created in My account, "AI agents" tab (read only, or read and write, limited lifetime);</li>
+<li>or by <strong>access granted to an application</strong>, after signing in and consenting in the browser (OAuth 2.1).</li>
 </ul>
-<p>Each access can be revoked from the same tab, which also gives the addresses of the MCP service and of the API
-to give to the AI agent (account menu, <strong>AI agents</strong>), each with a <strong>Copy</strong> button that puts it in the clipboard. An
-assistant that calls these tools sends your data to its
-provider: the consent covers this too.</p>
-<p>The rate is limited per token: 120 requests in a row, then one per second. Each answer tells what is left of it
-(<code>X-RateLimit-Remaining</code> header).</p>
-<p>The API and the MCP service are <strong>disabled by default</strong>: the instance administrator enables each of them with the
-<code>API_ENABLED</code> and <code>MCP_ENABLED</code> variables (<a href="../../exploitation/api/">API and MCP</a>). As long as neither is enabled,
-the "AI agents" tab does not appear in My account, nor in the account menu.</p>
+<p>The same tab gives the addresses to give to the AI agent, and lets you revoke each access. An assistant that calls
+these tools sends your data to its provider: your consent covers this too.</p>
+<p>The rate is limited per token: 120 requests in a row, then one per second.</p>
+<p>The API and the MCP service are <strong>disabled by default</strong>: the instance administrator enables them
+(<a href="../../exploitation/api/">API and MCP</a>). Otherwise, the "AI agents" tab does not appear.</p>
 <h2 id="connecting-an-ai-agent-to-the-mcp-service">Connecting an AI agent to the MCP service<a class="headerlink" href="#connecting-an-ai-agent-to-the-mcp-service" title="Permanent link">&para;</a></h2>
-<p>The "AI agents" tab gives these examples with the exact address of the MCP service of your instance; the copy icon, in
-the top right corner of each block of code, puts it in the clipboard (a tick confirms the copy). Below, replace
+<p>The "AI agents" tab gives the examples below with the address of your instance, to copy in one click. Here, replace
 <code>https://patrimeter.example.org/mcp</code> with that address.</p>
-<p><strong>Approval in the browser</strong> (OAuth) is the simplest: no token to copy, the agent opens Patrimeter's authorization
-page, then its access appears in the tab, where you revoke it. Otherwise, create a <strong>personal token</strong> and keep it in
-the <code>PATRIMETER_TOKEN</code> environment variable, never in a shared file or in a Git repository: whoever holds it reads
-your data.</p>
-<p>These formats are those documented by each publisher in December 2026; any MCP client that supports OAuth 2.1 or a
-bearer token works too.</p>
+<p>The simplest is <strong>approval in the browser</strong> (OAuth): there is no token to copy, the agent opens Patrimeter's
+authorization page. Otherwise, create a <strong>personal token</strong> and keep it in the <code>PATRIMETER_TOKEN</code> environment variable,
+never in a shared file or in a Git repository: whoever holds it reads your data.</p>
+<p>Any MCP client that supports OAuth 2.1 or a bearer token works.</p>
 <p><img alt="My account, AI agents tab" src="../../captures/securite-agents-ia-ordinateur.png" /></p>
 <h3 id="claude">Claude<a class="headerlink" href="#claude" title="Permanent link">&para;</a></h3>
 <p>Claude Code, with approval in the browser, then the <code>/mcp</code> command in Claude Code:</p>
@@ -1784,9 +1797,8 @@ from Anthropic's servers: the instance must be reachable from the Internet.</p>
 <p>Complete reference (addresses, MCP tools, examples): <a href="../../exploitation/api/">API and MCP</a>. Each API operation,
 its parameters and its responses: <a href="../../exploitation/api-reference/">API reference</a>, generated from the OpenAPI
 description (<a href="../../exploitation/openapi.yaml">openapi.yaml</a>).</p>
-<p>Your server also serves this reference, the one of its version, without Internet access: in the "AI agents" tab,
-<strong>API reference of this server</strong>, with the OpenAPI descriptions in French and in English to download. It only
-exists if the REST API is enabled.</p>
+<p>Your server also serves the reference of its own version: in the "AI agents" tab, <strong>API reference of this server</strong>,
+if the REST API is enabled.</p>
 
 
 

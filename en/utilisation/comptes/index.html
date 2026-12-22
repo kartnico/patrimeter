@@ -59,12 +59,6 @@
     
     
       
-        
-        
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Inter:300,300i,400,400i,500,500i,700,700i%7CJetBrains+Mono:400,400i,700,700i&amp;display=fallback">
-        <style>:root{--md-text-font:"Inter";--md-code-font:"JetBrains Mono"}</style>
-      
     
     
     <script>__md_scope=new URL("../..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
@@ -606,15 +600,15 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#balances" class="md-nav__link">
+  <a href="#monthly-balances" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Balances
+        Monthly balances
       </span>
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Balances">
+    <nav class="md-nav" aria-label="Monthly balances">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -1205,6 +1199,33 @@
   
   
     <li class="md-nav__item">
+      <a href="../../exploitation/synology/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Installing on a Synology NAS
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../exploitation/administration/" class="md-nav__link">
         
   
@@ -1580,15 +1601,15 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#balances" class="md-nav__link">
+  <a href="#monthly-balances" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Balances
+        Monthly balances
       </span>
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Balances">
+    <nav class="md-nav" aria-label="Monthly balances">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -1692,19 +1713,15 @@
 
 
 <h1 id="accounts-and-loans">Accounts and loans<a class="headerlink" href="#accounts-and-loans" title="Permanent link">&para;</a></h1>
-<p>An <strong>account</strong> is something you own (current account, savings account, life insurance, PEA…), a <strong>loan</strong>
-something you owe (mortgage, consumer loan…). <strong>Accounts</strong> tab of <a href="../securite/">My account</a> (account menu,
-<strong>My profile</strong>). <strong>Properties</strong> have their own tab, <strong>Real estate</strong>: they are created there, with your share and
-their loans (<a href="../biens/">real estate</a>). To create many accounts, properties and loans in one go, from a spreadsheet:
+<p>An <strong>account</strong> is something you own (current account, savings account, life insurance, PEA…), a <strong>loan</strong> something you
+owe (mortgage, consumer loan…). You manage them from the <strong>Accounts</strong> button, at the top of the <strong>Net worth</strong> page.
+Properties have their own page: <a href="../biens/">real estate</a>. To create many accounts at once from a spreadsheet:
 <a href="../import-csv/">CSV import</a>.</p>
-<p>The list shows your accounts like the <a href="../saisie/">monthly update</a>: one table per level of the pyramid, with
-for each account its type, its status (<strong>entered</strong> this month, or <strong>carried over</strong>: last known balance) and its
-balance for the month. A loan is marked <strong>owed</strong>, with its outstanding principal preceded by "−". An account's
-name opens its page.</p>
+<p>The list sorts your accounts by pyramid level, with their balance for the month and their status: <strong>entered</strong> this
+month, or <strong>carried over</strong> (last known balance). A loan is marked <strong>owed</strong>. An account's name opens its page.</p>
 <p><img alt="List of accounts" src="../../captures/comptes-ordinateur.png" /></p>
-<p>The opening date cannot come after the first balance entered.</p>
 <h2 id="creating-an-account">Creating an account<a class="headerlink" href="#creating-an-account" title="Permanent link">&para;</a></h2>
-<p><strong>+ New account</strong>, then:</p>
+<p>Click <strong>+ New account</strong>, then fill in:</p>
 <table>
 <thead>
 <tr>
@@ -1719,51 +1736,53 @@ name opens its page.</p>
 </tr>
 <tr>
 <td>Type</td>
-<td>Predefined types; the type suggests the level and the nature. In the Alternative level, tangible assets: gold, silver and other precious metals, jewellery, watches, works of art and collectibles, wines and spirits, car, motorbike (enter their estimated resale value). Manager or partner of a company: <strong>Shares of an unlisted company</strong> (your share of its value) and, if you lent it money, <strong>Shareholder current account</strong>, both in the Alternative level, which you may change. A click on the field (or on its arrow) shows the whole list, over several columns on a wide screen; type to keep only the types that contain the text ("livret", "pea", "mortgage"…), ignoring case and accents; arrows and Enter to choose with the keyboard</td>
+<td>Savings account, PEA, life insurance, loan, gold, car… The type suggests the level and the nature; type a few letters to filter the list</td>
 </tr>
 <tr>
 <td>Pyramid level</td>
-<td>Main residence, emergency savings, guaranteed funds, equities, real estate, alternative</td>
+<td>Main residence, emergency savings, guaranteed funds, equities, real estate or alternative</td>
 </tr>
 <tr>
-<td>Asset or liability</td>
-<td><strong>Asset</strong> (account, investment, property) or <strong>liability</strong> (loan, debt)</td>
+<td>Nature</td>
+<td><strong>Asset</strong> (what you own) or <strong>liability</strong> (what you owe)</td>
 </tr>
 <tr>
 <td>Holder</td>
-<td>Who owns it in the household: the couple (with each one's part, half by default), one adult or a child. Offered as soon as the household of the <a href="../budget/">budget</a> has two people; the <a href="../tableau-de-bord/">Net worth</a> page can then show each person's part</td>
+<td>Who it belongs to: the couple (with each partner's share), one adult or a child. Offered as soon as the household has two people</td>
 </tr>
 <tr>
 <td>Opening date</td>
-<td>The account counts from this month on</td>
+<td>The account joins your net worth from this month</td>
 </tr>
 <tr>
 <td>Current balance</td>
-<td>Optional: balance for the current month</td>
+<td>Optional: the balance of the current month</td>
 </tr>
 </tbody>
 </table>
 <p><img alt="New account" src="../../captures/nouveau-compte-ordinateur.png" /></p>
-<p>For a loan, enter the <strong>outstanding principal</strong>, as a positive amount: Patrimeter subtracts it from the level.</p>
-<h2 id="balances">Balances<a class="headerlink" href="#balances" title="Permanent link">&para;</a></h2>
-<p>An account's page recalls its type, its level, whether it is an asset or a liability and its opening date, then
-lists its balances month by month; <strong>Add or correct the balance</strong> enters or corrects a past month. The month is
-picked from the calendar, as at the top of the pages. The usual monthly entry is
-rather done in the <a href="../saisie/">monthly update</a>, for all accounts at once.</p>
+<p>Good to know:</p>
+<ul>
+<li>For a loan, enter the <strong>outstanding principal</strong>, as a positive amount: Patrimeter subtracts it from the level.</li>
+<li>For a valuable item (gold, jewellery, watch, car…), enter its estimated resale value; it counts in the Alternative
+  level.</li>
+<li>Manager or partner of a company: types <strong>Shares of an unlisted company</strong> and <strong>Shareholder current account</strong>.</li>
+</ul>
+<h2 id="monthly-balances">Monthly balances<a class="headerlink" href="#monthly-balances" title="Permanent link">&para;</a></h2>
+<p>An account's page lists its balances month by month. <strong>Add or correct the balance</strong> corrects a past month. For the
+current month, the <a href="../saisie/">monthly update</a> is quicker: every account on a single screen.</p>
 <h3 id="reading-a-bank-statement">Reading a bank statement<a class="headerlink" href="#reading-a-bank-statement" title="Permanent link">&para;</a></h3>
-<p>Rather than copying a balance, <strong>Or read the balance of a bank statement</strong> takes the file your bank exports for this
-account, in <strong>OFX</strong> (or QFX) or <strong>CAMT.053</strong> (ISO 20022) format: Patrimeter reads its closing balance and its date,
-then fills in the month and the amount of the form. Check them, then <strong>Add or correct the balance</strong>: nothing is saved
-before. For a loan, the negative balance of the statement becomes the capital owed.</p>
-<p>The <strong>QIF</strong> and <strong>CSV</strong> files of the banks give the transactions, without the balance: export an OFX or CAMT.053
-statement instead (most banks offer them where you download your transactions). A file in a foreign currency, or that
-holds several accounts, is refused with a message that says what to do.</p>
+<p>Instead of copying a balance, <strong>Or read the balance of a bank statement</strong> reads the file your bank exports in the
+<strong>OFX</strong> (or QFX) or <strong>CAMT.053</strong> format. Patrimeter fills in the month and the amount: check them, then save. For a
+loan, the negative balance of the statement becomes the outstanding principal.</p>
+<p>The <strong>QIF</strong> and <strong>CSV</strong> files of banks only contain the transactions, not the balance: export an OFX or CAMT.053
+statement instead.</p>
 <h2 id="closing-reactivating-deleting">Closing, reactivating, deleting<a class="headerlink" href="#closing-reactivating-deleting" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Archive</strong> with a closing date: the account no longer counts from the following month on; its history
+<li><strong>Archive</strong>, with a closing date: the account no longer counts from the month it was closed, but its history
   stays.</li>
-<li><strong>Reactivate</strong> an archived account.</li>
-<li><strong>Delete permanently</strong>: the account and all its balances disappear, including from the history.</li>
+<li><strong>Reactivate the account</strong>: puts an archived account back into use.</li>
+<li><strong>Delete permanently</strong>: the account and all its balances disappear, history included.</li>
 </ul>
 
 

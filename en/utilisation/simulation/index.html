@@ -59,12 +59,6 @@
     
     
       
-        
-        
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Inter:300,300i,400,400i,500,500i,700,700i%7CJetBrains+Mono:400,400i,700,700i&amp;display=fallback">
-        <style>:root{--md-text-font:"Inter";--md-code-font:"JetBrains Mono"}</style>
-      
     
     
     <script>__md_scope=new URL("../..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
@@ -1249,6 +1243,33 @@
   
   
     <li class="md-nav__item">
+      <a href="../../exploitation/synology/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Installing on a Synology NAS
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../exploitation/administration/" class="md-nav__link">
         
   
@@ -1780,48 +1801,40 @@
 
 
 <h1 id="simulation">Simulation<a class="headerlink" href="#simulation" title="Permanent link">&para;</a></h1>
-<p><strong>Simulation</strong> menu of the main bar, between Goals and Challenges, in three tabs: <strong>Hard knock</strong>,
-<a href="#in-the-long-term"><strong>Long term</strong></a> and <a href="#loan"><strong>Loan</strong></a>. Nothing in your data is changed. In each chart, hovering a
-part or its legend highlights it; a click on the legend keeps it, a second click, a click elsewhere or <strong>Escape</strong>
-removes it.</p>
-<p><strong>Hard knock</strong>: what if one of the household's incomes fell? From your budget and your wealth of the month, Patrimeter
-projects the next 36 months: how long the household would hold, in which order to draw on your reserves, and what you
-could decide.</p>
+<p>The <strong>Simulation</strong> menu tests assumptions without changing anything in your data. It has three tabs:</p>
+<ul>
+<li><strong>Hard knock</strong>: what if one of the household's incomes fell? How long would the household hold, and which reserves
+  would it draw on?</li>
+<li><a href="#in-the-long-term"><strong>Long term</strong></a>: what would your wealth become in 10 to 40 years, and when would it cover your
+  spending?</li>
+<li><a href="#loan"><strong>Loan</strong></a>: what would a purchase on credit cost, and how much of your budget would it take?</li>
+</ul>
 <blockquote>
-<p><strong>Not investment advice.</strong> Indicative landmarks, to adapt to your situation: this is not investment advice. Before
-a sale or a withdrawal, talk to your notary, your bank or a licensed adviser. The amounts are yours: Patrimeter
-calculates neither your rights (unemployment, sick leave, disability) nor taxes.</p>
+<p>Indicative benchmarks, to adapt to your situation: this is not investment advice. Patrimeter calculates neither your
+rights (unemployment, sick leave, retirement) nor your taxes. Before a sale, a withdrawal or a loan, talk to your
+bank, your notary or a licensed adviser.</p>
 </blockquote>
 <p><img alt="Simulation" src="../../captures/simulation-ordinateur.png" /></p>
 <h2 id="what-the-simulation-needs">What the simulation needs<a class="headerlink" href="#what-the-simulation-needs" title="Permanent link">&para;</a></h2>
 <ul>
-<li>The <a href="../budget/">household budget</a> in force this month: each adult's net income and the three groups of the
-  50/30/20 rule (needs, wants, savings). Without a tax household or a budget, the page asks you to set them up.</li>
-<li>The wealth of the month: emergency savings, guaranteed funds, equities, alternative assets and
-  <a href="../biens/">properties</a>, counted for your share and net of their loans. The main residence is always kept apart.</li>
+<li>The month's <a href="../budget/">household budget</a>: each adult's income, needs, wants and savings.</li>
+<li>Your wealth for the month. The main residence is always set aside.</li>
 </ul>
 <h2 id="the-scenarios">The scenarios<a class="headerlink" href="#the-scenarios" title="Permanent link">&para;</a></h2>
-<p>At the top of the <strong>Simulation</strong> page, one card per scenario:</p>
+<p>The <strong>Hard knock</strong> tab shows one card per scenario:</p>
 <ul>
-<li>three <strong>ready-made scenarios</strong>, about the adult who earns the most: income cut by 40% for a year (sick leave,
-  part-time); job loss, 60% of the income for 18 months then nothing for 6 months; no income at all. The monthly
-  savings are paused and the wants stay whole;</li>
-<li>your <strong>saved scenarios</strong>, ten at most, encrypted like the rest of your data and included in the
-  <a href="../donnees/">export</a>.</li>
+<li>three <strong>ready-made scenarios</strong>, for the adult who earns the most: income cut by 40% for a year; job loss (60% of the
+  income for 18 months, then nothing for 6 months); no income at all;</li>
+<li>your <strong>saved scenarios</strong>.</li>
 </ul>
-<p>Each card gives the status (<strong>Covered</strong>, <strong>Tight</strong> or <strong>Critical</strong>, with an icon and the word), the lowest household
-income, the monthly shortfall, a strip of the 36 months and the month the reserves run out. The strip stays grey as
-long as your reserves cover the shortfall; the months nothing covers any more are red on it. A mark ends each year,
-with "1 year", "2 years" and "3 years" written below. A click on a card shows
-its results, on the whole width, under the cards. <strong>Manage the scenarios</strong> leads to the entry of your scenarios.</p>
+<p>Each card gives the status (<strong>Covered</strong>, <strong>Tight</strong> or <strong>Critical</strong>), the monthly shortfall and a strip of the next 36
+months, in red where nothing covers the shortfall any more. A click on a card shows its results.</p>
 <h2 id="creating-and-setting-a-scenario">Creating and setting a scenario<a class="headerlink" href="#creating-and-setting-a-scenario" title="Permanent link">&para;</a></h2>
-<p>Your scenarios are created and changed in <strong>Monthly update</strong>, <strong>Scenarios</strong> tab, like the <a href="../objectifs/">goals</a>: the
-list of your scenarios, with the status of each; the name of a scenario opens its settings. <strong>+ New scenario</strong> first
-asks for the kind: <strong>Hard knock</strong> creates one from the first ready-made scenario, <strong>Long term</strong> opens the
-<a href="#in-the-long-term">long-term assumptions</a>, <strong>Loan</strong> opens the <a href="#loan">Loan</a> tab; <strong>Start from a ready-made scenario</strong>
-offers the three ready-made hard knocks as a starting point. Your loan scenarios are listed at the bottom of the page.</p>
+<p>In <strong>Monthly update</strong>, <strong>Scenarios</strong> tab, <strong>+ New scenario</strong> creates a <strong>Hard knock</strong>, <strong>Long term</strong> or <strong>Loan</strong>
+scenario. A scenario's name opens it to change it.</p>
 <p><img alt="Scenarios entry" src="../../captures/saisie-scenarios-ordinateur.png" />
 <img alt="New scenario" src="../../captures/saisie-scenario-nouveau-ordinateur.png" /></p>
+<p>A hard knock is set with sliders, and the results follow as you go:</p>
 <table>
 <thead>
 <tr>
@@ -1836,11 +1849,11 @@ offers the three ready-made hard knocks as a starting point. Your loan scenarios
 </tr>
 <tr>
 <td><strong>Period 1</strong></td>
-<td>Their net income a month during the period, and the number of months.</td>
+<td>Their net income per month during the period, and the number of months.</td>
 </tr>
 <tr>
 <td><strong>Period 2</strong> (optional)</td>
-<td>A second period (end of benefits, part-time…): 0 months for none.</td>
+<td>A second period, for example when benefits end.</td>
 </tr>
 <tr>
 <td><strong>Afterwards</strong></td>
@@ -1848,152 +1861,71 @@ offers the three ready-made hard knocks as a starting point. Your loan scenarios
 </tr>
 <tr>
 <td><strong>How the household reacts</strong></td>
-<td>Pause the monthly savings, and cut the wants by 0 to 100%.</td>
+<td>Suspend the monthly saving, and cut the wants.</td>
 </tr>
 </tbody>
 </table>
-<p>The settings use sliders, to the euro: the results follow as you move them. Without JavaScript, <strong>Simulate</strong> works them
-out again. Choosing the other adult reloads the page, with their bounds and first name. Your amounts never go through
-the address of the page (neither the server's logs nor the browser's history): a bookmark opens a ready-made or saved
-scenario again, not settings in progress. On a computer, the settings stay on the left of the results; on a phone, the
-results follow the settings.</p>
-<p>To keep a scenario, give it a name (<strong>Name of the scenario</strong>), then <strong>Save this scenario</strong>. A saved scenario can be
-changed (<strong>Save the changes</strong>), copied (<strong>Save as a new scenario</strong>) or deleted (<strong>Delete this scenario</strong>, after
-confirmation). Once saved, the list of your scenarios is shown; the Simulation page shows it among the others.</p>
+<p>To keep it, give it a <strong>Name of the scenario</strong>, then <strong>Save this scenario</strong>.</p>
 <h2 id="reading-the-results">Reading the results<a class="headerlink" href="#reading-the-results" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Status</strong>: <strong>Covered situation</strong> when the emergency savings are enough, <strong>Tight situation</strong> when the guaranteed
-  funds must be drawn on too, <strong>Critical situation</strong> when investments or a property would have to be sold.</li>
-<li><strong>Lowest household income</strong> (over the 36 months), <strong>Shortfall in the worst month</strong> and <strong>Holding without selling
-  anything</strong>: the number of months the emergency savings and the guaranteed funds cover.</li>
-<li><strong>Savings available, month by month</strong>: the emergency savings, the guaranteed funds, then the equities and alternative
-  assets, stacked, in green, blue and orange, the colours of the budget flows; a red mark below the axis shows each month
-  that no financial reserve covers any more. <strong>See the figures month by month</strong> opens the table of the 36 months.</li>
+<li><strong>Status</strong>: <strong>Covered situation</strong> if emergency savings are enough, <strong>Tight situation</strong> if guaranteed funds must be
+  drawn on, <strong>Critical situation</strong> if investments or a property would have to be sold.</li>
+<li><strong>Holding without selling anything</strong>: the number of months that emergency savings and guaranteed funds cover.</li>
+<li><strong>Savings available, month by month</strong>: a chart of your reserves over 36 months.</li>
 </ul>
-<p>The calculation, every month: the incomes of the budget, the one of the adult concerned replaced by the scenario's,
-against the spending (needs, wants after the cut, savings unless paused). The shortfall is drawn in order: emergency
-savings, guaranteed funds, equities, then alternative assets; a month in which the incomes exceed the spending rebuilds
-the emergency savings. No interest, no inflation, no tax: orders of magnitude.</p>
+<p>Each month, the shortfall is taken in this order: emergency savings, guaranteed funds, equities, then alternative
+investments. No interest, no inflation, no tax: these are orders of magnitude.</p>
 <h2 id="suggested-plan-and-options">Suggested plan and options<a class="headerlink" href="#suggested-plan-and-options" title="Permanent link">&para;</a></h2>
-<p><strong>Suggested plan</strong>: what the projection shows, month by month, with the calendar month, in the conditional: the savings
-paused and the wants cut, the emergency savings, partial withdrawals from the guaranteed funds (in the first month they
-are drawn on), selling part of the investments. When the financial reserves are no longer enough, real estate comes in
-this order, each step only when the previous ones are not enough: selling back shares of paper real estate, letting out
-or selling a property other than the main residence (six months before the money is needed, because it takes several
-months), then the main residence, as a last resort. A property is named only when it is the only one of its kind: the
-plan does not choose between several. When the income comes back above the spending, the plan says the surplus would
-rebuild the emergency savings first.</p>
-<p><strong>Options drawn from your wealth</strong>: your own reserves and properties, from the most available to the most binding,
-with the number of months each one would cover at the shortfall of the worst month: the budget (savings paused, wants
-cut, and what is still possible), the emergency savings, the guaranteed funds, the equities, the alternative assets,
-paper real estate (SCPI, OPCI, SIIC, SCI: shares sold back within a few weeks to a few months), the properties other
-than the main residence, then the main residence, <strong>Not needed</strong> while the other options are enough.</p>
-<p><strong>In the couple</strong>: each one's share of the joint account (split by income or fixed, on the
-<a href="../budget/">budget entry</a> page) and, if you have loans, the points to check with your bank (pause or lower repayments,
-borrower's insurance).</p>
+<p><strong>Suggested plan</strong> describes, month by month, what the projection shows: suspend saving, cut the wants, draw on the
+reserves then, if they are not enough, rent out or sell a property, the main residence as a last resort.</p>
+<p><strong>Options drawn from your wealth</strong> lists your reserves, from the most available to the most binding, with the number
+of months each one would cover. For a couple, <strong>In the couple</strong> recalls each person's share of the joint account and
+the points to check with your bank.</p>
 <p><img alt="Critical scenario on a phone" src="../../captures/simulation-critique-mobile.png" /></p>
 <h2 id="in-the-long-term">In the long term<a class="headerlink" href="#in-the-long-term" title="Permanent link">&para;</a></h2>
-<p>The <strong>Long term</strong> tab, next to <strong>Hard knock</strong>, projects your net worth without the main residence over 10 to 40 years,
-under <strong>your</strong> assumptions, in today's euros, and tells when it would cover your spending. As for the hard knocks, the
-tab only shows: at the top, <strong>cards</strong> sum up the sets of assumptions, <strong>Low assumptions</strong> (the returns of the set shown
-minus 1.5 point), the set shown (the <strong>Starting values</strong>, without return, or a saved scenario), <strong>High assumptions</strong>
-(plus 1.5 point), then your other long-term scenarios; below, on the same width, the results of the card chosen. The
-low and high ones shift your own returns: they are not forecasts.</p>
+<p>The <strong>Long term</strong> tab projects your wealth without the main residence over 10 to 40 years, in today's euros, and says
+when it would cover your spending: this is <strong>financial independence</strong>.</p>
 <p><img alt="Long-term simulation" src="../../captures/simulation-long-terme-ordinateur.png" />
 <img alt="Long-term assumptions" src="../../captures/saisie-scenario-long-terme-ordinateur.png" /></p>
-<p><strong>Manage the scenarios</strong> leads to <strong>Monthly update</strong>, <strong>Scenarios</strong> tab: <strong>+ New scenario</strong> asks for the kind of
-scenario; the <strong>Long-term scenarios</strong> list opens the settings of each one, and <strong>See
-the results</strong> its card. The assumptions are set on the left (below on a phone), with sliders; the results follow
-without reloading the page, and nothing is saved until you save it:</p>
+<p>Your assumptions are set with sliders:</p>
 <ul>
-<li><strong>Horizon</strong> (10 to 40 years) and <strong>Monthly saving</strong>: that of the month's budget to begin with;</li>
-<li><strong>Assumed yearly return</strong> of each level, before inflation, from −2 to 10%: <strong>0% to begin with</strong>. Patrimeter
-  suggests no figure; as long as they are all 0, the page says so ("projection without return");</li>
-<li><strong>Inflation</strong> and <strong>Withdrawal rate</strong> (3 to 5%, 4% by default);</li>
-<li><strong>Retirement</strong>: for each adult, the age of departure and the net pension a month, your estimates in today's euros
-  (career statement, official simulator): Patrimeter does not compute your rights. The adult's year of birth, entered
-  with the tax household, is needed;</li>
-<li><strong>One-off events</strong>: an inheritance, a purchase, works… a year, an amount (negative for a spending) and the level
-  concerned, at the end of the year given. Ten at most.</li>
+<li><strong>Horizon</strong> and <strong>Monthly saving</strong> (to begin with, the budget's);</li>
+<li><strong>Assumed yearly return</strong> of each level: <strong>0% to begin with</strong>, because Patrimeter suggests no figure;</li>
+<li><strong>Inflation</strong> and <strong>Withdrawal rate</strong> (4% by default);</li>
+<li><strong>Retirement</strong>: each adult's retirement age and pension, from your own estimates (their year of birth, entered with
+  the household, is needed);</li>
+<li><strong>One-off events</strong>: an inheritance, a purchase, building work…</li>
 </ul>
-<p><strong>Save this scenario</strong> keeps it under a name; <strong>Delete this scenario</strong>, in its settings, removes it. Ten long-term
-scenarios at most.</p>
-<p>The results: the year and age of financial independence, the net worth in 10, 20 and 30 years, the chart stacked by
-level with the target in dashes, the figures every five years, then the saving that would reach it at 55, the case
-with no new saving and that of one point of return less. <strong>Track as a goal</strong> prepares a
-<a href="../objectifs/#financial-independence">financial independence goal</a> with the same withdrawal rate.</p>
-<p>Then come:</p>
-<ul>
-<li><strong>Three sets of assumptions</strong>: the net worth under the low assumptions (orange dashes), yours (blue solid line) and
-  the high ones (green dashes and dots), the target dotted, and a ring where each one reaches it;</li>
-<li><strong>Three living standards</strong>: the target and its year for the needs alone (frugal), the budget's needs and wants
-  (current), and 25% more (comfortable);</li>
-<li><strong>Milestones on the way</strong>, in the order of the years: when the income of the net worth would cover the needs alone;
-  with a pension, the "no need to save any more" threshold (the first year from which, saving nothing more, the target
-  would still be reached at the first departure in retirement); independence with the pensions, then without them.</li>
-</ul>
+<p>The results give the year and age of financial independence, your wealth in 10, 20 and 30 years, and the same curves
+with returns 1.5 points lower or higher. <strong>Track as a goal</strong> turns it into a
+<a href="../objectifs/#financial-independence">financial independence goal</a>.</p>
 <h3 id="method-of-calculation">Method of calculation<a class="headerlink" href="#method-of-calculation" title="Permanent link">&para;</a></h3>
 <ul>
-<li>Starting point: the net value of each level this month, without the main residence; real estate counts net of its
-  loans and according to your shares, as on the Net worth page.</li>
-<li>Each year, each level grows by its real return, (1 + return) ÷ (1 + inflation) − 1, then receives its part of the
-  year's saving, counted from the middle of the year.</li>
-<li>The saving goes to the levels of the accounts that the budget's savings items feed; the rest follows the current
-  weight of the financial investments (emergency savings, euro funds, stocks, exotic; not real estate), or goes to
-  emergency savings if they are empty.</li>
-<li>Financial independence target: spending of the month (needs and wants) × 12 ÷ withdrawal rate; it is reached the
-  first year the projected net worth equals it.</li>
-<li>With pensions, the target of a year is (spending − pensions) × 12 ÷ withdrawal rate (0 if the pensions cover
-  everything), plus, for each year until the last departure, what the pensions already paid that year do not cover yet
-  beyond that remainder: 12 × (spending − pensions already paid − remainder). Only the spending counts: a larger pension
-  never raises the target. Once all the departures have come, only (spending − pensions) × 12 ÷ rate is left.</li>
-<li>A one-off event is added to the chosen level (or taken from it) at the end of its year.</li>
-<li>Everything is in today's euros, before tax and social contributions.</li>
+<li>Starting point: the net value of each level this month, without the main residence.</li>
+<li>Each year, each level grows by its return, net of inflation, then receives its share of the savings.</li>
+<li>Target: monthly spending (needs and wants) × 12 ÷ withdrawal rate. Once retired, pensions reduce the spending to
+  cover by as much.</li>
+<li>Everything is in today's euros, before tax and social charges. Past returns are no guide to future returns.</li>
 </ul>
-<p>Indicative benchmarks, to adapt to your situation: this is not investment advice. Past returns are no guide to future
-returns.</p>
 <h2 id="loan">Loan<a class="headerlink" href="#loan" title="Permanent link">&para;</a></h2>
-<p>The <strong>Loan</strong> tab works out a purchase on credit: what it would cost, the room its monthly payment would take in the
-budget of the month and what it does to your net worth. Nothing is saved, unless you keep the purchase as a scenario.</p>
+<p>The <strong>Loan</strong> tab works out a purchase on credit: its cost, the room its monthly payment takes in your budget and its
+effect on your wealth.</p>
 <p><img alt="Loan simulation" src="../../captures/simulation-credit-ordinateur.png" /></p>
-<p>At the top, three <strong>examples sized on your income</strong>, the income of the budget of the month:</p>
-<ul>
-<li><strong>House</strong>: a monthly payment of 30% of the income, over 20 years at 3.5%, keeping its price;</li>
-<li><strong>Car</strong>: six months of income, over 5 years at 6%, losing 15% of its value each year;</li>
-<li><strong>Household appliances</strong>: half a month of income, over 2 years at 8%, with no value counted.</li>
-</ul>
-<p>The amounts are rounded (to the nearest €5,000, €500 and €100 below) and the rates are only examples. Each card tells
-whether the monthly payment would be <strong>Covered</strong>, <strong>Tight</strong> or <strong>Critical</strong>. Below, the form takes up the example
-chosen: change it, then <strong>Calculate</strong>, for your own purchase.</p>
-<ul>
-<li><strong>Total price</strong> and <strong>Down payment</strong> (optional): <strong>To borrow</strong> is worked out as you type;</li>
-<li><strong>Duration, in months</strong> and <strong>Yearly rate</strong>;</li>
-<li><strong>Change in its value, per year</strong> (optional): for example -15 for a car, 0 if the item keeps its price; left empty,
-  the item does not count in your net worth.</li>
-</ul>
-<p>To keep a purchase, give it a <strong>Name of the scenario</strong>, then <strong>Save</strong>: it appears under <strong>Your scenarios</strong>, next to the
-examples, and in <strong>Monthly update</strong>, <strong>Scenarios</strong> tab. Once open, it can be changed (<strong>Save</strong>), copied (<strong>Save as a new
-scenario</strong>) or deleted. Ten loan scenarios at most, encrypted like the rest of your data.</p>
+<p>Three examples sized on your income serve as a starting point: <strong>House</strong>, <strong>Car</strong> and <strong>Household appliances</strong>. For
+your own purchase, fill in <strong>Total price</strong>, <strong>Down payment</strong>, <strong>Duration, in months</strong>, <strong>Yearly rate</strong> and, if the item
+keeps a value, <strong>Change in its value, per year</strong> (for example -15 for a car), then <strong>Calculate</strong>.</p>
 <p>The results:</p>
 <ul>
-<li>the monthly payment is taken first from what is <strong>Available</strong> in the budget (what it does not allocate yet), then
-  from the savings, then from the wants; the needs do not change. <strong>Covered situation</strong>: the wants stay whole;
-  <strong>tight</strong>: they would have to be cut; <strong>critical</strong>: even without savings or wants, money would be missing each month;</li>
-<li><strong>Monthly payment</strong>, <strong>Cost of the interest</strong> over the whole duration and <strong>Share of your income</strong>; above 35%,
-  current loans included, banks seldom lend. A reminder also points out a down payment larger than your savings and
-  investments;</li>
-<li><strong>Your budget of the month, with this loan</strong>: needs, wants, savings and available, today and with the monthly payment;</li>
-<li><strong>Your net worth while the loan runs</strong>: your net worth with the purchase (the value of the item, less what is left to
-  repay) and without it (saving the monthly payments instead), what is left to repay and the value of the item, before
-  the purchase, at the purchase, then at the end of each year. The shaded area between the two net worths is what the
-  purchase costs: the interest and the value lost. Move the mouse over the chart, or touch it, to read the figures of a
-  year; <strong>See the figures year by year</strong> opens the table.</li>
+<li><strong>Monthly payment</strong>, <strong>Cost of the interest</strong> and <strong>Share of your income</strong>: above 35%, current loans included, banks
+  rarely lend;</li>
+<li>the status: <strong>Covered situation</strong> if the budget absorbs the payment, <strong>tight</strong> if the wants must be cut,
+  <strong>critical</strong> if money would be missing every month;</li>
+<li><strong>Your net worth while the loan runs</strong>: your net worth with and without the purchase. The gap is what the purchase
+  costs: the interest and the value lost.</li>
 </ul>
-<p>Calculation: constant monthly payments at a fixed rate, rounded up to the cent, the last one settling the rounding;
-loan insurance, arrangement and guarantee fees not included. The value of the item changes by the same percentage every
-year; neither your other savings nor the returns are counted.</p>
-<p>Indicative benchmarks, to adapt to your situation: this is not investment advice. A loan commits you and must be repaid:
-check that you can repay it before committing yourself.</p>
+<p>The calculation counts neither borrower insurance nor fees. To keep a purchase, give it a <strong>Name of the scenario</strong>, then
+<strong>Save</strong>.</p>
+<p>A loan commits you and must be repaid: check that you can afford the repayments before committing yourself.</p>
 
 
 

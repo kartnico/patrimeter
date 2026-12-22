@@ -57,12 +57,6 @@
     
     
       
-        
-        
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Inter:300,300i,400,400i,500,500i,700,700i%7CJetBrains+Mono:400,400i,700,700i&amp;display=fallback">
-        <style>:root{--md-text-font:"Inter";--md-code-font:"JetBrains Mono"}</style>
-      
     
     
     <script>__md_scope=new URL(".",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
@@ -458,10 +452,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#what-patrimeter-does" class="md-nav__link">
+  <a href="#what-you-can-do" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        What Patrimeter does
+        What you can do
       </span>
     </span>
   </a>
@@ -469,10 +463,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#your-data-stays-yours" class="md-nav__link">
+  <a href="#your-data-stays-with-you" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Your data stays yours
+        Your data stays with you
       </span>
     </span>
   </a>
@@ -1181,6 +1175,33 @@
   
   
     <li class="md-nav__item">
+      <a href="./exploitation/synology/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Installing on a Synology NAS
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="./exploitation/administration/" class="md-nav__link">
         
   
@@ -1545,10 +1566,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#what-patrimeter-does" class="md-nav__link">
+  <a href="#what-you-can-do" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        What Patrimeter does
+        What you can do
       </span>
     </span>
   </a>
@@ -1556,10 +1577,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#your-data-stays-yours" class="md-nav__link">
+  <a href="#your-data-stays-with-you" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Your data stays yours
+        Your data stays with you
       </span>
     </span>
   </a>
@@ -1606,61 +1627,45 @@
 
 
 <h1 id="patrimeter">Patrimeter<a class="headerlink" href="#patrimeter" title="Permanent link">&para;</a></h1>
-<p>Patrimeter tracks your <strong>net worth month by month</strong> and shows it as a <strong>pyramid</strong>: from your main residence,
-at the base, up to the riskiest investments, at the top. Every month, you enter the balances of your accounts
-and loans; Patrimeter works out the rest.</p>
+<p>Patrimeter tracks your <strong>net worth, month after month</strong>, and shows it as a <strong>pyramid</strong>: your main residence at the
+base, the riskiest investments at the top. Every month, you enter the balances of your accounts and loans;
+Patrimeter does the maths.</p>
 <p><img alt="Net worth page: net worth pyramid" src="captures/tableau-de-bord-ordinateur.png" /></p>
-<h2 id="what-patrimeter-does">What Patrimeter does<a class="headerlink" href="#what-patrimeter-does" title="Permanent link">&para;</a></h2>
+<h2 id="what-you-can-do">What you can do<a class="headerlink" href="#what-you-can-do" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Six-level pyramid</strong>: main residence, emergency savings, guaranteed funds, equities, real estate,
-  alternative. Each level shows its net value (assets minus loans) and its share of the total.</li>
-<li><strong>Monthly update</strong> on a single screen; an account without a balance this month keeps its last known balance. The
-  Monthly update menu stands out as long as the month is not entered, and an email reminder is possible.</li>
-<li><strong>History</strong>, at the bottom of the Net worth page: how your net worth and each level change over time, as a chart
-  and a table, and what was put into or taken out of each level since the start of the year.</li>
-<li><strong>Report to share</strong>: the month's net worth on a card that fills the phone screen, with or without the amounts,
-  as a screenshot or as a picture (Mastodon, X, Facebook, WhatsApp, Instagram…).</li>
-<li><strong>Real estate</strong> owned in part (joint ownership, couple…), with the loans linked to it.</li>
-<li><strong><a href="utilisation/objectifs/">Savings goals</a></strong>: an amount to reach by a date (or months of budget spending); every
-  month, Patrimeter compares your pace with the effort needed and tells whether you are on track, with a projection
-  chart.</li>
-<li><strong>Trends</strong> of the net worth and of the budget over 3, 6 and 12 months, compared with the period before.</li>
-<li><strong><a href="utilisation/budget/">Household budget</a></strong>: a shared budget paid into the joint account and each adult's
-  share, each person's own expenses and savings, income flows compared with the 50/30/20 rule, read alongside the
-  month's net worth.</li>
-<li><strong><a href="utilisation/famille/">Family account</a></strong>: each person keeps their account, and a family account brings their
-  data together every month for a view of the family.</li>
-<li><strong><a href="utilisation/carbure/">Carbure</a></strong>: actual spending read from your Carbure instance, next to the planned budget.</li>
-<li><strong>Recommendations</strong>: emergency savings compared with the month's expenses, on a gauge, with an alert below the
-  target.</li>
-<li><strong>Benchmarks</strong>: how your investments are split compared with a balanced allocation, and where your net worth
-  stands among French households and among adults worldwide.</li>
-<li><strong>On phone and computer alike</strong>, in French or English, in a light or dark theme, accessible (contrast, colour
-  blindness, keyboard).</li>
-<li><strong>API and MCP service</strong> for your own tools or an assistant, with the same authentication.</li>
+<li><strong>See your net worth</strong>: the six-level pyramid, how it changes and each household member's share.
+  → <a href="utilisation/tableau-de-bord/">Net worth and history</a></li>
+<li><strong>Update the month in a few minutes</strong>, on a single screen: an account you leave alone keeps its last balance.
+  → <a href="utilisation/saisie/">Monthly update</a></li>
+<li><strong>Keep the household budget</strong>: who pays for what, with or without a joint account.
+  → <a href="utilisation/budget/">Household budget</a></li>
+<li><strong>Set yourself goals</strong> and know every month whether you are on track. → <a href="utilisation/objectifs/">Savings goals</a></li>
+<li><strong>Test an assumption</strong>: a financial setback, a purchase on credit, your net worth in 20 years.
+  → <a href="utilisation/simulation/">Simulation</a></li>
+<li><strong>Share a report</strong> as a picture, with or without the amounts.
+  → <a href="utilisation/tableau-de-bord/#sharing-a-report">Sharing a report</a></li>
+<li>Also: <a href="utilisation/biens/">real estate</a>, <a href="utilisation/defis/">challenges</a>,
+  <a href="utilisation/famille/">family account</a>, <a href="utilisation/carbure/">Carbure</a>, <a href="utilisation/api/">API and AI agents</a>.</li>
 </ul>
+<p>Patrimeter works on phones and computers alike, in French or English, in a light or dark theme.</p>
 <blockquote>
-<p><strong>Not financial advice.</strong> Patrimeter is a tracking tool: its benchmarks (pyramid, split of the investments,
-emergency savings, goals) are indicative and are neither financial advice nor investment advice, which is reserved
-for licensed professionals. Adapt them to your situation.</p>
+<p>Patrimeter is a tracking tool. Indicative benchmarks, to adapt to your situation: this is not investment advice.</p>
 </blockquote>
-<h2 id="your-data-stays-yours">Your data stays yours<a class="headerlink" href="#your-data-stays-yours" title="Permanent link">&para;</a></h2>
+<h2 id="your-data-stays-with-you">Your data stays with you<a class="headerlink" href="#your-data-stays-with-you" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Self-hosted</strong> application: your data does not leave your server.</li>
-<li>Wealth data <strong>encrypted with a key specific to each user</strong>, itself protected by their password: neither the
-  server administrator nor a stolen backup can read it.</li>
-<li><strong>Mandatory two-factor</strong> sign-in (authenticator app), passkeys (FIDO2) and security keys available; open sessions
-  visible and signed out from My account.</li>
+<li>Patrimeter runs on <strong>your</strong> server: your data does not leave it.</li>
+<li>Your amounts are <strong>encrypted with a key that belongs to you alone</strong>, protected by your password. Neither the server
+  administrator nor a stolen backup can read them.</li>
+<li>Signing in takes <strong>two factors</strong>: your password and a code from your phone, or a passkey.</li>
 </ul>
 <h2 id="where-to-start">Where to start<a class="headerlink" href="#where-to-start" title="Permanent link">&para;</a></h2>
 <ul>
-<li>You are discovering the application: <a href="demarrage-rapide/">quick start</a>, or <strong>Try the demo</strong> on the sign-in page
-  of an instance that offers it (<a href="utilisation/premiere-connexion/#trying-without-an-account">trying without an account</a>).</li>
-<li>You are installing it: on a Linux server (<a href="exploitation/installation/">installation</a>) or in a container,
-  with Docker or Podman (<a href="exploitation/docker/">container deployment</a>); you are updating it:
-  <a href="exploitation/mise-a-jour/">updating</a>.</li>
-<li>You already use it: <a href="utilisation/comptes/">user guide</a> and <a href="utilisation/questions/">frequently asked questions</a>.
-  In the application, <strong>Documentation</strong> (account menu, and sign-in page) leads back here.</li>
+<li><strong>Discover</strong>: the <a href="demarrage-rapide/">quick start</a>, or <strong>Try the demo</strong> on the sign-in page, if your instance
+  offers it (<a href="utilisation/premiere-connexion/#trying-without-an-account">trying without an account</a>).</li>
+<li><strong>Install</strong>: <a href="exploitation/docker/">with Docker</a>, <a href="exploitation/synology/">on a Synology NAS</a> or
+  <a href="exploitation/installation/">on a Linux server</a>.</li>
+<li><strong>Use</strong>: start with the <a href="utilisation/premiere-connexion/">first sign-in</a>. The
+  <a href="utilisation/questions/">frequently asked questions</a> cover the common cases.</li>
 </ul>
 
 

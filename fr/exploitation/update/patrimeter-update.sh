@@ -7,15 +7,13 @@
 # Usage: patrimeter-update <archive.tar.gz>   installs this archive (its .sha256 file, next to it, is checked)
 #        patrimeter-update --rollback          back to the previous version and to the database of before the update
 #
-# Variables: PATRIMETER_DIR (/srv/patrimeter), PATRIMETER_BACKUP_DIR (/var/backups/patrimeter), PHP (PHP version,
-# otherwise that of the php command).
+# Variables: PATRIMETER_DIR (/srv/patrimeter), PHP (PHP version, otherwise that of the php command).
 #
 # Two phases: this script checks, stops writers, backs up and swaps the code, then hands over to the script of the NEW
 # version (--apply option), which knows the steps of that version.
 set -eu
 
 project="${PATRIMETER_DIR:-/srv/patrimeter}"
-backups="${PATRIMETER_BACKUP_DIR:-/var/backups/patrimeter}"
 previous="$project.previous"
 phase=prepare
 archive=
@@ -30,7 +28,7 @@ for argument in "$@"; do
         --apply) phase=apply ;;
         --rollback) phase=rollback ;;
         -h | --help)
-            sed -n '7,11p' "$0" | sed 's/^# \{0,1\}//'
+            sed -n '7,10p' "$0" | sed 's/^# \{0,1\}//'
             exit 0
             ;;
         -*) fail "option inconnue : $argument." ;;
@@ -57,15 +55,9 @@ services() {
 
 if [ "$phase" = rollback ]; then
     [ -d "$previous" ] || fail "aucune version précédente ($previous)."
-    if [ -d "$previous/.rollback" ]; then
-        set -- "$previous"/.rollback/patrimeter-*.sqlite.gz
-        [ "$#" -eq 1 ] && [ -f "$1.sha256" ] || fail "instantané de retour arrière incomplet."
-        database="$1"
-    else
-        # Updates initiated by older versions used a pointer into the rotating backups.
-        [ -s "$backups/before-update.archive" ] || fail "sauvegarde d'avant la mise à jour introuvable."
-        database="$(cat "$backups/before-update.archive")"
-    fi
+    set -- "$previous"/.rollback/patrimeter-*.sqlite.gz
+    [ "$#" -eq 1 ] && [ -f "$1.sha256" ] || fail "instantané de retour arrière absent ou incomplet."
+    database="$1"
     PATRIMETER_DIR="$previous" /usr/local/sbin/patrimeter-restore --check "$database"
     [ ! -e "$project.failed" ] || fail "retour arrière précédent à examiner : $project.failed."
     [ ! -e "$previous/var" ] || fail "répertoire de données à examiner : $previous/var."
@@ -176,8 +168,10 @@ trap finish EXIT
 
 cd "$project"
 rm -rf var/cache/prod
-install -d -o www-data -g www-data -m 0700 var/uploads
 chown -R www-data:www-data var
+# As www-data, owner of var/: run by root, install -d would follow a link planted there by the application and hand
+# over its target (/etc…).
+runuser -u www-data -- mkdir -p -m 0700 var/uploads
 runuser -u www-data -- php bin/console cache:warmup --no-interaction
 runuser -u www-data -- php bin/console doctrine:migrations:migrate --no-interaction --allow-no-migration
 install -m 0755 docs/backup/patrimeter-backup.sh /usr/local/sbin/patrimeter-backup
@@ -194,5 +188,4 @@ services restart
 
 systemctl is-active --quiet "php$PHP-fpm" patrimeter-scheduler.service || fail "php-fpm ou les tâches planifiées ne démarrent pas."
 runuser -u www-data -- php bin/console doctrine:migrations:up-to-date --no-interaction > /dev/null || fail "des migrations restent à appliquer."
-rm -f "$backups/before-update.archive"
 echo "Patrimeter mis à jour : version $(cat VERSION). Retour arrière possible : patrimeter-update --rollback"

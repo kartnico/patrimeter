@@ -59,12 +59,6 @@
     
     
       
-        
-        
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Inter:300,300i,400,400i,500,500i,700,700i%7CJetBrains+Mono:400,400i,700,700i&amp;display=fallback">
-        <style>:root{--md-text-font:"Inter";--md-code-font:"JetBrains Mono"}</style>
-      
     
     
     <script>__md_scope=new URL("../..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
@@ -1199,6 +1193,33 @@
   
   
     <li class="md-nav__item">
+      <a href="../../exploitation/synology/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Installer sur un NAS Synology
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../exploitation/administration/" class="md-nav__link">
         
   
@@ -1680,48 +1701,32 @@
 
 
 <h1 id="carbure-le-reel-face-au-prevu">Carbure : le réel face au prévu<a class="headerlink" href="#carbure-le-reel-face-au-prevu" title="Permanent link">&para;</a></h1>
-<p><a href="https://github.com/ltoinel/Carbure">Carbure</a> est une application libre et auto-hébergée de suivi des dépenses :
-elle récupère vos opérations bancaires et les range par catégories. Reliée à <strong>votre</strong> instance Carbure,
-Patrimeter lit les <strong>dépenses réelles</strong> de chaque mois et les compare au <a href="../budget/">budget</a> <strong>prévu</strong>.</p>
+<p><a href="https://github.com/ltoinel/Carbure">Carbure</a> est une application libre et auto-hébergée de suivi des dépenses : elle
+récupère vos opérations bancaires et les range par catégories. Reliée à <strong>votre</strong> instance Carbure, Patrimeter compare
+chaque mois vos <strong>dépenses réelles</strong> au <a href="../budget/">budget</a> <strong>prévu</strong>.</p>
 <h2 id="relier-votre-instance">Relier votre instance<a class="headerlink" href="#relier-votre-instance" title="Permanent link">&para;</a></h2>
 <ol>
 <li>Dans Carbure, l'administrateur active le <strong>serveur MCP</strong> (il est désactivé par défaut).</li>
-<li>Dans Carbure, créez un <strong>jeton d'API</strong> : Réglages, Jetons d'API, Créer. Une durée limitée (90 jours, un an) est
-   préférable. Le jeton commence par <code>cbt_</code> ; il ne s'affiche qu'une fois.</li>
-<li>Dans Patrimeter, <a href="../securite/">Mon compte</a>, onglet <strong>Carbure</strong> : l'adresse de votre instance (par exemple
-   <code>https://carbure.maison.lan</code>) et le jeton, puis <strong>Relier Carbure</strong>. L'adresse du service MCP que montre Carbure
-   (<code>https://carbure.maison.lan/api/mcp</code>) convient aussi.</li>
+<li>Dans Carbure, créez un <strong>jeton d'API</strong> : Réglages, Jetons d'API, Créer. Préférez une durée limitée (90 jours, un
+   an). Le jeton commence par <code>cbt_</code> et ne s'affiche qu'une fois.</li>
+<li>Dans Patrimeter, <a href="../securite/">Mon compte</a>, onglet <strong>Carbure</strong> : saisissez l'adresse de votre instance (par exemple
+   <code>https://carbure.maison.lan</code>) et le jeton, puis <strong>Relier Carbure</strong>.</li>
 </ol>
-<p>Patrimeter lit alors vos catégories de dépenses : la page indique leur nombre. Chaque utilisateur relie sa propre
-instance ; le jeton est chiffré avec votre clé et n'est jamais réaffiché (seuls ses quatre derniers caractères).
-Pour relire les catégories sans changer de jeton, laissez le champ du jeton vide. Pour changer d'adresse, collez
-à nouveau le jeton : le jeton enregistré n'est jamais envoyé à une autre adresse que la sienne.</p>
+<p>Le jeton est chiffré avec votre clé et n'est jamais réaffiché.</p>
 <p><img alt="Lien avec Carbure" src="../../captures/budget-carbure-ordinateur.png" /></p>
 <h2 id="rapprocher-les-categories">Rapprocher les catégories<a class="headerlink" href="#rapprocher-les-categories" title="Permanent link">&para;</a></h2>
-<p>Chaque catégorie de dépenses de premier niveau de Carbure (ses sous-catégories comprises) compte pour <strong>une catégorie du
-budget</strong>, ou est <strong>ignorée</strong>. Les catégories de même nom sont rapprochées d'office ; les autres se choisissent dans
-<strong>Correspondance des catégories</strong>. Les catégories de revenus de Carbure ne sont pas reprises. La correspondance faite
-est gardée quand vous reliez de nouveau la même instance ; une autre instance repart des seuls rapprochements par le
-nom, ses catégories n'étant pas les mêmes.</p>
+<p>Chaque catégorie de dépenses de Carbure compte pour <strong>une catégorie du budget</strong>, ou est <strong>ignorée</strong>. Les catégories de
+même nom sont rapprochées d'office ; les autres se choisissent dans <strong>Correspondance des catégories</strong>.</p>
 <h2 id="le-prevu-et-le-reel">Le prévu et le réel<a class="headerlink" href="#le-prevu-et-le-reel" title="Permanent link">&para;</a></h2>
-<p>La page du budget ajoute la section <strong>Prévu et réel</strong> : pour chaque catégorie rapprochée, le montant prévu, la
-dépense réelle du mois dans Carbure et l'écart (réel moins prévu : positif, la dépense dépasse le budget), avec deux
-barres. Les dépenses des catégories sans correspondance sont signalées, avec un lien pour les rapprocher.</p>
-<p>Si Carbure ne répond pas, refuse le jeton ou n'a pas activé son serveur MCP, le budget l'indique et s'affiche
-quand même. Le message distingue un jeton refusé (à recréer dans Carbure) d'une adresse sans service MCP de Carbure
-(adresse erronée, ou serveur MCP désactivé).</p>
+<p>La page du budget ajoute la section <strong>Prévu et réel</strong> : pour chaque catégorie, le montant prévu, la dépense réelle du
+mois et l'écart. Si Carbure ne répond pas, le budget le signale et s'affiche quand même.</p>
 <h2 id="securite">Sécurité<a class="headerlink" href="#securite" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Patrimeter n'appelle que l'adresse <code>…/api/mcp</code> de votre instance, en lecture seule, sans suivre de redirection,
-  avec un délai et une taille de réponse limités ; il ne renvoie jamais ce qu'il y lit.</li>
-<li>Les appels sont limités par utilisateur (une rafale de 30, puis un toutes les 10 secondes).</li>
-<li>L'administrateur de Patrimeter peut restreindre les instances autorisées (<code>CARBURE_ALLOWED_HOSTS</code>, voir
-  <a href="../../exploitation/installation/#3-configurer">l'installation</a>).</li>
-<li>Le réseau local reste joignable (Carbure tourne souvent sur un NAS), mais jamais la machine qui héberge Patrimeter
-  (<code>localhost</code>, <code>127.0.0.1</code>…) ni une adresse locale au lien (<code>169.254.…</code>), même derrière un nom : si Carbure est
-  installé sur la même machine, l'administrateur nomme son hôte dans <code>CARBURE_ALLOWED_HOSTS</code>.</li>
-<li><strong>Supprimer le lien</strong> efface l'adresse, le jeton et la correspondance de Patrimeter ; révoquez aussi le jeton dans
-  Carbure.</li>
+<li>Patrimeter ne fait que lire votre instance Carbure, et ne renvoie jamais ce qu'il y lit.</li>
+<li>L'administrateur peut restreindre les instances autorisées avec <code>CARBURE_ALLOWED_HOSTS</code>
+  (<a href="../../exploitation/reglages/#3-principaux-reglages">réglages</a>). Si Carbure tourne sur la même machine que
+  Patrimeter, il doit y nommer son hôte.</li>
+<li><strong>Supprimer le lien</strong> efface l'adresse, le jeton et la correspondance. Révoquez aussi le jeton dans Carbure.</li>
 </ul>
 
 

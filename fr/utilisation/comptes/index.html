@@ -59,12 +59,6 @@
     
     
       
-        
-        
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Inter:300,300i,400,400i,500,500i,700,700i%7CJetBrains+Mono:400,400i,700,700i&amp;display=fallback">
-        <style>:root{--md-text-font:"Inter";--md-code-font:"JetBrains Mono"}</style>
-      
     
     
     <script>__md_scope=new URL("../..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
@@ -1205,6 +1199,33 @@
   
   
     <li class="md-nav__item">
+      <a href="../../exploitation/synology/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Installer sur un NAS Synology
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../exploitation/administration/" class="md-nav__link">
         
   
@@ -1692,18 +1713,15 @@
 
 
 <h1 id="comptes-et-credits">Comptes et crédits<a class="headerlink" href="#comptes-et-credits" title="Permanent link">&para;</a></h1>
-<p>Un <strong>compte</strong> est ce que vous possédez (compte courant, livret, assurance-vie, PEA…), un <strong>crédit</strong> ce que
-vous devez (prêt immobilier, prêt à la consommation…). Onglet <strong>Comptes</strong> de <a href="../securite/">Mon compte</a> (menu du
-compte, <strong>Mon profil</strong>). Les <strong>biens immobiliers</strong> ont leur propre onglet, <strong>Biens immobiliers</strong> : ils se créent là,
-avec votre part et leurs crédits (<a href="../biens/">biens immobiliers</a>). Pour créer de nombreux comptes, biens et crédits
-d'un coup, depuis un tableur : <a href="../import-csv/">import CSV</a>.</p>
-<p>La liste présente vos comptes comme la <a href="../saisie/">saisie du mois</a> : un tableau par niveau de la pyramide, avec
-pour chacun son type, son statut (<strong>saisi</strong> ce mois-ci, ou <strong>reporté</strong> : dernier solde connu) et son solde du mois.
-Un crédit porte la mention <strong>dû</strong> et son capital restant dû précédé de « − ». Le nom d'un compte ouvre sa fiche.</p>
+<p>Un <strong>compte</strong> est ce que vous possédez (compte courant, livret, assurance-vie, PEA…), un <strong>crédit</strong> ce que vous devez
+(prêt immobilier, prêt à la consommation…). Ils se gèrent depuis le bouton <strong>Comptes</strong>, en haut de la page
+<strong>Patrimoine</strong>. Les biens immobiliers ont leur propre page : <a href="../biens/">biens immobiliers</a>. Pour créer beaucoup de
+comptes d'un coup depuis un tableur : <a href="../import-csv/">import CSV</a>.</p>
+<p>La liste range vos comptes par niveau de la pyramide, avec leur solde du mois et leur statut : <strong>saisi</strong> ce mois-ci,
+ou <strong>reporté</strong> (dernier solde connu). Un crédit porte la mention <strong>dû</strong>. Le nom d'un compte ouvre sa fiche.</p>
 <p><img alt="Liste des comptes" src="../../captures/comptes-ordinateur.png" /></p>
-<p>La date d’ouverture ne peut pas être postérieure au premier solde saisi.</p>
 <h2 id="creer-un-compte">Créer un compte<a class="headerlink" href="#creer-un-compte" title="Permanent link">&para;</a></h2>
-<p><strong>+ Nouveau compte</strong>, puis :</p>
+<p>Cliquez sur <strong>+ Nouveau compte</strong>, puis remplissez :</p>
 <table>
 <thead>
 <tr>
@@ -1718,52 +1736,53 @@ Un crédit porte la mention <strong>dû</strong> et son capital restant dû pré
 </tr>
 <tr>
 <td>Type</td>
-<td>Types prédéfinis ; il propose le niveau et la nature. Au niveau Exotique, des biens tangibles : or, argent et autres métaux précieux, bijoux, montres, œuvres d'art et objets de collection, vins et spiritueux, voiture, moto (saisissez leur valeur de revente estimée). Gérant ou associé d'une société : <strong>Parts de société non cotée</strong> (votre quote-part de sa valeur) et, si vous lui avez prêté de l'argent, <strong>Compte courant d'associé</strong>, tous deux au niveau Exotique, à changer si vous le souhaitez. Un clic sur le champ (ou sur sa flèche) affiche toute la liste, en plusieurs colonnes sur un écran large ; tapez pour ne garder que les types qui contiennent le texte (« livret », « pea », « credit »…), sans tenir compte des majuscules ni des accents ; flèches et Entrée pour choisir au clavier</td>
+<td>Livret, PEA, assurance-vie, crédit, or, voiture… Le type propose le niveau et la nature ; tapez quelques lettres pour filtrer la liste</td>
 </tr>
 <tr>
 <td>Niveau de la pyramide</td>
-<td>Résidence principale, épargne de précaution, fonds euros, actions, immobilier, exotique</td>
+<td>Résidence principale, épargne de précaution, fonds euros, actions, immobilier ou exotique</td>
 </tr>
 <tr>
 <td>Nature</td>
-<td><strong>Actif</strong> (compte, placement, bien) ou <strong>passif</strong> (crédit, dette)</td>
+<td><strong>Actif</strong> (ce que vous possédez) ou <strong>passif</strong> (ce que vous devez)</td>
 </tr>
 <tr>
 <td>Titulaire</td>
-<td>À qui il appartient dans le foyer : le couple (avec la part de chacun, moitié par défaut), un adulte ou un enfant. Proposé dès que le foyer du <a href="../budget/">budget</a> compte deux personnes ; la page <a href="../tableau-de-bord/">Patrimoine</a> peut alors montrer la part de chacun</td>
+<td>À qui il appartient : le couple (avec la part de chacun), un adulte ou un enfant. Proposé dès que le foyer compte deux personnes</td>
 </tr>
 <tr>
 <td>Date d'ouverture</td>
-<td>Le compte compte à partir de ce mois</td>
+<td>Le compte entre dans votre patrimoine à partir de ce mois</td>
 </tr>
 <tr>
 <td>Solde actuel</td>
-<td>Facultatif : solde du mois en cours</td>
+<td>Facultatif : le solde du mois en cours</td>
 </tr>
 </tbody>
 </table>
 <p><img alt="Nouveau compte" src="../../captures/nouveau-compte-ordinateur.png" /></p>
-<p>Pour un crédit, saisissez le <strong>capital restant dû</strong>, en positif : Patrimeter le soustrait du niveau.</p>
+<p>Bon à savoir :</p>
+<ul>
+<li>Pour un crédit, saisissez le <strong>capital restant dû</strong>, en positif : Patrimeter le déduit du niveau.</li>
+<li>Pour un objet de valeur (or, bijoux, montre, voiture…), saisissez sa valeur de revente estimée ; il compte au niveau
+  Exotique.</li>
+<li>Gérant ou associé d'une société : types <strong>Parts de société non cotée</strong> et <strong>Compte courant d'associé</strong>.</li>
+</ul>
 <h2 id="soldes-mensuels">Soldes mensuels<a class="headerlink" href="#soldes-mensuels" title="Permanent link">&para;</a></h2>
-<p>La fiche d'un compte rappelle son type, son niveau, sa nature et sa date d'ouverture, puis liste ses soldes mois
-par mois ; <strong>Ajouter ou corriger le solde</strong> saisit ou corrige
-un mois passé. Le mois se choisit dans le calendrier, comme en haut des pages. La saisie
-courante se fait plutôt dans la <a href="../saisie/">saisie du mois</a>, pour tous les comptes
-à la fois.</p>
+<p>La fiche d'un compte liste ses soldes mois par mois. <strong>Ajouter ou corriger le solde</strong> corrige un mois passé. Pour le
+mois en cours, la <a href="../saisie/">saisie du mois</a> va plus vite : tous les comptes sur un seul écran.</p>
 <h3 id="lire-un-releve-bancaire">Lire un relevé bancaire<a class="headerlink" href="#lire-un-releve-bancaire" title="Permanent link">&para;</a></h3>
-<p>Plutôt que de recopier un solde, <strong>Ou lire le solde d'un relevé bancaire</strong> prend le fichier que votre banque exporte
-pour ce compte, au format <strong>OFX</strong> (ou QFX) ou <strong>CAMT.053</strong> (ISO 20022) : Patrimeter en lit le solde de fin de
-période et sa date, puis remplit le mois et le montant du formulaire. Vérifiez-les, puis <strong>Ajouter / corriger le
-relevé</strong> : rien n'est enregistré avant. Pour un crédit, le solde négatif du relevé devient le capital restant dû.</p>
-<p>Les fichiers <strong>QIF</strong> et <strong>CSV</strong> des banques donnent les opérations, sans le solde : exportez plutôt un relevé OFX ou
-CAMT.053 (la plupart des banques les proposent dans l'espace « Télécharger mes opérations »). Un fichier en devise
-étrangère, ou qui contient plusieurs comptes, est refusé avec un message qui dit quoi faire.</p>
+<p>Plutôt que de recopier un solde, <strong>Ou lire le solde d'un relevé bancaire</strong> lit le fichier que votre banque exporte au
+format <strong>OFX</strong> (ou QFX) ou <strong>CAMT.053</strong>. Patrimeter remplit le mois et le montant : vérifiez-les, puis enregistrez.
+Pour un crédit, le solde négatif du relevé devient le capital restant dû.</p>
+<p>Les fichiers <strong>QIF</strong> et <strong>CSV</strong> des banques ne contiennent que les opérations, pas le solde : exportez plutôt un relevé
+OFX ou CAMT.053.</p>
 <h2 id="cloturer-reactiver-supprimer">Clôturer, réactiver, supprimer<a class="headerlink" href="#cloturer-reactiver-supprimer" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Archiver</strong> avec une date de clôture : le compte ne compte plus à partir du mois qui suit ; son
+<li><strong>Archiver</strong>, avec une date de clôture : le compte ne compte plus à partir du mois de sa clôture, mais son
   historique reste.</li>
-<li><strong>Réactiver</strong> un compte archivé.</li>
-<li><strong>Supprimer définitivement</strong> : le compte et tous ses soldes disparaissent, y compris de l'historique.</li>
+<li><strong>Réactiver le compte</strong> : remet en service un compte archivé.</li>
+<li><strong>Supprimer définitivement</strong> : le compte et tous ses soldes disparaissent, historique compris.</li>
 </ul>
 
 

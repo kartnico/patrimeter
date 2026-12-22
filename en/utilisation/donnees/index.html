@@ -59,12 +59,6 @@
     
     
       
-        
-        
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Inter:300,300i,400,400i,500,500i,700,700i%7CJetBrains+Mono:400,400i,700,700i&amp;display=fallback">
-        <style>:root{--md-text-font:"Inter";--md-code-font:"JetBrains Mono"}</style>
-      
     
     
     <script>__md_scope=new URL("../..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
@@ -1210,6 +1204,33 @@
   
   
     <li class="md-nav__item">
+      <a href="../../exploitation/synology/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Installing on a Synology NAS
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../exploitation/administration/" class="md-nav__link">
         
   
@@ -1702,38 +1723,31 @@
 
 
 <h1 id="exporting-and-importing-your-data">Exporting and importing your data<a class="headerlink" href="#exporting-and-importing-your-data" title="Permanent link">&para;</a></h1>
-<p><strong>Your data</strong> page, from My account: to move to another Patrimeter instance, or to keep a copy of your data.</p>
+<p>The <strong>Your data</strong> page, in My account, lets you keep a copy of your data or move it to another Patrimeter instance.</p>
 <p><img alt="Your data" src="../../captures/donnees-ordinateur.png" /></p>
 <h2 id="exporting">Exporting<a class="headerlink" href="#exporting" title="Permanent link">&para;</a></h2>
-<p><strong>Download my data</strong>, after confirming your identity: a JSON file contains your accounts and loans, their
-balances, the shares of your properties, the links between properties and loans, the
-<a href="../budget/">household budget</a> (household, categories, items and the amounts of each month), your
-<a href="../objectifs/">goals</a>, your <a href="../indicateurs/">indicators</a> and your <a href="../simulation/">simulation scenarios</a>.</p>
+<p><strong>Download my data</strong>, after confirming your identity, gives a JSON file with all your data: accounts, balances,
+properties, budget, goals, indicators and scenarios.</p>
 <p><strong>The file is not encrypted</strong>: keep it somewhere safe and delete it after use.</p>
-<p>Your user account (address, password, second factor, passkeys, API tokens) is not exported: it is created
-again on the other instance.</p>
+<p>Your user account (address, password, second factor, passkeys, API tokens) is not exported: you create it again on the
+other instance.</p>
 <h2 id="family-account">Family account<a class="headerlink" href="#family-account" title="Permanent link">&para;</a></h2>
-<p>The same file is used by the <a href="../famille/">family account</a>: exported every month, it is imported for you by the
-family account, in <strong>Family members</strong>, where it replaces the previous import. The family account only keeps what the
-file contains, encrypted with its own key.</p>
+<p>The same file is used by the <a href="../famille/">family account</a>, which imports it every month in <strong>Family members</strong>.</p>
 <h2 id="creating-accounts-from-a-csv-file">Creating accounts from a CSV file<a class="headerlink" href="#creating-accounts-from-a-csv-file" title="Permanent link">&para;</a></h2>
-<p>To enter your accounts, loans and properties in one go, from a spreadsheet: <strong>Download the model (CSV)</strong>, fill it in
-(one line per account), then <strong>Create the accounts</strong>. The accounts are added to the existing ones; all or nothing.
-Format, columns and type codes: <a href="../import-csv/">CSV import</a>.</p>
+<p>To create your accounts, loans and properties in one go from a spreadsheet: <strong>Download the model (CSV)</strong>, fill it in
+(one line per account), then <strong>Create the accounts</strong>. See <a href="../import-csv/">CSV import</a>.</p>
 <h2 id="importing">Importing<a class="headerlink" href="#importing" title="Permanent link">&para;</a></h2>
-<p>On the other instance, create your account, then <strong>Your data</strong> → <strong>Import</strong> with the file:</p>
+<p>On the other instance, create your account, then <strong>Your data</strong>, <strong>Import</strong> with the file:</p>
 <ul>
-<li>the import is done into an account that is <strong>still empty</strong>;</li>
-<li><strong>all or nothing</strong>: at the slightest problem, nothing is imported, and the account at fault is named;</li>
-<li>file of 2 MB at most.</li>
+<li>the account must be <strong>still empty</strong>;</li>
+<li>it is <strong>all or nothing</strong>: at the slightest problem, nothing is imported, and the page says why;</li>
+<li>the file is 2 MB at most.</li>
 </ul>
-<p>Detailed format of the file: <a href="../../exploitation/export/">export and import</a>.</p>
+<p>The file format is described in <a href="../../exploitation/export/">Export and import</a>.</p>
 <h2 id="resetting-your-portfolio">Resetting your portfolio<a class="headerlink" href="#resetting-your-portfolio" title="Permanent link">&para;</a></h2>
-<p>Under <strong>My account &gt; Profile</strong>, below the <strong>Your data</strong> box, open <strong>Reset my portfolio data</strong> to restart at <strong>First
-accounts</strong>. First export anything you want to keep. Enter your password, tick the box, then <strong>Erase and return to First
-accounts</strong>: your accounts, balances, properties, budgets, goals, indicators, challenges, simulation scenarios, monthly
-reminder, Carbure link and family members are permanently erased. Your account, sign-in methods, sessions and API tokens
-are kept. The reset appears in the <a href="../securite/">sign-in log</a> and an email confirms it.</p>
+<p>To start again from scratch: <strong>My account &gt; Profile</strong>, <strong>Reset my portfolio data</strong>. Your accounts, balances,
+properties, budgets, goals, indicators, challenges, scenarios, monthly reminder, Carbure link and family members are
+erased for good; your account and your sign-in methods are kept. First export anything you want to keep.</p>
 
 
 

@@ -57,12 +57,6 @@
     
     
       
-        
-        
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Inter:300,300i,400,400i,500,500i,700,700i%7CJetBrains+Mono:400,400i,700,700i&amp;display=fallback">
-        <style>:root{--md-text-font:"Inter";--md-code-font:"JetBrains Mono"}</style>
-      
     
     
     <script>__md_scope=new URL("..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
@@ -1101,6 +1095,33 @@
   
   
     <li class="md-nav__item">
+      <a href="../exploitation/synology/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Installing on a Synology NAS
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../exploitation/administration/" class="md-nav__link">
         
   
@@ -1799,7 +1820,7 @@ Authentication flows: <a href="https://docs.patrimeter.fr/fr/exploitation/auth-f
 </tr>
 <tr>
 <td>Stolen backup</td>
-<td>Wealth data encrypted in the archive; archives restricted to root (<code>0600</code>, folder <code>0700</code>); <code>AUTH_SECRET_KEY</code> outside the archive, to keep separately; copy off the server encrypted with age for public keys only, never in clear. Still readable: email addresses, password hashes, sign-in log and open sessions</td>
+<td>Wealth data encrypted in the archive; archives restricted to root (<code>0600</code>, folder <code>0700</code>); <code>AUTH_SECRET_KEY</code> outside the archive, to keep separately; copy off the server encrypted with age for public keys only, never in clear. Still readable: password hashes and the <a href="#known-limits">visible metadata</a></td>
 <td><code>docs/backup/</code>, <code>docs/backup.en.md</code></td>
 </tr>
 <tr>
@@ -1814,7 +1835,7 @@ Authentication flows: <a href="https://docs.patrimeter.fr/fr/exploitation/auth-f
 </tr>
 <tr>
 <td>Leak of <code>AUTH_SECRET_KEY</code></td>
-<td>Rotation without resetting the users: old key in <code>AUTH_SECRET_KEY_PREVIOUS</code> while the TOTP secrets are encrypted again (<code>app:auth-secrets:rotate</code>) and the backup codes regenerated (<code>docs/installation.en.md</code> <a href="../exploitation/installation/#rotating-auth_secret_key">§ 12.1</a>)</td>
+<td>Rotation without resetting the users: old key in <code>AUTH_SECRET_KEY_PREVIOUS</code> while the TOTP secrets are encrypted again (<code>app:auth-secrets:rotate</code>) and the backup codes regenerated (<a href="../exploitation/installation/#rotating-auth_secret_key">Rotating <code>AUTH_SECRET_KEY</code></a>)</td>
 <td><code>AuthSecrets</code>, <code>AuthSecretsRotateCommand</code></td>
 </tr>
 <tr>
@@ -1869,7 +1890,7 @@ Authentication flows: <a href="https://docs.patrimeter.fr/fr/exploitation/auth-f
 </tr>
 <tr>
 <td>Stolen session used to take over the account</td>
-<td>Current password required to change it; confirmation of identity within 5 minutes before changing the TOTP app, regenerating the codes or closing the sessions; alert email after every change</td>
+<td>Current password, or a passkey of the user, required to change it; confirmation of identity within 5 minutes before changing the TOTP app, regenerating the codes or closing the sessions; alert email after every change</td>
 <td><code>Reauthentication</code>, <code>SecurityController</code></td>
 </tr>
 <tr>
@@ -1943,16 +1964,18 @@ Only the type, the success, the IP address, the browser and the date are recorde
 <li><strong>Active administrator</strong>: encryption protects against passive access (database, backups, sessions, logs). An
   administrator who changes the code can capture a password at the next sign-in; no web application escapes this.</li>
 <li><strong>Metadata visible to the administrator</strong>: email addresses, number of accounts, statements and ownership shares,
-  months entered, number of budget categories and items and the months in which its amounts were saved, number of
-  members of a family account, number of savings goals, order of the budget's categories and items, day of the monthly
-  reminder chosen, whether a Carbure link exists, technical dates, sign-in log, open sessions (IP
-  address, browser, dates) and trusted browsers. The <code>app:user:list</code> command shows part of it (addresses, dates,
-  number of accounts, last sign-in), without decrypting anything.</li>
+  months entered and statements marked "to refine", number of budget categories and items and the months in which its
+  amounts were saved, order of the categories and items, number of members of a family account, of savings goals, of
+  indicators and of scenarios, day of the monthly reminder chosen (with the months of the first opening and of the last
+  closing), whether a Carbure link exists, challenges shown or not and stars of the entry streak, names of the passkeys
+  and of the API accesses, technical dates, sign-in log, open sessions and trusted browsers (IP address, browser,
+  dates). The <code>app:user:list</code> command shows part of it (addresses, dates, number of accounts, last sign-in), without
+  decrypting anything.</li>
 <li><strong>Carbure</strong>: the instance address comes from the user. Patrimeter only calls <code>…/api/mcp</code>, with POST, without
   redirects, with a bounded delay and size, never sends back the response, and limits calls per user; it never
   calls the machine that hosts it nor a link-local address (a hosting provider's metadata), even behind a name, unless
   <code>CARBURE_ALLOWED_HOSTS</code> names the host, which also restricts the hosts on an instance open to the public.</li>
-<li><strong>Password lost without a recovery key</strong>: the data is permanently lost.</li>
+<li><strong>Password lost, with neither a recovery key nor a passkey that unlocks</strong>: the data is permanently lost.</li>
 <li><strong>Demo mode</strong>: off by default; turned on (<code>DEMO_MODE=true</code>), it lets anyone who reaches the sign-in page create a
   temporary account. Only turn it on for an instance dedicated to the demo (<a href="../exploitation/reglages/">settings</a>).</li>
 <li><strong>Leaked passwords</strong>: the check queries the Have I Been Pwned API (only the first 5 characters of the SHA-1
@@ -1969,7 +1992,8 @@ Only the type, the success, the IP address, the browser and the date are recorde
 <li><strong>Restoring a backup</strong>: passwords, TOTP and recovery keys go back to their state at the time, and what was deleted
   since reappears (<a href="../exploitation/backup/">docs/backup.en.md</a>).</li>
 <li><strong>Limiting by IP address</strong>: behind a reverse proxy, <code>TRUSTED_PROXIES</code> and <code>X-Forwarded-For</code> are essential,
-  otherwise all attempts seem to come from the proxy and share the same counter.</li>
+  otherwise all attempts seem to come from the proxy and share the same counter. An IPv6 address counts with its
+  whole <code>/64</code> network, which a single device can roam.</li>
 <li><strong>Global block</strong>: 100 failures in one hour, all addresses together, block all sign-ins until the oldest ones leave
   this sliding hour; this is deliberate (distributed attack), at the cost of a possible denial of service.</li>
 </ul>

@@ -59,12 +59,6 @@
     
     
       
-        
-        
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Inter:300,300i,400,400i,500,500i,700,700i%7CJetBrains+Mono:400,400i,700,700i&amp;display=fallback">
-        <style>:root{--md-text-font:"Inter";--md-code-font:"JetBrains Mono"}</style>
-      
     
     
     <script>__md_scope=new URL("../..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
@@ -1249,6 +1243,33 @@
   
   
     <li class="md-nav__item">
+      <a href="../../exploitation/synology/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Installer sur un NAS Synology
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../exploitation/administration/" class="md-nav__link">
         
   
@@ -1780,51 +1801,40 @@
 
 
 <h1 id="simulation">Simulation<a class="headerlink" href="#simulation" title="Permanent link">&para;</a></h1>
-<p>Menu <strong>Simulation</strong> de la barre principale, entre Objectifs et Défis, en trois onglets : <strong>Coup dur</strong>,
-<a href="#a-long-terme"><strong>Long terme</strong></a> et <a href="#credit"><strong>Crédit</strong></a>. Rien n'est modifié dans vos données. Dans chaque graphique,
-survoler une partie ou sa légende la met en avant ; un clic sur la légende la garde, un second clic, un clic ailleurs ou
-<strong>Échap</strong> la relâche.</p>
-<p><strong>Coup dur</strong> : et si un revenu du foyer baissait ? À partir de votre budget et de votre patrimoine du mois, Patrimeter
-projette les 36 mois suivants : combien de temps le foyer tiendrait, dans quel ordre puiser dans vos réserves, et ce que
-vous pourriez décider.</p>
+<p>Le menu <strong>Simulation</strong> teste des hypothèses sans rien changer à vos données. Il a trois onglets :</p>
+<ul>
+<li><strong>Coup dur</strong> : et si un revenu du foyer baissait ? Combien de temps le foyer tiendrait-il, et dans quelles réserves
+  puiser ?</li>
+<li><a href="#a-long-terme"><strong>Long terme</strong></a> : que deviendrait votre patrimoine dans 10 à 40 ans, et quand couvrirait-il vos
+  dépenses ?</li>
+<li><a href="#credit"><strong>Crédit</strong></a> : que coûterait un achat à crédit, et quelle place prendrait-il dans votre budget ?</li>
+</ul>
 <blockquote>
-<p><strong>Pas un conseil en investissement.</strong> Repères indicatifs, à adapter à votre situation : ce n'est pas un conseil en
-investissement. Avant une vente ou un rachat, rapprochez-vous de votre notaire, de votre banque ou d'un conseiller
-agréé. Les montants sont les vôtres : Patrimeter ne calcule ni vos droits (chômage, arrêt maladie, invalidité) ni
-les impôts.</p>
+<p>Repères indicatifs, à adapter à votre situation : ce n'est pas un conseil en investissement. Patrimeter ne calcule
+ni vos droits (chômage, arrêt maladie, retraite) ni vos impôts. Avant une vente, un rachat ou un crédit, parlez-en à
+votre banque, à votre notaire ou à un conseiller agréé.</p>
 </blockquote>
 <p><img alt="Simulation" src="../../captures/simulation-ordinateur.png" /></p>
 <h2 id="ce-dont-la-simulation-a-besoin">Ce dont la simulation a besoin<a class="headerlink" href="#ce-dont-la-simulation-a-besoin" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Le <a href="../budget/">budget du foyer</a> en vigueur ce mois-ci : le revenu net de chaque adulte et les trois groupes de la
-  règle 50/30/20 (besoins, envies, épargne). Sans foyer fiscal ni budget, la page invite à les renseigner.</li>
-<li>Le patrimoine du mois : l'épargne de précaution, le fonds euros, les actions, les placements exotiques et les
-  <a href="../biens/">biens immobiliers</a>, comptés pour votre part et nets de leurs crédits. La résidence principale est
-  toujours mise à part.</li>
+<li>Le <a href="../budget/">budget du foyer</a> du mois : le revenu de chaque adulte, les besoins, les envies et l'épargne.</li>
+<li>Votre patrimoine du mois. La résidence principale est toujours mise à part.</li>
 </ul>
 <h2 id="les-scenarios">Les scénarios<a class="headerlink" href="#les-scenarios" title="Permanent link">&para;</a></h2>
-<p>En haut de la page <strong>Simulation</strong>, une carte par scénario :</p>
+<p>L'onglet <strong>Coup dur</strong> montre une carte par scénario :</p>
 <ul>
-<li>trois <strong>scénarios prêts</strong>, sur l'adulte qui gagne le plus : revenu réduit de 40 % pendant un an (arrêt maladie,
-  temps partiel) ; perte d'emploi, 60 % du revenu pendant 18 mois puis rien pendant 6 mois ; plus aucun revenu.
-  L'épargne mensuelle y est suspendue et les envies restent entières ;</li>
-<li>vos <strong>scénarios enregistrés</strong>, dix au plus, chiffrés comme le reste de vos données et repris dans
-  l'<a href="../donnees/">export</a>.</li>
+<li>trois <strong>scénarios prêts</strong>, pour l'adulte qui gagne le plus : revenu réduit de 40 % pendant un an ; perte d'emploi
+  (60 % du revenu pendant 18 mois, puis rien pendant 6 mois) ; plus aucun revenu ;</li>
+<li>vos <strong>scénarios enregistrés</strong>.</li>
 </ul>
-<p>Chaque carte donne le statut (<strong>Couverte</strong>, <strong>Tendue</strong> ou <strong>Critique</strong>, avec une icône et le mot), les revenus du foyer
-au plus bas, le manque mensuel, une bande des 36 mois et le mois où les réserves s'épuisent. La bande reste grise tant
-que vos réserves couvrent le manque ; les mois que plus rien ne couvre y sont en rouge. Un repère marque la fin de
-chaque année, « 1 an », « 2 ans » et « 3 ans » écrits dessous. Un clic sur une carte affiche
-ses résultats, sur toute la largeur, sous les cartes. <strong>Gérer les scénarios</strong> mène à la saisie de vos scénarios.</p>
+<p>Chaque carte donne le statut (<strong>Couverte</strong>, <strong>Tendue</strong> ou <strong>Critique</strong>), le manque mensuel et une frise des 36 mois à
+venir, en rouge là où plus rien ne couvre le manque. Un clic sur une carte affiche ses résultats.</p>
 <h2 id="creer-et-regler-un-scenario">Créer et régler un scénario<a class="headerlink" href="#creer-et-regler-un-scenario" title="Permanent link">&para;</a></h2>
-<p>Vos scénarios se créent et se modifient dans <strong>Saisie du mois</strong>, onglet <strong>Scénarios</strong>, comme les
-<a href="../objectifs/">objectifs</a> : la liste de vos scénarios, avec le statut de chacun ; le nom d'un scénario ouvre ses
-réglages. <strong>+ Nouveau scénario</strong> demande d'abord le genre : <strong>Coup dur</strong> en crée un à partir du premier scénario
-prêt, <strong>Long terme</strong> ouvre les <a href="#a-long-terme">hypothèses à long terme</a>, <strong>Crédit</strong> ouvre l'onglet <a href="#credit">Crédit</a> ;
-<strong>Partir d'un scénario prêt à l'emploi</strong> propose les trois coups durs prêts comme point de départ. Vos scénarios de
-crédit sont listés en bas de la page.</p>
+<p>Dans <strong>Saisie du mois</strong>, onglet <strong>Scénarios</strong>, <strong>+ Nouveau scénario</strong> crée un scénario de <strong>Coup dur</strong>, de <strong>Long
+terme</strong> ou de <strong>Crédit</strong>. Le nom d'un scénario l'ouvre pour le modifier.</p>
 <p><img alt="Saisie des scénarios" src="../../captures/saisie-scenarios-ordinateur.png" />
 <img alt="Nouveau scénario" src="../../captures/saisie-scenario-nouveau-ordinateur.png" /></p>
+<p>Un coup dur se règle avec des curseurs, et les résultats suivent à mesure :</p>
 <table>
 <thead>
 <tr>
@@ -1843,7 +1853,7 @@ crédit sont listés en bas de la page.</p>
 </tr>
 <tr>
 <td><strong>Période 2</strong> (facultative)</td>
-<td>Une seconde période (fin des indemnités, temps partiel…) : 0 mois pour aucune.</td>
+<td>Une seconde période, par exemple la fin des indemnités.</td>
 </tr>
 <tr>
 <td><strong>Ensuite</strong></td>
@@ -1851,159 +1861,73 @@ crédit sont listés en bas de la page.</p>
 </tr>
 <tr>
 <td><strong>Réactions du foyer</strong></td>
-<td>Suspendre l'épargne mensuelle, et réduire les envies de 0 à 100 %.</td>
+<td>Suspendre l'épargne mensuelle, et réduire les envies.</td>
 </tr>
 </tbody>
 </table>
-<p>Les réglages se font avec des curseurs, à l'euro près : les résultats suivent à mesure. Sans JavaScript, <strong>Simuler</strong> les
-recalcule. Choisir l'autre adulte recharge la page, avec ses bornes et son prénom. Vos montants ne passent jamais par
-l'adresse de la page (ni journaux du serveur, ni historique du navigateur) : un favori rouvre un scénario prêt ou
-enregistré, pas des réglages en cours. Sur un ordinateur, les réglages restent à gauche des résultats ; sur un
-téléphone, les résultats suivent les réglages.</p>
-<p>Pour garder un scénario, donnez-lui un nom (<strong>Nom du scénario</strong>), puis <strong>Enregistrer ce scénario</strong>. Un scénario
-enregistré se modifie (<strong>Enregistrer les modifications</strong>), se copie (<strong>Enregistrer comme nouveau scénario</strong>) ou se
-supprime (<strong>Supprimer ce scénario</strong>, après confirmation). Après l'enregistrement, la liste de vos scénarios s'affiche ;
-la page Simulation le montre parmi les autres.</p>
+<p>Pour le garder, donnez-lui un <strong>Nom du scénario</strong>, puis <strong>Enregistrer ce scénario</strong>.</p>
 <h2 id="lire-les-resultats">Lire les résultats<a class="headerlink" href="#lire-les-resultats" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Statut</strong> : <strong>Situation couverte</strong> quand l'épargne de précaution suffit, <strong>Situation tendue</strong> quand il faut aussi
-  entamer le fonds euros, <strong>Situation critique</strong> quand il faudrait vendre des placements ou un bien.</li>
-<li><strong>Revenus du foyer au plus bas</strong> (sur les 36 mois), <strong>Manque au pire mois</strong> et <strong>Tenir sans rien vendre</strong> : le nombre
-  de mois que l'épargne de précaution et le fonds euros couvrent.</li>
-<li><strong>Épargne disponible, mois par mois</strong> : l'épargne de précaution, le fonds euros, puis les actions et placements
-  exotiques, empilés, en vert, bleu et orange, les couleurs des flux du budget ; un repère rouge sous l'axe marque
-  chaque mois que plus aucune réserve financière ne couvre. <strong>Voir les chiffres mois par mois</strong> ouvre le tableau des 36
-  mois.</li>
+<li><strong>Statut</strong> : <strong>Situation couverte</strong> si l'épargne de précaution suffit, <strong>Situation tendue</strong> s'il faut entamer le
+  fonds euros, <strong>Situation critique</strong> s'il faudrait vendre des placements ou un bien.</li>
+<li><strong>Tenir sans rien vendre</strong> : le nombre de mois que couvrent l'épargne de précaution et le fonds euros.</li>
+<li><strong>Épargne disponible, mois par mois</strong> : un graphique de vos réserves sur 36 mois.</li>
 </ul>
-<p>Le calcul, chaque mois : les revenus du budget, celui de l'adulte concerné remplacé par celui du scénario, face aux
-dépenses (besoins, envies après réduction, épargne sauf si elle est suspendue). Le manque est pris dans l'ordre :
-épargne de précaution, fonds euros, actions, puis placements exotiques ; un mois où les revenus dépassent les dépenses
-reconstitue l'épargne de précaution. Ni intérêts, ni inflation, ni impôts : des ordres de grandeur.</p>
+<p>Chaque mois, le manque est pris dans cet ordre : épargne de précaution, fonds euros, actions, puis placements
+exotiques. Ni intérêts, ni inflation, ni impôts : ce sont des ordres de grandeur.</p>
 <h2 id="plan-propose-et-pistes">Plan proposé et pistes<a class="headerlink" href="#plan-propose-et-pistes" title="Permanent link">&para;</a></h2>
-<p><strong>Plan proposé</strong> : ce que montre la projection, mois par mois, avec le mois du calendrier, au conditionnel : l'épargne
-suspendue et les envies réduites, l'épargne de précaution, les rachats partiels sur le fonds euros (au premier mois où
-il est entamé), la vente d'une partie des placements. Quand les réserves financières ne suffisent plus, l'immobilier
-vient dans cet ordre, chaque étape seulement si les précédentes ne suffisent pas : la revente de parts d'immobilier
-papier, la location ou la vente d'un bien hors résidence principale (six mois avant d'en avoir besoin, car la démarche
-prend plusieurs mois), puis la résidence principale, en dernier recours. Un bien n'est nommé que s'il est le seul de son
-espèce : le plan ne choisit pas entre plusieurs. Quand le revenu revient au-dessus des dépenses, le plan indique que
-l'excédent reconstituerait d'abord l'épargne de précaution.</p>
-<p><strong>Pistes tirées de votre patrimoine</strong> : vos propres réserves et biens, de la plus disponible à la plus engageante, avec
-le nombre de mois que chacun couvrirait au manque du pire mois : le budget (épargne suspendue, envies réduites, et ce
-qui reste possible), l'épargne de précaution, le fonds euros, les actions, les placements exotiques, l'immobilier papier
-(SCPI, OPCI, SIIC, SCI : des parts revendues en quelques semaines à quelques mois), les biens hors résidence
-principale, puis la résidence principale, <strong>Non retenue</strong> tant que les autres pistes suffisent.</p>
-<p><strong>Dans le couple</strong> : la part de chacun au compte joint (répartition selon les revenus ou fixe, page
-<a href="../budget/">saisie du budget</a>) et, si vous avez des crédits, les points à vérifier avec votre banque (pause ou baisse
-des échéances, assurance emprunteur).</p>
+<p><strong>Plan proposé</strong> décrit, mois par mois, ce que montre la projection : suspendre l'épargne, réduire les envies, puiser
+dans les réserves puis, si elles ne suffisent pas, louer ou vendre un bien, la résidence principale en dernier
+recours.</p>
+<p><strong>Pistes tirées de votre patrimoine</strong> liste vos réserves, de la plus disponible à la plus engageante, avec le nombre de
+mois que chacune couvrirait. Pour un couple, <strong>Dans le couple</strong> rappelle la part de chacun au compte joint et les
+points à vérifier avec votre banque.</p>
 <p><img alt="Scénario critique sur un téléphone" src="../../captures/simulation-critique-mobile.png" /></p>
 <h2 id="a-long-terme">À long terme<a class="headerlink" href="#a-long-terme" title="Permanent link">&para;</a></h2>
-<p>L'onglet <strong>Long terme</strong>, à côté de <strong>Coup dur</strong>, projette votre patrimoine hors résidence principale sur 10 à 40 ans,
-selon <strong>vos</strong> hypothèses, en euros d'aujourd'hui, et dit quand il couvrirait vos dépenses. Comme pour les coups durs,
-l'onglet ne fait que montrer : en haut, des <strong>cartes</strong> résument les jeux d'hypothèses, <strong>Hypothèses basses</strong> (les
-rendements du jeu montré moins 1,5 point), le jeu montré (les <strong>Valeurs de départ</strong>, sans rendement, ou un scénario
-enregistré), <strong>Hypothèses hautes</strong> (plus 1,5 point), puis vos autres scénarios à long terme ; dessous, sur la même
-largeur, les résultats de la carte choisie. Les basses et les hautes décalent vos propres rendements : ce ne sont pas
-des prévisions.</p>
+<p>L'onglet <strong>Long terme</strong> projette votre patrimoine hors résidence principale sur 10 à 40 ans, en euros d'aujourd'hui,
+et dit quand il couvrirait vos dépenses : c'est l'<strong>indépendance financière</strong>.</p>
 <p><img alt="Simulation à long terme" src="../../captures/simulation-long-terme-ordinateur.png" />
 <img alt="Hypothèses du long terme" src="../../captures/saisie-scenario-long-terme-ordinateur.png" /></p>
-<p><strong>Gérer les scénarios</strong> mène à <strong>Saisie du mois</strong>, onglet <strong>Scénarios</strong> : <strong>+ Nouveau scénario</strong> demande le genre de
-scénario ; la liste <strong>Scénarios à long terme</strong> ouvre les réglages de chacun, et
-<strong>Voir les résultats</strong> sa carte. Les hypothèses se règlent à gauche (dessous sur un téléphone), avec des curseurs ;
-les résultats suivent sans recharger la page, et rien n'est enregistré tant que vous n'enregistrez pas :</p>
+<p>Vos hypothèses se règlent avec des curseurs :</p>
 <ul>
-<li><strong>Horizon</strong> (10 à 40 ans) et <strong>Épargne mensuelle</strong> : celle du budget du mois au départ ;</li>
-<li><strong>Rendement annuel supposé</strong> de chaque niveau, avant inflation, de −2 à 10 % : <strong>0 % au départ</strong>. Patrimeter ne
-  propose aucun chiffre ; tant que tous valent 0, la page le rappelle (« projection sans rendement ») ;</li>
-<li><strong>Inflation</strong> et <strong>Taux de retrait</strong> (3 à 5 %, 4 % par défaut) ;</li>
-<li><strong>Retraite</strong> : pour chaque adulte, l'âge de départ et la pension nette par mois, vos estimations en euros
-  d'aujourd'hui (relevé de carrière, simulateur officiel) : Patrimeter ne calcule pas vos droits. Il faut l'année de
-  naissance de l'adulte, saisie avec le foyer fiscal ;</li>
-<li><strong>Événements ponctuels</strong> : un héritage, un achat, des travaux… une année, un montant (négatif pour une dépense) et le
-  niveau concerné, à la fin de l'année indiquée. Dix au plus.</li>
+<li><strong>Horizon</strong> et <strong>Épargne mensuelle</strong> (au départ, celle du budget) ;</li>
+<li><strong>Rendement annuel supposé</strong> de chaque niveau : <strong>0 % au départ</strong>, car Patrimeter ne propose aucun chiffre ;</li>
+<li><strong>Inflation</strong> et <strong>Taux de retrait</strong> (4 % par défaut) ;</li>
+<li><strong>Retraite</strong> : l'âge de départ et la pension de chaque adulte, d'après vos propres estimations (il faut son année de
+  naissance, saisie avec le foyer) ;</li>
+<li><strong>Événements ponctuels</strong> : un héritage, un achat, des travaux…</li>
 </ul>
-<p><strong>Enregistrer ce scénario</strong> le garde sous un nom ; <strong>Supprimer ce scénario</strong>, dans ses réglages, le retire. Dix
-scénarios à long terme au plus.</p>
-<p>Les résultats : l'année et l'âge de l'indépendance financière, le patrimoine dans 10, 20 et 30 ans, le graphique empilé
-par niveau avec la cible en tirets, les chiffres tous les cinq ans, puis l'épargne qu'il faudrait pour l'atteindre à 55
-ans, le cas sans nouvelle épargne et celui d'un point de rendement en moins. <strong>Suivre comme objectif</strong> prépare un
-<a href="../objectifs/#lindependance-financiere">objectif d'indépendance financière</a> avec le même taux de retrait.</p>
-<p>Viennent ensuite :</p>
-<ul>
-<li><strong>Trois jeux d'hypothèses</strong> : le patrimoine selon les hypothèses basses (tirets orange), les vôtres (trait plein
-  bleu) et les hautes (tirets et points verts), la cible en pointillés, et un rond là où chacun l'atteint ;</li>
-<li><strong>Trois niveaux de vie</strong> : la cible et son année pour les besoins seuls (sobre), les besoins et les envies du budget
-  (actuel), et 25 % de plus (confortable) ;</li>
-<li><strong>Repères en chemin</strong>, dans l'ordre des années : quand les revenus du patrimoine couvriraient les besoins seuls ; avec
-  une pension, le seuil « plus besoin d'épargner » (la première année à partir de laquelle, sans plus rien épargner, la
-  cible serait quand même atteinte au premier départ à la retraite) ; l'indépendance pensions comprises, puis sans
-  elles.</li>
-</ul>
+<p>Les résultats donnent l'année et l'âge de l'indépendance financière, votre patrimoine dans 10, 20 et 30 ans, et les
+mêmes courbes avec des rendements plus bas ou plus hauts de 1,5 point. <strong>Suivre comme objectif</strong> en fait un
+<a href="../objectifs/#lindependance-financiere">objectif d'indépendance financière</a>.</p>
 <h3 id="methode-de-calcul">Méthode de calcul<a class="headerlink" href="#methode-de-calcul" title="Permanent link">&para;</a></h3>
 <ul>
-<li>Point de départ : la valeur nette de chaque niveau ce mois-ci, hors résidence principale ; l'immobilier compte net de
-  ses crédits et selon vos parts, comme sur la page Patrimoine.</li>
-<li>Chaque année, chaque niveau croît de son rendement réel, (1 + rendement) ÷ (1 + inflation) − 1, puis reçoit sa part
-  de l'épargne de l'année, comptée à partir du milieu de l'année.</li>
-<li>L'épargne va aux niveaux des comptes que les postes d'épargne du budget alimentent ; le reste suit le poids actuel
-  des placements financiers (précaution, fonds euros, actions, exotique ; pas l'immobilier), ou va à la précaution
-  s'ils sont vides.</li>
-<li>Cible d'indépendance financière : dépenses du mois (besoins et envies) × 12 ÷ taux de retrait ; elle est atteinte la
-  première année où le patrimoine projeté l'égale.</li>
-<li>Avec des pensions, la cible d'une année vaut (dépenses − pensions) × 12 ÷ taux de retrait (0 si les pensions
-  couvrent tout), plus, pour chaque année jusqu'au dernier départ, ce que les pensions déjà versées cette année-là ne
-  couvrent pas encore au-delà de ce reste : 12 × (dépenses − pensions déjà versées − reste). Seules les dépenses
-  comptent : une pension plus élevée n'augmente jamais la cible. Une fois tous les départs venus, il ne reste que
-  (dépenses − pensions) × 12 ÷ taux.</li>
-<li>Un événement ponctuel s'ajoute au niveau choisi (ou s'en retire) à la fin de son année.</li>
-<li>Tout est en euros d'aujourd'hui, avant impôts et prélèvements sociaux.</li>
+<li>Point de départ : la valeur nette de chaque niveau ce mois-ci, hors résidence principale.</li>
+<li>Chaque année, chaque niveau croît de son rendement, inflation déduite, puis reçoit sa part de l'épargne.</li>
+<li>Cible : dépenses mensuelles (besoins et envies) × 12 ÷ taux de retrait. Une fois à la retraite, les pensions
+  réduisent d'autant les dépenses à couvrir.</li>
+<li>Tout est en euros d'aujourd'hui, avant impôts et prélèvements sociaux. Les rendements passés ne préjugent pas des
+  rendements futurs.</li>
 </ul>
-<p>Repères indicatifs, à adapter à votre situation : ce n'est pas un conseil en investissement. Les rendements passés ne
-préjugent pas des rendements futurs.</p>
 <h2 id="credit">Crédit<a class="headerlink" href="#credit" title="Permanent link">&para;</a></h2>
-<p>L'onglet <strong>Crédit</strong> chiffre un achat à crédit : ce qu'il coûterait, la place que prendrait sa mensualité dans le budget
-du mois et son effet sur votre patrimoine. Rien n'est enregistré, sauf si vous gardez l'achat comme scénario.</p>
+<p>L'onglet <strong>Crédit</strong> chiffre un achat à crédit : son coût, la place de la mensualité dans votre budget et son effet sur
+votre patrimoine.</p>
 <p><img alt="Simulation de crédit" src="../../captures/simulation-credit-ordinateur.png" /></p>
-<p>En haut, trois <strong>exemples à la mesure de vos revenus</strong>, ceux du budget du mois :</p>
-<ul>
-<li><strong>Maison</strong> : une mensualité de 30 % des revenus, sur 20 ans à 3,5 %, qui garde son prix ;</li>
-<li><strong>Voiture</strong> : six mois de revenus, sur 5 ans à 6 %, qui perd 15 % de sa valeur chaque année ;</li>
-<li><strong>Électroménager</strong> : un demi-mois de revenus, sur 2 ans à 8 %, sans valeur comptée.</li>
-</ul>
-<p>Les montants sont arrondis (à 5 000 €, 500 € et 100 € près) et les taux ne sont que des exemples. Chaque carte dit si
-la mensualité serait <strong>Couverte</strong>, <strong>Tendue</strong> ou <strong>Critique</strong>. Dessous, le formulaire reprend l'exemple choisi :
-changez-le, puis <strong>Calculer</strong>, pour votre propre achat.</p>
-<ul>
-<li><strong>Prix total</strong> et <strong>Apport</strong> (facultatif) : <strong>À emprunter</strong> se calcule pendant la saisie ;</li>
-<li><strong>Durée, en mois</strong> et <strong>Taux annuel</strong> ;</li>
-<li><strong>Évolution de sa valeur, par an</strong> (facultatif) : par exemple -15 pour une voiture, 0 si l'objet garde son prix ;
-  laissée vide, l'objet ne compte pas dans votre patrimoine.</li>
-</ul>
-<p>Pour garder un achat, donnez-lui un <strong>Nom du scénario</strong>, puis <strong>Enregistrer</strong> : il apparaît sous <strong>Vos scénarios</strong>, à
-côté des exemples, et dans <strong>Saisie du mois</strong>, onglet <strong>Scénarios</strong>. Ouvert, il se modifie (<strong>Enregistrer</strong>), se copie
-(<strong>Enregistrer comme nouveau scénario</strong>) ou se supprime. Dix scénarios de crédit au plus, chiffrés comme vos autres
-données.</p>
+<p>Trois exemples à la mesure de vos revenus servent de point de départ : <strong>Maison</strong>, <strong>Voiture</strong> et <strong>Électroménager</strong>.
+Pour votre propre achat, remplissez <strong>Prix total</strong>, <strong>Apport</strong>, <strong>Durée, en mois</strong>, <strong>Taux annuel</strong> et, si l'objet
+garde une valeur, <strong>Évolution de sa valeur, par an</strong> (par exemple -15 pour une voiture), puis <strong>Calculer</strong>.</p>
 <p>Les résultats :</p>
 <ul>
-<li>la mensualité est prise d'abord sur le <strong>Disponible</strong> du budget (ce qu'il ne répartit pas encore), puis sur
-  l'épargne, puis sur les envies ; les besoins ne changent pas. <strong>Situation couverte</strong> : les envies restent entières ;
-  <strong>tendue</strong> : il faudrait les réduire ; <strong>critique</strong> : même sans épargne ni envies, il manquerait de l'argent chaque
-  mois ;</li>
-<li><strong>Mensualité</strong>, <strong>Coût des intérêts</strong> sur toute la durée et <strong>Part de vos revenus</strong> ; au-delà de 35 %, crédits en
-  cours compris, les banques prêtent rarement. Un rappel signale aussi un apport plus grand que votre épargne et vos
-  placements ;</li>
-<li><strong>Votre budget du mois, avec ce crédit</strong> : besoins, envies, épargne et disponible, aujourd'hui et avec la mensualité ;</li>
-<li><strong>Votre patrimoine pendant le crédit</strong> : votre patrimoine net avec l'achat (la valeur de l'objet, moins ce qui reste
-  à rembourser) et sans l'achat (en épargnant les mensualités à la place), le reste à rembourser et la valeur de
-  l'objet, avant l'achat, à l'achat puis à la fin de chaque année. La zone colorée entre les deux patrimoines est ce
-  que l'achat coûte : les intérêts et la valeur perdue. Placez la souris sur le graphique, ou touchez-le, pour lire les
-  chiffres d'une année ; <strong>Voir les chiffres année par année</strong> ouvre le tableau.</li>
+<li><strong>Mensualité</strong>, <strong>Coût des intérêts</strong> et <strong>Part de vos revenus</strong> : au-delà de 35 %, crédits en cours compris, les
+  banques prêtent rarement ;</li>
+<li>le statut : <strong>Situation couverte</strong> si le budget absorbe la mensualité, <strong>tendue</strong> s'il faut réduire les envies,
+  <strong>critique</strong> s'il manquerait de l'argent chaque mois ;</li>
+<li><strong>Votre patrimoine pendant le crédit</strong> : votre patrimoine avec et sans l'achat. L'écart, c'est ce que l'achat
+  coûte : les intérêts et la valeur perdue.</li>
 </ul>
-<p>Calcul : mensualités constantes à taux fixe, arrondies au centime supérieur, la dernière soldant les arrondis ; hors
-assurance emprunteur, frais de dossier et de garantie. La valeur de l'objet change chaque année du même pourcentage ;
-ni votre autre épargne ni les rendements ne sont comptés.</p>
-<p>Repères indicatifs, à adapter à votre situation : ce n'est pas un conseil en investissement. Un crédit vous engage et
-doit être remboursé : vérifiez vos capacités de remboursement avant de vous engager.</p>
+<p>Le calcul ne compte ni l'assurance emprunteur ni les frais. Pour garder un achat, donnez-lui un <strong>Nom du scénario</strong>,
+puis <strong>Enregistrer</strong>.</p>
+<p>Un crédit vous engage et doit être remboursé : vérifiez vos capacités de remboursement avant de vous engager.</p>
 
 
 

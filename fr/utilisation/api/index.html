@@ -59,12 +59,6 @@
     
     
       
-        
-        
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Inter:300,300i,400,400i,500,500i,700,700i%7CJetBrains+Mono:400,400i,700,700i&amp;display=fallback">
-        <style>:root{--md-text-font:"Inter";--md-code-font:"JetBrains Mono"}</style>
-      
     
     
     <script>__md_scope=new URL("../..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
@@ -1216,6 +1210,33 @@
   
   
     <li class="md-nav__item">
+      <a href="../../exploitation/synology/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Installer sur un NAS Synology
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../exploitation/administration/" class="md-nav__link">
         
   
@@ -1714,32 +1735,25 @@
 
 
 <h1 id="api-et-assistants-mcp">API et assistants (MCP)<a class="headerlink" href="#api-et-assistants-mcp" title="Permanent link">&para;</a></h1>
-<p>Patrimeter offre une <strong>API REST</strong> et un <strong>service MCP</strong> (pour un assistant comme Claude) avec la même
-authentification que le site :</p>
+<p>Patrimeter offre une <strong>API REST</strong> et un <strong>service MCP</strong>, pour qu'un assistant comme Claude lise vos données, ou en
+saisisse. L'accès se fait :</p>
 <ul>
-<li><strong>jeton personnel</strong>, créé dans Mon compte, onglet « Agents IA » (lecture seule ou lecture et écriture,
-  durée limitée) ;</li>
-<li>ou <strong>accès accordé à une application</strong>, après connexion et consentement dans le navigateur (OAuth 2.1).</li>
+<li>par un <strong>jeton personnel</strong>, créé dans Mon compte, onglet « Agents IA » (lecture seule ou lecture et écriture, durée
+  limitée) ;</li>
+<li>ou par un <strong>accès accordé à une application</strong>, après connexion et consentement dans le navigateur (OAuth 2.1).</li>
 </ul>
-<p>Chaque accès se retire depuis le même onglet, qui donne aussi les adresses du service MCP et de l'API à indiquer
-à l'agent IA (menu du compte, <strong>Agents IA</strong>), chacune avec un bouton <strong>Copier</strong> qui la met dans le presse-papiers. Un
-assistant qui appelle ces outils transmet vos données à
-son fournisseur : le consentement porte aussi sur cela.</p>
-<p>Le débit est limité par jeton : 120 requêtes d'affilée, puis une par seconde. Chaque réponse indique ce qu'il en reste
-(en-tête <code>X-RateLimit-Remaining</code>).</p>
-<p>L'API et le service MCP sont <strong>désactivés par défaut</strong> : l'administrateur de l'instance les active, chacun, par
-les variables <code>API_ENABLED</code> et <code>MCP_ENABLED</code> (<a href="../../exploitation/api/">API et MCP</a>). Tant qu'aucun des deux n'est
-activé, l'onglet « Agents IA » n'apparaît pas dans Mon compte, ni dans le menu du compte.</p>
+<p>Le même onglet donne les adresses à indiquer à l'agent IA, et permet de retirer chaque accès. Un assistant qui appelle
+ces outils transmet vos données à son fournisseur : votre consentement porte aussi sur cela.</p>
+<p>Le débit est limité par jeton : 120 requêtes d'affilée, puis une par seconde.</p>
+<p>L'API et le service MCP sont <strong>désactivés par défaut</strong> : l'administrateur de l'instance les active
+(<a href="../../exploitation/api/">API et MCP</a>). Sinon, l'onglet « Agents IA » n'apparaît pas.</p>
 <h2 id="connecter-un-agent-ia-au-service-mcp">Connecter un agent IA au service MCP<a class="headerlink" href="#connecter-un-agent-ia-au-service-mcp" title="Permanent link">&para;</a></h2>
-<p>L'onglet « Agents IA » donne ces exemples avec l'adresse exacte du service MCP de votre instance ; l'icône de copie, en
-haut à droite de chaque bloc de code, le met dans le presse-papiers (une coche confirme la copie). Ci-dessous,
-<code>https://patrimeter.example.org/mcp</code> est à remplacer par cette adresse.</p>
-<p>L'<strong>accord dans le navigateur</strong> (OAuth) est le plus simple : aucun jeton à copier, l'agent ouvre la page
-d'autorisation de Patrimeter, puis son accès apparaît dans l'onglet, d'où vous le retirez. Sinon, créez un
-<strong>jeton personnel</strong> et gardez-le dans la variable d'environnement <code>PATRIMETER_TOKEN</code>, jamais dans un fichier partagé
-ni dans un dépôt Git : qui le détient lit vos données.</p>
-<p>Ces formats sont ceux que documente chaque éditeur en décembre 2026 ; tout client MCP compatible avec OAuth 2.1 ou un
-jeton porteur convient aussi.</p>
+<p>L'onglet « Agents IA » donne les exemples ci-dessous avec l'adresse de votre instance, à copier d'un clic. Ici,
+remplacez <code>https://patrimeter.example.org/mcp</code> par cette adresse.</p>
+<p>Le plus simple est l'<strong>accord dans le navigateur</strong> (OAuth) : il n'y a aucun jeton à copier, l'agent ouvre la page
+d'autorisation de Patrimeter. Sinon, créez un <strong>jeton personnel</strong> et gardez-le dans la variable d'environnement
+<code>PATRIMETER_TOKEN</code>, jamais dans un fichier partagé ni dans un dépôt Git : qui le détient lit vos données.</p>
+<p>Tout client MCP compatible avec OAuth 2.1 ou avec un jeton porteur convient.</p>
 <p><img alt="Mon compte, onglet Agents IA" src="../../captures/securite-agents-ia-ordinateur.png" /></p>
 <h3 id="claude">Claude<a class="headerlink" href="#claude" title="Permanent link">&para;</a></h3>
 <p>Claude Code, avec l'accord dans le navigateur, puis la commande <code>/mcp</code> dans Claude Code :</p>
@@ -1784,9 +1798,8 @@ part alors des serveurs d'Anthropic : l'instance doit être joignable depuis Int
 <p>Référence complète (adresses, outils MCP, exemples) : <a href="../../exploitation/api/">API et MCP</a>. Chaque opération de l'API, ses
 paramètres et ses réponses : <a href="../../exploitation/api-reference/">référence de l'API</a>, générée depuis la description
 OpenAPI (<a href="../../exploitation/openapi.yaml">openapi.yaml</a>).</p>
-<p>Votre serveur sert aussi cette référence, celle de sa version, sans accès à Internet : dans l'onglet « Agents IA »,
-<strong>Référence de l'API de ce serveur</strong>, avec les descriptions OpenAPI en français et en anglais à télécharger. Elle
-n'existe que si l'API REST est activée.</p>
+<p>Votre serveur sert aussi la référence de sa propre version : dans l'onglet « Agents IA », <strong>Référence de l'API de ce
+serveur</strong>, si l'API REST est activée.</p>
 
 
 

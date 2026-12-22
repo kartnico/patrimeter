@@ -59,12 +59,6 @@
     
     
       
-        
-        
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Inter:300,300i,400,400i,500,500i,700,700i%7CJetBrains+Mono:400,400i,700,700i&amp;display=fallback">
-        <style>:root{--md-text-font:"Inter";--md-code-font:"JetBrains Mono"}</style>
-      
     
     
     <script>__md_scope=new URL("../..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
@@ -1199,6 +1193,33 @@
   
   
     <li class="md-nav__item">
+      <a href="../../exploitation/synology/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Installing on a Synology NAS
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../exploitation/administration/" class="md-nav__link">
         
   
@@ -1681,46 +1702,31 @@
 
 <h1 id="carbure-actual-versus-planned">Carbure: actual versus planned<a class="headerlink" href="#carbure-actual-versus-planned" title="Permanent link">&para;</a></h1>
 <p><a href="https://github.com/ltoinel/Carbure">Carbure</a> is a free, self-hosted spending tracker: it fetches your bank
-transactions and sorts them into categories. Linked to <strong>your</strong> Carbure instance, Patrimeter reads each month's
-<strong>actual spending</strong> and compares it with the <strong>planned</strong> <a href="../budget/">budget</a>.</p>
+transactions and sorts them into categories. Linked to <strong>your</strong> Carbure instance, Patrimeter compares your <strong>actual
+spending</strong> each month with the <strong>planned</strong> <a href="../budget/">budget</a>.</p>
 <h2 id="linking-your-instance">Linking your instance<a class="headerlink" href="#linking-your-instance" title="Permanent link">&para;</a></h2>
 <ol>
-<li>In Carbure, the administrator enables the <strong>MCP server</strong> (it is disabled by default).</li>
-<li>In Carbure, create an <strong>API token</strong>: Settings, API tokens, Create. A limited lifetime (90 days, one year) is
-   better. The token starts with <code>cbt_</code>; it is shown only once.</li>
-<li>In Patrimeter, <a href="../securite/">My account</a>, <strong>Carbure</strong> tab: the address of your instance (for example
-   <code>https://carbure.maison.lan</code>) and the token, then <strong>Link Carbure</strong>. The address of the MCP service that Carbure
-   shows (<code>https://carbure.maison.lan/api/mcp</code>) will do too.</li>
+<li>In Carbure, the administrator turns on the <strong>MCP server</strong> (it is off by default).</li>
+<li>In Carbure, create an <strong>API token</strong>: Settings, API tokens, Create. Prefer a limited lifetime (90 days, one year).
+   The token starts with <code>cbt_</code> and is shown only once.</li>
+<li>In Patrimeter, <a href="../securite/">My account</a>, <strong>Carbure</strong> tab: enter the address of your instance (for example
+   <code>https://carbure.home.lan</code>) and the token, then <strong>Link Carbure</strong>.</li>
 </ol>
-<p>Patrimeter then reads your expense categories: the page shows how many. Each user links their own instance; the
-token is encrypted with your key and never shown again (only its last four characters). To read the categories again
-without changing the token, leave the token field empty. To change the address, paste the token again: the saved
-token is never sent to any other address than its own.</p>
+<p>The token is encrypted with your key and never shown again.</p>
 <p><img alt="Link with Carbure" src="../../captures/budget-carbure-ordinateur.png" /></p>
 <h2 id="mapping-the-categories">Mapping the categories<a class="headerlink" href="#mapping-the-categories" title="Permanent link">&para;</a></h2>
-<p>Each top-level Carbure expense category (its subcategories included) counts towards <strong>one budget category</strong>, or is
-<strong>ignored</strong>. Categories with the same name are mapped automatically; the others are chosen in <strong>Category mapping</strong>.
-Carbure's income categories are not used. The mapping made is kept when you link the same instance again; another
-instance starts again from the matches by name only, its categories not being the same.</p>
+<p>Each Carbure spending category counts towards <strong>one budget category</strong>, or is <strong>ignored</strong>. Categories with the same
+name are matched automatically; the others are chosen in <strong>Category mapping</strong>.</p>
 <h2 id="planned-and-actual">Planned and actual<a class="headerlink" href="#planned-and-actual" title="Permanent link">&para;</a></h2>
-<p>The budget page adds the <strong>Planned and actual</strong> section: for each mapped category, the planned amount, the month's
-actual spending in Carbure and the gap (actual minus planned: when positive, spending exceeds the budget), with two
-bars. Spending in categories without a mapping is flagged, with a link to map them.</p>
-<p>If Carbure does not answer, refuses the token or has not enabled its MCP server, the budget says so and is shown
-anyway. The message tells a refused token (to create again in Carbure) apart from an address without a Carbure MCP
-service (wrong address, or MCP server disabled).</p>
+<p>The budget page adds the <strong>Planned and actual</strong> section: for each category, the planned amount, the month's actual
+spending and the gap. If Carbure does not answer, the budget says so and is shown anyway.</p>
 <h2 id="security">Security<a class="headerlink" href="#security" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Patrimeter only calls the <code>…/api/mcp</code> address of your instance, read-only, without following redirects, with a
-  limited delay and response size; it never sends back what it reads there.</li>
-<li>Calls are limited per user (a burst of 30, then one every 10 seconds).</li>
-<li>The Patrimeter administrator can restrict the allowed instances (<code>CARBURE_ALLOWED_HOSTS</code>, see
-  <a href="../../exploitation/installation/#3-configuring">the installation</a>).</li>
-<li>The local network stays reachable (Carbure often runs on a NAS), but never the machine that hosts Patrimeter
-  (<code>localhost</code>, <code>127.0.0.1</code>…) nor a link-local address (<code>169.254.…</code>), even behind a name: if Carbure is installed on
-  the same machine, the administrator names its host in <code>CARBURE_ALLOWED_HOSTS</code>.</li>
-<li><strong>Delete the link</strong> erases the address, the token and the mapping from Patrimeter; revoke the token in Carbure
-  too.</li>
+<li>Patrimeter only reads your Carbure instance, and never sends back what it reads there.</li>
+<li>The administrator can restrict the allowed instances with <code>CARBURE_ALLOWED_HOSTS</code>
+  (<a href="../../exploitation/reglages/#3-main-settings">settings</a>). If Carbure runs on the same machine as
+  Patrimeter, its host must be named there.</li>
+<li><strong>Delete the link</strong> erases the address, the token and the mapping. Revoke the token in Carbure as well.</li>
 </ul>
 
 

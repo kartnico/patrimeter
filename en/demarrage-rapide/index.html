@@ -59,12 +59,6 @@
     
     
       
-        
-        
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Inter:300,300i,400,400i,500,500i,700,700i%7CJetBrains+Mono:400,400i,700,700i&amp;display=fallback">
-        <style>:root{--md-text-font:"Inter";--md-code-font:"JetBrains Mono"}</style>
-      
     
     
     <script>__md_scope=new URL("..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
@@ -1172,6 +1166,33 @@
   
   
     <li class="md-nav__item">
+      <a href="../exploitation/synology/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Installing on a Synology NAS
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../exploitation/administration/" class="md-nav__link">
         
   
@@ -1587,40 +1608,34 @@
 
 <h1 id="quick-start">Quick start<a class="headerlink" href="#quick-start" title="Permanent link">&para;</a></h1>
 <h2 id="installing-patrimeter-administrator">Installing Patrimeter (administrator)<a class="headerlink" href="#installing-patrimeter-administrator" title="Permanent link">&para;</a></h2>
-<p>Two ways, at your choice:</p>
+<p>Choose a method:</p>
 <ul>
-<li><strong>With Docker</strong>: download <code>compose.yaml</code> and <code>patrimeter.env.example</code> from <code>docker/</code>, configure <code>patrimeter.env</code>
-  from the template, then run <code>docker compose up -d</code>
-  (<a href="../exploitation/docker/">Installing with Docker</a>).</li>
-<li><strong>On Linux</strong>: the archive of a version, with PHP and nginx (<a href="../exploitation/installation/">Installing on Linux</a>).</li>
+<li><strong>With Docker</strong>, the simplest: <a href="../exploitation/docker/">Installing with Docker</a>.</li>
+<li><strong>On a Synology NAS</strong>: <a href="../exploitation/synology/">Installing on a Synology NAS</a>.</li>
+<li><strong>On a Linux server</strong>, without containers: <a href="../exploitation/installation/">Installing on Linux</a>.</li>
 </ul>
-<p>Either way, you need <strong>HTTPS</strong> access (reverse proxy or certificate) and, ideally, an <strong>SMTP</strong> server for the emails.
-On the first visit, the <strong>installation wizard</strong> checks the configuration and creates the <strong>administration account</strong>,
-with a setup code printed on the server; this account then creates the users and changes the settings from the
-browser (<a href="../exploitation/administration/">Administration</a>).
-The <strong>Administration</strong> link in the footer of the home and sign-in pages opens the administration interface.
-Only HTTPS is checked publicly; mail and site diagnostics appear after the setup code is accepted.</p>
-<p><strong>Updating</strong>: one command, the database being backed up automatically first
-(<a href="../exploitation/mise-a-jour/">updating</a>).</p>
+<p>In every case, you need an <strong>HTTPS</strong> address and, if possible, an <strong>SMTP</strong> server to send emails.</p>
+<p>On the first visit, an <strong>installation wizard</strong> checks the configuration and creates the <strong>administration account</strong>.
+This account then creates the users and configures the instance from the browser
+(<a href="../exploitation/administration/">Administration</a>). An update is a single command
+(<a href="../exploitation/mise-a-jour/">Updating</a>).</p>
 <h2 id="starting-to-track-your-net-worth-user">Starting to track your net worth (user)<a class="headerlink" href="#starting-to-track-your-net-worth-user" title="Permanent link">&para;</a></h2>
 <ol>
-<li><strong>Create your account</strong> from the sign-in page ("Create an account"), then confirm your address with the link
+<li><strong>Create your account</strong> from the sign-in page (<strong>Create an account</strong>), then confirm your address with the link
    received by email. → <a href="../utilisation/premiere-connexion/">First sign-in</a></li>
-<li><strong>Set up your authenticator app</strong> (Google Authenticator, Proton Authenticator, 1Password…) by scanning the QR code, and
-   write down your <strong>backup codes</strong>.</li>
-<li><strong>Write down your recovery key</strong>: it is what saves your data if you forget your password.</li>
-<li><strong>Choose how to track your household</strong>: set up one tax household for a shared pyramid, or create a
-   <a href="../utilisation/famille/">family account</a> to combine exports from two independent accounts.</li>
-<li><strong>Create your accounts and loans</strong>: current account, savings accounts, life insurance, PEA, consumer loan…
-   Your <strong>properties</strong> and their loans are created in the <strong>Real estate</strong> tab of My account.
-   → <a href="../utilisation/comptes/">Accounts</a></li>
+<li><strong>Set up your authenticator app</strong> (Google Authenticator, Proton Authenticator, 1Password…) by scanning the QR
+   code, and write down your <strong>backup codes</strong>.</li>
+<li><strong>Write down your recovery key</strong>: without it, a forgotten password means losing your data.</li>
+<li><strong>Describe your household</strong> (adults, children, joint account), or create a
+   <a href="../utilisation/famille/">family account</a> if each person keeps their own account.</li>
+<li><strong>Create your accounts and loans</strong>: current account, savings accounts, life insurance, PEA, loan…
+   → <a href="../utilisation/comptes/">Accounts and loans</a></li>
 <li><strong>Enter their balances</strong> for the month. → <a href="../utilisation/saisie/">Monthly update</a></li>
-<li><strong>Look at your pyramid</strong> on the Net worth page, then come back every month: the Monthly update menu reminds you
-   as long as the month is not entered. → <a href="../utilisation/tableau-de-bord/">Net worth and history</a></li>
-<li><strong>Set yourself goals</strong> (Monthly update, Goals tab) and follow them in the <strong>Goals</strong> menu; and, if you wish, the
-   <strong>household budget</strong>. → <a href="../utilisation/objectifs/">Savings goals</a>, <a href="../utilisation/budget/">budget</a></li>
+<li><strong>Look at your pyramid</strong> on the Net worth page, then come back every month.
+   → <a href="../utilisation/tableau-de-bord/">Net worth and history</a></li>
 </ol>
-<p>To discover Patrimeter without an account: <strong>Try the demo</strong> on the sign-in page, if the instance offers it
+<p>Then, if you wish: <a href="../utilisation/objectifs/">savings goals</a> and the <a href="../utilisation/budget/">household budget</a>.</p>
+<p>To discover Patrimeter without an account: <strong>Try the demo</strong> on the sign-in page, if your instance offers it
 (<a href="../utilisation/premiere-connexion/#trying-without-an-account">trying without an account</a>).</p>
 <p><img alt="Monthly update on a phone" src="../captures/saisie-mobile.png" /></p>
 

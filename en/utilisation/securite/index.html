@@ -59,12 +59,6 @@
     
     
       
-        
-        
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Inter:300,300i,400,400i,500,500i,700,700i%7CJetBrains+Mono:400,400i,700,700i&amp;display=fallback">
-        <style>:root{--md-text-font:"Inter";--md-code-font:"JetBrains Mono"}</style>
-      
     
     
     <script>__md_scope=new URL("../..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
@@ -1254,6 +1248,33 @@
   
   
     <li class="md-nav__item">
+      <a href="../../exploitation/synology/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Installing on a Synology NAS
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../exploitation/administration/" class="md-nav__link">
         
   
@@ -1790,138 +1811,102 @@
 
 
 <h1 id="my-account">My account<a class="headerlink" href="#my-account" title="Permanent link">&para;</a></h1>
-<p>The <strong>My account</strong> button (profile icon), at the top right of every page, opens the account menu:</p>
-<ul>
-<li><strong>My profile</strong>: the My account page;</li>
-<li><strong>AI agents</strong>: tokens and applications of the API and the MCP service, if the administrator has enabled them,
-  with configuration examples for Claude, Codex, GitHub Copilot and Hermes Agent (<a href="../api/">API and MCP</a>);</li>
-<li><strong>Documentation</strong>: this documentation, in the language of the interface (if the administrator offers it);</li>
-<li><strong>Sign out</strong>.</li>
-</ul>
-<p>The <strong>My account</strong> page is split into tabs, to quickly find what there is to set: all the settings are there
-(accounts, real estate, budget household and categories, Carbure), and the main menu only keeps <strong>Net worth</strong>,
-<strong>Budget</strong> and <strong>Monthly update</strong>. Sensitive actions (changing app, new backup codes, new recovery key, signing out
-the other sessions, creating a token, exporting your data, deleting the account) ask you to <strong>confirm your
-identity</strong>: password, valid for 5 minutes.</p>
-<p><img alt="My account page, Profile tab" src="../../captures/securite-ordinateur.png" /></p>
+<p>The <strong>My account</strong> button (profile icon), at the bottom of the left bar on a computer or at the top right on a phone,
+opens the account menu: <strong>My profile</strong>, <strong>AI agents</strong> (if the administrator has enabled them, see
+<a href="../api/">API and MCP</a>), <strong>Documentation</strong> and <strong>Sign out</strong>.</p>
+<p>The <strong>My account</strong> page gathers all the settings, in tabs:</p>
 <table>
 <thead>
 <tr>
 <th>Tab</th>
-<th>Sections</th>
 <th>For</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>Profile</td>
-<td>Profile, Password, Monthly reminder, Language of the emails, Your data, Reset my portfolio data, Delete my account</td>
-<td>Sign-in address and sign-in methods; changing the password (the current one is asked, your data remains readable); <a href="#monthly-reminder">monthly reminder</a> by email; <a href="#language-of-the-emails">language of the emails</a>; <a href="../donnees/">export and import</a>; <a href="../donnees/#resetting-your-portfolio">resetting the portfolio</a> while keeping the account; <a href="#deleting-your-account">deleting the account</a></td>
+<td>Address, password, <a href="#monthly-reminder">monthly reminder</a>, <a href="#language-of-the-emails">language of the emails</a>, <a href="../donnees/">your data</a>, <a href="#deleting-your-account">deleting the account</a></td>
 </tr>
 <tr>
 <td>Sign-in and security</td>
-<td>Second factor, Passkeys (FIDO2) and security keys, Open sessions, Trusted browsers, Sign-in log</td>
-<td>Changing app, generating new backup codes, new recovery key; adding, renaming or deleting a passkey or a FIDO2 key; <a href="#open-sessions">open sessions</a>, to sign out one by one or all together; <a href="#trusted-browsers">trusted browsers</a>, to remove; successful or refused sign-ins, with the IP address: spot a suspicious attempt</td>
+<td>Second factor, passkeys, <a href="#open-sessions">open sessions</a>, <a href="#trusted-browsers">trusted browsers</a>, sign-in log</td>
 </tr>
 <tr>
 <td>Accounts</td>
-<td>Accounts by level, archived accounts</td>
-<td>Creating, editing, archiving an account or a loan (<a href="../comptes/">accounts and loans</a>)</td>
+<td>Your <a href="../comptes/">accounts and loans</a></td>
 </tr>
 <tr>
 <td>Real estate</td>
-<td>One table per property</td>
-<td>Creating a property and its loans, your share (<a href="../biens/">real estate</a>)</td>
+<td>Your <a href="../biens/">properties</a></td>
 </tr>
 <tr>
 <td>Tax household and categories</td>
-<td>Tax household, budget categories and items</td>
-<td>Adults, children (years of birth), emergency savings target, categories and items (<a href="../budget/">household budget</a>)</td>
+<td>The household and the categories of the <a href="../budget/">budget</a></td>
 </tr>
 <tr>
 <td>Carbure</td>
-<td>Your instance, mappings</td>
-<td>Linking your Carbure instance and matching its categories with those of the budget (<a href="../carbure/">Carbure</a>)</td>
+<td>The link with <a href="../carbure/">Carbure</a></td>
 </tr>
 <tr>
 <td>AI agents</td>
-<td>Connect an AI agent, API and applications</td>
-<td>Addresses of the MCP service and of the API, personal tokens and access granted to applications (<a href="../api/">API and MCP</a>); tab missing if the API and the MCP are disabled</td>
+<td>The tokens and applications of the <a href="../api/">API and the MCP service</a></td>
 </tr>
 </tbody>
 </table>
+<p><img alt="My account page, Profile tab" src="../../captures/securite-ordinateur.png" /></p>
+<p>Sensitive actions (changing the authenticator app, creating a token, exporting your data, deleting the account…) ask
+you to <strong>confirm your identity</strong> with your password, for 5 minutes.</p>
 <p><img alt="My account page, Sign-in and security tab" src="../../captures/securite-connexion-ordinateur.png" /></p>
-<p>An email warns you of every security change. If you did not make it, it says what to do: change the password from My
-account, or, when the change may have shut you out (password changed or reset, authenticator app replaced, account
-deleted), tell the server administrator.</p>
+<p>An email warns you of every security change. If you did not make it, the email says what to do.</p>
 <h2 id="your-encrypted-data">Your encrypted data<a class="headerlink" href="#your-encrypted-data" title="Permanent link">&para;</a></h2>
-<p>The shield at the top right of every page is a reminder: your accounts, balances, properties, budget, goals and
-scenarios are encrypted with a key that is yours alone, locked by your password. A click on the shield details what
-this protects and what stays readable on the server; the technical details are in
-<a href="../../exploitation/encryption/">Encryption</a>.</p>
+<p>Your accounts, balances, properties, budget, goals and scenarios are encrypted with a key that belongs only to you,
+locked by your password. The shield at the top right of every page says so; a click on it details what is protected.
+The technical details are in <a href="../../exploitation/encryption/">Encryption</a>.</p>
 <h2 id="open-sessions">Open sessions<a class="headerlink" href="#open-sessions" title="Permanent link">&para;</a></h2>
-<p>In the <strong>Sign-in and security</strong> tab, the <strong>Open sessions</strong> box lists, like the sign-in log, every device where you
-are signed in: sign-in date, last activity, IP address and browser; yours is marked <strong>this session</strong>. A session
-closes on its own after 30 minutes without activity, and at the latest 12 hours after signing in.</p>
-<p>Once your identity is confirmed, <strong>Sign out</strong> closes another session, and <strong>Sign out my other sessions</strong> closes
-them all except yours (the API tokens fall too). The device concerned goes back to the sign-in page at its next
-request. A device you do not recognise: sign it out, then change your password.</p>
-<p>To add or change a passkey or a FIDO2 key, the page reminds you, highlighted, to confirm your identity first in the
-<strong>Second factor</strong> box.</p>
+<p><strong>Open sessions</strong>, in the <strong>Sign-in and security</strong> tab, lists every device where you are signed in. A session closes by
+itself after 30 minutes without activity, and at the latest 12 hours after signing in.</p>
+<p><strong>Sign out</strong> closes one session; <strong>Sign out my other sessions</strong> closes all of them except yours. If you do not
+recognise a device, sign it out, then change your password.</p>
 <h2 id="trusted-browsers">Trusted browsers<a class="headerlink" href="#trusted-browsers" title="Permanent link">&para;</a></h2>
-<p>On the verification code screen, tick <strong>Trust this browser for 30 days</strong>: on this browser, the next sign-ins only ask
-for the password (or the passkey), without the code, for 30 days. Never tick it on a shared or public computer.</p>
-<p>The <strong>Trusted browsers</strong> box of the <strong>Sign-in and security</strong> tab lists them: date added, last use, end of validity,
-IP address and browser; yours is marked <strong>this browser</strong>. Once your identity is confirmed, <strong>Remove</strong> removes one,
-and <strong>Remove all trusted browsers</strong> removes them all: the code will be asked for again at the next sign-in. Changing
-your password or signing out your other sessions also removes them all. The sign-in log records each sign-in without
-code ("Sign-in without code (trusted browser)").</p>
+<p>When signing in, <strong>Trust this browser for 30 days</strong> stops asking for the verification code on that browser for 30 days.
+Never tick it on a shared computer.</p>
+<p><strong>Trusted browsers</strong>, in the <strong>Sign-in and security</strong> tab, lists them; <strong>Remove</strong> removes one. Changing your password
+removes them all.</p>
 <h2 id="monthly-reminder">Monthly reminder<a class="headerlink" href="#monthly-reminder" title="Permanent link">&para;</a></h2>
-<p><strong>Monthly reminder</strong> (Profile tab): tick <strong>Receive the reminder</strong> and choose the day of the month. On that day, from
-9:00 (the instance's time), if no balance of the month is entered, Patrimeter sends you an email with a link to the
-monthly entry; once a month. The section gives the sender's address: add it to your contacts so that the reminder
-does not land in spam. It holds
-no amount: outside your session, the server cannot read your data. With the <a href="../defis/">challenges</a> on, it also gives
-your entry streak and what entering the month would bring to it ("By entering November 2026, your streak goes up to
-3 months: a new star of the “Entry streak” challenge."): only the months entered and the stars earned are used, never
-an amount. The link at the bottom of the email turns the reminder off without signing in (a page, then a button). The
-reminder only exists if the instance sends emails.</p>
-<p>If mail delivery fails, the reminder remains eligible for the next hourly run while the month still needs an entry.</p>
-<p>The reminder, like the <strong>Update</strong> item highlighted in the navigation, only concerns the months in which an account is
-active: nothing is asked when all your accounts are closed, or opened later.</p>
+<p>In the Profile tab, tick <strong>Receive the reminder</strong> and choose a day of the month. On that day, if the month has not
+been entered yet, Patrimeter sends you an email with a link to the entry. The reminder contains no amount; a link at
+the bottom of the email turns it off.</p>
+<p>Add the sender's address, shown in the section, to your contacts so that the reminder does not land in spam.</p>
+<p>The reminder and the language of the emails, below, only apply to accounts that have an email address, on an instance
+that sends emails.</p>
 <h2 id="language-of-the-emails">Language of the emails<a class="headerlink" href="#language-of-the-emails" title="Permanent link">&para;</a></h2>
-<p><strong>Language of the emails</strong> (Profile tab): <strong>Français</strong>, <strong>English</strong>, or <strong>That of the interface at the time of
-sending</strong> (the default choice). It applies to all the emails of Patrimeter: monthly reminder, security alerts,
-forgotten password, deletion of the account.</p>
+<p>In the Profile tab, <strong>Language of the emails</strong>: <strong>Français</strong>, <strong>English</strong>, or the language of the interface when the
+email is sent (by default).</p>
 <h2 id="on-a-phone">On a phone<a class="headerlink" href="#on-a-phone" title="Permanent link">&para;</a></h2>
-<p>The navigation bar keeps four entries, <strong>Net worth</strong>, <strong>Budget</strong>, <strong>Update</strong> in the middle, within thumb's reach, and
-<strong>Goals</strong>, and puts the others under <strong>More</strong>: <strong>Simulation</strong>, <strong>Challenges</strong>, <strong>Accounts</strong> and <strong>Real estate</strong>. The
-menus (<strong>My account</strong>, language, month, <strong>More</strong>) open from the bottom of the screen; tapping the
-shaded area behind them closes them. The monthly update shows each account across the whole width, its status and its
-amount below it.</p>
+<p>The bottom bar keeps four entries: <strong>Net worth</strong>, <strong>Budget</strong>, <strong>Update</strong> in the middle, and <strong>Goals</strong>. The other pages
+are under <strong>More</strong>.</p>
 <h2 id="deleting-your-account">Deleting your account<a class="headerlink" href="#deleting-your-account" title="Permanent link">&para;</a></h2>
-<p><strong>Profile</strong> tab, <strong>Delete my account</strong> section: first confirm your identity, <strong>type the email address of your
-account</strong> (shown above the field; capital letters and surrounding spaces do not count), then <strong>Delete my account</strong> and
-confirm one last time. Another address deletes nothing.</p>
+<p>In the <strong>Profile</strong> tab, <strong>Delete my account</strong>: confirm your identity, type the email address of your account (or its
+login, if it was created without an address), then confirm.</p>
 <ul>
-<li>Everything is deleted: accounts, balances, shares, properties, budget, link with Carbure, family members, sign-in
-  methods (passkeys, backup codes), tokens and access of AI agents, sign-in log.</li>
-<li>Nothing can be recovered, not even by the administrator: <strong>export your data first</strong> if you want to keep it
-  (<a href="../donnees/">your data</a>).</li>
-<li>You are signed out, and an email confirms the deletion. The address can then be used for a new registration.</li>
-<li>The data you had exported to a family account stays there: that account removes it.</li>
+<li>Everything is deleted, and nothing can be recovered, not even by the administrator: <strong>export your data first</strong> if
+  you want to keep it (<a href="../donnees/">your data</a>).</li>
+<li>An email confirms the deletion.</li>
+<li>Data exported to a family account stays there: that account removes it.</li>
 </ul>
 <h2 id="forgotten-password">Forgotten password<a class="headerlink" href="#forgotten-password" title="Permanent link">&para;</a></h2>
-<p><strong>Forgotten your password?</strong> on the sign-in page sends a link (30 minutes). Then:</p>
+<p><strong>Forgotten your password?</strong>, on the sign-in page, sends a link valid for 30 minutes. If your instance sends no emails,
+or if your account has no address, ask the administrator for this link. Then:</p>
 <ul>
-<li><strong>with your recovery key</strong>: new password, data kept;</li>
-<li><strong>with a passkey that unlocks</strong> (PRF): sign in with it, then change your password;</li>
-<li><strong>with neither</strong>: access is restored, but <strong>the data is lost</strong>, after explicit confirmation. Nobody, not even
-  the administrator, can recover it.</li>
+<li><strong>with your recovery key</strong>: you choose a new password, and your data is kept;</li>
+<li><strong>without it</strong>: you get your access back, but <strong>the data is lost</strong>. Nobody, not even the administrator, can
+  recover it.</li>
 </ul>
+<p>With a passkey that unlocks your data, no link is needed: sign in with it, then, in the <strong>Profile</strong> tab, <strong>Password</strong>
+section, choose <strong>Confirm with a passkey (FIDO2)</strong>. Your old password is no longer asked for.</p>
 <h2 id="lost-phone">Lost phone<a class="headerlink" href="#lost-phone" title="Permanent link">&para;</a></h2>
-<p>Sign in with a <strong>backup code</strong>, then change app in My account. Without a backup code, the administrator can
-reset your second factor after checking your identity.</p>
+<p>Sign in with a <strong>backup code</strong>, then change the authenticator app in My account. Without a backup code, the
+administrator can reset your second factor, after checking your identity.</p>
 
 
 

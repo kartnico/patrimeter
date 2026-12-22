@@ -57,12 +57,6 @@
     
     
       
-        
-        
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Inter:300,300i,400,400i,500,500i,700,700i%7CJetBrains+Mono:400,400i,700,700i&amp;display=fallback">
-        <style>:root{--md-text-font:"Inter";--md-code-font:"JetBrains Mono"}</style>
-      
     
     
     <script>__md_scope=new URL("..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
@@ -1101,6 +1095,33 @@
   
   
     <li class="md-nav__item">
+      <a href="../exploitation/synology/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Installer sur un NAS Synology
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../exploitation/administration/" class="md-nav__link">
         
   
@@ -1801,7 +1822,7 @@ Parcours d'authentification : <a href="../exploitation/auth-flows/">docs/auth-fl
 </tr>
 <tr>
 <td>Vol d'une sauvegarde</td>
-<td>Données patrimoniales chiffrées dans l'archive ; archives réservées à root (<code>0600</code>, dossier <code>0700</code>) ; <code>AUTH_SECRET_KEY</code> hors de l'archive, à conserver à part ; copie hors du serveur chiffrée avec age pour des clés publiques seulement, jamais en clair. Restent lisibles : adresses e-mail, empreintes de mots de passe, journal des connexions et sessions ouvertes</td>
+<td>Données patrimoniales chiffrées dans l'archive ; archives réservées à root (<code>0600</code>, dossier <code>0700</code>) ; <code>AUTH_SECRET_KEY</code> hors de l'archive, à conserver à part ; copie hors du serveur chiffrée avec age pour des clés publiques seulement, jamais en clair. Restent lisibles : les empreintes de mots de passe et les <a href="#limites-connues">métadonnées visibles</a></td>
 <td><code>docs/backup/</code>, <code>docs/backup.md</code></td>
 </tr>
 <tr>
@@ -1816,7 +1837,7 @@ Parcours d'authentification : <a href="../exploitation/auth-flows/">docs/auth-fl
 </tr>
 <tr>
 <td>Fuite de <code>AUTH_SECRET_KEY</code></td>
-<td>Rotation sans réinitialiser les utilisateurs : ancienne clé dans <code>AUTH_SECRET_KEY_PREVIOUS</code> le temps de rechiffrer les secrets TOTP (<code>app:auth-secrets:rotate</code>) et de faire régénérer les codes de secours (<code>docs/installation.md</code> <a href="../exploitation/installation/#changer-la-cle-auth_secret_key">§ 12.1</a>)</td>
+<td>Rotation sans réinitialiser les utilisateurs : ancienne clé dans <code>AUTH_SECRET_KEY_PREVIOUS</code> le temps de rechiffrer les secrets TOTP (<code>app:auth-secrets:rotate</code>) et de faire régénérer les codes de secours (<a href="../exploitation/installation/#changer-la-cle-auth_secret_key">Changer la clé <code>AUTH_SECRET_KEY</code></a>)</td>
 <td><code>AuthSecrets</code>, <code>AuthSecretsRotateCommand</code></td>
 </tr>
 <tr>
@@ -1871,7 +1892,7 @@ Parcours d'authentification : <a href="../exploitation/auth-flows/">docs/auth-fl
 </tr>
 <tr>
 <td>Session volée utilisée pour prendre le compte</td>
-<td>Mot de passe actuel exigé pour le changer ; confirmation d'identité de moins de 5 minutes avant de changer d'application TOTP, de régénérer les codes ou de fermer les sessions ; e-mail d'alerte après chaque changement</td>
+<td>Mot de passe actuel, ou passkey de l'utilisateur, exigé pour le changer ; confirmation d'identité de moins de 5 minutes avant de changer d'application TOTP, de régénérer les codes ou de fermer les sessions ; e-mail d'alerte après chaque changement</td>
 <td><code>Reauthentication</code>, <code>SecurityController</code></td>
 </tr>
 <tr>
@@ -1946,17 +1967,19 @@ type, la réussite, l'adresse IP, le navigateur et la date sont enregistrés, ja
 <li><strong>Administrateur actif</strong> : le chiffrement protège contre un accès passif (base, sauvegardes,
   sessions, journaux). Un administrateur qui modifie le code peut capturer un mot de passe à la
   connexion suivante ; aucune application web n'y échappe.</li>
-<li><strong>Métadonnées visibles de l'administrateur</strong> : adresses e-mail, nombre de comptes, de relevés et de quotes-parts,
-  mois saisis, nombre de catégories et de postes du budget et mois où ses montants ont été enregistrés, nombre de
-  membres d'un compte famille, nombre d'objectifs d'épargne, ordre des catégories et des postes du budget, jour du
-  rappel mensuel choisi, présence d'un lien avec Carbure, dates techniques, journal des connexions, sessions
-  ouvertes et navigateurs de confiance (adresse IP, navigateur, dates). La commande <code>app:user:list</code> en montre une partie
-  (adresses, dates, nombre de comptes, dernière connexion), sans rien déchiffrer.</li>
+<li><strong>Métadonnées visibles de l'administrateur</strong> : adresses e-mail, nombre de comptes, de relevés et de quotes-parts, mois
+  saisis et relevés marqués « à affiner », nombre de catégories et de postes du budget et mois où ses montants ont été
+  enregistrés, ordre des catégories et des postes, nombre de membres d'un compte famille, d'objectifs d'épargne,
+  d'indicateurs et de scénarios, jour du rappel mensuel choisi (avec les mois de la première ouverture et de la dernière
+  clôture), présence d'un lien avec Carbure, défis affichés ou non et étoiles de la série de saisies, noms des passkeys
+  et des accès d'API, dates techniques, journal des connexions, sessions ouvertes et navigateurs de confiance (adresse
+  IP, navigateur, dates). La commande <code>app:user:list</code> en montre une partie (adresses, dates, nombre de comptes, dernière
+  connexion), sans rien déchiffrer.</li>
 <li><strong>Carbure</strong> : l'adresse de l'instance vient de l'utilisateur. Patrimeter n'appelle que <code>…/api/mcp</code>, en POST, sans
   redirection, avec délai et taille bornés, ne renvoie jamais la réponse, et limite les appels par utilisateur ; il
   n'appelle jamais la machine qui l'héberge ni une adresse locale au lien (métadonnées d'un hébergeur), même derrière
   un nom, sauf hôte nommé par <code>CARBURE_ALLOWED_HOSTS</code>, qui restreint aussi les hôtes sur une instance ouverte au public.</li>
-<li><strong>Mot de passe perdu sans clé de récupération</strong> : les données sont définitivement perdues.</li>
+<li><strong>Mot de passe perdu, sans clé de récupération ni passkey qui déverrouille</strong> : les données sont définitivement perdues.</li>
 <li><strong>Mode démonstration</strong> : désactivé par défaut ; activé (<code>DEMO_MODE=true</code>), il laisse quiconque atteint la page de
   connexion créer un compte temporaire. Ne l'activez que sur une instance consacrée à la démonstration
   (<a href="../exploitation/reglages/">réglages</a>).</li>
@@ -1976,7 +1999,7 @@ type, la réussite, l'adresse IP, le navigateur et la date sont enregistrés, ja
   état d'alors, et ce qui a été supprimé depuis réapparaît (<a href="../exploitation/backup/">docs/backup.md</a>).</li>
 <li><strong>Limitation par adresse IP</strong> : derrière un proxy inverse, <code>TRUSTED_PROXIES</code> et <code>X-Forwarded-For</code>
   sont indispensables, sinon toutes les tentatives semblent venir du proxy et partagent le même
-  compteur.</li>
+  compteur. Une adresse IPv6 compte avec tout son réseau <code>/64</code>, qu'un même appareil peut parcourir.</li>
 <li><strong>Blocage global</strong> : 100 échecs en une heure, toutes adresses confondues, bloquent toutes les
   connexions jusqu'à ce que les plus anciens sortent de cette heure glissante ; c'est volontaire
   (attaque répartie), au prix d'un déni de service possible.</li>

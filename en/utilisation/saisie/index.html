@@ -59,12 +59,6 @@
     
     
       
-        
-        
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Inter:300,300i,400,400i,500,500i,700,700i%7CJetBrains+Mono:400,400i,700,700i&amp;display=fallback">
-        <style>:root{--md-text-font:"Inter";--md-code-font:"JetBrains Mono"}</style>
-      
     
     
     <script>__md_scope=new URL("../..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
@@ -1199,6 +1193,33 @@
   
   
     <li class="md-nav__item">
+      <a href="../../exploitation/synology/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Installing on a Synology NAS
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../exploitation/administration/" class="md-nav__link">
         
   
@@ -1680,42 +1701,27 @@
 
 
 <h1 id="monthly-update">Monthly update<a class="headerlink" href="#monthly-update" title="Permanent link">&para;</a></h1>
-<p><strong>Monthly update</strong> menu (<strong>Update</strong> on a phone), in four tabs: <strong>Net worth</strong> (the balances of the accounts, described
-here) and <strong>Budget</strong> (the amounts of the <a href="../budget/#entering-the-months-amounts">household budget</a>) for the same month,
-<strong>Goals</strong> (creating and changing your <a href="../objectifs/">savings goals</a>) and <strong>Scenarios</strong> (creating and setting your
-<a href="../simulation/#creating-and-setting-a-scenario">simulation scenarios</a>, hard knock or
-<a href="../simulation/#in-the-long-term">long term</a>). This menu, the last one on the right, is always
-put forward; as long as no balance of the current month is entered, it turns red, with a dot, to remind you.
-The Net worth part shows all the accounts open that month, on a single screen, one table per level of the
-pyramid. Enter the balances (English format: <code>12,345.67</code>), then save the month's balances (<strong>Save
-… balances</strong>). <strong>Next month</strong> can be entered in advance (last arrow, or the calendar); once saved, the
-Net worth page shows that month.</p>
+<p>The <strong>Monthly update</strong> menu (<strong>Update</strong> on a phone) is where you record, once a month, the balance of your accounts.
+It has four tabs: <strong>Net worth</strong> (described here), <strong>Budget</strong> (<a href="../budget/#entering-the-months-amounts">household budget</a>),
+<strong>Goals</strong> (<a href="../objectifs/">savings goals</a>) and <strong>Scenarios</strong> (<a href="../simulation/#creating-and-setting-a-scenario">simulation</a>).
+As long as the current month is not entered, the menu turns red to remind you.</p>
+<ol>
+<li>Enter the balance of each account that changed (for instance <code>12,345.67</code>).</li>
+<li>Leave an account that did not move empty: it keeps its last balance.</li>
+<li>Click <strong>Save … balances</strong>.</li>
+</ol>
 <p><img alt="Monthly update" src="../../captures/saisie-ordinateur.png" /></p>
 <h2 id="reading-the-screen">Reading the screen<a class="headerlink" href="#reading-the-screen" title="Permanent link">&para;</a></h2>
-<p>Each row shows the account, its <strong>status</strong>, its balance for the <strong>previous month</strong> and the field for the month
-being entered. On a phone, the previous balance moves under the account name.</p>
+<p>One table per pyramid level. Each row shows the account, its status, its balance for the previous month and the
+field for the month:</p>
 <ul>
-<li><strong>entered</strong> (green dot): a balance is already saved for this month.</li>
-<li><strong>carried over</strong> (grey dot, badge): no balance this month; the field is pre-filled with the last known
-  balance, whose month is shown in the badge.</li>
-<li><strong>no balance</strong>: the account has no balance yet.</li>
-<li><strong>to refine</strong> (dashed badge): approximate amount given when the account was created, on the welcome pages. Correct
-  it if needed: saving records it as the month's balance and removes the mention.</li>
-<li>Loans are marked <strong>owed</strong>: their amount is the outstanding principal, preceded by "−" and underlined with
-  dots, and it is deducted from the level.</li>
+<li><strong>entered</strong>: a balance is already saved for this month;</li>
+<li><strong>carried over</strong>: no balance yet this month; the field shows the last known balance;</li>
+<li><strong>to refine</strong>: an approximate amount given when the account was created; correct it if needed;</li>
+<li><strong>owed</strong>: a loan; its amount is the outstanding principal, subtracted from the level.</li>
 </ul>
-<p>At the top right, a small bar shows how many accounts are entered ("4/8 entered"). Under each table,
-<strong>Level net</strong> gives the total of the level; at the bottom, the month's <strong>net worth</strong>. These totals are worked
-out again as you type and take into account your share of properties owned with others
-(<a href="../biens/">real estate</a>).</p>
-<p>Under a changed amount, a discreet difference compares it with the previous month ("+€460.00 vs Oct 2026");
-for a loan, a lower principal owed is a positive difference. Under the month's net worth, the same difference applies
-to the whole net worth, worked out again as you type.</p>
-<p>An account that has not moved is confirmed in one gesture: the <strong>= Oct 2026</strong> button under its field takes the
-previous month's balance, marks it "entered" and moves to the next account.</p>
-<p>A <strong>level whose balances are all entered</strong> this month is <strong>folded</strong>: only its name, the word <strong>entered</strong> and its total
-stay visible, to leave room for what is left to do. Tap its name to unfold it and correct a balance; it also unfolds by
-itself when you reach it with the keyboard. Its balances are still saved with the others.</p>
+<p>Each level's total and the month's net worth update as you type. Under a field, the <strong>= Oct 2026</strong> button takes the
+previous month's balance. A level whose balances are all entered folds up: tap its name to open it again.</p>
 <h2 id="entering-quickly-with-the-keyboard">Entering quickly with the keyboard<a class="headerlink" href="#entering-quickly-with-the-keyboard" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -1743,35 +1749,23 @@ itself when you reach it with the keyboard. Its balances are still saved with th
 </tr>
 </tbody>
 </table>
-<p>These shortcuts, and the reminder about loans, are in the <strong>?</strong> help to the right of the legend.</p>
+<p>The <strong>?</strong> help, to the right of the legend, lists these shortcuts.</p>
 <p><img alt="Help with the monthly update, on a phone in the dark theme" src="../../captures/saisie-aide-sombre.png" /></p>
 <h2 id="what-is-saved">What is saved<a class="headerlink" href="#what-is-saved" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Saving the month (<strong>Save … balances</strong>) records all the balances shown as the month's balances.</li>
-<li>An account <strong>left empty</strong> is not saved: it keeps its last known balance, <strong>carried over</strong> to the following
-  months. So there is no need to enter, every month, an account that does not move.</li>
-<li>For a <strong>loan</strong>, enter the outstanding principal, with or without the "−": <code>167,612.87</code> and <code>−167,612.87</code>
-  mean the same amount.</li>
-<li>For a <strong>property</strong>, enter the total value of the property: Patrimeter applies your share.</li>
-<li>For <strong>another month</strong>, choose it at the top of the page: to catch up on a forgotten month or correct a past
-  month.
-  As long as no account exists, the update stays on the current month and offers neither another month nor a copy of
-  the balances: only <strong>Create an account</strong> and <strong>Create a property</strong>.</li>
-<li>If the entry changes the status of a <a href="../objectifs/">savings goal</a>, a message says so at once ("Goal "Down
-  payment": Behind → On track").</li>
+<li><strong>Save … balances</strong> saves every balance shown as the month's balance.</li>
+<li>An account left empty is not saved: its last balance is <strong>carried over</strong> to the following months.</li>
+<li>For a <strong>loan</strong>, enter the outstanding principal, with or without "−".</li>
+<li>For a <strong>property</strong>, enter the value of the whole property: Patrimeter applies your share.</li>
+<li>For <strong>another month</strong> (catching up, correcting the past, entering next month in advance), choose it at the top of
+  the page.</li>
+<li>If the update changes the status of a <a href="../objectifs/">savings goal</a>, a message says so.</li>
 </ul>
 <h2 id="copying-balances-from-another-month">Copying balances from another month<a class="headerlink" href="#copying-balances-from-another-month" title="Permanent link">&para;</a></h2>
-<p>To fill in a past year quickly, start from a month already entered: <strong>Copy balances from another month</strong>, at
-the top of the monthly update, fills the form with the balances of the chosen month (entered or carried over).
-The month is picked from the calendar, as at the top of the pages. The copied rows are marked "copied"; correct
-what has changed, then save the month: nothing is saved before. An account without a balance in the chosen
-month keeps its usual value. The same box leads to adding an <strong>account</strong> or a <strong>property</strong>.</p>
-<p><strong>Going back in time.</strong> You started Patrimeter in November and want to enter October? Go to October: if no
-account is open that month yet, the page offers the copy directly, from the current month. Copy the November
-balances: the accounts opened after October are included too, marked "opening moved back". When you save,
-their opening date moves to 1 October and their October balances are saved; an account whose field you empty
-keeps its original opening date. For a property, its initial ownership share also applies to the earlier month,
-including to its prorated loan. Later changes keep their effective dates.</p>
+<p>To fill in a past month quickly, <strong>Copy balances from another month</strong> fills the form with the balances of the chosen
+month. Correct what changed, then <strong>Save … balances</strong>: nothing is saved before.</p>
+<p>Do you want to go back before your first month? Go to that month: the page offers to copy the balances of the current
+month. Accounts opened later are copied too; when you save, their opening date moves back to that month.</p>
 
 
 

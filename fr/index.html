@@ -57,12 +57,6 @@
     
     
       
-        
-        
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Inter:300,300i,400,400i,500,500i,700,700i%7CJetBrains+Mono:400,400i,700,700i&amp;display=fallback">
-        <style>:root{--md-text-font:"Inter";--md-code-font:"JetBrains Mono"}</style>
-      
     
     
     <script>__md_scope=new URL(".",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
@@ -458,10 +452,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#ce-que-fait-patrimeter" class="md-nav__link">
+  <a href="#ce-que-vous-pouvez-faire" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Ce que fait Patrimeter
+        Ce que vous pouvez faire
       </span>
     </span>
   </a>
@@ -469,10 +463,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#vos-donnees-restent-les-votres" class="md-nav__link">
+  <a href="#vos-donnees-restent-chez-vous" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Vos données restent les vôtres
+        Vos données restent chez vous
       </span>
     </span>
   </a>
@@ -1181,6 +1175,33 @@
   
   
     <li class="md-nav__item">
+      <a href="./exploitation/synology/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Installer sur un NAS Synology
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="./exploitation/administration/" class="md-nav__link">
         
   
@@ -1545,10 +1566,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#ce-que-fait-patrimeter" class="md-nav__link">
+  <a href="#ce-que-vous-pouvez-faire" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Ce que fait Patrimeter
+        Ce que vous pouvez faire
       </span>
     </span>
   </a>
@@ -1556,10 +1577,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#vos-donnees-restent-les-votres" class="md-nav__link">
+  <a href="#vos-donnees-restent-chez-vous" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Vos données restent les vôtres
+        Vos données restent chez vous
       </span>
     </span>
   </a>
@@ -1606,61 +1627,46 @@
 
 
 <h1 id="patrimeter">Patrimeter<a class="headerlink" href="#patrimeter" title="Permanent link">&para;</a></h1>
-<p>Patrimeter suit votre <strong>patrimoine net mois par mois</strong> et l'affiche en <strong>pyramide</strong> : de la résidence
-principale, à la base, jusqu'aux placements les plus risqués, au sommet. Chaque mois, vous saisissez les
-soldes de vos comptes et de vos crédits ; Patrimeter calcule le reste.</p>
+<p>Patrimeter suit votre <strong>patrimoine net, mois après mois</strong>, et le présente sous forme de <strong>pyramide</strong> : la résidence
+principale à la base, les placements les plus risqués au sommet. Chaque mois, vous saisissez le solde de vos comptes
+et de vos crédits ; Patrimeter fait les calculs.</p>
 <p><img alt="Page Patrimoine : pyramide du patrimoine net" src="captures/tableau-de-bord-ordinateur.png" /></p>
-<h2 id="ce-que-fait-patrimeter">Ce que fait Patrimeter<a class="headerlink" href="#ce-que-fait-patrimeter" title="Permanent link">&para;</a></h2>
+<h2 id="ce-que-vous-pouvez-faire">Ce que vous pouvez faire<a class="headerlink" href="#ce-que-vous-pouvez-faire" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Pyramide en six niveaux</strong> : résidence principale, épargne de précaution, fonds euros, actions,
-  immobilier, exotique. Chaque niveau montre sa valeur nette (actifs moins crédits) et sa part du total.</li>
-<li><strong>Saisie mensuelle</strong> sur un seul écran ; un compte non saisi ce mois-ci garde son dernier solde connu. Le menu
-  Saisie du mois est mis en évidence tant que le mois n'est pas saisi, et un rappel par e-mail est possible.</li>
-<li><strong>Historique</strong>, en bas de la page Patrimoine : évolution du patrimoine net et de chaque niveau, en graphique et
-  en tableau, et ce qui a été mis ou retiré dans chaque niveau depuis le début de l'année.</li>
-<li><strong>Rapport à partager</strong> : le patrimoine du mois sur une carte qui occupe l'écran du téléphone, avec ou sans les
-  montants, en capture d'écran ou en image (Mastodon, X, Facebook, WhatsApp, Instagram…).</li>
-<li><strong>Biens immobiliers</strong> détenus en partie (indivision, couple…), avec leurs crédits liés.</li>
-<li><strong><a href="utilisation/objectifs/">Objectifs d'épargne</a></strong> : un montant à atteindre à une date (ou des mois de dépenses du
-  budget) ; chaque mois, Patrimeter compare votre rythme à l'effort nécessaire et dit si vous êtes sur la bonne voie,
-  graphique de projection à l'appui.</li>
-<li><strong>Tendances</strong> du patrimoine et du budget sur 3, 6 et 12 mois, comparées à la période d'avant.</li>
-<li><strong><a href="utilisation/budget/">Budget du foyer</a></strong> : budget commun versé sur le compte commun et part de chaque adulte,
-  dépenses et épargne propres à chacun, flux des revenus comparés à la règle 50/30/20, rapprochés du patrimoine du
-  mois.</li>
-<li><strong><a href="utilisation/famille/">Compte famille</a></strong> : chacun garde son compte, et un compte famille réunit chaque mois leurs
-  données pour une vue de la famille.</li>
-<li><strong><a href="utilisation/carbure/">Carbure</a></strong> : dépenses réelles lues dans votre instance Carbure, face au budget prévu.</li>
-<li><strong>Recommandations</strong> : épargne de précaution rapportée aux dépenses du mois, sur une jauge, avec une alerte sous la
-  cible.</li>
-<li><strong>Repères</strong> : répartition de vos placements comparée à une allocation équilibrée, place de votre patrimoine
-  parmi les ménages français et parmi les adultes du monde.</li>
-<li><strong>Sur téléphone comme sur ordinateur</strong>, en français ou en anglais, en thème clair ou sombre, accessible
-  (contrastes, daltonisme, clavier).</li>
-<li><strong>API et service MCP</strong> pour vos propres outils ou un assistant, avec la même authentification.</li>
+<li><strong>Voir votre patrimoine</strong> : la pyramide en six niveaux, son évolution et la part de chaque personne du foyer.
+  → <a href="utilisation/tableau-de-bord/">Patrimoine et historique</a></li>
+<li><strong>Saisir le mois en quelques minutes</strong>, sur un seul écran : un compte que vous ne touchez pas garde son dernier
+  solde. → <a href="utilisation/saisie/">Saisie du mois</a></li>
+<li><strong>Tenir le budget du foyer</strong> : qui paie quoi, avec ou sans compte commun. → <a href="utilisation/budget/">Budget du foyer</a></li>
+<li><strong>Vous fixer des objectifs</strong> et savoir chaque mois si vous êtes dans les temps.
+  → <a href="utilisation/objectifs/">Objectifs d'épargne</a></li>
+<li><strong>Tester une hypothèse</strong> : un coup dur, un achat à crédit, votre patrimoine dans 20 ans.
+  → <a href="utilisation/simulation/">Simulation</a></li>
+<li><strong>Partager un rapport</strong> en image, avec ou sans les montants.
+  → <a href="utilisation/tableau-de-bord/#partager-un-rapport">Partager un rapport</a></li>
+<li>Et aussi : <a href="utilisation/biens/">biens immobiliers</a>, <a href="utilisation/defis/">défis</a>,
+  <a href="utilisation/famille/">compte famille</a>, <a href="utilisation/carbure/">Carbure</a>, <a href="utilisation/api/">API et agents IA</a>.</li>
 </ul>
+<p>Patrimeter fonctionne sur téléphone comme sur ordinateur, en français ou en anglais, en thème clair ou sombre.</p>
 <blockquote>
-<p><strong>Pas un conseil financier.</strong> Patrimeter est un outil de suivi : ses repères (pyramide, répartition des
-placements, épargne de précaution, objectifs) sont indicatifs et ne constituent ni un conseil financier ni un
-conseil en investissement, réservé aux professionnels agréés. Adaptez-les à votre situation.</p>
+<p>Patrimeter est un outil de suivi. Repères indicatifs, à adapter à votre situation : ce n'est pas un conseil en
+investissement.</p>
 </blockquote>
-<h2 id="vos-donnees-restent-les-votres">Vos données restent les vôtres<a class="headerlink" href="#vos-donnees-restent-les-votres" title="Permanent link">&para;</a></h2>
+<h2 id="vos-donnees-restent-chez-vous">Vos données restent chez vous<a class="headerlink" href="#vos-donnees-restent-chez-vous" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Application <strong>auto-hébergée</strong> : vos données ne quittent pas votre serveur.</li>
-<li>Données patrimoniales <strong>chiffrées avec une clé propre à chaque utilisateur</strong>, elle-même protégée par son
-  mot de passe : ni l'administrateur du serveur, ni une sauvegarde volée ne permettent de les lire.</li>
-<li>Connexion <strong>à deux facteurs obligatoire</strong> (application d'authentification), passkeys (FIDO2) et clés de sécurité
-  possibles ; sessions ouvertes visibles et déconnectables depuis Mon compte.</li>
+<li>Patrimeter s'installe sur <strong>votre</strong> serveur : vos données n'en sortent pas.</li>
+<li>Vos montants sont <strong>chiffrés avec une clé qui n'appartient qu'à vous</strong>, protégée par votre mot de passe. Ni
+  l'administrateur du serveur ni une sauvegarde volée ne permettent de les lire.</li>
+<li>La connexion demande <strong>deux facteurs</strong> : votre mot de passe et un code de votre téléphone, ou une passkey.</li>
 </ul>
 <h2 id="par-ou-commencer">Par où commencer<a class="headerlink" href="#par-ou-commencer" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Vous découvrez l'application : <a href="demarrage-rapide/">démarrage rapide</a>, ou <strong>Essayer la démo</strong> sur la page de
-  connexion d'une instance qui la propose (<a href="utilisation/premiere-connexion/#essayer-sans-compte">essayer sans compte</a>).</li>
-<li>Vous l'installez : sur un serveur Linux (<a href="exploitation/installation/">installation</a>) ou en conteneur, avec Docker
-  ou Podman (<a href="exploitation/docker/">déploiement en conteneur</a>) ; vous le mettez à jour :
-  <a href="exploitation/mise-a-jour/">mise à jour</a>.</li>
-<li>Vous l'utilisez déjà : <a href="utilisation/comptes/">utilisation</a> et <a href="utilisation/questions/">questions fréquentes</a>.
-  Dans l'application, <strong>Documentation</strong> (menu du compte, et page de connexion) ramène ici.</li>
+<li><strong>Découvrir</strong> : le <a href="demarrage-rapide/">démarrage rapide</a>, ou <strong>Essayer la démo</strong> sur la page de connexion, si
+  votre instance la propose (<a href="utilisation/premiere-connexion/#essayer-sans-compte">essayer sans compte</a>).</li>
+<li><strong>Installer</strong> : <a href="exploitation/docker/">avec Docker</a>, <a href="exploitation/synology/">sur un NAS Synology</a> ou
+  <a href="exploitation/installation/">sur un serveur Linux</a>.</li>
+<li><strong>Utiliser</strong> : commencez par la <a href="utilisation/premiere-connexion/">première connexion</a>. Les
+  <a href="utilisation/questions/">questions fréquentes</a> répondent aux cas courants.</li>
 </ul>
 
 

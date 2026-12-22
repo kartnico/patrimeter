@@ -59,12 +59,6 @@
     
     
       
-        
-        
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Inter:300,300i,400,400i,500,500i,700,700i%7CJetBrains+Mono:400,400i,700,700i&amp;display=fallback">
-        <style>:root{--md-text-font:"Inter";--md-code-font:"JetBrains Mono"}</style>
-      
     
     
     <script>__md_scope=new URL("../..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
@@ -1254,6 +1248,33 @@
   
   
     <li class="md-nav__item">
+      <a href="../../exploitation/synology/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Installing on a Synology NAS
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../exploitation/administration/" class="md-nav__link">
         
   
@@ -1790,29 +1811,27 @@
 
 
 <h1 id="household-budget">Household budget<a class="headerlink" href="#household-budget" title="Permanent link">&para;</a></h1>
-<p><strong>Budget</strong> menu: the household's monthly budget. Each adult's income first pays the <strong>shared budget</strong> (housing,
-everyday life, leisure and household savings), paid into the <strong>joint account</strong>. Each person then pays their <strong>own
-expenses and savings</strong> from what they have left. The budget is read alongside the <strong>net worth of the same month</strong> and
-compared with the <strong>50/30/20 rule</strong>: 50% of income for needs, 30% for wants, 20% for savings.</p>
+<p>The <strong>Budget</strong> menu keeps the household's monthly budget. Each adult's income first pays the <strong>shared budget</strong>
+(housing, everyday life, leisure, household savings), then each person pays their <strong>own expenses and savings</strong> from
+what they have left. The budget is compared with the <strong>50/30/20 rule</strong>: 50% of income for needs, 30% for wants, 20%
+for savings.</p>
+<blockquote>
 <p>Indicative benchmarks, to adapt to your situation: this is not investment advice. The 50/30/20 rule is a common
-convention, not an instruction; the page says so under the table of the rule.</p>
+convention, not an instruction.</p>
+</blockquote>
 <p><img alt="Household budget" src="../../captures/budget-ordinateur.png" /></p>
-<p>A single Patrimeter account manages the whole household: you enter everyone's income and expenses, your partner
+<p>A single Patrimeter account manages the whole household: you enter everyone's income and expenses, and your partner
 does not need to sign in.</p>
 <h2 id="creating-the-budget">Creating the budget<a class="headerlink" href="#creating-the-budget" title="Permanent link">&para;</a></h2>
-<p>On the first visit, Patrimeter asks for:</p>
+<p>On your first visit, Patrimeter asks for:</p>
 <ul>
-<li><strong>Number of adults</strong> (one or two) and <strong>Number of children</strong> (none to 12), in two lists: the form then only shows
-  the rows of these people;</li>
-<li>for each adult and each child, their <strong>first name</strong> and their <strong>year of birth</strong>, picked from a calendar of years. A
-  budget item can be assigned to a child: the budget then shows what each one costs. A child <strong>of working age</strong> (16 in
-  the year) can have incomes of their own;</li>
-<li>for a couple, <strong>Do you have a joint account?</strong>: <strong>Yes</strong>, the shared expenses are paid from the joint account, into
-  which each of you pays their share; <strong>No</strong>, each of you pays their share of each shared expense directly. Either
-  way, each one's share follows the rule chosen when entering the budget (in proportion to incomes, or a fixed share);</li>
-<li><strong>Emergency savings target</strong>, in months of household expenses (often 3 to 6; 0: no target).</li>
+<li>the <strong>Number of adults</strong> (one or two) and the <strong>Number of children</strong>, with each person's <strong>first name</strong> and <strong>year
+  of birth</strong>;</li>
+<li>for a couple, <strong>Do you have a joint account?</strong> <strong>Yes</strong>: each person pays their share into the joint account, which
+  pays the shared expenses. <strong>No</strong>: each person pays their share of each shared expense directly;</li>
+<li>the <strong>Emergency savings target</strong>, in months of household spending (3 by default).</li>
 </ul>
-<p><strong>Create the budget</strong> suggests categories and their items, to rename, add to or delete:</p>
+<p><strong>Create the budget</strong> then suggests categories and items, which you can rename, add to or delete:</p>
 <table>
 <thead>
 <tr>
@@ -1860,53 +1879,32 @@ does not need to sign in.</p>
 </tbody>
 </table>
 <h2 id="entering-the-months-amounts">Entering the month's amounts<a class="headerlink" href="#entering-the-months-amounts" title="Permanent link">&para;</a></h2>
-<p><strong>Edit the … budget</strong>, or the <strong>Budget</strong> part of the <strong>Monthly update</strong> menu, opens the month's budget entry:</p>
+<p><strong>Edit the … budget</strong>, or the <strong>Budget</strong> tab of <strong>Monthly update</strong>, opens the budget entry:</p>
 <ul>
-<li><strong>Income for the month</strong>: each adult's net income, and that of each child who is 16 or more in the year (a summer
-  job, an apprenticeship…), added to the household's income;</li>
-<li><strong>Splitting the joint account</strong> (couple): <strong>in proportion to the month's income</strong>, or <strong>fixed share</strong> (for example,
-  the first adult pays 27.5%, the second the rest);</li>
-<li>the amount of each <strong>item</strong>, category by category: shared budget, then each adult's own budget. An empty field
-  counts as 0.</li>
+<li><strong>Income for the month</strong>: each adult's net income, and that of a child aged 16 or over (a summer job, an
+  apprenticeship…);</li>
+<li><strong>Splitting the joint account</strong>, for a couple: <strong>in proportion to the month's income</strong>, or a <strong>fixed share</strong> (for
+  example 27.5% for the first adult and the rest for the second);</li>
+<li>the amount of each <strong>item</strong>. An empty field counts as 0.</li>
 </ul>
-<p>Category totals, the payment into the joint account and what the household has left are worked out as you type;
-<strong>Enter</strong> moves to the next item. Amounts are read in the language of the page, as in the monthly update.</p>
+<p>The totals are worked out again as you type; <strong>Enter</strong> moves to the next item.</p>
 <p><img alt="Budget entry" src="../../captures/budget-saisie-ordinateur.png" /></p>
-<p>The amounts saved for a month <strong>apply to the following months</strong> until you change them: a month without an entry
-takes the budget of an earlier month, marked <strong>carried over</strong>. To change the budget from a given month (pay rise,
-new loan…), edit the budget of that month. <strong>Delete the … amounts</strong> restores those of an earlier month.</p>
-<p>At the top of the entry, <strong>Copy the budget of another month</strong> fills the form with the amounts in force in the chosen
-month picked from the calendar: check them, then save; nothing is saved before. The same box leads to adding an
-<strong>item or a category</strong> (<a href="#tax-household-and-categories">tax household and categories</a>) and an <strong>account</strong>, and
-<strong>Update my tax household</strong> opens the tax household (adults, children, emergency savings target) in My account.
-<strong>Next month's</strong> budget can be prepared in advance. A script can also enter the budget through the API, with a read
-and write token (<a href="../api/">API and assistants</a>).</p>
-<p>As long as the tax household does not exist, the <strong>Budget</strong> part of the monthly update says so (<strong>No budget yet</strong>)
-with a single button, <strong>Create my tax household</strong>, which leads to the creation of the budget.</p>
+<p>A budget <strong>applies to the following months</strong> until you change it: a month without an entry takes the previous budget,
+marked <strong>carried over</strong>. To change the budget from a given month (a pay rise, a new loan…), edit the budget of that
+month. You can also prepare next month's. <strong>Copy the budget of another month</strong> fills in the form with the amounts of
+another month.</p>
 <h2 id="reading-the-budget">Reading the budget<a class="headerlink" href="#reading-the-budget" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Summary</strong>: savings rate (planned savings as a share of income), possible rate (adding what is left
-  <strong>available</strong>), household income, expenses (needs and wants), savings and what is left <strong>available</strong> (or the
-  <strong>overspend</strong> if the budget exceeds income); net worth for the month, with a link to the Net worth page.</li>
-<li><strong>Budget flows</strong>: from each adult's income to the household budget, then to needs, wants, savings and available,
-  with their share of income and their target, then to the categories. The width of a flow is proportional to its
-  amount. On a phone, the chart scrolls horizontally. Hovering a part or clicking it highlights it with its flows; a
-  click keeps it, a second click, a click elsewhere or <strong>Escape</strong> removes it. The <strong>Household member</strong> and <strong>Type</strong>
-  filters (<strong>Needs</strong>, <strong>Wants</strong>, <strong>Savings</strong>, <strong>Available</strong>) highlight the incomes and categories of a member, a group,
-  or both at once.</li>
-<li><strong>50/30/20 rule</strong>: each group's share of income, and the line of its target.</li>
-<li><strong>Joint account</strong>: each adult's payment. In proportion to income, the first adult's share is rounded to the
-  nearest cent; the second pays the rest, so the two payments always add up to the total. Without a joint account,
-  this part is called <strong>Shared expenses</strong>: each one's share, worked out expense by expense; each adult's own budget
-  also shows their share of each shared expense, with its percentage.</li>
-<li><strong>What each person has left</strong>: income, minus the payment into the joint account, minus their own expenses and
-  savings.</li>
-<li><strong>Shared budget</strong> and each adult's <strong>own budget</strong>: the detail of categories and items, to expand (the ▸ arrow
-  before the title turns when the detail is open).</li>
-<li><strong>Cost of the children</strong>: the total of the items assigned to each child; the section only appears once an item is
-  assigned to a child of the household.</li>
+<li><strong>Summary</strong>: your savings rate, income, expenses, savings and what is left <strong>available</strong> (or the <strong>overspend</strong>).</li>
+<li><strong>Budget flows</strong>: a chart that follows the money, from each person's income to the categories. The <strong>Household
+  member</strong> and <strong>Type</strong> filters highlight one person or one group of expenses.</li>
+<li><strong>50/30/20 rule</strong>: the share of income of each group, against its target.</li>
+<li><strong>Joint account</strong>: each adult's payment. Without a joint account, <strong>Shared expenses</strong> gives each person's share.</li>
+<li><strong>What each person has left</strong>: their income, minus their payment into the joint account, minus their own expenses
+  and savings.</li>
+<li><strong>Cost of the children</strong>: the total of the items linked to each child.</li>
 </ul>
-<p>Example: a couple earns €1,860 and €4,143; the shared budget is €4,554.74, split with a fixed share of 27.5%.</p>
+<p>Example: a couple earns €1,860 and €4,143; the shared budget of €4,554.74 is split with a fixed share of 27.5%.</p>
 <table>
 <thead>
 <tr>
@@ -1939,57 +1937,38 @@ with a single button, <strong>Create my tax household</strong>, which leads to t
 </tbody>
 </table>
 <h2 id="budget-trends">Budget trends<a class="headerlink" href="#budget-trends" title="Permanent link">&para;</a></h2>
-<p>Under the 50/30/20 rule, <strong>Budget trends</strong> gives the average per month of the planned spending (needs and wants) and
-savings over 3, 6 and 12 months up to the month shown, and below it the same average over the period before: do you
-spend more than before, save less? One row per period, <strong>Expenses</strong> and <strong>Savings</strong> columns. A period going back
-before the first budget entered stays empty.</p>
+<p><strong>Budget trends</strong> compares your average spending and savings over 3, 6 and 12 months with the period before: are you
+spending more than before, saving less?</p>
 <h2 id="with-your-net-worth">With your net worth<a class="headerlink" href="#with-your-net-worth" title="Permanent link">&para;</a></h2>
-<p>A month's budget is compared with the net worth of the same month:</p>
+<p>The budget is read alongside the net worth of the same month:</p>
 <ul>
-<li><strong>Key figures</strong>: net worth for the month (and its change since the previous month), emergency savings (in months
-  of expenses), expenses of the month (needs and wants, savings excluded);</li>
-<li><strong>Emergency savings</strong>: the pyramid level, compared with the household's monthly expenses, on a gauge in months of
-  expenses (the same as in the <a href="../tableau-de-bord/#recommendations">recommendations of the Net worth page</a>): zones below
-  one
-  month, below the target and up to twice the target, a line for the target, and a finding (<strong>Alert</strong>, <strong>Warning</strong>
-  with the missing amount, <strong>Good</strong>, or <strong>Note</strong> above twice the target);</li>
-<li><strong>Savings payments</strong>: a savings item linked to its account (savings account, share savings plan…) shows two bars,
-  its planned payment and the change in the account's balance over the month (this month's balance minus the
-  previous month's), then a finding: payment reached, less than planned (with the gap), balance down, or month's
-  balance to enter. This change also includes interest, gains and withdrawals: it is a benchmark;</li>
-<li><strong>Net worth</strong> for the month, also at the top of the budget.</li>
+<li><strong>Emergency savings</strong>: how many months of spending they cover, against your target, as in the
+  <a href="../tableau-de-bord/#recommendations">recommendations of the Net worth page</a>;</li>
+<li><strong>Savings payments</strong>: for a savings item linked to an account (savings account, PEA…), the planned payment against
+  the change in the account's balance over the month. That change also includes interest and withdrawals: it is a
+  benchmark.</li>
 </ul>
 <h2 id="actual-spending-with-carbure">Actual spending with Carbure<a class="headerlink" href="#actual-spending-with-carbure" title="Permanent link">&para;</a></h2>
-<p>Linked to your <a href="../carbure/">Carbure</a> instance, the budget compares every month the planned amount of each category
-with the actual spending of your bank accounts.</p>
+<p>Linked to <a href="../carbure/">Carbure</a>, the budget compares, each month, the planned amount of each category with the actual
+spending of your bank accounts.</p>
 <h2 id="tax-household-and-categories">Tax household and categories<a class="headerlink" href="#tax-household-and-categories" title="Permanent link">&para;</a></h2>
-<p>The <strong>Tax household and categories</strong> page, a tab of <a href="../securite/">My account</a>, also
-opened by the <strong>Set up tax household and categories</strong> button at the top of the Budget page,
-organises the budget:</p>
+<p>The <strong>Tax household and categories</strong> page, in <a href="../securite/">My account</a> or through <strong>Set up tax household and
+categories</strong> at the top of the Budget page, organises the budget:</p>
 <ul>
-<li><strong>Tax household</strong>: the same lists of the number of adults and of children, then each one with their year of
-  birth. Lowering the number of children removes the last ones of the list; clearing a child's first name removes
-  them from the household, and their items are no longer assigned to them. A child keeps their items when their
-  first name changes. A household created before version 2.26 asks for the missing years at its next save.
-  Emergency savings target. Joint account or not, for a couple: it can be changed at any time, with nothing to
-  share out again. A second adult who joins the household receives the suggested categories; an adult can
-  only leave the household once their own categories have been deleted or moved to the shared budget;</li>
-<li><strong>Categories</strong>: name, group of the 50/30/20 rule (needs, wants, savings) and who pays it (the joint account, or an
-  adult from what they have left). One tab per budget keeps them apart: <strong>Shared</strong>, opened first, then a tab named
-  after each adult, with their number of categories. A new category is first offered for the budget of the open tab,
-  and every change leads back to the tab of the budget concerned;</li>
-<li><strong>Items</strong>: <strong>Add</strong> under a category; an item's name opens its page: category, optional child and, for a savings
-  item, the account receiving the payment.</li>
+<li><strong>Tax household</strong>: the adults and children, the joint account and the emergency savings target;</li>
+<li><strong>Categories</strong>: the name, the group of the 50/30/20 rule (needs, wants, savings) and who pays it (the joint account
+  or one adult). A tab separates the <strong>Shared</strong> budget from each adult's;</li>
+<li><strong>Items</strong>: <strong>Add</strong> under a category. An item's name opens its page: its category, the child concerned and, for a
+  savings item, the account that receives the payment.</li>
 </ul>
-<p>The <strong>↑</strong> and <strong>↓</strong> arrows change the order: a category among those of the same budget (shared or one adult's), an
-item within its category. The budget and its entry follow this order.</p>
-<p>Deleting a category deletes its items; deleting an item removes its amount from every month.</p>
+<p>The <strong>↑</strong> and <strong>↓</strong> arrows change the order. Deleting a category deletes its items; deleting an item removes its amount
+from every month.</p>
 <p><img alt="Tax household and categories" src="../../captures/budget-foyer-ordinateur.png" /></p>
 <h2 id="on-a-phone">On a phone<a class="headerlink" href="#on-a-phone" title="Permanent link">&para;</a></h2>
 <p><img alt="Budget on a phone" src="../../captures/budget-mobile.png" /></p>
 <h2 id="privacy">Privacy<a class="headerlink" href="#privacy" title="Permanent link">&para;</a></h2>
-<p>The budget is encrypted with your key, like your accounts: first names, names of categories and items, income and
-amounts. It is part of the <a href="../donnees/">export of your data</a>.</p>
+<p>The budget is encrypted with your key, like your accounts: first names, names of categories and items, amounts. It is
+part of the <a href="../donnees/">export of your data</a>.</p>
 
 
 

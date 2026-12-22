@@ -59,12 +59,6 @@
     
     
       
-        
-        
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Inter:300,300i,400,400i,500,500i,700,700i%7CJetBrains+Mono:400,400i,700,700i&amp;display=fallback">
-        <style>:root{--md-text-font:"Inter";--md-code-font:"JetBrains Mono"}</style>
-      
     
     
     <script>__md_scope=new URL("../..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
@@ -1118,6 +1112,33 @@
   
   
     <li class="md-nav__item">
+      <a href="../../exploitation/synology/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Installing on a Synology NAS
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../exploitation/administration/" class="md-nav__link">
         
   
@@ -1548,8 +1569,8 @@ No: an account without a balance keeps its last known balance (carried over). En
 Like an account whose nature is liability, with the outstanding principal as a positive amount: Patrimeter
 subtracts it.</p>
 <p><strong>I forgot my password.</strong>
-"Forgotten your password?" link; with your recovery key, you keep your data
-(<a href="../securite/#forgotten-password">security</a>).</p>
+<strong>Forgotten your password?</strong> link on the sign-in page or, without emails, a link given by the administrator; with your
+recovery key, you keep your data (<a href="../securite/#forgotten-password">security</a>).</p>
 <p><strong>I lost my phone.</strong>
 Sign in with a backup code, then change app in My account.</p>
 <p><strong>Can the administrator see my amounts?</strong>
@@ -1559,22 +1580,22 @@ however, see your address, the number of your accounts and the months entered, a
 <p><strong>Can I change server?</strong>
 Yes: <a href="../donnees/">export your data</a>, then import it on the new instance.</p>
 <p><strong>Can the site be used without JavaScript?</strong>
-Yes: every screen works without JavaScript, which only adds comfort (chart, month calendars, type lists you can
-type into).</p>
+Yes, except passkeys and security keys, which need it. Elsewhere, JavaScript only adds comfort (chart, month
+calendars, type lists you can type into).</p>
 <p><strong>Which version of Patrimeter is installed?</strong>
-It is shown at the bottom of every page, sign-in page included ("Patrimeter, version X.Y.Z").</p>
+At the bottom of every page, sign-in page included ("version X.Y.Z"), unless the administrator has hidden it.</p>
 <p><strong>I started Patrimeter in November: how do I enter the months before?</strong>
 Go to the month you want, then <strong>Copy balances from another month</strong> from November: the accounts opened since
 are included, and saving moves their opening date back
 (<a href="../saisie/#copying-balances-from-another-month">monthly update</a>).</p>
 <p><strong>After an update, the screen has not changed.</strong>
 Reload the page, bypassing the browser cache (Ctrl+Shift+R). If nothing changes, the administrator checks
-the server's update (<a href="../../exploitation/mise-a-jour/#2-on-linux">checking the update</a>).</p>
+the <a href="../../exploitation/mise-a-jour/">server's update</a>.</p>
 <p><strong>How do I switch to French?</strong>
 Click the language button (globe and <strong>EN</strong>), next to the theme button, then <strong>Français</strong>; same way to come
 back to <strong>English</strong>. The choice is remembered on the device.</p>
-<p><strong>Why is the "Monthly update" menu in bold, with a red dot?</strong>
-No balance of the current month is entered yet: it reminds you, and goes back to normal as soon as you enter it. An
+<p><strong>Why does the "Monthly update" menu have a red dot?</strong>
+No balance of the current month is entered yet: the dot reminds you, and disappears as soon as you enter it. An
 email reminder is also possible (<a href="../securite/#monthly-reminder">My account, monthly reminder</a>).</p>
 <p><strong>Where are my savings goals?</strong>
 <strong>Goals</strong> menu to follow them; <strong>Monthly update</strong>, <strong>Goals</strong> tab, to create and change them

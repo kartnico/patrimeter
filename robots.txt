@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://docs.patrimeter.fr/fr/sitemap.xml
+Sitemap: https://docs.patrimeter.fr/en/sitemap.xml

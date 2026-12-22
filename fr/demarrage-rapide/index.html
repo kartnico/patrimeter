@@ -59,12 +59,6 @@
     
     
       
-        
-        
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Inter:300,300i,400,400i,500,500i,700,700i%7CJetBrains+Mono:400,400i,700,700i&amp;display=fallback">
-        <style>:root{--md-text-font:"Inter";--md-code-font:"JetBrains Mono"}</style>
-      
     
     
     <script>__md_scope=new URL("..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
@@ -1172,6 +1166,33 @@
   
   
     <li class="md-nav__item">
+      <a href="../exploitation/synology/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Installer sur un NAS Synology
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../exploitation/administration/" class="md-nav__link">
         
   
@@ -1587,41 +1608,35 @@
 
 <h1 id="demarrage-rapide">Démarrage rapide<a class="headerlink" href="#demarrage-rapide" title="Permanent link">&para;</a></h1>
 <h2 id="installer-patrimeter-administrateur">Installer Patrimeter (administrateur)<a class="headerlink" href="#installer-patrimeter-administrateur" title="Permanent link">&para;</a></h2>
-<p>Deux façons, au choix :</p>
+<p>Choisissez une méthode :</p>
 <ul>
-<li><strong>Avec Docker</strong> : téléchargez <code>compose.yaml</code> et <code>patrimeter.env.example</code> depuis <code>docker/</code>, configurez
-  <code>patrimeter.env</code> à partir du modèle, puis lancez <code>docker compose up -d</code>
-  (<a href="../exploitation/docker/">Installer avec Docker</a>).</li>
-<li><strong>Sur Linux</strong> : l'archive d'une version, avec PHP et nginx (<a href="../exploitation/installation/">Installer sur Linux</a>).</li>
+<li><strong>Avec Docker</strong>, le plus simple : <a href="../exploitation/docker/">Installer avec Docker</a>.</li>
+<li><strong>Sur un NAS Synology</strong> : <a href="../exploitation/synology/">Installer sur un NAS Synology</a>.</li>
+<li><strong>Sur un serveur Linux</strong>, sans conteneur : <a href="../exploitation/installation/">Installer sur Linux</a>.</li>
 </ul>
-<p>Dans les deux cas, il faut un accès <strong>HTTPS</strong> (proxy inverse ou certificat) et, idéalement, un serveur <strong>SMTP</strong> pour
-les e-mails. À la première visite, l'<strong>assistant d'installation</strong> vérifie la configuration et crée le <strong>compte
-d'administration</strong>, avec un code d'installation affiché sur le serveur ; ce compte crée ensuite les utilisateurs et
-change les réglages depuis le navigateur (<a href="../exploitation/administration/">Administration</a>).
-Le lien <strong>Administration</strong>, en pied de page de l'accueil et de la page de connexion, ouvre l'interface d'administration.
-Seul HTTPS est vérifié publiquement ; les diagnostics du site et des e-mails suivent la validation du code.</p>
-<p><strong>Mettre à jour</strong> : une commande, la base étant sauvegardée automatiquement avant (<a href="../exploitation/mise-a-jour/">mise à
-jour</a>).</p>
+<p>Dans tous les cas, il faut une adresse en <strong>HTTPS</strong> et, si possible, un serveur <strong>SMTP</strong> pour envoyer les e-mails.</p>
+<p>À la première visite, un <strong>assistant d'installation</strong> vérifie la configuration et crée le <strong>compte
+d'administration</strong>. Ce compte crée ensuite les utilisateurs et règle l'instance depuis le navigateur
+(<a href="../exploitation/administration/">Administration</a>). Une mise à jour tient en une commande
+(<a href="../exploitation/mise-a-jour/">Mettre à jour</a>).</p>
 <h2 id="commencer-a-suivre-son-patrimoine-utilisateur">Commencer à suivre son patrimoine (utilisateur)<a class="headerlink" href="#commencer-a-suivre-son-patrimoine-utilisateur" title="Permanent link">&para;</a></h2>
 <ol>
-<li><strong>Créez votre compte</strong> depuis la page de connexion (« Créer un compte »), puis confirmez votre adresse
-   avec le lien reçu par e-mail. → <a href="../utilisation/premiere-connexion/">Première connexion</a></li>
+<li><strong>Créez votre compte</strong> depuis la page de connexion (<strong>Créer un compte</strong>), puis confirmez votre adresse avec le
+   lien reçu par e-mail. → <a href="../utilisation/premiere-connexion/">Première connexion</a></li>
 <li><strong>Configurez votre application d'authentification</strong> (Google Authenticator, Proton Authenticator, 1Password…) en
    scannant le QR code, et notez vos <strong>codes de secours</strong>.</li>
-<li><strong>Notez votre clé de récupération</strong> : c'est elle qui sauve vos données si vous oubliez votre mot de passe.</li>
-<li><strong>Choisissez votre organisation</strong> : configurez un foyer fiscal pour une pyramide commune, ou créez un
-   <a href="../utilisation/famille/">compte Famille</a> pour réunir les exports de deux comptes indépendants.</li>
-<li><strong>Créez vos comptes et vos crédits</strong> : compte courant, livrets, assurance-vie, PEA, crédit à la
-   consommation… Vos <strong>biens immobiliers</strong> et leurs crédits se créent dans l'onglet <strong>Biens immobiliers</strong> de Mon compte.
-   → <a href="../utilisation/comptes/">Comptes</a></li>
+<li><strong>Notez votre clé de récupération</strong> : sans elle, un mot de passe oublié fait perdre vos données.</li>
+<li><strong>Décrivez votre foyer</strong> (adultes, enfants, compte commun), ou créez un <a href="../utilisation/famille/">compte famille</a>
+   si chacun garde son propre compte.</li>
+<li><strong>Créez vos comptes et vos crédits</strong> : compte courant, livrets, assurance-vie, PEA, prêt…
+   → <a href="../utilisation/comptes/">Comptes et crédits</a></li>
 <li><strong>Saisissez leurs soldes</strong> du mois. → <a href="../utilisation/saisie/">Saisie du mois</a></li>
-<li><strong>Regardez votre pyramide</strong> sur la page Patrimoine, puis revenez chaque mois : le menu Saisie du mois vous le
-   rappelle tant que le mois n'est pas saisi. → <a href="../utilisation/tableau-de-bord/">Patrimoine et historique</a></li>
-<li><strong>Fixez-vous des objectifs</strong> (Saisie du mois, onglet Objectifs) et suivez-les dans le menu <strong>Objectifs</strong> ; et, si
-   vous le voulez, le <strong>budget du foyer</strong>. → <a href="../utilisation/objectifs/">Objectifs d'épargne</a>,
-   <a href="../utilisation/budget/">budget</a></li>
+<li><strong>Regardez votre pyramide</strong> sur la page Patrimoine, puis revenez chaque mois.
+   → <a href="../utilisation/tableau-de-bord/">Patrimoine et historique</a></li>
 </ol>
-<p>Pour découvrir Patrimeter sans compte : <strong>Essayer la démo</strong> sur la page de connexion, si l'instance la propose
+<p>Ensuite, si vous le souhaitez : des <a href="../utilisation/objectifs/">objectifs d'épargne</a> et le
+<a href="../utilisation/budget/">budget du foyer</a>.</p>
+<p>Pour découvrir Patrimeter sans compte : <strong>Essayer la démo</strong> sur la page de connexion, si votre instance la propose
 (<a href="../utilisation/premiere-connexion/#essayer-sans-compte">essayer sans compte</a>).</p>
 <p><img alt="Saisie du mois sur téléphone" src="../captures/saisie-mobile.png" /></p>
 

@@ -59,12 +59,6 @@
     
     
       
-        
-        
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Inter:300,300i,400,400i,500,500i,700,700i%7CJetBrains+Mono:400,400i,700,700i&amp;display=fallback">
-        <style>:root{--md-text-font:"Inter";--md-code-font:"JetBrains Mono"}</style>
-      
     
     
     <script>__md_scope=new URL("../..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
@@ -1199,6 +1193,33 @@
   
   
     <li class="md-nav__item">
+      <a href="../../exploitation/synology/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Installer sur un NAS Synology
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../exploitation/administration/" class="md-nav__link">
         
   
@@ -1680,69 +1701,46 @@
 
 
 <h1 id="objectifs-depargne">Objectifs d'épargne<a class="headerlink" href="#objectifs-depargne" title="Permanent link">&para;</a></h1>
-<p>Menu <strong>Objectifs</strong> de la barre principale, entre Budget et Simulation : un montant à atteindre à une date, et
-chaque mois, Patrimeter vous dit si vous êtes sur la bonne voie. Rien de plus à saisir : le suivi se calcule à partir de
-vos soldes mensuels.</p>
+<p>Un objectif, c'est un montant à atteindre à une date. Chaque mois, Patrimeter vous dit si vous êtes sur la bonne voie,
+d'après vos soldes : il n'y a rien de plus à saisir.</p>
 <p><img alt="Objectifs d'épargne" src="../../captures/objectifs-ordinateur.png" /></p>
 <h2 id="fixer-un-objectif">Fixer un objectif<a class="headerlink" href="#fixer-un-objectif" title="Permanent link">&para;</a></h2>
-<p>Les objectifs se créent et se modifient dans <strong>Saisie du mois</strong>, onglet <strong>Objectifs</strong> : <strong>Nouvel objectif</strong>, ou le
-nom d'un objectif pour le modifier ou le supprimer.</p>
+<p>Dans <strong>Saisie du mois</strong>, onglet <strong>Objectifs</strong>, <strong>Nouvel objectif</strong> crée un objectif. Son nom l'ouvre pour le modifier
+ou le supprimer.</p>
 <p><img alt="Saisie des objectifs" src="../../captures/saisie-objectifs-ordinateur.png" /></p>
-<p><strong>Nouvel objectif</strong> :</p>
 <ul>
 <li><strong>Nom</strong> : « Apport pour la maison », « Épargne de précaution »… ;</li>
-<li><strong>Cible</strong> (liste) : <strong>un montant</strong>, <strong>des mois de dépenses du budget</strong> (par exemple 6 mois pour une épargne de
-  précaution) ou <strong>l'indépendance financière</strong> (<a href="#lindependance-financiere">voir plus bas</a>) : dans les deux derniers
-  cas, le montant suit chaque mois les dépenses (besoins et envies) du <a href="../budget/">budget</a>. Les champs suivants
-  dépendent de ce choix : <strong>Montant à atteindre</strong>, <strong>Nombre de mois de dépenses</strong>, ou <strong>Taux de retrait annuel</strong> et
-  <strong>Rendement réel supposé</strong> ;</li>
-<li><strong>Mois de départ</strong> : ce mois-ci par défaut, ou un mois passé pour un objectif déjà commencé (par exemple une épargne
-  entamée en janvier) ;</li>
-<li><strong>À atteindre en</strong> : un mois après le mois de départ, et à venir ;</li>
-<li><strong>Ce que l'objectif mesure</strong> (liste) :<ul>
-<li>le <strong>patrimoine net</strong> tout entier ;</li>
-<li>le <strong>patrimoine net hors résidence principale</strong> : la résidence principale vous loge, elle ne produit pas de
-  revenu à retirer ;</li>
-<li><strong>un niveau de la pyramide</strong> (par exemple l'épargne de précaution) : la liste <strong>Niveau de la pyramide</strong> apparaît ;</li>
-<li><strong>des comptes choisis</strong> (par exemple le Livret A et le LDDS) : la liste des <strong>Comptes</strong> à cocher apparaît. Un
-  crédit coché compte en moins.</li>
+<li><strong>Cible</strong> :<ul>
+<li><strong>un montant</strong> ;</li>
+<li><strong>des mois de dépenses du budget</strong>, par exemple 3 mois pour une épargne de précaution ;</li>
+<li><strong>l'indépendance financière</strong> (<a href="#lindependance-financiere">voir plus bas</a>) ;</li>
 </ul>
 </li>
+<li><strong>Mois de départ</strong> : ce mois-ci, ou un mois passé pour un objectif déjà commencé ;</li>
+<li><strong>À atteindre en</strong> : le mois visé ;</li>
+<li><strong>Ce que l'objectif mesure</strong> : le <strong>patrimoine net</strong>, le <strong>patrimoine net hors résidence principale</strong>, <strong>un niveau
+  de la pyramide</strong> ou <strong>des comptes choisis</strong> (un crédit coché compte en moins).</li>
 </ul>
-<p>Seuls les champs utiles au choix fait s'affichent ; sans JavaScript, tous s'affichent, chacun avec le cas auquel il
-sert.</p>
-<p>Le <strong>point de départ</strong> est la valeur mesurée le mois de départ : il fixe la trajectoire. Il ne change pas si vous
-modifiez ensuite la cible ou la date ; il est recalculé si vous changez le mois de départ ou ce que l'objectif mesure.
-Vingt objectifs au plus.</p>
+<p>Avec une cible en mois de dépenses ou l'indépendance financière, le montant à atteindre suit chaque mois les dépenses
+de votre <a href="../budget/">budget</a>.</p>
 <h2 id="lindependance-financiere">L'indépendance financière<a class="headerlink" href="#lindependance-financiere" title="Permanent link">&para;</a></h2>
-<p>La cible <strong>L'indépendance financière</strong> est le capital dont les retraits couvriraient vos dépenses :</p>
+<p>C'est le capital dont les retraits couvriraient vos dépenses :</p>
 <blockquote>
-<p>cible = dépenses du mois (besoins et envies du budget) × 12 ÷ taux de retrait</p>
+<p>cible = dépenses mensuelles du budget × 12 ÷ taux de retrait</p>
 </blockquote>
-<p>Avec un <strong>taux de retrait</strong> de 4 %, c'est 25 fois une année de dépenses ; le taux se choisit de 3 % (33 fois) à 5 %
-(20 fois). La cible se recalcule chaque mois avec le budget en vigueur, comme une cible en mois de dépenses. Elle se
-mesure par défaut sur le <strong>patrimoine net hors résidence principale</strong> ; un bien locatif compte net de ses crédits et
-selon votre part.</p>
-<p>Le <strong>rendement réel supposé</strong> (facultatif, en % par an, après inflation) est votre hypothèse, vide par défaut. Il
-ajoute au graphique une seconde projection, en tirets et points : chaque mois, le patrimoine mesuré croît au taux
-mensuel équivalent, (1 + rendement)^(1/12) − 1, puis votre rythme constaté s'y ajoute. L'effort nécessaire est alors
-donné aussi avec ce rendement :</p>
-<blockquote>
-<p>effort = (cible − valeur × (1 + taux mensuel)^n) × taux mensuel ÷ ((1 + taux mensuel)^n − 1), sur les n mois qui
-restent</p>
-</blockquote>
-<p>Repères indicatifs, à adapter à votre situation : ce n'est pas un conseil en investissement. La règle des 4 % est une
-convention de calcul, pas une garantie ; les rendements passés ne préjugent pas des rendements futurs. Montants avant
-impôts et prélèvements sociaux.</p>
+<p>Avec un <strong>taux de retrait</strong> de 4 %, la cible vaut 25 années de dépenses ; vous pouvez le choisir entre 3 % et 5 %. Elle
+se mesure par défaut sur le patrimoine net hors résidence principale, car votre résidence vous loge sans produire de
+revenu.</p>
+<p>Le <strong>Rendement réel supposé</strong> (facultatif, après inflation) ajoute au graphique une projection où votre patrimoine
+fructifie à ce taux ; l'effort nécessaire en tient compte.</p>
+<p>La règle des 4 % est une convention de calcul, et non une garantie. Montants avant impôts et prélèvements sociaux.</p>
 <h2 id="bonne-route-ou-fausse-route">Bonne route ou fausse route ?<a class="headerlink" href="#bonne-route-ou-fausse-route" title="Permanent link">&para;</a></h2>
-<p>Chaque mois, pour chaque objectif :</p>
+<p>Chaque mois, Patrimeter compare deux chiffres :</p>
 <ul>
-<li>l'<strong>effort nécessaire</strong> : ce qui manque, divisé par les mois restants (« il faut mettre de côté 450 € par mois
-  jusqu'en novembre 2027 ») ;</li>
-<li>le <strong>rythme constaté</strong> : la progression moyenne des six derniers mois (moins si l'objectif est plus récent). Une
-  moyenne lisse les hausses et les baisses de la bourse ;</li>
-<li>le <strong>statut</strong>, toujours écrit en toutes lettres :</li>
+<li>l'<strong>effort nécessaire</strong> : ce qui manque, divisé par les mois restants (« 450 € par mois jusqu'en novembre 2027 ») ;</li>
+<li>le <strong>rythme constaté</strong> : votre progression moyenne sur les six derniers mois.</li>
 </ul>
+<p>Il en déduit le <strong>statut</strong> :</p>
 <table>
 <thead>
 <tr>
@@ -1773,36 +1771,23 @@ impôts et prélèvements sociaux.</p>
 </tr>
 <tr>
 <td><strong>Trop tôt pour juger</strong></td>
-<td>l'objectif date de ce mois-ci : le rythme se mesure à partir du mois suivant</td>
+<td>l'objectif date de ce mois-ci</td>
 </tr>
 </tbody>
 </table>
-<p>S'il faut en faire plus, Patrimeter dit <strong>ce qui manque chaque mois</strong> et le <strong>mois où l'objectif serait atteint</strong> à ce
-rythme. Si des postes d'épargne du budget vont vers les comptes de l'objectif, il compare aussi <strong>l'épargne prévue</strong> à
-l'effort nécessaire.</p>
-<p>Sur la page <strong>Objectifs</strong>, chaque objectif se lit ainsi :</p>
-<ul>
-<li>un <strong>anneau</strong> donne la part de la cible atteinte (« 72 % atteint ») ; un <strong>repère</strong> sur l'anneau marque où la
-  trajectoire prévue devrait vous placer ce mois-ci : l'anneau qui dépasse le repère est en avance, celui qui reste
-  en deçà est en retard ;</li>
-<li>le <strong>statut</strong> en pastille, à côté du nom ;</li>
-<li>des <strong>tuiles</strong> pour les chiffres clés : montant actuel, cible et son mois, effort nécessaire et rythme constaté par
-  mois ;</li>
-<li>un <strong>graphique</strong> du départ au mois cible : le réalisé (trait plein sur une aire colorée), la trajectoire prévue
-  (tirets), la projection au rythme actuel (pointillés) et la cible (trait fin). Au survol ou au toucher, une
-  bulle donne les montants du mois. Sous le graphique, une phrase reprend les chiffres (lecteurs d'écran, pages sans
-  JavaScript) ;</li>
-<li>le statut des derniers mois.</li>
-</ul>
+<p>Si votre rythme ne suffit pas, Patrimeter dit <strong>ce qui manque chaque mois</strong> et le <strong>mois où l'objectif serait
+atteint</strong> à ce rythme.</p>
 <h2 id="ou-le-voir">Où le voir<a class="headerlink" href="#ou-le-voir" title="Permanent link">&para;</a></h2>
+<p>La page <strong>Objectifs</strong>, dans la barre principale, montre pour chaque objectif :</p>
 <ul>
-<li><strong>Page Objectifs</strong> (barre principale) : chaque objectif, son statut, son graphique et ses derniers mois.</li>
-<li><strong>Après la saisie du mois</strong> : un message pour chaque objectif dont le statut change (« Objectif « Apport » : En
-  retard → Sur la bonne voie »).</li>
+<li>un <strong>anneau</strong> avec la part atteinte, et un <strong>repère</strong> là où vous devriez en être ce mois-ci ;</li>
+<li>son <strong>statut</strong> et ses chiffres clés ;</li>
+<li>un <strong>graphique</strong> : le réalisé, la trajectoire prévue, la projection à votre rythme et la cible.</li>
 </ul>
-<p>Les objectifs sont chiffrés comme le reste de vos données, et font partie de l'<a href="../donnees/">export</a>. Comme le serveur
-ne peut pas lire vos données en dehors de votre session, aucun bilan n'est envoyé par e-mail : le suivi se consulte
-dans l'application.</p>
+<p>Après la saisie du mois, un message signale chaque objectif qui change de statut.</p>
+<blockquote>
+<p>Repères indicatifs, à adapter à votre situation : ce n'est pas un conseil en investissement.</p>
+</blockquote>
 
 
 

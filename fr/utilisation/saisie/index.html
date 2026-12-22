@@ -59,12 +59,6 @@
     
     
       
-        
-        
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Inter:300,300i,400,400i,500,500i,700,700i%7CJetBrains+Mono:400,400i,700,700i&amp;display=fallback">
-        <style>:root{--md-text-font:"Inter";--md-code-font:"JetBrains Mono"}</style>
-      
     
     
     <script>__md_scope=new URL("../..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
@@ -1199,6 +1193,33 @@
   
   
     <li class="md-nav__item">
+      <a href="../../exploitation/synology/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Installer sur un NAS Synology
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../exploitation/administration/" class="md-nav__link">
         
   
@@ -1680,43 +1701,29 @@
 
 
 <h1 id="saisie-du-mois">Saisie du mois<a class="headerlink" href="#saisie-du-mois" title="Permanent link">&para;</a></h1>
-<p>Menu <strong>Saisie du mois</strong> (<strong>Saisie</strong> sur téléphone), en quatre onglets : <strong>Patrimoine</strong> (les soldes des comptes, décrits
-ici) et <strong>Budget</strong> (les montants du <a href="../budget/#saisir-les-montants-du-mois">budget du foyer</a>) pour le même mois,
-<strong>Objectifs</strong> (créer et modifier vos <a href="../objectifs/">objectifs d'épargne</a>) et <strong>Scénarios</strong> (créer et régler vos
-<a href="../simulation/#creer-et-regler-un-scenario">scénarios de simulation</a>, coup dur ou
-<a href="../simulation/#a-long-terme">long terme</a>). Ce menu, le dernier à droite, est toujours mis
-en avant ; tant qu'aucun solde du mois en cours n'est saisi, il passe en rouge, avec un point, pour vous le rappeler. La
-partie Patrimoine montre tous les comptes ouverts ce mois-là, sur un seul écran, un tableau par niveau de la
-pyramide. Saisissez les soldes (format français : <code>12 345,67</code>), puis <strong>Valider la
-saisie</strong>. Le <strong>mois prochain</strong> peut se saisir à l'avance (dernière flèche, ou le calendrier) ; après
-l'enregistrement, la page Patrimoine affiche ce mois.</p>
+<p>Le menu <strong>Saisie du mois</strong> (<strong>Saisie</strong> sur téléphone) sert à enregistrer, une fois par mois, le solde de vos comptes.
+Il a quatre onglets : <strong>Patrimoine</strong> (décrit ici), <strong>Budget</strong> (<a href="../budget/#saisir-les-montants-du-mois">budget du foyer</a>),
+<strong>Objectifs</strong> (<a href="../objectifs/">objectifs d'épargne</a>) et <strong>Scénarios</strong>
+(<a href="../simulation/#creer-et-regler-un-scenario">simulation</a>). Tant que le mois en cours n'est pas saisi, le menu passe
+en rouge pour vous le rappeler.</p>
+<ol>
+<li>Saisissez le solde de chaque compte qui a changé (par exemple <code>12 345,67</code>).</li>
+<li>Laissez vide un compte qui n'a pas bougé : il garde son dernier solde.</li>
+<li>Cliquez sur <strong>Valider la saisie</strong>.</li>
+</ol>
 <p><img alt="Saisie du mois" src="../../captures/saisie-ordinateur.png" /></p>
 <h2 id="lire-lecran">Lire l'écran<a class="headerlink" href="#lire-lecran" title="Permanent link">&para;</a></h2>
-<p>Chaque ligne montre le compte, son <strong>statut</strong>, son solde du <strong>mois précédent</strong> et le champ du mois saisi. Sur
-téléphone, le solde précédent passe sous le nom du compte.</p>
+<p>Un tableau par niveau de la pyramide. Chaque ligne montre le compte, son statut, son solde du mois précédent et le
+champ du mois :</p>
 <ul>
-<li><strong>saisi</strong> (point vert) : un solde est déjà enregistré pour ce mois.</li>
-<li><strong>reporté</strong> (point gris, badge) : aucun solde ce mois-ci ; le champ est pré-rempli avec le dernier solde connu,
-  dont le mois est rappelé dans le badge.</li>
-<li><strong>aucun solde</strong> : le compte n'a encore jamais été saisi.</li>
-<li><strong>à affiner</strong> (badge en pointillés) : montant approximatif donné à la création du compte, sur les pages de bienvenue.
-  Corrigez-le si besoin : la validation l'enregistre comme solde du mois et retire la mention.</li>
-<li>Les crédits portent la mention <strong>dû</strong> : leur montant est le capital restant dû, précédé de « − » et souligné
-  en pointillé, et il est déduit du niveau.</li>
+<li><strong>saisi</strong> : un solde est déjà enregistré pour ce mois ;</li>
+<li><strong>reporté</strong> : pas encore de solde ce mois-ci ; le champ reprend le dernier solde connu ;</li>
+<li><strong>à affiner</strong> : montant approximatif donné à la création du compte ; corrigez-le si besoin ;</li>
+<li><strong>dû</strong> : un crédit ; son montant est le capital restant dû, déduit du niveau.</li>
 </ul>
-<p>En haut à droite, une petite barre indique combien de comptes sont saisis (« 4/8 saisis »). Sous chaque tableau,
-<strong>Net du niveau</strong> donne le total du niveau ; en bas, le <strong>patrimoine net</strong> du mois. Ces totaux se recalculent
-pendant la frappe et tiennent compte de votre part des biens détenus à plusieurs
-(<a href="../biens/">biens immobiliers</a>).</p>
-<p>Sous un montant modifié, un écart discret le compare au mois précédent (« +460,00 € vs oct. 2026 ») ; pour un
-crédit, une baisse du capital dû est un écart positif. Sous le patrimoine net du mois, le même écart porte sur tout le
-patrimoine, recalculé pendant la frappe.</p>
-<p>Un compte qui n'a pas bougé se confirme d'un geste : le bouton <strong>= oct. 2026</strong> sous son champ reprend le solde du mois
-précédent, le marque « saisi » et passe au compte suivant.</p>
-<p>Un <strong>niveau dont tous les soldes sont déjà saisis</strong> ce mois-ci est <strong>replié</strong> : seuls son nom, la mention <strong>saisi</strong> et
-son total restent visibles, pour laisser la place à ce qui reste à faire. Touchez son nom pour le déplier et corriger
-un solde ; il se déplie aussi tout seul quand on y arrive au clavier. Ses soldes restent enregistrés avec les autres à
-la validation.</p>
+<p>Le total de chaque niveau et le patrimoine net du mois se recalculent pendant la saisie. Sous un champ, le bouton
+<strong>= oct. 2026</strong> reprend le solde du mois précédent. Un niveau entièrement saisi se replie : touchez son nom pour le
+rouvrir.</p>
 <h2 id="saisir-vite-au-clavier">Saisir vite au clavier<a class="headerlink" href="#saisir-vite-au-clavier" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -1744,34 +1751,24 @@ la validation.</p>
 </tr>
 </tbody>
 </table>
-<p>Ces raccourcis, et le rappel sur les crédits, sont dans l'aide <strong>?</strong> à droite de la légende.</p>
+<p>L'aide <strong>?</strong>, à droite de la légende, rappelle ces raccourcis.</p>
 <p><img alt="Aide de la saisie, sur téléphone en thème sombre" src="../../captures/saisie-aide-sombre.png" /></p>
 <h2 id="ce-qui-est-enregistre">Ce qui est enregistré<a class="headerlink" href="#ce-qui-est-enregistre" title="Permanent link">&para;</a></h2>
 <ul>
 <li><strong>Valider la saisie</strong> enregistre tous les soldes affichés comme soldes du mois.</li>
-<li>Un compte <strong>laissé vide</strong> n'est pas enregistré : il garde son dernier solde connu, <strong>reporté</strong> sur les mois
-  suivants. Inutile donc de ressaisir chaque mois un compte qui ne bouge pas.</li>
-<li>Pour un <strong>crédit</strong>, saisissez le capital restant dû, avec ou sans le « − » : <code>167 612,87</code> et <code>−167 612,87</code>
-  désignent le même montant.</li>
-<li>Pour un <strong>bien immobilier</strong>, saisissez la valeur totale du bien : Patrimeter applique votre part.</li>
-<li>Pour <strong>un autre mois</strong>, choisissez-le en haut de la page : rattraper un mois oublié ou corriger un mois
-  passé. Tant qu'aucun compte n'existe, la saisie reste sur le mois en cours et ne propose ni autre mois ni copie
-  des soldes : seulement <strong>Créer un compte</strong> et <strong>Créer un bien immobilier</strong>.</li>
-<li>Si la saisie change le statut d'un <a href="../objectifs/">objectif d'épargne</a>, un message le dit aussitôt (« Objectif
-  « Apport » : En retard → Sur la bonne voie »).</li>
+<li>Un compte laissé vide n'est pas enregistré : son dernier solde est <strong>reporté</strong> sur les mois suivants.</li>
+<li>Pour un <strong>crédit</strong>, saisissez le capital restant dû, avec ou sans « − ».</li>
+<li>Pour un <strong>bien immobilier</strong>, saisissez la valeur du bien entier : Patrimeter applique votre part.</li>
+<li>Pour <strong>un autre mois</strong> (rattraper un oubli, corriger le passé, saisir le mois prochain à l'avance), choisissez-le
+  en haut de la page.</li>
+<li>Si la saisie change le statut d'un <a href="../objectifs/">objectif d'épargne</a>, un message le signale.</li>
 </ul>
 <h2 id="copier-les-soldes-dun-autre-mois">Copier les soldes d'un autre mois<a class="headerlink" href="#copier-les-soldes-dun-autre-mois" title="Permanent link">&para;</a></h2>
-<p>Pour remplir vite une année passée, partez d'un mois déjà saisi : <strong>Copier les soldes d'un autre mois</strong>, en haut
-de la saisie, remplit le formulaire avec les soldes du mois choisi (saisis ou reportés). Le mois se choisit dans
-le calendrier, comme en haut des pages. Les lignes copiées portent la mention « copié » ; corrigez ce qui a
-changé, puis <strong>Valider la saisie</strong> : rien n'est enregistré avant. Un compte sans solde au mois choisi garde sa
-valeur habituelle. Le même cadre mène à l'ajout d'un <strong>compte</strong> ou d'un <strong>bien immobilier</strong>.</p>
-<p><strong>Remonter dans le temps.</strong> Vous avez commencé Patrimeter en novembre et voulez saisir octobre ? Allez sur octobre :
-s'il n'y a encore aucun compte ouvert ce mois-là, la page propose directement la copie, depuis le mois courant.
-Copiez les soldes de novembre : les comptes ouverts après octobre sont repris eux aussi, avec la mention « ouverture
-avancée ». À la validation, leur date d'ouverture passe au 1er octobre et leurs soldes d'octobre sont enregistrés ; un
-compte dont vous videz le champ reste ouvert à sa date. Pour un bien immobilier, la quote-part définie à l’ouverture
-s’applique aussi au mois repris, y compris pour le crédit lié au prorata. Les changements ultérieurs restent datés.</p>
+<p>Pour remplir vite un mois passé, <strong>Copier les soldes d'un autre mois</strong> remplit le formulaire avec les soldes du mois
+choisi. Corrigez ce qui a changé, puis <strong>Valider la saisie</strong> : rien n'est enregistré avant.</p>
+<p>Vous voulez remonter avant votre premier mois ? Allez sur ce mois : la page propose de copier les soldes du mois en
+cours. Les comptes ouverts plus tard sont repris eux aussi ; à la validation, leur date d'ouverture recule au mois
+saisi.</p>
 
 
 

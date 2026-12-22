@@ -59,12 +59,6 @@
     
     
       
-        
-        
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Inter:300,300i,400,400i,500,500i,700,700i%7CJetBrains+Mono:400,400i,700,700i&amp;display=fallback">
-        <style>:root{--md-text-font:"Inter";--md-code-font:"JetBrains Mono"}</style>
-      
     
     
     <script>__md_scope=new URL("../..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
@@ -1254,6 +1248,33 @@
   
   
     <li class="md-nav__item">
+      <a href="../../exploitation/synology/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Installer sur un NAS Synology
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../exploitation/administration/" class="md-nav__link">
         
   
@@ -1790,29 +1811,27 @@
 
 
 <h1 id="budget-du-foyer">Budget du foyer<a class="headerlink" href="#budget-du-foyer" title="Permanent link">&para;</a></h1>
-<p>Menu <strong>Budget</strong> : le budget mensuel du foyer. Les revenus de chaque adulte paient d'abord le <strong>budget commun</strong>
-(logement, vie courante, loisirs et épargne du foyer), versé sur le <strong>compte commun</strong>. Chacun paie ensuite ses
-<strong>dépenses et son épargne propres</strong> sur ce qui lui reste. Le budget se lit avec le <strong>patrimoine du même mois</strong> et se
-compare à la <strong>règle 50/30/20</strong> : 50 % des revenus pour les besoins, 30 % pour les envies, 20 % pour l'épargne.</p>
-<p>Repères indicatifs, à adapter à votre situation : ce n'est pas un conseil en investissement. La règle 50/30/20 est une
-convention courante, pas une consigne ; la page le rappelle sous le tableau de la règle.</p>
+<p>Le menu <strong>Budget</strong> tient le budget mensuel du foyer. Les revenus de chaque adulte paient d'abord le <strong>budget commun</strong>
+(logement, vie courante, loisirs, épargne du foyer), puis chacun paie ses <strong>dépenses et son épargne propres</strong> avec ce
+qui lui reste. Le budget se compare à la <strong>règle 50/30/20</strong> : 50 % des revenus pour les besoins, 30 % pour les envies,
+20 % pour l'épargne.</p>
+<blockquote>
+<p>Repères indicatifs, à adapter à votre situation : ce n'est pas un conseil en investissement. La règle 50/30/20 est
+une convention courante, et non une consigne.</p>
+</blockquote>
 <p><img alt="Budget du foyer" src="../../captures/budget-ordinateur.png" /></p>
-<p>Un seul compte Patrimeter gère tout le foyer : vous saisissez les revenus et les dépenses de chacun, votre conjoint
+<p>Un seul compte Patrimeter gère tout le foyer : vous saisissez les revenus et les dépenses de chacun, et votre conjoint
 n'a pas besoin de se connecter.</p>
 <h2 id="creer-le-budget">Créer le budget<a class="headerlink" href="#creer-le-budget" title="Permanent link">&para;</a></h2>
 <p>À la première visite, Patrimeter demande :</p>
 <ul>
-<li><strong>Nombre d'adultes</strong> (un ou deux) et <strong>Nombre d'enfants</strong> (aucun à 12), dans deux listes : le formulaire n'affiche
-  ensuite que les lignes de ces personnes ;</li>
-<li>pour chaque adulte et chaque enfant, son <strong>prénom</strong> et son <strong>année de naissance</strong>, choisie dans un calendrier des
-  années. Un poste du budget peut être rattaché à un enfant : le budget affiche alors ce que coûte chacun. Un enfant
-  <strong>en âge de travailler</strong> (16 ans dans l'année) peut avoir ses propres revenus ;</li>
-<li>pour un couple, <strong>Avez-vous un compte commun ?</strong> : <strong>Oui</strong>, les dépenses communes sont payées par le compte commun,
-  où chacun verse sa part ; <strong>Non</strong>, chacun paie directement sa part de chaque dépense commune. Dans les deux cas, la
-  part de chacun suit la règle choisie dans la saisie du budget (au prorata des revenus, ou une part fixée) ;</li>
-<li><strong>Épargne de précaution visée</strong>, en mois de dépenses du foyer (souvent de 3 à 6 ; 0 : pas de cible).</li>
+<li>le <strong>Nombre d'adultes</strong> (un ou deux) et le <strong>Nombre d'enfants</strong>, avec le <strong>prénom</strong> et l'<strong>année de naissance</strong> de
+  chacun ;</li>
+<li>pour un couple, <strong>Avez-vous un compte commun ?</strong> <strong>Oui</strong> : chacun verse sa part sur le compte commun, qui paie les
+  dépenses communes. <strong>Non</strong> : chacun paie directement sa part de chaque dépense commune ;</li>
+<li>l'<strong>Épargne de précaution visée</strong>, en mois de dépenses du foyer (3 par défaut).</li>
 </ul>
-<p><strong>Créer le budget</strong> propose des catégories et leurs postes, à renommer, compléter ou supprimer :</p>
+<p><strong>Créer le budget</strong> propose ensuite des catégories et des postes, que vous pouvez renommer, compléter ou supprimer :</p>
 <table>
 <thead>
 <tr>
@@ -1860,54 +1879,33 @@ n'a pas besoin de se connecter.</p>
 </tbody>
 </table>
 <h2 id="saisir-les-montants-du-mois">Saisir les montants du mois<a class="headerlink" href="#saisir-les-montants-du-mois" title="Permanent link">&para;</a></h2>
-<p><strong>Modifier le budget de…</strong>, ou la partie <strong>Budget</strong> du menu <strong>Saisie du mois</strong>, ouvre la saisie du budget du mois :</p>
+<p><strong>Modifier le budget de…</strong>, ou l'onglet <strong>Budget</strong> de <strong>Saisie du mois</strong>, ouvre la saisie du budget :</p>
 <ul>
-<li><strong>Revenus du mois</strong> : les revenus nets de chaque adulte, et ceux de chaque enfant qui a 16 ans ou plus dans
-  l'année (un job d'été, un apprentissage…), ajoutés aux revenus du foyer ;</li>
-<li><strong>Partage du compte commun</strong> (couple) : <strong>au prorata des revenus du mois</strong>, ou <strong>part fixée</strong> (par exemple, le
-  premier adulte verse 27,5 %, le second le reste) ;</li>
-<li>le montant de chaque <strong>poste</strong>, catégorie par catégorie : budget commun, puis budget propre à chaque adulte. Un
-  champ vide vaut 0.</li>
+<li><strong>Revenus du mois</strong> : les revenus nets de chaque adulte, et ceux d'un enfant de 16 ans ou plus (un job d'été, un
+  apprentissage…) ;</li>
+<li><strong>Partage du compte commun</strong>, pour un couple : <strong>au prorata des revenus du mois</strong>, ou une <strong>part fixée</strong> (par
+  exemple 27,5 % pour le premier adulte et le reste pour le second) ;</li>
+<li>le montant de chaque <strong>poste</strong>. Un champ vide vaut 0.</li>
 </ul>
-<p>Les totaux des catégories, le versement au compte commun et ce qui reste au foyer se recalculent pendant la frappe ;
-<strong>Entrée</strong> passe au poste suivant. Les montants se lisent dans la langue de la page, comme dans la saisie du mois.</p>
+<p>Les totaux se recalculent pendant la frappe ; <strong>Entrée</strong> passe au poste suivant.</p>
 <p><img alt="Saisie du budget" src="../../captures/budget-saisie-ordinateur.png" /></p>
-<p>Les montants enregistrés pour un mois <strong>valent pour les mois suivants</strong>, jusqu'à ce que vous les changiez : un mois
-sans saisie reprend le budget d'un mois précédent, marqué <strong>reporté</strong>. Pour changer le budget à partir d'un mois
-(augmentation, nouveau crédit…), modifiez le budget de ce mois-là. <strong>Supprimer les montants de…</strong> rétablit ceux
-d'un mois antérieur.</p>
-<p>En haut de la saisie, <strong>Copier le budget d'un autre mois</strong> remplit le formulaire avec les montants en vigueur au
-mois choisi dans le calendrier : vérifiez-les, puis enregistrez ; rien n'est enregistré avant. Le même
-cadre mène à l'ajout d'un <strong>poste ou d'une catégorie</strong> (<a href="#foyer-fiscal-et-categories">foyer fiscal et catégories</a>) et d'un
-<strong>compte</strong>, et <strong>Mettre à jour mon foyer fiscal</strong> ouvre le foyer fiscal (adultes, enfants, cible de précaution) dans
-Mon compte. Le budget du <strong>mois prochain</strong> peut se préparer à l'avance. Un script peut aussi saisir le budget par l'API,
-avec un jeton en lecture et écriture (<a href="../api/">API et assistants</a>).</p>
-<p>Tant que le foyer fiscal n'existe pas, la partie <strong>Budget</strong> de la saisie du mois l'indique (<strong>Pas encore de budget</strong>)
-avec un seul bouton, <strong>Créer mon foyer fiscal</strong>, qui mène à la création du budget.</p>
+<p>Un budget <strong>vaut pour les mois suivants</strong>, jusqu'à ce que vous le changiez : un mois sans saisie reprend le budget
+précédent, marqué <strong>reporté</strong>. Pour changer le budget à partir d'un mois (augmentation, nouveau crédit…), modifiez le
+budget de ce mois-là. Vous pouvez aussi préparer celui du mois prochain. <strong>Copier le budget d'un autre mois</strong> remplit
+le formulaire avec les montants d'un autre mois.</p>
 <h2 id="lire-le-budget">Lire le budget<a class="headerlink" href="#lire-le-budget" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Synthèse</strong> : taux d'épargne (épargne prévue rapportée aux revenus), taux possible (en y ajoutant le reste
-  disponible), revenus du foyer, dépenses (besoins et envies), épargne et reste <strong>disponible</strong> (ou
-  <strong>dépassement</strong> si le budget excède les revenus) ; patrimoine net du mois, avec un lien vers la page Patrimoine.</li>
-<li><strong>Flux du budget</strong> : des revenus de chaque adulte au budget du foyer, puis aux besoins, envies, épargne et
-  disponible, avec leur part des revenus et leur cible, puis aux catégories. L'épaisseur d'un flux est
-  proportionnelle à son montant. Sur un téléphone, le graphique défile horizontalement. Survoler une partie ou cliquer
-  dessus la met en avant avec ses flux ; un clic la garde, un second clic, un clic ailleurs ou <strong>Échap</strong> la relâche.
-  Les filtres <strong>Membre du foyer</strong> et <strong>Type</strong> (<strong>Besoins</strong>, <strong>Envies</strong>, <strong>Épargne</strong>, <strong>Disponible</strong>) mettent en avant
-  les revenus et les catégories d'un membre, une famille, ou les deux à la fois.</li>
-<li><strong>Règle 50/30/20</strong> : la part des revenus de chaque famille, et le trait de sa cible.</li>
-<li><strong>Compte commun</strong> : le versement de chaque adulte. Au prorata, la part du premier adulte est arrondie au centime le
-  plus proche ; le second verse le reste, si bien que les deux versements font toujours le total. Sans compte commun,
-  cette partie s'appelle <strong>Dépenses communes</strong> : la part de chacun, calculée dépense par dépense ; le budget propre de
-  chaque adulte montre aussi sa part de chaque dépense commune, avec son pourcentage.</li>
-<li><strong>Ce qui reste à chacun</strong> : revenus, moins le versement au compte commun, moins ses dépenses et son épargne
+<li><strong>Synthèse</strong> : votre taux d'épargne, les revenus, les dépenses, l'épargne et ce qui reste <strong>disponible</strong> (ou le
+  <strong>dépassement</strong>).</li>
+<li><strong>Flux du budget</strong> : un graphique qui suit l'argent, des revenus de chacun jusqu'aux catégories. Les filtres
+  <strong>Membre du foyer</strong> et <strong>Type</strong> mettent en avant une personne ou une famille de dépenses.</li>
+<li><strong>Règle 50/30/20</strong> : la part des revenus de chaque famille, face à sa cible.</li>
+<li><strong>Compte commun</strong> : le versement de chaque adulte. Sans compte commun, <strong>Dépenses communes</strong> donne la part de chacun.</li>
+<li><strong>Ce qui reste à chacun</strong> : ses revenus, moins son versement au compte commun, moins ses dépenses et son épargne
   propres.</li>
-<li><strong>Budget commun</strong> et <strong>budget propre</strong> à chaque adulte : le détail des catégories et des postes, à déplier (la
-  flèche ▸ devant le titre tourne quand le détail est ouvert).</li>
-<li><strong>Coût des enfants</strong> : le total des postes rattachés à chaque enfant ; la rubrique n'apparaît que si un poste est
-  rattaché à un enfant du foyer.</li>
+<li><strong>Coût des enfants</strong> : le total des postes rattachés à chaque enfant.</li>
 </ul>
-<p>Exemple : un couple gagne 1 860 € et 4 143 € ; le budget commun est de 4 554,74 €, partagé avec une part fixée de
+<p>Exemple : un couple gagne 1 860 € et 4 143 € ; le budget commun de 4 554,74 € est partagé avec une part fixée de
 27,5 %.</p>
 <table>
 <thead>
@@ -1941,56 +1939,38 @@ avec un seul bouton, <strong>Créer mon foyer fiscal</strong>, qui mène à la c
 </tbody>
 </table>
 <h2 id="tendances-du-budget">Tendances du budget<a class="headerlink" href="#tendances-du-budget" title="Permanent link">&para;</a></h2>
-<p>Sous la règle 50/30/20, <strong>Tendances du budget</strong> donne la moyenne par mois des dépenses (besoins et envies) et de
-l'épargne prévues sur 3, 6 et 12 mois jusqu'au mois affiché, et en dessous la même moyenne sur la période d'avant :
-dépensez-vous plus qu'avant, épargnez-vous moins ? Une ligne par période, colonnes <strong>Dépenses</strong> et <strong>Épargne</strong>. Une
-période qui remonte avant le premier budget saisi reste vide.</p>
+<p><strong>Tendances du budget</strong> compare vos dépenses et votre épargne moyennes sur 3, 6 et 12 mois à celles de la période
+d'avant : dépensez-vous plus qu'avant, épargnez-vous moins ?</p>
 <h2 id="avec-le-patrimoine">Avec le patrimoine<a class="headerlink" href="#avec-le-patrimoine" title="Permanent link">&para;</a></h2>
-<p>Le budget d'un mois est rapproché du patrimoine du même mois :</p>
+<p>Le budget se lit avec le patrimoine du même mois :</p>
 <ul>
-<li><strong>Chiffres clés</strong> : patrimoine net du mois (et son évolution depuis le mois précédent), épargne de précaution (en
-  mois de dépenses), dépenses du mois (besoins et envies, épargne non comprise) ;</li>
-<li><strong>Épargne de précaution</strong> : le niveau de la pyramide, rapporté aux dépenses mensuelles du foyer, sur une jauge en
-  mois de dépenses (la même que celle des <a href="../tableau-de-bord/#recommandations">recommandations de la page Patrimoine</a>) :
-  zones sous un mois, sous la cible et jusqu'au double de la cible, trait de la cible, et un constat (<strong>Alerte</strong>,
-  <strong>Attention</strong> avec le montant qui manque, <strong>Bon point</strong>, ou <strong>À noter</strong> au-delà du double de la cible) ;</li>
-<li><strong>Versements d'épargne</strong> : un poste d'épargne rattaché à son compte (Livret A, PEA…) affiche deux barres, son
-  versement prévu et l'évolution du solde du compte sur le mois (solde du mois moins celui du mois précédent), puis
-  un constat : versement atteint, moins que prévu (avec l'écart), solde en baisse, ou solde du mois à saisir. Cette
-  évolution comprend aussi les intérêts, les plus-values et les retraits : c'est un repère ;</li>
-<li><strong>Patrimoine net</strong> du mois, également en tête du budget.</li>
+<li><strong>Épargne de précaution</strong> : combien de mois de dépenses elle couvre, face à votre cible, comme dans les
+  <a href="../tableau-de-bord/#recommandations">recommandations de la page Patrimoine</a> ;</li>
+<li><strong>Versements d'épargne</strong> : pour un poste d'épargne rattaché à un compte (Livret A, PEA…), le versement prévu face à
+  l'évolution du solde du compte sur le mois. Cette évolution comprend aussi les intérêts et les retraits : c'est un
+  repère.</li>
 </ul>
 <h2 id="le-reel-avec-carbure">Le réel avec Carbure<a class="headerlink" href="#le-reel-avec-carbure" title="Permanent link">&para;</a></h2>
-<p>Relié à votre instance <a href="../carbure/">Carbure</a>, le budget compare chaque mois le prévu de chaque catégorie aux
-dépenses réelles de vos comptes bancaires.</p>
+<p>Relié à <a href="../carbure/">Carbure</a>, le budget compare chaque mois le prévu de chaque catégorie aux dépenses réelles de vos
+comptes bancaires.</p>
 <h2 id="foyer-fiscal-et-categories">Foyer fiscal et catégories<a class="headerlink" href="#foyer-fiscal-et-categories" title="Permanent link">&para;</a></h2>
-<p>La page <strong>Foyer fiscal et catégories</strong>, onglet de <a href="../securite/">Mon compte</a>, aussi ouverte
-par le bouton <strong>Configurer foyer fiscal et catégories</strong> en haut de la page Budget, organise le
-budget :</p>
+<p>La page <strong>Foyer fiscal et catégories</strong>, dans <a href="../securite/">Mon compte</a> ou par <strong>Configurer foyer fiscal et
+catégories</strong> en haut de la page Budget, organise le budget :</p>
 <ul>
-<li><strong>Foyer fiscal</strong> : les mêmes listes du nombre d'adultes et d'enfants, puis chacun avec son année de naissance. Baisser
-  le nombre d'enfants retire les derniers de la liste ; vider le prénom d'un enfant le retire du foyer, et ses postes ne
-  lui sont plus rattachés. Un enfant garde ses postes quand on change son prénom. Un foyer créé avant la version 2.26
-  demande les années manquantes à son prochain enregistrement. Cible de l'épargne de précaution. Compte commun ou non,
-  pour un couple : modifiable à tout moment, rien n'est à répartir de nouveau. Un second adulte qui
-  rejoint le foyer reçoit les catégories proposées ; un adulte ne quitte le foyer qu'une fois ses catégories propres
-  supprimées ou rattachées au budget commun ;</li>
-<li><strong>Catégories</strong> : nom, famille de la règle 50/30/20 (besoins, envies, épargne) et qui la paie (le compte commun, ou
-  un adulte sur ce qui lui reste). Un onglet par budget les sépare : <strong>Commun</strong>, ouvert d'abord, puis un onglet au
-  prénom de chaque adulte, avec son nombre de catégories. Une nouvelle catégorie est d'abord proposée pour le budget de
-  l'onglet ouvert, et chaque changement ramène à l'onglet du budget concerné ;</li>
-<li><strong>Postes</strong> : <strong>Ajouter</strong> sous une catégorie ; le nom d'un poste ouvre sa page : catégorie, enfant éventuel et, pour
-  un poste d'épargne, le compte qui reçoit le versement.</li>
+<li><strong>Foyer fiscal</strong> : les adultes et les enfants, le compte commun et la cible d'épargne de précaution ;</li>
+<li><strong>Catégories</strong> : le nom, la famille de la règle 50/30/20 (besoins, envies, épargne) et qui la paie (le compte commun
+  ou un adulte). Un onglet sépare le budget <strong>Commun</strong> de celui de chaque adulte ;</li>
+<li><strong>Postes</strong> : <strong>Ajouter</strong> sous une catégorie. Le nom d'un poste ouvre sa page : sa catégorie, l'enfant concerné et,
+  pour un poste d'épargne, le compte qui reçoit le versement.</li>
 </ul>
-<p>Les flèches <strong>↑</strong> et <strong>↓</strong> changent l'ordre : une catégorie parmi celles du même budget (commun ou d'un adulte), un
-poste dans sa catégorie. Le budget et sa saisie suivent cet ordre.</p>
-<p>Supprimer une catégorie supprime ses postes ; supprimer un poste retire son montant de tous les mois.</p>
+<p>Les flèches <strong>↑</strong> et <strong>↓</strong> changent l'ordre. Supprimer une catégorie supprime ses postes ; supprimer un poste retire son
+montant de tous les mois.</p>
 <p><img alt="Foyer fiscal et catégories" src="../../captures/budget-foyer-ordinateur.png" /></p>
 <h2 id="sur-telephone">Sur téléphone<a class="headerlink" href="#sur-telephone" title="Permanent link">&para;</a></h2>
 <p><img alt="Budget sur téléphone" src="../../captures/budget-mobile.png" /></p>
 <h2 id="confidentialite">Confidentialité<a class="headerlink" href="#confidentialite" title="Permanent link">&para;</a></h2>
-<p>Le budget est chiffré avec votre clé, comme vos comptes : prénoms, noms des catégories et des postes, revenus et
-montants. Il fait partie de l'<a href="../donnees/">export de vos données</a>.</p>
+<p>Le budget est chiffré avec votre clé, comme vos comptes : prénoms, noms des catégories et des postes, montants. Il
+fait partie de l'<a href="../donnees/">export de vos données</a>.</p>
 
 
 
