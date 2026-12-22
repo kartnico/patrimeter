@@ -4,6 +4,13 @@ All notable changes to Patrimeter are recorded here (English translation of `CHA
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); numbering:
 [semantic versioning](https://semver.org/).
 
+## [4.2.2] - 2026-12-22
+
+### Security
+
+- **Twig 3.32.1**, which fixes four vulnerabilities (CVE-2026-156285 to CVE-2026-156288). The templates of Patrimeter
+  use neither the `autoescape` and `embed` tags nor the sandbox concerned.
+
 ## [4.2.1] - 2026-12-20
 
 ### Changed
@@ -2082,6 +2089,7 @@ First version: native PHP, SQLite, single user.
 - Authentication with a single password (Argon2id), limited attempts, hardened sessions, CSRF token, security
   headers including a strict CSP.
 
+[4.2.2]: https://github.com/kartnico/patrimeter/compare/v4.2.1...v4.2.2
 [4.2.1]: https://github.com/kartnico/patrimeter/compare/v4.2.0...v4.2.1
 [4.2.0]: https://github.com/kartnico/patrimeter/compare/v4.1.0...v4.2.0
 [4.1.0]: https://github.com/kartnico/patrimeter/compare/v4.0.2...v4.1.0
