@@ -46,6 +46,7 @@ nav = [
   { "Installation et exploitation" = [
     "exploitation/installation.md",
     "exploitation/docker.md",
+    "exploitation/synology.md",
     "exploitation/administration.md",
     "exploitation/mise-a-jour.md",
     "exploitation/reglages.md",
@@ -68,6 +69,8 @@ alternate = [
 ]
 
 [project.theme]
+# System fonts: no request to Google Fonts, which would give every reader's address to Google.
+font = false
 language = "fr"
 # The application's favicon, copied by prepare.sh from public/favicon.svg.
 favicon = "assets/favicon.svg"

@@ -32,6 +32,19 @@ final class Account
         public readonly ?Holder $holder = null,
     ) {}
 
+    /**
+     * Month of a balance given without one: the current month, or the opening month if later; for a closed account, at
+     * the latest the month before its closing, from which it counts in no month.
+     */
+    public static function balanceMonth(string $openedOn, ?string $closedOn, Month $current): Month
+    {
+        $opening = Month::fromDate($openedOn);
+        $month = $opening->compare($current) > 0 ? $opening : $current;
+        $last = $closedOn === null ? null : Month::fromDate($closedOn)->previous();
+
+        return $last !== null && $month->compare($last) > 0 ? $last : $month;
+    }
+
     public function isLiability(): bool
     {
         return $this->nature === Nature::Liability;

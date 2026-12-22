@@ -27,7 +27,6 @@ final class ClientMetadataDocuments
     private const int MAX_BYTES = 65536;
     private const int TTL = 3600;
     private const int FAILURE_TTL = 60;
-    private const string DEFAULT_NAME = 'Application sans nom';
 
     public function __construct(
         #[Autowire(service: 'patrimeter.client_metadata_http_client')]
@@ -101,7 +100,7 @@ final class ClientMetadataDocuments
         $name = trim($document->client_name ?? '');
 
         return [
-            'client_name' => preg_match(Account::NAME_PATTERN, $name) === 1 ? $name : self::DEFAULT_NAME,
+            'client_name' => preg_match(Account::NAME_PATTERN, $name) === 1 ? $name : AuthorizationServer::DEFAULT_CLIENT_NAME,
             'redirect_uris' => $document->redirect_uris,
         ];
     }

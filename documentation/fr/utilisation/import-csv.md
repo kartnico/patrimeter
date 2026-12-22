@@ -35,7 +35,7 @@ n'importe quel ordre. Une case vide vaut « non renseigné ».
 | `type` | `type` | oui | Type de compte : son code (`livret_a`) ou son libellé (« Livret A », « Location nue »), en français ou en anglais ; [liste des types](#types-de-comptes) |
 | `ouverture` | `opened_on` | oui | Date d'ouverture : `AAAA-MM-JJ` (2020-01-15) ou `JJ/MM/AAAA` (15/01/2020) |
 | `solde` | `balance` | non | Solde en euros, au format de la langue de l'interface : `12345,67` ou `12 345,67` en français, `12,345.67` en anglais. Pour un crédit, le **capital restant dû**, positif. Pour un bien, sa **valeur totale**, même si vous n'en possédez qu'une part |
-| `mois` | `month` | non | Mois du solde : `AAAA-MM` (2026-10) ou `MM/AAAA` (10/2026). Vide : le mois en cours (ou le mois d'ouverture, s'il est à venir) |
+| `mois` | `month` | non | Mois du solde : `AAAA-MM` (2026-10) ou `MM/AAAA` (10/2026). Vide : le mois en cours (ou le mois d'ouverture, s'il est à venir) ; pour un compte clos, au plus tard le mois qui précède sa clôture |
 | `niveau` | `level` | non | Niveau de la pyramide, si ce n'est pas celui du type : `residence`, `precaution`, `fonds_euros`, `actions`, `immobilier` ou `exotique` |
 | `nature` | `nature` | non | `actif` ou `passif` (`asset`, `liability`), si ce n'est pas celle du type |
 | `part` | `share` | non | Pour un **bien** : votre part en pourcentage (`50`, `33,3333`), à partir du mois d'ouverture. Vide : 100 % |

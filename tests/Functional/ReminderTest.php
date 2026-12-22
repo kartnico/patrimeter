@@ -6,7 +6,9 @@ namespace Patrimeter\Tests\Functional;
 
 use Patrimeter\Application\Game\Game;
 use Patrimeter\Application\Reminder\EntryReminders;
+use Patrimeter\Application\Settings\InstanceSettings;
 use Patrimeter\Domain\Month;
+use Patrimeter\Infrastructure\Mail\MailDelivery;
 use Patrimeter\Infrastructure\Persistence\AccountRepository;
 use Patrimeter\Infrastructure\Persistence\EntryReminderRepository;
 use Patrimeter\Infrastructure\Persistence\StatementRepository;
@@ -37,6 +39,28 @@ final class ReminderTest extends FunctionalTestCase
 
         $this->submit('/securite/rappel', ['day' => '10'], '/securite');
         self::assertNull(self::service(EntryReminders::class)->day(self::owner()));
+    }
+
+    public function testAnAccountWithALoginIsOfferedNoEmailSetting(): void
+    {
+        TestUsers::create(static::getContainer(), 'nico');
+        $this->logIn('nico');
+        $this->client->request('GET', '/securite');
+
+        self::assertSelectorExists('#delete-account-title');
+        self::assertSelectorNotExists('#reminder-title', 'no address to send the reminder to');
+        self::assertSelectorNotExists('#email-locale-title');
+    }
+
+    public function testAServerThatSendsNoEmailOffersNoEmailSetting(): void
+    {
+        self::getContainer()->set(MailDelivery::class, new MailDelivery(null, self::service(InstanceSettings::class)));
+        $this->logIn();
+        $this->client->request('GET', '/securite');
+
+        self::assertSelectorExists('#delete-account-title');
+        self::assertSelectorNotExists('#reminder-title');
+        self::assertSelectorNotExists('#email-locale-title');
     }
 
     public function testTheReminderLeavesOnceFromItsDayIfTheMonthIsNotEntered(): void

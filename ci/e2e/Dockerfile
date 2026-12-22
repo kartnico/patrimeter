@@ -2,9 +2,10 @@
 # Surý's repository to serve the application (ci/install-php.sh), and the Debian packages that Chromium needs, those of
 # "npx playwright install-deps chromium" on Debian 13: installed in each job, PHP and these packages took fourteen
 # minutes on the runner's disk. The browser itself stays in the cache of the jobs: its version follows
-# package-lock.json. Never used in production. The job gives NODE_IMAGE and PHP_VERSION, those of .gitlab-ci.yml: no
-# default here, it would go stale.
-ARG NODE_IMAGE
+# package-lock.json. Never used in production. The job gives NODE_IMAGE and PHP_VERSION, those of .gitlab-ci.yml. The
+# default of NODE_IMAGE is the same image, updated with it by Renovate (CiImagesTest): OpenSSF Scorecard reads a base
+# image pinned by digest.
+ARG NODE_IMAGE=public.ecr.aws/docker/library/node:26-trixie-slim@sha256:d1bc497dd8ceb2b022365a924f667bca16d1cfe64079911ede70f426a8346818
 FROM ${NODE_IMAGE}
 ARG PHP_VERSION
 LABEL org.opencontainers.image.title="Patrimeter CI end-to-end" \

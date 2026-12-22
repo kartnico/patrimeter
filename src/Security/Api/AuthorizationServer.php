@@ -27,7 +27,8 @@ use function Symfony\Component\Translation\t;
 final class AuthorizationServer
 {
     private const string CLIENT_NAME_PATTERN = '/\A[^\p{Cc}]{1,80}\z/u';
-    private const string DEFAULT_CLIENT_NAME = 'Application sans nom';
+    /** Name of a client that gives none, or an unusable one (also ClientMetadataDocuments). */
+    public const string DEFAULT_CLIENT_NAME = 'Application sans nom';
     private const int MAX_REDIRECT_URIS = 5;
 
     public function __construct(
@@ -87,7 +88,7 @@ final class AuthorizationServer
      */
     public function register(string $ip, ?array $metadata): array
     {
-        if ($this->throttle->registrationRetryAfter($ip) > 0) {
+        if ($this->throttle->clientRegistrationRetryAfter($ip) > 0) {
             throw new OAuthError('temporarily_unavailable', 'Trop d\'inscriptions depuis cette adresse.', Response::HTTP_TOO_MANY_REQUESTS);
         }
         if ($metadata === null) {
@@ -98,7 +99,7 @@ final class AuthorizationServer
         if (preg_match(self::CLIENT_NAME_PATTERN, $name) !== 1) {
             $name = self::DEFAULT_CLIENT_NAME;
         }
-        $this->throttle->recordRegistration($ip);
+        $this->throttle->recordClientRegistration($ip);
         $clientId = Uuid::v7()->toRfc4122();
         $this->clients->create($clientId, $name, $uris, $this->calendar->timestamp());
 

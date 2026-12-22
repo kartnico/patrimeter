@@ -50,7 +50,8 @@ else
         sed -i -e '/^\[!\[.*gitlab\./d' \
             -e "s|DOCKERHUB_NAMESPACE/patrimeter|$DOCKERHUB_REPOSITORY|g" "$file"
     done
-    for file in "$work/source/docs/docker.md" "$work/source/docs/docker.en.md"; do
+    for file in "$work/source/docs/docker.md" "$work/source/docs/docker.en.md" \
+        "$work/source/docs/synology.md" "$work/source/docs/synology.en.md"; do
         sed -i "s|DOCKERHUB_NAMESPACE/patrimeter|$DOCKERHUB_REPOSITORY|g" "$file"
     done
     sh ci/prepare-public-tree.sh "$work/source"
@@ -69,7 +70,11 @@ else
     git push --atomic public refs/heads/main refs/heads/gh-pages "refs/tags/$CI_COMMIT_TAG"
 fi
 # Read the immutable public snapshot on both paths, not the private checkout or a newer public main.
-for file in CHANGELOG.md CHANGELOG.en.md; do
-    git show "refs/tags/$CI_COMMIT_TAG:$file" > "$work/$file"
+for file in CHANGELOG.md CHANGELOG.en.md docker/compose.yaml docker/patrimeter.env.example; do
+    git show "refs/tags/$CI_COMMIT_TAG:$file" > "$work/$(basename "$file")"
 done
-python3 -I ci/github-release.py "$work"
+# Public copy of the delivery archive (release job, ci/build-release.sh), and the two files of the Docker installation.
+archive="patrimeter-$CI_COMMIT_TAG.tar.gz"
+(cd release/public && sha256sum -c "$archive.sha256")
+python3 -I ci/github-release.py "$work" "release/public/$archive" "release/public/$archive.sha256" \
+    "$work/compose.yaml" "$work/patrimeter.env.example"

@@ -4,15 +4,14 @@
 
 **Un accès passif ne suffit pas à lire les données patrimoniales** : base, sauvegardes, fichiers de
 session et journaux ne contiennent ni noms de comptes, ni types, ni dates, ni montants en clair, ni rien du budget
-du foyer (prénoms, catégories, postes, revenus, montants).
+du foyer (prénoms, catégories, postes, revenus, montants) ou de ses défis (style, étages, étoiles).
 
 **Limite** : un administrateur *actif* qui modifie le code peut capturer un mot de passe à la connexion
 suivante, ou lire la mémoire de PHP. C'est vrai de toute application web, y compris avec un chiffrement
 dans le navigateur, puisque le serveur fournirait alors le JavaScript.
 
-Restent visibles : adresses e-mail, nombre de comptes, de relevés et de quotes-parts, mois saisis, nombre de
-catégories et de postes du budget et mois où ses montants ont été enregistrés, dates techniques, journal des
-connexions, sessions ouvertes (adresse IP, navigateur, dates).
+Restent visibles des métadonnées : adresses e-mail, nombre de comptes et mois saisis, série de saisies, journal des
+connexions… La liste complète est dans [SECURITY.md](../SECURITY.md#limites-connues).
 
 ## Hiérarchie des clés
 
@@ -56,16 +55,17 @@ flowchart TD
 
 | Situation | Conséquence |
 |---|---|
-| Mot de passe oublié, clé de récupération disponible | Données conservées (e-mail + clé). Avec un code valide, le TOTP est conservé ; sans code, il est à reconfigurer. |
-| Mot de passe oublié, pas de clé | Accès rétabli (e-mail + code), mais **données définitivement effacées** après confirmation. L'administrateur ne peut rien récupérer. |
-| Téléphone perdu | Codes de secours ; à défaut, e-mail + clé de récupération. |
+| Mot de passe oublié, clé de récupération disponible | Données conservées (lien + clé). Avec un code valide, le TOTP est conservé ; sans code, il est à reconfigurer. |
+| Mot de passe oublié, passkey qui déverrouille | Connexion avec la passkey, puis nouveau mot de passe, qu'elle confirme : données conservées. |
+| Mot de passe oublié, ni clé ni passkey | Accès rétabli (lien + code), mais **données définitivement effacées** après confirmation. L'administrateur ne peut rien récupérer. |
+| Téléphone perdu | Codes de secours ; à défaut, lien + clé de récupération. |
 | Passkey sans PRF (prise en charge inégale selon les navigateurs) | Connexion possible, puis mot de passe demandé pour déverrouiller. |
 | Cookie de session perdu | Écran de déverrouillage : le mot de passe est redemandé. |
 
 ## Pour l'administrateur
 
 - `app:user:set-password` ne peut pas conserver les données sans l'ancien mot de passe : `--erase-data`
-  est exigé dès que le compte a une clé.
+  est exigé dès que le compte a une clé. Si l'utilisateur a sa clé de récupération, donnez-lui plutôt un
+  [lien de nouveau mot de passe](administration.md#aider-un-utilisateur-qui-a-perdu-son-mot-de-passe).
 - Perdre `AUTH_SECRET_KEY` rend les TOTP illisibles (`app:user:reset-2fa` pour chaque utilisateur),
   mais pas les données.
-- Pas de retour arrière de la migration une fois des données chiffrées.

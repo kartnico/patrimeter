@@ -35,7 +35,7 @@ final class EntryReminderRepository
         );
     }
 
-    /** Span of the user's active accounts (AccountActivity): first month, month after the last closing (null: open). */
+    /** Span of the user's active accounts (AccountActivity): first month, last closing month excluded (null: open). */
     public function saveActivity(UserId $user, ?Month $from, ?Month $until): void
     {
         $this->connection->executeStatement(

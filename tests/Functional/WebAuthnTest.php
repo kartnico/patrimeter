@@ -266,6 +266,118 @@ final class WebAuthnTest extends FunctionalTestCase
         self::assertSame(0, self::queryInt('SELECT COUNT(*) FROM webauthn_credentials'));
     }
 
+    public function testAPasskeyReplacesALostPasswordOnce(): void
+    {
+        self::createAccount(self::MARKER, 'livret_a');
+        $this->logIn();
+        $passkey = $this->addCredential('passkey', self::PRF);
+        $this->submit('/deconnexion');
+        $this->loginWithPasskey($passkey, self::PRF);
+        $this->client->request('GET', '/securite');
+        self::assertSelectorExists('#current_password');
+        self::assertSelectorExists('form[action="/securite/mot-de-passe/passkey"][data-webauthn-options="/securite/mot-de-passe/passkey/options"]');
+
+        $this->submit('/securite/mot-de-passe/passkey', ['credential' => $passkey->authenticate($this->confirmationOptions())], '/securite');
+        self::assertResponseRedirects('/securite#password-title', Response::HTTP_SEE_OTHER);
+        $this->client->followRedirect();
+        self::assertSelectorNotExists('#current_password', 'confirmed by the passkey');
+        $this->submit('/deconnexion', ['_unused' => '1'], '/securite');
+        $this->loginWithPasskey($passkey, self::PRF);
+        $this->client->request('GET', '/securite');
+        self::assertSelectorExists('#current_password', 'the confirmation ends with the session');
+
+        $this->submit('/securite/mot-de-passe/passkey', ['credential' => $passkey->authenticate($this->confirmationOptions())], '/securite');
+        $password = 'une toute nouvelle phrase de passe';
+        $this->submit('/securite/mot-de-passe', ['new_password' => $password, 'new_password_confirmation' => $password], '/securite');
+        $this->client->followRedirect();
+        self::assertStringContainsString('Mot de passe modifié.', $this->flashes());
+        self::assertSelectorExists('#current_password', 'it serves for one change only');
+        $this->submit('/securite/mot-de-passe', ['new_password' => 'encore une autre phrase', 'new_password_confirmation' => 'encore une autre phrase'], '/securite');
+        $this->client->followRedirect();
+        self::assertStringContainsString('Mot de passe actuel incorrect.', $this->flashes());
+
+        // The new password signs in and opens the data.
+        $this->submit('/deconnexion');
+        self::clock()->sleep(60);
+        $this->logIn(self::EMAIL, $password);
+        $this->client->request('GET', '/comptes');
+        self::assertStringContainsString(self::MARKER, $this->body());
+    }
+
+    public function testAConfirmationByPasskeyExpiresAndOpensNoOtherAction(): void
+    {
+        $this->logIn();
+        $passkey = $this->addCredential('passkey', self::PRF);
+        self::clock()->sleep(5 * 60 + 1);
+        $this->submit('/securite/mot-de-passe/passkey', ['credential' => $passkey->authenticate($this->confirmationOptions())], '/securite');
+
+        $this->client->request('POST', '/securite/passkeys/options', ['_csrf' => $this->csrfToken('/securite'), 'usage' => 'passkey']);
+        self::assertResponseStatusCodeSame(Response::HTTP_FORBIDDEN, 'the devices still ask for the password');
+        self::clock()->sleep(5 * 60 + 1);
+        $this->client->request('GET', '/securite');
+        self::assertSelectorExists('#current_password');
+    }
+
+    public function testOnlyAVerifiedPasskeyOfTheUserReplacesTheirPassword(): void
+    {
+        $this->logIn();
+        $securityKey = $this->addCredential('security_key', null);
+        $this->client->request('GET', '/securite');
+        self::assertSelectorNotExists('form[action="/securite/mot-de-passe/passkey"]', 'a security key is a second factor only');
+        $passkey = $this->addCredential('passkey', self::PRF);
+        $options = $this->confirmationOptions();
+        self::assertSame('required', $options['userVerification'] ?? null);
+        self::assertIsArray($options['allowCredentials'] ?? null);
+        self::assertSame([$passkey->encodedId()], array_column($options['allowCredentials'], 'id'));
+
+        $foreign = new VirtualAuthenticator();
+        $refused = [
+            'without user verification' => fn(): string => $passkey->authenticate($this->confirmationOptions(), userVerified: false),
+            'security key' => fn(): string => $securityKey->authenticate($this->confirmationOptions()),
+            'unknown device' => fn(): string => $foreign->authenticate($this->confirmationOptions()),
+            'nothing' => static fn(): string => '',
+        ];
+        foreach ($refused as $case => $answer) {
+            $this->submit('/securite/mot-de-passe/passkey', ['credential' => $answer()], '/securite');
+            $this->client->followRedirect();
+            self::assertStringContainsString('Passkey (FIDO2) refusée.', $this->flashes(), $case);
+            self::assertSelectorExists('#current_password', $case);
+        }
+        self::assertSame(4, self::queryInt("SELECT COUNT(*) FROM auth_events WHERE type = 'reauth_failed'"));
+
+        // An answer serves once: replayed, its challenge is gone.
+        self::clock()->sleep(15 * 60 + 1);
+        $answer = $passkey->authenticate($this->confirmationOptions());
+        $this->submit('/securite/mot-de-passe/passkey', ['credential' => $answer], '/securite');
+        $this->submit('/securite/mot-de-passe/passkey', ['credential' => $answer], '/securite');
+        $this->client->followRedirect();
+        self::assertStringContainsString('Passkey (FIDO2) refusée.', $this->flashes());
+    }
+
+    public function testAnotherUsersPasskeyDoesNotReplaceThePassword(): void
+    {
+        $this->logIn();
+        $passkey = $this->addCredential('passkey', self::PRF);
+        $this->submit('/deconnexion');
+        TestUsers::create(static::getContainer(), TestUsers::OTHER_EMAIL);
+        self::clock()->sleep(60);
+        $this->logIn(TestUsers::OTHER_EMAIL);
+
+        $this->submit('/securite/mot-de-passe/passkey', ['credential' => $passkey->authenticate($this->confirmationOptions())], '/securite');
+        $this->client->followRedirect();
+        self::assertStringContainsString('Passkey (FIDO2) refusée.', $this->flashes());
+        self::assertSelectorExists('#current_password');
+    }
+
+    /** @return array<string, mixed> */
+    private function confirmationOptions(): array
+    {
+        $this->client->request('POST', '/securite/mot-de-passe/passkey/options', ['_csrf' => $this->csrfToken('/securite')]);
+        self::assertResponseIsSuccessful();
+
+        return $this->optionsFromResponse();
+    }
+
     private function addCredential(string $usage, ?string $prf): VirtualAuthenticator
     {
         $this->confirmIdentity();

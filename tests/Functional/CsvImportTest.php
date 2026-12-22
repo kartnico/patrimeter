@@ -48,6 +48,24 @@ final class CsvImportTest extends FunctionalTestCase
         self::assertSame('2018-06-01', $loan['opened_on']);
     }
 
+    public function testTheBalanceOfAClosedAccountCountsBeforeItsClosing(): void
+    {
+        $this->logIn();
+        // Without a month, the balance of a closed account went to the current month, after its closing: in no month.
+        $this->import(<<<'CSV'
+            nom;type;ouverture;solde;cloture
+            Vieux livret;livret_a;2015-03-01;100;2019-12-31
+            Livret à clore;ldds;2015-03-01;50;2027-06-30
+            CSV);
+
+        self::assertResponseRedirects('/comptes', Response::HTTP_SEE_OTHER);
+        $accounts = $this->accountsByName();
+        $portfolio = self::service(PortfolioService::class);
+        self::assertSame('2019-12-31', $accounts['Vieux livret']['closed_on']);
+        self::assertSame([['month' => '2019-11', 'amount_cents' => 10_000]], $portfolio->statements(self::owner(), self::id($accounts['Vieux livret'])), 'its last month');
+        self::assertSame([['month' => '2026-11', 'amount_cents' => 5_000]], $portfolio->statements(self::owner(), self::id($accounts['Livret à clore'])), 'closing to come: the current month');
+    }
+
     public function testAnEnglishFileWithCommasAndAWindowsEncodingIsRead(): void
     {
         $this->logIn();
@@ -70,6 +88,7 @@ final class CsvImportTest extends FunctionalTestCase
             "nom;type;ouverture\nA;livret_a;2020-01-01\na;ldds;2020-01-01\n" => 'Ligne 3 : Nom « a » déjà utilisé à la ligne 2',
             "nom;type;ouverture;solde\nA;livret_a;2020-13-01;10\n" => 'Ligne 2 : Date d\'ouverture invalide',
             "nom;type;ouverture;solde\nA;livret_a;2020-01-01;douze\n" => 'Ligne 2 : Solde invalide',
+            "nom;type;ouverture;solde;mois;cloture\nA;livret_a;2015-03-01;100;2019-12;2019-12-31\n" => 'Ligne 2 : Le compte n\'est pas ouvert ce mois-là.',
             "nom;type;couleur\nA;livret_a;bleu\n" => 'Ligne 1 : Colonne « couleur » inconnue',
             "nom;type\nA;livret_a\n" => 'Ligne 1 : Colonnes nom, type et ouverture obligatoires.',
             "nom;type;ouverture\n" => 'Aucun compte dans ce fichier',

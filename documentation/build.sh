@@ -1,7 +1,7 @@
 #!/bin/sh
 # Builds the documentation into documentation/site/: the two twin sites (fr/ and en/, Zensical in strict mode: a
 # broken link or anchor, or a missing image, makes the build fail), then the root (racine/) that opens the browser's
-# language and redirects the old addresses. Usage: sh documentation/build.sh; ZENSICAL names the command (by default
+# language, points search engines to both sitemaps (robots.txt) and redirects the old addresses. Usage: sh documentation/build.sh; ZENSICAL names the command (by default
 # "zensical", installed by pip install zensical); CAPTURE_PLACEHOLDERS=1 stands in for missing screenshots.
 set -eu
 cd "$(dirname "$0")"
@@ -35,7 +35,7 @@ rm -rf site
 $zensical build --clean --strict
 # shellcheck disable=SC2086
 $zensical build --clean --strict --config-file zensical.en.toml
-cp racine/CNAME racine/index.html racine/langue.js site/
+cp racine/CNAME racine/index.html racine/langue.js racine/robots.txt site/
 # Addresses without a language (up to 2.6.0): static pages redirect existing bookmarks to the French site.
 python3 - site <<'PYREDIRECT'
 from pathlib import Path

@@ -4,15 +4,14 @@
 
 **Passive access is not enough to read wealth data**: the database, backups, session files and logs contain no
 account names, types, dates or amounts in clear text, nor anything of the household budget (first names,
-categories, items, income, amounts).
+categories, items, income, amounts) or of its challenges (style, floors, stars).
 
 **Limit**: an *active* administrator who changes the code can capture a password at the next sign-in, or read
 PHP's memory. This is true of any web application, including with encryption in the browser, since the server
 would then provide the JavaScript.
 
-What remains visible: email addresses, number of accounts, statements and ownership shares, months entered, number
-of budget categories and items and the months in which its amounts were saved, technical dates, sign-in log, open
-sessions (IP address, browser, dates).
+Metadata remains visible: email addresses, number of accounts and months entered, entry streak,
+sign-in log… The full list is in [SECURITY.md](../SECURITY.en.md#known-limits).
 
 ## Key hierarchy
 
@@ -56,16 +55,17 @@ flowchart TD
 
 | Situation | Consequence |
 |---|---|
-| Forgotten password, recovery key available | Data kept (email + key). With a valid code, TOTP is kept; without a code, it must be set up again. |
-| Forgotten password, no key | Access restored (email + code), but **data permanently erased** after confirmation. The administrator cannot recover anything. |
-| Lost phone | Backup codes; failing that, email + recovery key. |
+| Forgotten password, recovery key available | Data kept (link + key). With a valid code, TOTP is kept; without a code, it must be set up again. |
+| Forgotten password, passkey that unlocks | Sign-in with the passkey, then a new password, which it confirms: data kept. |
+| Forgotten password, neither key nor passkey | Access restored (link + code), but **data permanently erased** after confirmation. The administrator cannot recover anything. |
+| Lost phone | Backup codes; failing that, link + recovery key. |
 | Passkey without PRF (support varies between browsers) | Sign-in possible, then the password is asked to unlock. |
 | Session cookie lost | Unlock screen: the password is asked again. |
 
 ## For the administrator
 
 - `app:user:set-password` cannot keep the data without the old password: `--erase-data` is required as soon as
-  the account has a key.
+  the account has a key. If the user has their recovery key, give them a
+  [new password link](administration.en.md#helping-a-user-who-lost-their-password) instead.
 - Losing `AUTH_SECRET_KEY` makes the TOTP secrets unreadable (`app:user:reset-2fa` for each user), but not the
   data.
-- No rollback of the migration once data has been encrypted.

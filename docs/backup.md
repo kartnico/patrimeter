@@ -1,8 +1,7 @@
 # Sauvegarde et restauration
 
-Toutes les commandes sont lancées en **root**. La CI exécute cette page sur un vrai déploiement :
-sauvegarde, modification des données, restauration, puis connexion et lecture des données restaurées
-(job `deployment`, voir [ci.md](ci.md#deploiement)).
+Toutes les commandes sont lancées en **root**. Avec Docker, voir plutôt
+[Installer avec Docker, § 5](docker.md#5-sauvegarder-et-restaurer).
 
 ## Ce qu'il faut sauvegarder
 
@@ -89,8 +88,7 @@ qu'avec elle. Sans chiffrement, la commande de copie est refusée.
      absolu d'un fichier qui en contient une par ligne.
    - `PATRIMETER_BACKUP_COPY` : commande lancée en root, qui reçoit l'archive chiffrée en `$1`, ou en dernier
      argument si elle ne cite pas `$1` (`/var/backups/patrimeter/chiffrees/patrimeter-AAAAMMJJ-HHMMSS.sqlite.gz.age`).
-     Sans elle, les archives
-     chiffrées restent dans ce dossier, prêtes à être tirées depuis une autre machine.
+     Sans elle, les archives chiffrées restent dans ce dossier, prêtes à être tirées depuis une autre machine.
 3. Lancez une sauvegarde (`systemctl start patrimeter-backup.service`) et vérifiez la copie. Pour la relire, sur la
    machine de la clé privée : `age --decrypt -i patrimeter-sauvegarde.key archive.sqlite.gz.age > archive.sqlite.gz`.
 
@@ -102,15 +100,16 @@ ancienne ([supervision.md](supervision.md)). L'archive locale, elle, est faite.
 - **Sauvegarde du serveur entier** (instantané de machine virtuelle, sauvegarde système…) : planifiez-la après
   03:15. `/var/backups/patrimeter/` en fait partie. Après une restauration du serveur, repartez d'une
   archive ([§ 4](#4-restaurer-sur-le-meme-serveur)) plutôt que de la base, qui a pu être copiée en pleine écriture.
-- **Copie tirée depuis une autre machine** : c'est elle qui lit, donc un serveur compromis ne peut
-  pas effacer ses copies. Paquet `rsync` et clé SSH de son côté, `rsync` sur le serveur. Avec le chiffrement
-  ci-dessus et sans commande de copie, tirez seulement `chiffrees/` :
+- **Copie tirée depuis une autre machine** : c'est elle qui lit, donc un serveur compromis ne peut pas effacer ses
+  copies. Paquet `rsync` et clé SSH de son côté, `rsync` sur le serveur :
 
   ```sh
-  # Sur la machine de sauvegarde, chaque jour après 03:15.
+  # Sur la machine de sauvegarde, chaque jour après 03:15
   rsync -a --ignore-existing --exclude 'avant-restauration-*' \
       root@<adresse du serveur>:/var/backups/patrimeter/ /chemin/de/sauvegarde/patrimeter/
   ```
+
+  Avec la copie chiffrée ci-dessus, sans commande de copie, tirez seulement `/var/backups/patrimeter/chiffrees/`.
 
 ## 3. Surveiller et contrôler
 
@@ -136,9 +135,9 @@ Ce même contrôle tourne seul le **1er de chaque mois** (`patrimeter-restore-ch
 dernière archive) : un échec envoie un e-mail à `ADMIN_EMAIL`. Pour le lancer tout de suite :
 `systemctl start patrimeter-restore-check.service`.
 
-Ce contrôle porte sur la structure : l'administrateur ne peut pas déchiffrer les données. Seule une
-connexion d'un utilisateur le prouve : faites une restauration d'essai sur un serveur jetable ([§ 5](#5-restaurer-sur-un-nouveau-serveur))
-de temps en temps.
+Ce contrôle porte sur la structure : l'administrateur ne peut pas déchiffrer les données. Seule la connexion d'un
+utilisateur le prouve : faites de temps en temps une restauration d'essai sur un serveur jetable
+([§ 5](#5-restaurer-sur-un-nouveau-serveur)).
 
 ## 4. Restaurer sur le même serveur
 
@@ -160,10 +159,17 @@ php-fpm ou les tâches planifiées sont actifs. Il conserve la base remplacée d
 sessions et applique les migrations manquantes. Si php-fpm a planté, il peut rester un socket
 orphelin : supprimez `/run/php/patrimeter.sock` une fois php-fpm réellement arrêté.
 
-Pour annuler, php-fpm et les tâches planifiées arrêtés :
+Pour annuler la restauration :
 
 ```sh
-cp -p /var/backups/patrimeter/avant-restauration-…/patrimeter.sqlite* /srv/patrimeter/var/
+# Version de PHP installée
+PHP=8.5
+# Arrêt, journal de la base restaurée retiré, puis ancienne base remise en place
+systemctl stop "php$PHP-fpm" patrimeter-scheduler.service
+rm -f /srv/patrimeter/var/patrimeter.sqlite-wal /srv/patrimeter/var/patrimeter.sqlite-shm
+cp -p --remove-destination /var/backups/patrimeter/avant-restauration-…/patrimeter.sqlite* /srv/patrimeter/var/
+# Redémarrage
+systemctl start "php$PHP-fpm" patrimeter-scheduler.service
 ```
 
 Ces dossiers ne sont pas soumis à la rotation : supprimez-les quand tout va bien.
@@ -212,9 +218,8 @@ Toute la base revient à la date de l'archive, pour **tous** les utilisateurs. �
 
 ## 7. Si `.env.local` est perdu
 
-Recréez-le comme au [§ 3](installation.md#3-configurer) de l'installation. Les données restent lisibles :
-elles dépendent du mot de
-passe de chaque utilisateur, pas de ce fichier.
+Recréez-le comme au [§ 3](installation.md#3-configurer) de l'installation. Les données restent lisibles : elles
+dépendent du mot de passe de chaque utilisateur, pas de ce fichier.
 
 - Un nouveau `APP_SECRET` est sans conséquence sur les données.
 - Avec une nouvelle `AUTH_SECRET_KEY`, **toute connexion par mot de passe se termine sur une page
@@ -223,6 +228,7 @@ passe de chaque utilisateur, pas de ce fichier.
   il configurera une nouvelle application à sa prochaine connexion :
 
   ```sh
-  runuser -u www-data -- sqlite3 /srv/patrimeter/var/patrimeter.sqlite 'SELECT email FROM users;'
-  runuser -u www-data -- php /srv/patrimeter/bin/console app:user:reset-2fa <e-mail>
+  # Comptes et leur second facteur, puis réinitialisation d'un compte
+  runuser -u www-data -- php /srv/patrimeter/bin/console app:user:list
+  runuser -u www-data -- php /srv/patrimeter/bin/console app:user:reset-2fa <e-mail ou identifiant>
   ```

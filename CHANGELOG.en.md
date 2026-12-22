@@ -4,6 +4,61 @@ All notable changes to Patrimeter are recorded here (English translation of `CHA
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); numbering:
 [semantic versioning](https://semver.org/).
 
+## [4.3.0] - 2026-12-22
+
+### Added
+
+- **Lost password, without email**: in the administration, **Users** page, the **New password link** action creates a
+  link to pass on to the user (24 hours, single use). With their recovery key, they keep their data; until now, on a
+  server without SMTP or for an account without an address, it was lost. The link alone never opens the data, not even
+  for the administrator.
+- **Lost password, with a passkey**: in **My account**, **Password** section, a passkey can replace the current password
+  to choose a new one.
+- **Installation on a Synology NAS**: a dedicated page, with the published image and `compose.yaml`.
+- **Files attached to the versions on GitHub**: the installation archive and its checksum, `compose.yaml` and
+  `patrimeter.env.example`.
+
+### Changed
+
+- **Encrypted challenges**: the saver style, the savings rate aimed at, the floors of the pyramid and the stars can no
+  longer be read in the database nor in a backup. What is already saved is encrypted at each user's first sign-in,
+  without losing anything.
+- **"Forgotten your password?"** is always offered at sign-in. On a server without emails, the page says whom to ask and
+  reminds the user to find their recovery key.
+- **Simpler documentation**: the user guide is rewritten in the words of the interface, about 40% shorter; the
+  installation, backup and update pages no longer talk about past versions. The site no longer calls Google Fonts.
+- **Attempt limits**: an IPv6 client is counted with its /64 network, within which it can change address at will; the
+  applications that register through OAuth are no longer counted with the users' registrations.
+- **API tokens**: the former `pm1.…` format, replaced in 2.23.0, is no longer accepted.
+- **Development**: the robot of the corrective versions (`stable` branch), refused by GitLab the first time it served,
+  pushes with its own token; `AGENTS.md` describes how to work with git; an end-to-end test covers the administration.
+
+### Fixed
+
+- **Password reset without a recovery key**: the budget, the family and the goals stayed in the database, unreadable,
+  and the home page answered with an error. Everything that is lost is now erased. An account already affected is
+  repaired in **My account**, with **Reset my portfolio data**.
+- **Deleting an account without an email address**: the browser refused the login in the confirmation field.
+- **CSV import**: the balance of a closed account, given without a month, fell after the closing and counted in no
+  month.
+- **Amounts and shares**: every kind of space is accepted, including the narrow no-break space of spreadsheets.
+- **Monthly reminder and language of the emails**: these settings no longer show when no email can arrive.
+- **Precaution savings challenge**: without a budget, it aims at 3 months of expenses, like the budget, instead of 6.
+- **Administration**: with recent browsers, the menu of the actions on an account opened in the corner of the page; a
+  link shown in a message went past its box on a phone.
+- **Container**: a copy of the backups outside the server, set in `patrimeter.env`, kept the application from restarting
+  after the next update.
+
+### Security
+
+- **Scripts run as root** (backup, update, container start): they no longer follow a symbolic link placed in `var/`. A
+  compromised application could have used it to change the owner or the permissions of another file of the server.
+
+### Installation
+
+- **Personal API tokens created before 2.23.0** (17 November 2026): they no longer work. Create new ones in My account,
+  **AI agents** tab.
+
 ## [4.2.2] - 2026-12-22
 
 ### Security
@@ -2089,6 +2144,7 @@ First version: native PHP, SQLite, single user.
 - Authentication with a single password (Argon2id), limited attempts, hardened sessions, CSRF token, security
   headers including a strict CSP.
 
+[4.3.0]: https://github.com/kartnico/patrimeter/compare/v4.2.2...v4.3.0
 [4.2.2]: https://github.com/kartnico/patrimeter/compare/v4.2.1...v4.2.2
 [4.2.1]: https://github.com/kartnico/patrimeter/compare/v4.2.0...v4.2.1
 [4.2.0]: https://github.com/kartnico/patrimeter/compare/v4.1.0...v4.2.0

@@ -12,6 +12,7 @@ use Patrimeter\Infrastructure\Persistence\CarbureLinkRepository;
 use Patrimeter\Infrastructure\Persistence\CreditScenarioRepository;
 use Patrimeter\Infrastructure\Persistence\CustomIndicatorRepository;
 use Patrimeter\Infrastructure\Persistence\FamilyMemberRepository;
+use Patrimeter\Infrastructure\Persistence\GameRepository;
 use Patrimeter\Infrastructure\Persistence\KeyEnvelopeRepository;
 use Patrimeter\Infrastructure\Persistence\OwnershipShareRepository;
 use Patrimeter\Infrastructure\Persistence\ProjectionScenarioRepository;
@@ -55,6 +56,7 @@ final class UserRotateKeyCommand extends Command
         private readonly ProjectionScenarioRepository $projections,
         private readonly CreditScenarioRepository $credits,
         private readonly CustomIndicatorRepository $indicators,
+        private readonly GameRepository $game,
         private readonly Connection $connection,
     ) {
         parent::__construct();
@@ -95,6 +97,7 @@ final class UserRotateKeyCommand extends Command
             $this->projections->reencryptAll($id, $new);
             $this->credits->reencryptAll($id, $new);
             $this->indicators->reencryptAll($id, $new);
+            $this->game->reencryptAll($id, $new);
             // Only the given secret can wrap the new key: any other envelope (passkey, recovery…) would open the
             // old key, which no longer decrypts anything.
             $this->envelopes->deleteAll($id);

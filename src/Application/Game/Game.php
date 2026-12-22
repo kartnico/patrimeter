@@ -49,7 +49,7 @@ final class Game
 
     public function isEnabled(UserId $owner): bool
     {
-        return $this->instanceEnabled && $this->repository->settings($owner)['enabled'];
+        return $this->instanceEnabled && $this->repository->isEnabled($owner);
     }
 
     /**
@@ -124,7 +124,7 @@ final class Game
 
     /**
      * The entry streak and what entering $month would bring, for the monthly reminder; null when the challenges are off.
-     * Reads the months entered and the stars kept only, in clear: no session needed, no amount.
+     * Reads the months entered and the stars of the streak only, in clear: no session needed, no amount.
      */
     public function streakNudge(UserId $owner, Month $month): ?StreakNudge
     {
@@ -133,7 +133,7 @@ final class Game
         }
         $entered = array_values(array_filter($this->statements->months($owner), static fn(Month $m): bool => $m->compare($month) < 0));
 
-        return StreakNudge::of($entered, $month, $this->repository->stars($owner)[Challenge::Streak->value] ?? 0);
+        return StreakNudge::of($entered, $month, $this->repository->streakStars($owner));
     }
 
     public function setEnabled(UserId $owner, bool $enabled): void

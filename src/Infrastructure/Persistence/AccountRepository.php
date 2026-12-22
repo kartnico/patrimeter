@@ -131,11 +131,6 @@ final class AccountRepository
         $this->events->dispatch(new AccountsChanged($owner));
     }
 
-    public function deleteAll(UserId $owner): void
-    {
-        $this->connection->executeStatement('DELETE FROM accounts WHERE user_id = ?', [$owner->value]);
-    }
-
     /**
      * Encrypts all the owner's rows again: the current key is already open, $newKey replaces it.
      */

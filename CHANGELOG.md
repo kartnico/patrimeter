@@ -4,6 +4,63 @@ Toutes les évolutions notables de Patrimeter sont consignées ici. Format :
 [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ; numérotation :
 [versionnage sémantique](https://semver.org/lang/fr/).
 
+## [4.3.0] - 2026-12-22
+
+### Ajouté
+
+- **Mot de passe perdu, sans e-mail** : dans l'administration, page **Utilisateurs**, l'action **Lien de nouveau mot de
+  passe** crée un lien à transmettre à l'utilisateur (24 heures, un seul usage). Avec sa clé de récupération, il garde
+  ses données ; jusqu'ici, sur un serveur sans SMTP ou pour un compte sans adresse, elles étaient perdues. Le lien seul
+  n'ouvre jamais les données, pas même à l'administrateur.
+- **Mot de passe perdu, avec une passkey** : dans **Mon compte**, section **Mot de passe**, une passkey peut remplacer
+  le mot de passe actuel pour en choisir un nouveau.
+- **Installation sur un NAS Synology** : une page dédiée, avec l'image publiée et `compose.yaml`.
+- **Fichiers joints aux versions sur GitHub** : l'archive d'installation et son empreinte, `compose.yaml` et
+  `patrimeter.env.example`.
+
+### Modifié
+
+- **Défis chiffrés** : le style d'épargnant, le taux d'épargne visé, les étages de la pyramide et les étoiles ne se
+  lisent plus dans la base ni dans une sauvegarde. Ce qui est déjà enregistré est chiffré à la première connexion de
+  chaque utilisateur, sans rien perdre.
+- **« Mot de passe oublié ? »** est toujours proposé à la connexion. Sur un serveur sans e-mails, la page dit à qui
+  s'adresser et rappelle de retrouver sa clé de récupération.
+- **Documentation plus simple** : le guide d'utilisation est réécrit avec les mots de l'interface, environ 40 % plus
+  court ; les pages d'installation, de sauvegarde et de mise à jour ne parlent plus des anciennes versions. Le site
+  n'appelle plus Google Fonts.
+- **Limites d'essais** : un client IPv6 est compté avec son réseau /64, dans lequel il peut changer d'adresse à volonté
+  ; les applications qui s'inscrivent par OAuth ne sont plus comptées avec les inscriptions des utilisateurs.
+- **Jetons d'API** : l'ancien format `pm1.…`, remplacé en 2.23.0, n'est plus accepté.
+- **Développement** : le robot des versions correctives (branche `stable`), refusé par GitLab à sa première utilisation,
+  pousse avec son propre jeton ; `AGENTS.md` décrit la méthode de travail sur git ; un test de bout en bout couvre
+  l'administration.
+
+### Corrigé
+
+- **Réinitialisation du mot de passe sans clé de récupération** : le budget, la famille et les objectifs restaient dans
+  la base, illisibles, et la page d'accueil répondait par une erreur. Tout ce qui est perdu est maintenant effacé. Un
+  compte déjà touché se répare dans **Mon compte**, avec **Réinitialiser mes données patrimoniales**.
+- **Suppression d'un compte sans adresse e-mail** : le navigateur refusait l'identifiant dans le champ de confirmation.
+- **Import CSV** : le solde d'un compte clos, donné sans mois, tombait après la clôture et ne comptait dans aucun mois.
+- **Montants et parts** : toutes les sortes d'espaces sont acceptées, dont l'espace fine insécable des tableurs.
+- **Rappel mensuel et langue des e-mails** : ces réglages ne s'affichent plus quand aucun e-mail ne peut arriver.
+- **Défi de l'épargne de précaution** : sans budget, il vise 3 mois de dépenses, comme le budget, et non 6.
+- **Administration** : avec les navigateurs récents, le menu des actions d'un compte s'ouvrait dans le coin de la page ;
+  un lien affiché dans un message dépassait de son cadre sur un téléphone.
+- **Conteneur** : une copie des sauvegardes hors du serveur, réglée dans `patrimeter.env`, empêchait l'application de
+  redémarrer après la mise à jour suivante.
+
+### Sécurité
+
+- **Scripts lancés en root** (sauvegarde, mise à jour, démarrage du conteneur) : ils ne suivent plus un lien symbolique
+  placé dans `var/`. Une application compromise aurait pu s'en servir pour changer le propriétaire ou les droits d'un
+  autre fichier du serveur.
+
+### Installation
+
+- **Jetons d'API personnels créés avant la 2.23.0** (17 novembre 2026) : ils ne fonctionnent plus. Créez-en de nouveaux
+  dans Mon compte, onglet **Agents IA**.
+
 ## [4.2.2] - 2026-12-22
 
 ### Sécurité
@@ -2158,6 +2215,7 @@ Première version : PHP natif, SQLite, mono-utilisateur.
 - Authentification par mot de passe unique (Argon2id), limitation des tentatives, sessions
   durcies, jeton CSRF, en-têtes de sécurité dont une CSP stricte.
 
+[4.3.0]: https://github.com/kartnico/patrimeter/compare/v4.2.2...v4.3.0
 [4.2.2]: https://github.com/kartnico/patrimeter/compare/v4.2.1...v4.2.2
 [4.2.1]: https://github.com/kartnico/patrimeter/compare/v4.2.0...v4.2.1
 [4.2.0]: https://github.com/kartnico/patrimeter/compare/v4.1.0...v4.2.0

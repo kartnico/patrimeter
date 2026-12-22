@@ -13,6 +13,13 @@ def git(*args):
     return subprocess.check_output(['git', *args], text=True).strip()
 
 
+def remote_git(remote, *args):
+    """git with the token of the robot (GIT_ASKPASS). The runner leaves the token of the job in the configuration of the
+    repository, as the address to use instead of this GitLab's or as a credential helper, and that token may read, not
+    push. The full address, the longest match, keeps the first out; an empty list of helpers, the second."""
+    return git('-c', f'url.{remote}.insteadOf={remote}', '-c', 'credential.helper=', *args)
+
+
 def advisories(ref, directory):
     for name in ('composer.json', 'composer.lock'):
         (directory / name).write_text(git('show', f'{ref}:{name}'))
@@ -33,7 +40,7 @@ def advisories(ref, directory):
 def main():
     sha = os.environ['CI_COMMIT_SHA']
     remote = os.environ['CI_PROJECT_URL'] + '.git'
-    git('fetch', '--tags', remote, 'refs/heads/stable')
+    remote_git(remote, 'fetch', '--tags', remote, 'refs/heads/stable')
     if git('rev-parse', 'FETCH_HEAD') != sha:
         return
     tags = git('tag', '--sort=-v:refname').splitlines()
@@ -62,7 +69,7 @@ def main():
         if set(git('diff', '--name-only', updated, sha).splitlines()) != {'VERSION', 'CHANGELOG.md', 'CHANGELOG.en.md'}:
             raise RuntimeError('Unexpected release changes')
         git('tag', '-a', 'v' + version, '-m', 'Patrimeter ' + version, sha)
-        git('push', remote, 'refs/tags/v' + version)
+        remote_git(remote, 'push', remote, 'refs/tags/v' + version)
         return
     if Path('VERSION').read_text().strip() != latest[1:]:
         raise RuntimeError('Stable does not match the last release')
@@ -73,16 +80,18 @@ def main():
         path = Path(f'CHANGELOG{lang}.md')
         text = path.read_text()
         index = text.index('\n## [')
-        entry = f'\n## [{version}] - {date}\n\n### {heading}\n\n- {note} : {packages}.\n'
-        path.write_text(text[:index] + entry + text[index:] +
-                        f'\n[{version}]: {os.environ["CI_PROJECT_URL"]}/-/compare/{latest}...v{version}\n')
+        entry = f'\n## [{version}] - {date}\n\n### {heading}\n\n- {note}{" :" if lang == "" else ":"} {packages}.\n'
+        # Comparison link above that of the last version, to the same site.
+        link, site = re.search(rf'^(\[{re.escape(latest[1:])}\]: (\S+)/compare/\S+)$', text, re.M).groups()
+        text = text[:index] + entry + text[index:]
+        path.write_text(text.replace(link, f'[{version}]: {site}/compare/{latest}...v{version}\n{link}', 1))
     Path('VERSION').write_text(version + '\n')
     git('add', '--', 'VERSION', 'CHANGELOG.md', 'CHANGELOG.en.md')
     git('commit', '-m', title)
     # Push options create the MR with the existing write_repository token; no API token or stable push right.
-    git('push', '-o', 'merge_request.create', '-o', 'merge_request.target=stable',
-        '-o', 'merge_request.auto_merge', '-o', 'merge_request.remove_source_branch',
-        '-o', f'merge_request.title={title}', remote, f'HEAD:refs/heads/release/security-v{version}')
+    remote_git(remote, 'push', '-o', 'merge_request.create', '-o', 'merge_request.target=stable',
+               '-o', 'merge_request.auto_merge', '-o', 'merge_request.remove_source_branch',
+               '-o', f'merge_request.title={title}', remote, f'HEAD:refs/heads/release/security-v{version}')
 
 
 if __name__ == '__main__':

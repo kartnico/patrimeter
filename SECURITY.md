@@ -51,10 +51,10 @@ Parcours d'authentification : [docs/auth-flows.md](docs/auth-flows.md). Sauvegar
 | Requête forgée vers l'intérieur par un document de métadonnées de client OAuth | `NoPrivateNetworkHttpClient` de Symfony (ni réseau local, ni boucle locale, y compris après résolution DNS), sans redirection, 64 Ko au plus, délai de 10 s ; document qui doit se désigner lui-même | `ClientMetadataDocuments` |
 | Détournement du flux OAuth de l'API | Inscription limitée, adresses de retour exactes (HTTPS ou boucle locale), PKCE S256 obligatoire, code à usage unique de 60 s, `state` et `iss` renvoyés, consentement explicite derrière la connexion complète | `OAuthServerController`, `ClientRedirect` |
 | Requête depuis un autre site vers MCP | Hôte vérifié (DNS rebinding) ; en-tête `Origin` refusé en `403`, avant même le pare-feu, s'il n'est ni le site ni une origine de `MCP_ALLOWED_ORIGINS` ; aucun cookie : jeton porteur uniquement | `config/packages/mcp.yaml`, `ApiSubscriber` |
-| Vol d'une sauvegarde | Données patrimoniales chiffrées dans l'archive ; archives réservées à root (`0600`, dossier `0700`) ; `AUTH_SECRET_KEY` hors de l'archive, à conserver à part ; copie hors du serveur chiffrée avec age pour des clés publiques seulement, jamais en clair. Restent lisibles : adresses e-mail, empreintes de mots de passe, journal des connexions et sessions ouvertes | `docs/backup/`, `docs/backup.md` |
+| Vol d'une sauvegarde | Données patrimoniales chiffrées dans l'archive ; archives réservées à root (`0600`, dossier `0700`) ; `AUTH_SECRET_KEY` hors de l'archive, à conserver à part ; copie hors du serveur chiffrée avec age pour des clés publiques seulement, jamais en clair. Restent lisibles : les empreintes de mots de passe et les [métadonnées visibles](#limites-connues) | `docs/backup/`, `docs/backup.md` |
 | Fuite de la base, des sauvegardes ou des sessions | Données chiffrées (XChaCha20-Poly1305) avec une clé par utilisateur, enveloppée par son mot de passe (Argon2id) et sa clé de récupération ; chiffré lié à sa ligne et à son propriétaire ; en session, clé enveloppée sous une clé qui ne vit que dans un cookie `HttpOnly` | `Vault`, `DataKeys`, dépôts |
 | Fuite de la base | Secrets TOTP chiffrés (XChaCha20-Poly1305) et codes de secours en HMAC-SHA256, avec des sous-clés de `AUTH_SECRET_KEY` (environnement uniquement) ; jetons envoyés par e-mail stockés sous forme d'empreinte | `AuthSecrets`, `OneTimeTokens` |
-| Fuite de `AUTH_SECRET_KEY` | Rotation sans réinitialiser les utilisateurs : ancienne clé dans `AUTH_SECRET_KEY_PREVIOUS` le temps de rechiffrer les secrets TOTP (`app:auth-secrets:rotate`) et de faire régénérer les codes de secours (`docs/installation.md` [§ 12.1](docs/installation.md#changer-la-cle-auth_secret_key)) | `AuthSecrets`, `AuthSecretsRotateCommand` |
+| Fuite de `AUTH_SECRET_KEY` | Rotation sans réinitialiser les utilisateurs : ancienne clé dans `AUTH_SECRET_KEY_PREVIOUS` le temps de rechiffrer les secrets TOTP (`app:auth-secrets:rotate`) et de faire régénérer les codes de secours ([Changer la clé `AUTH_SECRET_KEY`](docs/installation.md#changer-la-cle-auth_secret_key)) | `AuthSecrets`, `AuthSecretsRotateCommand` |
 | Fuite d'un export de données | Fichier en clair, par nature : export après confirmation d'identité de moins de 5 minutes, avertissement à l'écran ; import tout ou rien, dans un compte vide, avec les validations de l'API | `DataTransferController`, `DataTransfer` |
 | Énumération des comptes | Même réponse et même coût (un hachage Argon2id) pour une adresse inconnue ou un mot de passe faux ; inscription d'une adresse existante : même page, e-mail d'information à son titulaire ; adresse non confirmée signalée seulement avec le bon mot de passe | `PasswordLoginAuthenticator`, `Registration` |
 | Inscription au nom d'autrui | Lien de confirmation (24 h, usage unique) **et** mot de passe de l'inscription exigés ; une nouvelle inscription d'une adresse non confirmée invalide les anciens liens ; limites par IP (10 par heure), toutes adresses confondues (30 par heure) et par compte (3 e-mails par heure) | `Registration`, `RegistrationController`, `AuthThrottle` |
@@ -65,7 +65,7 @@ Parcours d'authentification : [docs/auth-flows.md](docs/auth-flows.md). Sauvegar
 | Liens empoisonnés (en-tête Host) | Liens des e-mails construits depuis `DEFAULT_URI`, jamais depuis la requête | `PublicUrl` |
 | Vol ou fixation de session | Nouvel identifiant à la connexion, cookie `HttpOnly`, `SameSite=Strict`, `Secure` en HTTPS (préfixe `__Host-` en production) ; expiration après 30 min d'inactivité et 12 h au plus ; secret TOTP jamais écrit en session ; sessions fermées au changement de mot de passe ; sessions ouvertes listées (adresse IP, navigateur, dernière activité), à déconnecter une à une ou toutes ensemble, effet à la requête suivante | `framework.yaml`, `SessionIdleTimeoutSubscriber`, `User`, `UserSessions` |
 | Navigateur de confiance détourné | Case à cocher explicite, jamais par défaut ; cookie aléatoire `HttpOnly`, `SameSite=Strict`, `Secure` et préfixe `__Host-` en HTTPS, dont seule l'empreinte est stockée ; valable 30 jours, pour ce compte seul, et seulement avec les identifiants du moment (nouveau mot de passe ou sessions fermées : caduc) ; dispense du code, jamais du mot de passe ; listé et retiré depuis Mon compte ; connexion sans code notée au journal | `TrustedBrowsers`, `SecondFactorCondition` |
-| Session volée utilisée pour prendre le compte | Mot de passe actuel exigé pour le changer ; confirmation d'identité de moins de 5 minutes avant de changer d'application TOTP, de régénérer les codes ou de fermer les sessions ; e-mail d'alerte après chaque changement | `Reauthentication`, `SecurityController` |
+| Session volée utilisée pour prendre le compte | Mot de passe actuel, ou passkey de l'utilisateur, exigé pour le changer ; confirmation d'identité de moins de 5 minutes avant de changer d'application TOTP, de régénérer les codes ou de fermer les sessions ; e-mail d'alerte après chaque changement | `Reauthentication`, `SecurityController` |
 | Requêtes intersites (CSRF) | Jeton vérifié sur **tous** les POST avant tout contrôleur, régénéré à la connexion ; déconnexion et code TOTP en POST avec jeton | `CsrfProtectionSubscriber` |
 | Injection de script (XSS) | Échappement automatique de Twig ; CSP stricte sans `unsafe-inline` (aucun script ni style inline, QR code en SVG sans style) ; données JSON encodées sans caractère pouvant fermer une balise ; toute violation de la CSP signalée par le navigateur (`report-uri`, `report-to`) et journalisée dans `var/log/csp-*.log`, adresses sans requête et jetons masqués, débit limité par IP | `SecurityHeadersSubscriber`, `HistoryController`, `QrCodeSvg`, `CspReportController` |
 | Injection SQL | Requêtes préparées uniquement, SQL confiné à `src/Infrastructure/Persistence/` ; analyse de taint (Psalm) en CI | dépôts |
@@ -91,17 +91,19 @@ type, la réussite, l'adresse IP, le navigateur et la date sont enregistrés, ja
 - **Administrateur actif** : le chiffrement protège contre un accès passif (base, sauvegardes,
   sessions, journaux). Un administrateur qui modifie le code peut capturer un mot de passe à la
   connexion suivante ; aucune application web n'y échappe.
-- **Métadonnées visibles de l'administrateur** : adresses e-mail, nombre de comptes, de relevés et de quotes-parts,
-  mois saisis, nombre de catégories et de postes du budget et mois où ses montants ont été enregistrés, nombre de
-  membres d'un compte famille, nombre d'objectifs d'épargne, ordre des catégories et des postes du budget, jour du
-  rappel mensuel choisi, présence d'un lien avec Carbure, dates techniques, journal des connexions, sessions
-  ouvertes et navigateurs de confiance (adresse IP, navigateur, dates). La commande `app:user:list` en montre une partie
-  (adresses, dates, nombre de comptes, dernière connexion), sans rien déchiffrer.
+- **Métadonnées visibles de l'administrateur** : adresses e-mail, nombre de comptes, de relevés et de quotes-parts, mois
+  saisis et relevés marqués « à affiner », nombre de catégories et de postes du budget et mois où ses montants ont été
+  enregistrés, ordre des catégories et des postes, nombre de membres d'un compte famille, d'objectifs d'épargne,
+  d'indicateurs et de scénarios, jour du rappel mensuel choisi (avec les mois de la première ouverture et de la dernière
+  clôture), présence d'un lien avec Carbure, défis affichés ou non et étoiles de la série de saisies, noms des passkeys
+  et des accès d'API, dates techniques, journal des connexions, sessions ouvertes et navigateurs de confiance (adresse
+  IP, navigateur, dates). La commande `app:user:list` en montre une partie (adresses, dates, nombre de comptes, dernière
+  connexion), sans rien déchiffrer.
 - **Carbure** : l'adresse de l'instance vient de l'utilisateur. Patrimeter n'appelle que `…/api/mcp`, en POST, sans
   redirection, avec délai et taille bornés, ne renvoie jamais la réponse, et limite les appels par utilisateur ; il
   n'appelle jamais la machine qui l'héberge ni une adresse locale au lien (métadonnées d'un hébergeur), même derrière
   un nom, sauf hôte nommé par `CARBURE_ALLOWED_HOSTS`, qui restreint aussi les hôtes sur une instance ouverte au public.
-- **Mot de passe perdu sans clé de récupération** : les données sont définitivement perdues.
+- **Mot de passe perdu, sans clé de récupération ni passkey qui déverrouille** : les données sont définitivement perdues.
 - **Mode démonstration** : désactivé par défaut ; activé (`DEMO_MODE=true`), il laisse quiconque atteint la page de
   connexion créer un compte temporaire. Ne l'activez que sur une instance consacrée à la démonstration
   ([réglages](docs/reglages.md)).
@@ -121,7 +123,7 @@ type, la réussite, l'adresse IP, le navigateur et la date sont enregistrés, ja
   état d'alors, et ce qui a été supprimé depuis réapparaît ([docs/backup.md](docs/backup.md)).
 - **Limitation par adresse IP** : derrière un proxy inverse, `TRUSTED_PROXIES` et `X-Forwarded-For`
   sont indispensables, sinon toutes les tentatives semblent venir du proxy et partagent le même
-  compteur.
+  compteur. Une adresse IPv6 compte avec tout son réseau `/64`, qu'un même appareil peut parcourir.
 - **Blocage global** : 100 échecs en une heure, toutes adresses confondues, bloquent toutes les
   connexions jusqu'à ce que les plus anciens sortent de cette heure glissante ; c'est volontaire
   (attaque répartie), au prix d'un déni de service possible.

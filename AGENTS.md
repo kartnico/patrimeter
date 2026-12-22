@@ -112,6 +112,16 @@ ou aux pages d'installation, lire leur détail :
   complète d'un utilisateur de `Support\TestUsers` ; un code TOTP ne sert qu'une fois (avancer l'horloge de 30 s
   avant une seconde connexion). E-mails et cache : [§ 9.1](docs/developpement.md#91-tests).
 
+## Git
+
+- Une branche `claude/<sujet>` par tâche, jamais de push sur `main`.
+- Ouvrir la MR : `glab mr create --fill --yes`
+- Relire le diff complet : `glab mr diff`
+- Fusionner une fois le pipeline vert :
+  `glab mr merge --auto-merge --squash --remove-source-branch --yes`
+- Demander mon accord avant de fusionner si la MR touche à `.gitlab-ci.yml`,
+  aux secrets, aux migrations de base ou supprime des données.
+
 ## Règles métier clés
 
 - Valeur d'un compte pour un mois M = relevé de M s'il existe, sinon dernier relevé antérieur

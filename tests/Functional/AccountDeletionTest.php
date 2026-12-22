@@ -7,7 +7,9 @@ namespace Patrimeter\Tests\Functional;
 use Doctrine\DBAL\Connection;
 use Patrimeter\Application\Budget\HouseholdBudget;
 use Patrimeter\Domain\Budget\Household;
+use Patrimeter\Domain\Game\SaverStyle;
 use Patrimeter\Domain\Month;
+use Patrimeter\Infrastructure\Persistence\GameRepository;
 use Patrimeter\Infrastructure\Persistence\StatementRepository;
 use Patrimeter\Tests\Support\FunctionalTestCase;
 use Patrimeter\Tests\Support\TestUsers;
@@ -68,8 +70,7 @@ final class AccountDeletionTest extends FunctionalTestCase
                 $connection->insert($table, ['user_id' => $user->value, 'ciphertext' => 'sealed']);
             }
             $connection->insert('entry_reminders', ['user_id' => $user->value, 'day' => 5, 'locale' => 'fr']);
-            $connection->insert('game_settings', ['user_id' => $user->value, 'saver_style' => 'ant']);
-            $connection->insert('game_stars', ['user_id' => $user->value, 'challenge' => 'first-month', 'stars' => 1, 'earned_on' => '2026-11-01']);
+            self::service(GameRepository::class)->saveStyle($user, SaverStyle::Ant);
         }
         $portfolioTables = [];
         foreach ($connection->fetchFirstColumn("SELECT name FROM sqlite_master WHERE type = 'table'") as $table) {
@@ -171,6 +172,33 @@ final class AccountDeletionTest extends FunctionalTestCase
 
         self::assertResponseRedirects('/connexion', Response::HTTP_SEE_OTHER);
         self::assertSame(0, self::queryInt('SELECT COUNT(*) FROM users WHERE id = ?', [$owner->value]));
+    }
+
+    public function testAnAccountWithALoginTypesItsLoginToDeleteItself(): void
+    {
+        // Account created without email (instance without SMTP): a field of type "email" would refuse its login in the
+        // browser, and the account could not delete itself.
+        $user = TestUsers::create(static::getContainer(), 'nico');
+        $this->submit('/deconnexion', [], '/securite');
+        self::clock()->sleep(30); // the same TOTP code is accepted only once
+        $this->logIn('nico');
+        $this->submit('/securite/confirmer', ['password' => self::PASSWORD, '_return' => '/securite'], '/securite');
+        $crawler = $this->client->followRedirect();
+
+        self::assertSelectorTextContains('.profile', 'Identifiant de connexion');
+        $form = $crawler->filter('form[action="/securite/supprimer-le-compte"]');
+        self::assertCount(1, $form->filter('input#delete_email[type="text"][name="confirm_email"][required]'));
+        self::assertStringContainsString('l\'identifiant de votre compte : nico', $form->filter('label[for="delete_email"]')->text());
+
+        $this->submit('/securite/supprimer-le-compte', ['confirm_email' => 'nicolas'], '/securite');
+        $this->client->followRedirect();
+        self::assertStringContainsString('L\'identifiant saisi n\'est pas celui du compte', $this->flashes());
+        self::assertSame(1, self::queryInt('SELECT COUNT(*) FROM users WHERE id = ?', [$user->value]));
+
+        $this->submit('/securite/supprimer-le-compte', ['confirm_email' => ' NICO '], '/securite');
+        self::assertResponseRedirects('/connexion', Response::HTTP_SEE_OTHER);
+        self::assertSame(0, self::queryInt('SELECT COUNT(*) FROM users WHERE id = ?', [$user->value]));
+        self::assertEmailCount(0, message: 'no address, no email');
     }
 
     public function testDeletionRemovesTheUserAndAllTheirDataAndSignsOut(): void

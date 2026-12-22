@@ -35,7 +35,7 @@ final class RouteCatalog
 
     /** Security settings of the signed-in user: no parameter points to another account. */
     public const array OWN_SETTINGS = [
-        'app_security', 'app_security_signin', 'app_security_agents', 'app_security_journal', 'app_security_reauthenticate', 'app_security_password', 'app_security_backup_codes', 'app_security_sessions', 'app_security_session_revoke', 'app_security_trusted_browser_revoke', 'app_security_trusted_browsers_revoke', 'app_security_delete_account', 'app_recovery_key_renew',
+        'app_security', 'app_security_signin', 'app_security_agents', 'app_security_journal', 'app_security_reauthenticate', 'app_security_password', 'app_security_password_passkey', 'app_security_password_passkey_options', 'app_security_backup_codes', 'app_security_sessions', 'app_security_session_revoke', 'app_security_trusted_browser_revoke', 'app_security_trusted_browsers_revoke', 'app_security_delete_account', 'app_recovery_key_renew',
         'app_passkey_options', 'app_passkey_register', 'app_passkey_rename', 'app_passkey_delete',
         'app_oauth_authorize', 'app_oauth_authorize_submit', 'app_access_token_create', 'app_access_token_revoke',
         'app_welcome_scope', 'app_data_reset', 'app_data', 'app_data_export', 'app_data_import', 'app_data_import_csv', 'app_data_csv_model', 'app_demo_tour', 'app_reminder_save',
@@ -71,7 +71,7 @@ final class RouteCatalog
      */
     public const array ADMIN = [
         'app_admin_login', 'app_admin_login_code', 'app_admin_recovery', 'app_admin_logout', 'app_admin', 'app_admin_journal',
-        'app_admin_users', 'app_admin_users_unlock', 'app_admin_users_lock', 'app_admin_user_create', 'app_admin_user_activation', 'app_admin_user_suspend', 'app_admin_user_reactivate',
+        'app_admin_users', 'app_admin_users_unlock', 'app_admin_users_lock', 'app_admin_user_create', 'app_admin_user_activation', 'app_admin_user_password_link', 'app_admin_user_suspend', 'app_admin_user_reactivate',
         'app_admin_user_totp_reset', 'app_admin_user_delete', 'app_admin_users_bulk',
         'app_admin_settings', 'app_admin_settings_save', 'app_admin_setting_restore', 'app_admin_settings_restore_all', 'app_admin_settings_test_email',
     ];

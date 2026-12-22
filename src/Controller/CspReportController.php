@@ -7,7 +7,7 @@ namespace Patrimeter\Controller;
 use Monolog\Attribute\WithMonologChannel;
 use Patrimeter\Http\CspReports;
 use Patrimeter\Http\SecurityHeadersSubscriber;
-use Patrimeter\Security\PasswordLoginAuthenticator;
+use Patrimeter\Security\Throttle\ClientNetwork;
 use Psr\Log\LoggerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -36,7 +36,7 @@ final class CspReportController extends AbstractController
     {
         $body = $request->getContent();
         if (strlen($body) <= self::MAX_BYTES
-            && $this->cspReportLimiter->create(PasswordLoginAuthenticator::clientIp($request))->consume()->isAccepted()) {
+            && $this->cspReportLimiter->create(ClientNetwork::of($request))->consume()->isAccepted()) {
             foreach (CspReports::parse($body) as $violation) {
                 $this->logger->warning('Violation de la CSP : {directive} a bloqué {blocked} sur {document}', $violation);
             }

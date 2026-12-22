@@ -8,12 +8,13 @@ Dans les deux cas, la base est **sauvegardée automatiquement** avant tout chang
 
 ## 1. Avec Docker
 
-Voir [Installer avec Docker, § 4](docker.md#4-mettre-a-jour) : `docker compose pull`, puis `docker compose up -d`.
+Voir [Installer avec Docker, § 4](docker.md#4-mettre-a-jour) : `docker compose pull`, puis `docker compose up -d`. Sur
+un NAS Synology : [Installer sur Synology, § 5](synology.md#5-mettre-a-jour).
 
 ## 2. Sur Linux
 
-Téléchargez l'archive de la nouvelle version et son empreinte (projet GitLab, *Deploy > Releases*) dans `/tmp`, puis,
-en **root** :
+Téléchargez l'archive et son empreinte dans `/tmp`, depuis les fichiers joints à la
+[dernière version sur GitHub](https://github.com/kartnico/patrimeter/releases/latest), puis, en **root** :
 
 <!-- ci:update -->
 ```sh
@@ -23,16 +24,10 @@ ARCHIVE="$(ls /tmp/patrimeter-v*.tar.gz | sort -V | tail -n 1)"
 patrimeter-update "$ARCHIVE"
 ```
 
-À partir de l’outil 3.5, `patrimeter-update` prépare la nouvelle version avant de couper le service web et les tâches
-planifiées. Il sauvegarde alors la dernière saisie validée, vérifie la copie, applique les migrations et redémarre.
-La copie reste avec la version précédente, hors rotation des sauvegardes. Si sa création ou sa vérification échoue,
-l’ancienne version redémarre. Un retour arrière vérifie la copie avant d’interrompre le site.
-
-Avec l’outil 3.7.1 ou ultérieur, le fichier `.sha256` de la Release est obligatoire et doit désigner exactement
-l’archive téléchargée. Le contrôle porte sur une copie privée, avant l’arrêt du site. Une deuxième mise à jour ou
-un retour arrière simultané est refusé. Si un déplacement de répertoire échoue avant les migrations, l’outil remet
-le code et les données en place et redémarre les services. Un retour arrière nécessite assez d’espace libre pour une
-copie supplémentaire de `var/`. Avec un ancien outil, vérifiez vous-même l’empreinte avant de lancer la mise à jour.
+`patrimeter-update` vérifie l'archive avec son fichier `.sha256` (obligatoire), prépare la nouvelle version, puis
+arrête le site le temps de sauvegarder la base, d'appliquer les migrations et de redémarrer. Si une étape échoue,
+l'ancienne version redémarre. La sauvegarde est gardée pour un [retour arrière](#3-revenir-en-arriere-linux), qui
+demande assez d'espace libre pour une copie de `var/`.
 
 Vérifiez ensuite :
 
@@ -66,8 +61,9 @@ version de Patrimeter. Appliquez-les au moins chaque semaine, et le jour même d
 **root** :
 
 ```sh
-# Paquets du système, PHP compris, puis PHP-FPM relancé sur sa nouvelle version
+# Version de PHP installée
 PHP=8.5
+# Paquets du système, PHP compris, puis php-fpm relancé sur sa nouvelle version
 apt-get update && apt-get upgrade
 systemctl restart "php$PHP-fpm"
 ```

@@ -138,6 +138,8 @@ récupération (affichée une fois, confirmée par ses deux derniers groupes).
 flowchart TD
     D[Demande : même réponse que l'adresse existe ou non] --> L[Lien par e-mail : 30 min, usage unique]
     L --> F[Nouveau mot de passe]
+    M[Administrateur : instance ou compte sans e-mail] --> N[Lien affiché une fois : 24 h, usage unique]
+    N --> F
     F --> K{Clé de récupération ?}
     K -->|oui, avec code valide| A[Données conservées, TOTP conservé]
     K -->|oui, sans code : téléphone perdu| B[Données conservées, TOTP à reconfigurer]
@@ -151,7 +153,7 @@ flowchart TD
 ```mermaid
 flowchart TD
     S[Page Sécurité] --> P{Changer le mot de passe}
-    P -->|mot de passe actuel + nouveau ×2| C[Empreinte remplacée]
+    P -->|mot de passe actuel ou passkey, puis nouveau ×2| C[Empreinte remplacée]
     C --> O[Autres sessions fermées, celle-ci conservée, e-mail d'alerte]
     S --> R{Autre action sensible ?}
     R -->|confirmation de moins de 5 min| A[Changer d'application TOTP<br/>Nouveaux codes de secours<br/>Déconnecter les autres sessions]

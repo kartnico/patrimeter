@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Patrimeter\Command;
 
-use Patrimeter\Infrastructure\Persistence\AccountRepository;
 use Patrimeter\Infrastructure\Persistence\KeyEnvelopeRepository;
+use Patrimeter\Infrastructure\Persistence\PortfolioReset;
 use Patrimeter\Infrastructure\Persistence\UserRepository;
 use Patrimeter\Security\PasswordRules;
 use Patrimeter\Security\Throttle\AuthThrottle;
@@ -23,7 +23,8 @@ use Symfony\Component\PasswordHasher\Hasher\PasswordHasherFactoryInterface;
 /**
  * Sets the password of an account again, without the old one: ends its sessions and lifts the attempt
  * limiting. The data key being wrapped by the old password, its data becomes unreadable: it is erased, and
- * only with --erase-data. The "forgotten password" flow keeps it if the user has their recovery key.
+ * only with --erase-data. A link to choose a new password, sent by email or handed over by the administrator
+ * (PasswordReset), keeps it if the user has their recovery key.
  */
 #[AsCommand(name: 'app:user:set-password', description: 'Redéfinit le mot de passe d\'un compte (lu sur l\'entrée standard en mode non interactif).')]
 final class UserSetPasswordCommand extends Command
@@ -36,7 +37,7 @@ final class UserSetPasswordCommand extends Command
         private readonly PasswordHasherFactoryInterface $hashers,
         private readonly AuthThrottle $throttle,
         private readonly KeyEnvelopeRepository $envelopes,
-        private readonly AccountRepository $accounts,
+        private readonly PortfolioReset $portfolio,
     ) {
         parent::__construct();
     }
@@ -59,7 +60,7 @@ final class UserSetPasswordCommand extends Command
         }
         $hasData = $this->envelopes->hasAny($id);
         if ($hasData && $input->getOption('erase-data') !== true) {
-            $io->error('Ce compte a des données chiffrées : sans son ancien mot de passe, elles seront perdues. Relancez avec --erase-data pour les effacer, ou utilisez « mot de passe oublié » avec la clé de récupération.');
+            $io->error('Ce compte a des données chiffrées : sans son ancien mot de passe, elles seront perdues. Si l\'utilisateur a sa clé de récupération, créez-lui plutôt un lien (administration, Utilisateurs, « Lien de nouveau mot de passe ») : ses données seront conservées. Sinon, relancez avec --erase-data pour les effacer.');
 
             return Command::FAILURE;
         }
@@ -67,8 +68,7 @@ final class UserSetPasswordCommand extends Command
         if ($password === null) {
             return Command::FAILURE;
         }
-        $this->accounts->deleteAll($id);
-        $this->envelopes->deleteAll($id);
+        $this->portfolio->erase($id, fn() => $this->envelopes->deleteAll($id));
         $this->users->updatePasswordHash($id, $this->hashers->getPasswordHasher(User::class)->hash($password));
         $this->users->renewSessionStamp($id);
         $this->sessions->revokeOthers(null, $id);

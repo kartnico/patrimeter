@@ -12,7 +12,7 @@ Patrimeter suit chaque mois votre **patrimoine net**, affiché en **pyramide** (
 **budget de votre foyer**. C'est une application web à héberger soi-même, sur Linux ou en conteneur, sous licence
 [MIT](LICENSE).
 
-> **Patrimeter est un outil de suivi, pas un conseil financier.** Repères indicatifs, à adapter à votre situation :
+> **Patrimeter est un outil de suivi.** Repères indicatifs, à adapter à votre situation :
 > ce n'est pas un conseil en investissement.
 
 Tickets publics : [GitHub Issues](https://github.com/kartnico/patrimeter/issues) ; ne signalez pas les vulnérabilités publiquement.
@@ -58,8 +58,9 @@ Nouveautés : [CHANGELOG.md](CHANGELOG.md) ; feuille de route : [ROADMAP.md](ROA
 
 Deux façons, avec les prérequis en tête de chaque page :
 
-- **Avec Docker** (ou Podman) : [docs/docker.md](docs/docker.md). L'image de chaque version est publiée dans
-  Docker Hub : `kartnico/patrimeter`.
+- **Avec Docker** (ou Podman) : [docs/docker.md](docs/docker.md), y compris sur un NAS Synology
+  ([docs/synology.md](docs/synology.md)). L'image de chaque version est publiée dans Docker Hub :
+  `kartnico/patrimeter`.
 - **Sur Linux**, à partir de l'archive d'une version : [docs/installation.md](docs/installation.md).
 - **Mise à jour** : [docs/mise-a-jour.md](docs/mise-a-jour.md) ; **sauvegarde** : [docs/backup.md](docs/backup.md).
 - **Configuration** : variables d'environnement dans `.env.local` (ou `patrimeter.env` avec Docker), modèle commenté
@@ -145,4 +146,5 @@ templates/       gabarits Twig
 tests/           PHPUnit (Unit, Integration, Functional, Regression, Architecture) ; e2e, js, perf, dast, deployment
 tools/           outils de la CI (seuils, barrière de sécurité, rapport)
 translations/    traductions anglaises de l'interface (clé : texte français)
+var/             base SQLite, sessions, cache, journaux (seul dossier inscriptible par www-data)
 ```

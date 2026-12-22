@@ -22,10 +22,10 @@ use Patrimeter\Infrastructure\Persistence\SavingsGoalRepository;
 use Patrimeter\Infrastructure\Persistence\SimulationScenarioRepository;
 
 /**
- * In-memory reading of an export file ("patrimeter" format, versions 1 to 3, docs/export.md), without saving
- * anything: accounts, statements, shares, links between properties and loans, household budget (the savings goals of
- * a member are not read: a family account has its own). Same rules as the
- * import into an empty account (DataTransfer, which goes through PortfolioService), checked here without a database.
+ * In-memory reading of an export file ("patrimeter" format, versions of DataTransfer::READABLE_VERSIONS,
+ * docs/export.md), without saving anything: accounts, statements, shares, links between properties and loans, household
+ * budget (the savings goals of a member are not read: a family account has its own). Same rules as the import into an
+ * empty account (DataTransfer, which goes through PortfolioService), checked here without a database.
  * Used by the family account, which keeps the data imported from each of its members apart, encrypted.
  *
  * The identifiers are derived from the member's rank ($slot), so as never to mix with those of another member or of

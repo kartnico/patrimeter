@@ -1,7 +1,7 @@
 # Indicators
 
-An **indicator** is a total you define yourself: pyramid levels and chosen accounts, followed every month as the net
-worth. For instance, "Retirement": the Shares level and a life insurance; or "Available savings": the emergency
+An **indicator** is a total you define yourself: pyramid levels and chosen accounts, followed every month like your
+net worth. For instance, "Retirement": the Equities level and a life insurance; or "Available savings": emergency
 savings and a securities account.
 
 Once created, the total appears under **My indicators** on the **Net worth** page for the selected month.
@@ -25,6 +25,6 @@ At least one level or one account is needed; 10 indicators at most.
 - The **Net worth** page shows them in the **My indicators** box, for the month displayed.
 - The name of an indicator opens its page: its **last twelve months**, the change and the deletion.
 
-The values are worked out as the net worth: ownership shares and linked loans included, a month without a balance
-carrying over the previous one. Like your other data, the indicators are encrypted and are part of the
+The values are worked out like your net worth: ownership shares and linked loans included, and an account without a
+balance for the month keeps its last known balance. Like your other data, indicators are encrypted and part of the
 [export](donnees.md).

@@ -10,31 +10,43 @@ set -euo pipefail
 cd "$PATRIMETER_DIR"
 ready="var/cache/prod/.patrimeter-ready"
 
+www_data() {
+    runuser -u www-data -- "$@"
+}
+
 console() {
-    runuser -u www-data -- php bin/console "$@"
+    www_data php bin/console "$@"
 }
 
 # Volume directories, cache rebuilt for this image, database up to date. Only the « web » container does it; the
 # others wait until it is done for this version (file $ready, which holds the version), so as not to rebuild the
 # cache at the same time nor to start on the previous version's.
+# The content of var/ belongs to the application (www-data): root changes only var itself, and does the rest as
+# www-data, for install -d, chown and a redirection would follow a link planted there and hand over its target.
 prepare() {
-    install -d -o www-data -g www-data -m 0700 var var/log var/uploads var/sessions
+    install -d -o www-data -g www-data -m 0700 var
     rm -rf var/cache/prod
     chown -R www-data:www-data var
+    www_data mkdir -p -m 0700 var/log var/uploads var/sessions
     console cache:warmup --no-interaction > /dev/null
     # New version (or migrations to apply) on an existing database: backup first, in the data volume (the three
     # latest are kept; restorable with patrimeter-restore). var/.patrimeter-version holds the last version started.
+    # This backup stays local: the off-server copy of patrimeter.env belongs to the « backup » container, the only one
+    # that mounts its destination (docs/docker.md), and would stop this container from starting.
     if [ -s var/patrimeter.sqlite ] && { [ "$(cat var/.patrimeter-version 2> /dev/null)" != "$(cat VERSION)" ] \
         || ! console doctrine:migrations:up-to-date --no-interaction > /dev/null 2>&1; }; then
         echo "patrimeter : nouvelle version $(cat VERSION) ; sauvegarde de la base avant la mise à jour."
-        PATRIMETER_BACKUP_DIR="$PATRIMETER_DIR/var/backups-before-update" PATRIMETER_BACKUP_KEEP=3 patrimeter-backup
+        # patrimeter-backup (root) writes into this folder: never through a link.
+        if [ -L var/backups-before-update ]; then rm var/backups-before-update; fi
+        PATRIMETER_BACKUP_DIR="$PATRIMETER_DIR/var/backups-before-update" PATRIMETER_BACKUP_KEEP=3 \
+            PATRIMETER_BACKUP_AGE_RECIPIENTS= PATRIMETER_BACKUP_COPY= patrimeter-backup
     fi
     console doctrine:migrations:migrate --no-interaction --allow-no-migration
-    cat VERSION > var/.patrimeter-version && chown www-data:www-data var/.patrimeter-version
+    www_data sh -c 'cat VERSION > var/.patrimeter-version'
     # No admin account yet: the command that prints a setup code, never the code itself (this output is the log).
     console app:admin:setup-code --hint --no-interaction
     install -d -o www-data -g www-data /run/php
-    cat VERSION > "$ready" && chown www-data:www-data "$ready"
+    www_data sh -c 'cat VERSION > "$1"' patrimeter "$ready"
 }
 
 wait_ready() {

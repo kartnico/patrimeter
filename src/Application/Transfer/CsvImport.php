@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Patrimeter\Application\Transfer;
 
 use Doctrine\DBAL\Connection;
+use Patrimeter\Application\Calendar;
 use Patrimeter\Application\Payload\AccountPayload;
 use Patrimeter\Application\Payload\ClosePayload;
 use Patrimeter\Application\Payload\LoanLinkPayload;
@@ -13,6 +14,7 @@ use Patrimeter\Application\Payload\StatementPayload;
 use Patrimeter\Application\PortfolioService;
 use Patrimeter\Application\PropertyPortfolio;
 use Patrimeter\Application\ValidationFailed;
+use Patrimeter\Domain\Account;
 use Patrimeter\Domain\DateInput;
 use Patrimeter\Domain\Level;
 use Patrimeter\Domain\Money;
@@ -63,6 +65,7 @@ final class CsvImport
         private readonly PortfolioService $portfolio,
         private readonly Connection $connection,
         private readonly TranslatorInterface $translator,
+        private readonly Calendar $calendar,
     ) {}
 
     /**
@@ -90,18 +93,23 @@ final class CsvImport
                 $opened = self::date($row['opened_on']) ?? throw new CsvImportFailed($line, [t('Date d\'ouverture invalide (AAAA-MM-JJ ou JJ/MM/AAAA).')]);
                 $balance = self::amount($row['balance'], $locale, $line);
                 $month = $row['month'] === '' ? null : (self::month($row['month']) ?? throw new CsvImportFailed($line, [t('Mois du solde invalide (AAAA-MM ou MM/AAAA).')]));
+                $closed = $row['closed_on'] === '' ? null : (self::date($row['closed_on']) ?? throw new CsvImportFailed($line, [t('Date de clôture invalide (AAAA-MM-JJ ou JJ/MM/AAAA).')]));
                 $account = $this->guard($line, fn(): array => $this->portfolio->createAccount($owner, new AccountPayload(
                     name: $name,
                     type_id: $type,
                     level: self::level($row['level'], $line),
                     nature: self::choice(self::NATURES, $row['nature'], $line, t('Nature : actif ou passif.')),
                     opened_on: $opened,
-                    initial_amount_cents: $month === null ? $balance : null,
                 )));
                 $id = self::identifier($account);
                 $ids[$key] = $id;
                 $lines[$key] = $line;
-                if ($month !== null && $balance !== null) {
+                if ($closed !== null) {
+                    // Closed before its balance is saved: from its closing month on, a balance would count in no month.
+                    $this->guard($line, fn(): array => $this->portfolio->archiveAccount($owner, $id, new ClosePayload($closed)));
+                }
+                if ($balance !== null) {
+                    $month ??= Account::balanceMonth($opened, $closed, $this->calendar->currentMonth())->toString();
                     $this->guard($line, fn() => $this->portfolio->saveStatement($owner, $id, $month, new StatementPayload($balance)));
                 }
                 if ($row['share'] !== '') {
@@ -109,7 +117,7 @@ final class CsvImport
                     $this->guard($line, fn() => $this->portfolio->saveShare($owner, $id, Month::fromDate($opened)->toString(), new SharePayload($share)));
                 }
             }
-            // Links and closings once all the accounts exist: a loan can come before its property in the file.
+            // Links once all the accounts exist: a loan can come before its property in the file.
             foreach ($rows as $line => $row) {
                 $id = $ids[self::normalize($row['name'])];
                 if ($row['property'] !== '') {
@@ -119,10 +127,6 @@ final class CsvImport
                     $this->guard($line, fn() => $this->portfolio->linkLoan($owner, $id, new LoanLinkPayload($asset, $mode)));
                 } elseif ($row['loan_mode'] !== '') {
                     throw new CsvImportFailed($line, [t('Mode du crédit sans bien : indiquez le bien dans la colonne « bien ».')]);
-                }
-                if ($row['closed_on'] !== '') {
-                    $closed = self::date($row['closed_on']) ?? throw new CsvImportFailed($line, [t('Date de clôture invalide (AAAA-MM-JJ ou JJ/MM/AAAA).')]);
-                    $this->guard($line, fn(): array => $this->portfolio->archiveAccount($owner, $id, new ClosePayload($closed)));
                 }
             }
 

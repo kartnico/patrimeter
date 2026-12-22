@@ -45,9 +45,10 @@ final class WebAuthn
     private const int RS256 = -257;
     private const string SESSION_CREATION = '_patrimeter_webauthn_creation';
     // One challenge per ceremony: the second factor's, without user verification, must never serve for a
-    // passkey sign-in, which requires it.
+    // passkey sign-in or an identity confirmation, which require it.
     private const string SESSION_PASSKEY_REQUEST = '_patrimeter_webauthn_passkey_request';
     private const string SESSION_SECOND_FACTOR_REQUEST = '_patrimeter_webauthn_second_factor_request';
+    private const string SESSION_CONFIRMATION_REQUEST = '_patrimeter_webauthn_confirmation_request';
     private const array JSON_CONTEXT = [AbstractObjectNormalizer::SKIP_NULL_VALUES => true, JsonEncode::OPTIONS => JSON_THROW_ON_ERROR];
 
     private readonly SerializerInterface $serializer;
@@ -136,21 +137,17 @@ final class WebAuthn
      */
     public function requestOptions(Request $request, ?User $user): string
     {
-        $allowed = $user === null ? [] : array_map(
-            static fn(array $c): PublicKeyCredentialDescriptor => PublicKeyCredentialDescriptor::create(PublicKeyCredentialDescriptor::CREDENTIAL_TYPE_PUBLIC_KEY, self::decodeId($c['credential_id'])),
-            $this->credentials->all($user->id),
-        );
-        $options = PublicKeyCredentialRequestOptions::create(
-            random_bytes(self::CHALLENGE_BYTES),
-            $this->host,
-            $allowed,
-            $user === null ? PublicKeyCredentialRequestOptions::USER_VERIFICATION_REQUIREMENT_REQUIRED : PublicKeyCredentialRequestOptions::USER_VERIFICATION_REQUIREMENT_DISCOURAGED,
-            self::TIMEOUT_MS,
-        );
-        $json = $this->serializer->serialize($options, 'json', self::JSON_CONTEXT);
-        $request->getSession()->set($user === null ? self::SESSION_PASSKEY_REQUEST : self::SESSION_SECOND_FACTOR_REQUEST, $json);
+        return $user === null
+            ? $this->assertionOptions($request, self::SESSION_PASSKEY_REQUEST, [], userVerified: true)
+            : $this->assertionOptions($request, self::SESSION_SECOND_FACTOR_REQUEST, array_column($this->credentials->all($user->id), 'credential_id'), userVerified: false);
+    }
 
-        return $json;
+    /** JSON options for the signed-in user to confirm their identity with one of their passkeys (user verification required). */
+    public function confirmationOptions(Request $request, User $user): string
+    {
+        $passkeys = array_filter($this->credentials->all($user->id), static fn(array $c): bool => $c['usage'] === self::PASSKEY);
+
+        return $this->assertionOptions($request, self::SESSION_CONFIRMATION_REQUEST, array_column($passkeys, 'credential_id'), userVerified: true);
     }
 
     /**
@@ -161,7 +158,40 @@ final class WebAuthn
      */
     public function verify(Request $request, string $json, ?UserId $expected): ?array
     {
-        $stored = $this->takeFromSession($request, $expected === null ? self::SESSION_PASSKEY_REQUEST : self::SESSION_SECOND_FACTOR_REQUEST);
+        return $expected === null
+            ? $this->check($request, self::SESSION_PASSKEY_REQUEST, $json, null, passkeyOnly: true)
+            : $this->check($request, self::SESSION_SECOND_FACTOR_REQUEST, $json, $expected, passkeyOnly: false);
+    }
+
+    /** Checks the answer to confirmationOptions(): true for a passkey of this user, used with user verification. */
+    public function confirms(Request $request, string $json, UserId $user): bool
+    {
+        return $this->check($request, self::SESSION_CONFIRMATION_REQUEST, $json, $user, passkeyOnly: true) !== null;
+    }
+
+    /** @param list<string> $credentialIds credentials to choose from; none: any passkey of the device */
+    private function assertionOptions(Request $request, string $sessionKey, array $credentialIds, bool $userVerified): string
+    {
+        $options = PublicKeyCredentialRequestOptions::create(
+            random_bytes(self::CHALLENGE_BYTES),
+            $this->host,
+            array_map(
+                static fn(string $id): PublicKeyCredentialDescriptor => PublicKeyCredentialDescriptor::create(PublicKeyCredentialDescriptor::CREDENTIAL_TYPE_PUBLIC_KEY, self::decodeId($id)),
+                $credentialIds,
+            ),
+            $userVerified ? PublicKeyCredentialRequestOptions::USER_VERIFICATION_REQUIREMENT_REQUIRED : PublicKeyCredentialRequestOptions::USER_VERIFICATION_REQUIREMENT_DISCOURAGED,
+            self::TIMEOUT_MS,
+        );
+        $json = $this->serializer->serialize($options, 'json', self::JSON_CONTEXT);
+        $request->getSession()->set($sessionKey, $json);
+
+        return $json;
+    }
+
+    /** @return array{user: UserId, credential_id: string}|null */
+    private function check(Request $request, string $sessionKey, string $json, ?UserId $expected, bool $passkeyOnly): ?array
+    {
+        $stored = $this->takeFromSession($request, $sessionKey);
         if ($stored === null) {
             return null;
         }
@@ -173,13 +203,13 @@ final class WebAuthn
             }
             $id = self::encodeId($credential->rawId);
             $row = $this->credentials->findById($id);
-            if ($row === null || ($expected !== null && !$row['user_id']->equals($expected)) || ($expected === null && $row['usage'] !== self::PASSKEY)) {
+            if ($row === null || ($expected !== null && !$row['user_id']->equals($expected)) || ($passkeyOnly && $row['usage'] !== self::PASSKEY)) {
                 return null;
             }
             $record = $this->serializer->deserialize($row['record'], CredentialRecord::class, 'json');
             $updated = AuthenticatorAssertionResponseValidator::create($this->ceremonies()->requestCeremony())
-                // User already identified (second factor): their identifier is expected, and a key without a
-                // resident credential returns none. Otherwise, the answer must provide it.
+                // User already identified (second factor, confirmation): their identifier is expected, and a key
+                // without a resident credential returns none. Otherwise, the answer must provide it.
                 ->check($record, $credential->response, $options, $this->host, $expected === null ? null : $record->userHandle);
         } catch (\Throwable) {
             // Answer from the browser, hence untrusted: any failure means refusal.

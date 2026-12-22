@@ -60,3 +60,29 @@ test('clé de sécurité FIDO2 en second facteur', async ({ context, page }) => 
     await page.goto('/comptes');
     await expect(page.getByRole('link', { name: 'Livret A' })).toBeVisible();
 });
+
+test('mot de passe oublié : une passkey permet d’en choisir un nouveau', async ({ context, page }) => {
+    const email = seededUser(20);
+    await addVirtualAuthenticator(context, page);
+    await logIn(page, email);
+    await addDevice(page, 'Téléphone', 'passkey');
+    await logOut(page);
+
+    await page.getByRole('button', { name: 'Se connecter avec une passkey (FIDO2)' }).click();
+    await expect(page).toHaveURL(/\/$/);
+    await page.goto('/securite');
+    await page.getByRole('button', { name: 'Confirmer avec une passkey (FIDO2)' }).click();
+    await expect(page.getByText('Identité confirmée par votre passkey')).toBeVisible();
+    await expect(page.locator('#current_password')).toHaveCount(0);
+    const password = 'une toute nouvelle phrase de passe';
+    await page.locator('#new_password').fill(password);
+    await page.locator('#new_password_confirmation').fill(password);
+    await page.getByRole('button', { name: 'Changer le mot de passe' }).click();
+    await expect(page.getByText('Mot de passe modifié.')).toBeVisible();
+    await logOut(page);
+
+    await logIn(page, email, password);
+    await expect(page).toHaveURL(/\/$/);
+    await page.goto('/comptes');
+    await expect(page.getByRole('link', { name: 'Livret A' })).toBeVisible();
+});

@@ -29,7 +29,10 @@ final class Money
      */
     public static function parse(string $input, string $locale = 'fr'): int
     {
-        $s = str_replace([' ', self::NBSP, self::NNBSP, "\t", '€', "'"], '', trim($input));
+        // Spaces of every kind (no-break, thin, figure… those of an amount copied from elsewhere), the euro sign and
+        // the apostrophe (Swiss thousands separator): the same as the monthly entry in the browser (assets/js/app.js).
+        $s = preg_replace('/[\s\p{Z}\x{FEFF}€\']/u', '', $input)
+            ?? throw new \InvalidArgumentException('Montant invalide.');
         $s = str_replace("\u{2212}", '-', $s); // typographic minus sign
 
         $negative = false;

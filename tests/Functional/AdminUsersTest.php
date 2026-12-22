@@ -6,6 +6,7 @@ namespace Patrimeter\Tests\Functional;
 
 use Patrimeter\Infrastructure\Persistence\UserRepository;
 use Patrimeter\Security\Admin\AdminJournal;
+use Patrimeter\Security\Vault\RecoveryKey;
 use Patrimeter\Tests\Support\FunctionalTestCase;
 use Patrimeter\Tests\Support\TestAdmin;
 use Patrimeter\Tests\Support\TestUsers;
@@ -13,7 +14,8 @@ use Symfony\Component\HttpFoundation\Response;
 
 /**
  * Users managed by the administrator: creation with an activation link (the user chooses the password, then the TOTP
- * at the first sign-in), suspension, TOTP reset and immediate deletion (identifier and admin code asked).
+ * at the first sign-in), link for a lost password, suspension, TOTP reset and immediate deletion (identifier and admin
+ * code asked).
  */
 final class AdminUsersTest extends FunctionalTestCase
 {
@@ -114,6 +116,74 @@ final class AdminUsersTest extends FunctionalTestCase
         self::assertResponseRedirects('/', Response::HTTP_SEE_OTHER);
         $this->client->followRedirect();
         self::assertResponseRedirects('/securite/application');
+    }
+
+    /** Server without SMTP: the link handed over by the administrator is the only way to use the recovery key. */
+    public function testAUserWhoLostThePasswordKeepsTheirDataWithTheLinkOfTheAdministrator(): void
+    {
+        $user = TestUsers::create(static::getContainer(), 'nico');
+        self::createAccount('Livret-Secret-5e2c', 'livret_a', '2025-01-01', $user);
+        $this->submit('/admin/reglages', ['group' => 'mail', 'settings' => ['SMTP_ENABLED' => '0']], '/admin/reglages');
+
+        $first = $this->passwordLink($user->value);
+        $link = $this->passwordLink($user->value);
+        self::assertEmailCount(0);
+        self::assertSame(['label' => 'Lien de nouveau mot de passe', 'target' => 'nico'], array_intersect_key(self::service(AdminJournal::class)->latest()[0], ['label' => 1, 'target' => 1]));
+        $this->client->request('GET', '/admin/utilisateurs');
+        self::assertStringNotContainsString($link, $this->body(), 'shown once');
+
+        // The user, in another browser, almost a day later.
+        $this->client->getCookieJar()->clear();
+        self::clock()->sleep(86_400 - 60);
+        $this->client->request('GET', $first);
+        self::assertResponseStatusCodeSame(Response::HTTP_NOT_FOUND, 'replaced by the second link');
+        $this->client->request('GET', $link);
+        self::assertSelectorTextContains('h1', 'Nouveau mot de passe');
+        $password = 'un mot de passe tout neuf';
+        $this->submit($link, ['password' => $password, 'password_confirmation' => $password, 'recovery_key' => RecoveryKey::format(TestUsers::RECOVERY_KEY), 'code' => TestUsers::totpCode(static::getContainer())], $link);
+        self::assertResponseRedirects('/connexion', Response::HTTP_SEE_OTHER);
+
+        self::clock()->sleep(60);
+        $this->logIn('nico', $password);
+        $this->client->request('GET', '/comptes');
+        self::assertStringContainsString('Livret-Secret-5e2c', $this->body());
+    }
+
+    public function testThePasswordLinkNeedsUnlockedActionsAndExpiresAfterADay(): void
+    {
+        $user = TestUsers::findOrCreate(static::getContainer());
+        $this->submit("/admin/utilisateurs/{$user->value}/mot-de-passe", [], '/admin/utilisateurs');
+        self::assertEmailCount(1);
+        $notice = self::getMailerMessage();
+        self::assertNotNull($notice);
+        self::assertEmailTextBodyContains($notice, 'si vous n\'avez rien demandé, prévenez-le');
+        self::assertEmailTextBodyNotContains($notice, '/mot-de-passe-oublie/', 'the link is not in the notice');
+        $link = $this->passwordLink($user->value);
+
+        $this->submit('/admin/utilisateurs/verrouiller', [], '/admin/utilisateurs');
+        $this->submit("/admin/utilisateurs/{$user->value}/mot-de-passe", [], '/admin/utilisateurs');
+        $this->client->followRedirect();
+        self::assertSelectorTextContains('.flash-error', 'Lecture seule');
+        self::assertSame(2, self::queryInt("SELECT COUNT(*) FROM one_time_tokens WHERE purpose = 'password_reset'"), 'no third link');
+
+        $this->client->getCookieJar()->clear();
+        self::clock()->sleep(86_400);
+        $this->client->request('GET', $link);
+        self::assertResponseStatusCodeSame(Response::HTTP_NOT_FOUND);
+    }
+
+    public function testAnAccountThatNeverHadAPasswordGetsAnActivationLinkInstead(): void
+    {
+        $this->submit('/admin/utilisateurs', ['identifier' => 'invite-local'], '/admin/utilisateurs');
+        $user = self::service(UserRepository::class)->findByEmail('invite-local');
+        self::assertNotNull($user);
+        $this->client->request('GET', '/admin/utilisateurs');
+        $action = "/admin/utilisateurs/{$user['id']->value}/mot-de-passe";
+        self::assertSelectorNotExists("form[action=\"$action\"]");
+
+        $this->submit($action, [], '/admin/utilisateurs');
+        $this->client->followRedirect();
+        self::assertSelectorTextContains('.flash-error', 'donnez-lui un lien d\'activation');
     }
 
     public function testATakenIdentifierIsRefused(): void
@@ -237,6 +307,17 @@ final class AdminUsersTest extends FunctionalTestCase
     }
 
     /** Unlocks the actions with the next code of the admin's app (the sign-in spent the current one). */
+    private function passwordLink(string $user): string
+    {
+        $this->submit("/admin/utilisateurs/$user/mot-de-passe", [], '/admin/utilisateurs');
+        self::assertResponseRedirects('/admin/utilisateurs', Response::HTTP_SEE_OTHER);
+        $message = $this->client->followRedirect()->filter('.flash-success')->text();
+        self::assertStringContainsString('valable 24 heures', $message);
+        self::assertSame(1, preg_match('#http://localhost(/mot-de-passe-oublie/\S+)#', $message, $link), $message);
+
+        return $link[1];
+    }
+
     private function unlock(): void
     {
         self::clock()->sleep(30);

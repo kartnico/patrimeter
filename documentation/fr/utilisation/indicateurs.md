@@ -25,6 +25,6 @@ Il faut au moins un niveau ou un compte ; 10 indicateurs au plus.
 - La page **Patrimoine** les reprend dans le cadre **Mes indicateurs**, pour le mois affiché.
 - Le nom d'un indicateur ouvre sa fiche : ses **douze derniers mois**, la modification et la suppression.
 
-Les valeurs se calculent comme le patrimoine net : parts de propriété et crédits liés compris, un mois non saisi
-reprenant le précédent. Comme vos autres données, les indicateurs sont chiffrés et font partie de
+Les valeurs se calculent comme le patrimoine net : parts de propriété et crédits liés compris, et un compte sans solde
+pour le mois garde son dernier solde connu. Comme vos autres données, les indicateurs sont chiffrés et font partie de
 l'[export](donnees.md).

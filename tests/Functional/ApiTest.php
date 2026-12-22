@@ -46,7 +46,7 @@ final class ApiTest extends ApiTestCase
         }
     }
 
-    public function testATokenIsRecognizableAndTheFormerFormatStaysValid(): void
+    public function testATokenIsRecognizableAndOnlyInItsFormat(): void
     {
         $token = $this->personalToken();
         self::assertMatchesRegularExpression('/\A' . ApiTokens::PATTERN . '\z/', $token);
@@ -57,10 +57,10 @@ final class ApiTest extends ApiTestCase
         self::assertStringContainsString('useDefault = true', $gitleaks);
 
         self::assertSame(Response::HTTP_OK, $this->api('GET', '/api/v1/me', $token)->getStatusCode());
-        // Same selector and secret written in the former format (tokens issued before 2.23.0): still accepted.
+        // Same selector and secret written in the format of the tokens before 2.23.0: refused, as nobody holds one.
         $former = 'pm1.' . substr($token, 11, 24) . '.' . substr($token, 36);
-        self::assertMatchesRegularExpression('/\A' . ApiTokens::PATTERN . '\z/', $former);
-        self::assertSame(Response::HTTP_OK, $this->api('GET', '/api/v1/me', $former)->getStatusCode());
+        self::assertDoesNotMatchRegularExpression('/' . ApiTokens::PATTERN . '/', $former);
+        self::assertSame(Response::HTTP_UNAUTHORIZED, $this->api('GET', '/api/v1/me', $former)->getStatusCode());
     }
 
     public function testATamperedSecretIsRefused(): void

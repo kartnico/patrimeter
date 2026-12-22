@@ -12,8 +12,8 @@ final class PortfolioReset
     public function __construct(private readonly Connection $connection) {}
 
     /**
-     * Erases the portfolio data of the owner; $alongside (the journal entry) runs in the same transaction, so that a
-     * failure of either keeps everything as it was.
+     * Erases the portfolio data of the owner; $alongside (the journal entry, or the keys that sealed the data) runs in
+     * the same transaction, so that a failure of either keeps everything as it was.
      *
      * @param \Closure(): void $alongside
      */
@@ -30,7 +30,6 @@ final class PortfolioReset
             $this->connection->executeStatement('DELETE FROM custom_indicators WHERE user_id = ?', [$owner->value]);
             $this->connection->executeStatement('DELETE FROM entry_reminders WHERE user_id = ?', [$owner->value]);
             $this->connection->executeStatement('DELETE FROM family_members WHERE user_id = ?', [$owner->value]);
-            $this->connection->executeStatement('DELETE FROM game_stars WHERE user_id = ?', [$owner->value]);
             $this->connection->executeStatement('DELETE FROM game_settings WHERE user_id = ?', [$owner->value]);
             $this->connection->executeStatement('DELETE FROM savings_goals WHERE user_id = ?', [$owner->value]);
             $this->connection->executeStatement('DELETE FROM simulation_scenarios WHERE user_id = ?', [$owner->value]);

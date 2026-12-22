@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Patrimeter\Tests\Functional;
 
-use Doctrine\DBAL\Connection;
 use Patrimeter\Domain\Budget\BudgetGroup;
 use Patrimeter\Domain\Budget\Household;
 use Patrimeter\Domain\Budget\MonthlyBudget;
+use Patrimeter\Domain\Game\Challenge;
 use Patrimeter\Domain\Game\SaverStage;
 use Patrimeter\Domain\Month;
 use Patrimeter\Infrastructure\Persistence\BudgetRepository;
@@ -69,7 +69,8 @@ final class ChallengesTest extends FunctionalTestCase
         $streak = $crawler->filter('.challenge-row')->reduce(static fn(Crawler $row): bool => $row->filter('h3')->text() === 'Mois saisis de suite');
         self::assertSame('1 étoile sur 3', $streak->filter('.stars .visually-hidden')->text());
         self::assertSame('Pour la 2ᵉ étoile : Encore 4 mois de saisie de suite.', $streak->filter('.challenge-box.is-next p')->eq(1)->text(), 'still the second star, from two months');
-        self::assertSame(1, self::queryInt("SELECT stars FROM game_stars WHERE user_id = ? AND challenge = 'streak'", [self::owner()->value]));
+        self::assertSame(1, self::service(GameRepository::class)->stars(self::owner())['streak']);
+        self::assertSame(1, self::queryInt('SELECT streak_stars FROM game_settings WHERE user_id = ?', [self::owner()->value]), 'in clear for the monthly reminder');
     }
 
     public function testPendingStarSurvivesReadingChallengesAndSavingWithTheGameOff(): void
@@ -138,7 +139,7 @@ final class ChallengesTest extends FunctionalTestCase
         self::assertSame('/saisie?mois=2026-11', $crawler->filter('.year-months li.is-due a')->attr('href'));
         self::assertCount(0, $crawler->filter('.year-months li.is-later a'));
         self::assertCount(11, $crawler->filter('.year-months a'));
-        self::assertSame('discovery', self::service(Connection::class)->fetchOne('SELECT best_floor FROM game_settings WHERE user_id = ?', [self::owner()->value]), 'the highest floor reached, kept');
+        self::assertSame(SaverStage::Discovery, self::service(GameRepository::class)->settings(self::owner())['best_floor'], 'the highest floor reached, kept');
     }
 
     public function testTheNextStarReadsWithTheColonOfTheLanguage(): void
@@ -204,7 +205,7 @@ final class ChallengesTest extends FunctionalTestCase
         $this->client->followRedirect();
         self::assertStringContainsString('Style inconnu.', $this->flashes());
         $this->submit('/defis/style', ['style' => ''], '/defis');
-        self::assertNull(self::service(Connection::class)->fetchOne('SELECT saver_style FROM game_settings WHERE user_id = ?', [self::owner()->value]));
+        self::assertNull(self::service(GameRepository::class)->settings(self::owner())['style']);
     }
 
     public function testTheGameCanBeTurnedOffAndOnAgain(): void
@@ -275,24 +276,21 @@ final class ChallengesTest extends FunctionalTestCase
     {
         // August, September, October entered: the streak would earn its first star if the dashboard measured it.
         self::service(StatementRepository::class)->save(self::owner(), $this->livret, Month::fromString('2026-08'), 500_000);
-        $stars = 'SELECT COUNT(*) FROM game_stars WHERE user_id = ? AND challenge = ?';
 
         $this->client->request('GET', '/');
         self::assertResponseIsSuccessful();
         self::assertSelectorExists('.first-steps');
-        self::assertSame(1, self::queryInt('SELECT stars FROM game_stars WHERE user_id = ? AND challenge = ?', [self::owner()->value, 'first_steps']), 'accounts created');
-        self::assertSame(0, self::queryInt($stars, [self::owner()->value, 'streak']), 'the other challenges are left to the Défis page');
+        $onTheDashboard = self::service(GameRepository::class)->stars(self::owner());
+        self::assertSame(['first_steps' => 1], $onTheDashboard, 'accounts created; the other challenges are left to the Défis page');
 
         $this->client->request('GET', '/defis');
-        self::assertSame(1, self::queryInt($stars, [self::owner()->value, 'streak']));
+        self::assertSame(1, self::service(GameRepository::class)->stars(self::owner())['streak'] ?? 0);
     }
 
     public function testTheNetWorthCardShowsTheFloorsWithALinkToTheChallenges(): void
     {
-        self::service(\Doctrine\DBAL\Connection::class)->executeStatement(
-            "INSERT INTO game_stars (user_id, challenge, stars, earned_on) VALUES (?, 'streak', 3, '2026-11-01'), (?, 'budget', 2, '2026-11-01')",
-            [self::owner()->value, self::owner()->value],
-        );
+        self::service(GameRepository::class)->raise(self::owner(), Challenge::Streak, 3, '2026-11-01');
+        self::service(GameRepository::class)->raise(self::owner(), Challenge::Budget, 2, '2026-11-01');
 
         // Before any measure of the pyramid (Défis page, monthly entry): the stars alone.
         $crawler = $this->client->request('GET', '/');
@@ -313,10 +311,7 @@ final class ChallengesTest extends FunctionalTestCase
 
     public function testTheFirstStepsCardIsGoneOnceTheSixStarsAreKept(): void
     {
-        self::service(Connection::class)->executeStatement(
-            "INSERT INTO game_stars (user_id, challenge, stars, earned_on) VALUES (?, 'first_steps', 6, '2026-11-01')",
-            [self::owner()->value],
-        );
+        self::service(GameRepository::class)->raise(self::owner(), Challenge::FirstSteps, 6, '2026-11-01');
 
         $this->client->request('GET', '/');
 

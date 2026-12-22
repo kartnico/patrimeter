@@ -27,6 +27,7 @@ use Patrimeter\Security\UserProvider;
 use Patrimeter\Security\UserSessions;
 use Patrimeter\Security\Vault\DataKeys;
 use Patrimeter\Security\Vault\Vault;
+use Patrimeter\Security\WebAuthn\WebAuthn;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -40,7 +41,7 @@ use function Symfony\Component\Translation\t;
 /**
  * My account page, in tabs: profile, sign-in and security (authentication methods, sessions, sign-in log), AI agents;
  * password change, backup codes, sessions signed out one by one or all together. Sensitive actions require an identity confirmation less than 5 minutes old
- * (Reauthentication); changing the password requires the current one.
+ * (Reauthentication); changing the password requires the current one, or one of the user's passkeys when it is lost.
  */
 final class SecurityController extends AbstractController
 {
@@ -64,6 +65,7 @@ final class SecurityController extends AbstractController
     public function show(Request $request, BackupCodes $backupCodes, WebAuthnCredentialRepository $credentials, ApiTokens $apiTokens, EntryReminders $reminders, UserRepository $users): Response
     {
         $user = $this->currentUser->user();
+        $devices = $credentials->all($user->id);
 
         return $this->tab($request, self::TAB_PROFILE, [
             'email_locale' => $users->emailLocale($user->id),
@@ -72,7 +74,9 @@ final class SecurityController extends AbstractController
             'reminder_hour' => EntryReminders::SEND_HOUR,
             'reminder_sender' => $reminders->sender(),
             'backup_codes_left' => $backupCodes->remaining($user->id),
-            'credentials' => $credentials->all($user->id),
+            'credentials' => $devices,
+            'has_passkey' => in_array(WebAuthn::PASSKEY, array_column($devices, 'usage'), true),
+            'confirmed_by_passkey' => $this->reauthentication->isFreshByPasskey($request),
             'api_grants' => $apiTokens->grantsOf($user->id),
             'min_length' => PasswordPolicy::MIN_LENGTH,
         ]);
@@ -136,6 +140,18 @@ final class SecurityController extends AbstractController
         return $this->redirect(InternalPath::sanitize($request->request->getString('_return', '/securite/connexion')), Response::HTTP_SEE_OTHER);
     }
 
+    /** Current password lost: one of the user's passkeys confirms their identity, for the next password change only. */
+    #[Route('/securite/mot-de-passe/passkey', name: 'app_security_password_passkey', methods: ['POST'])]
+    public function confirmByPasskey(Request $request): Response
+    {
+        $result = $this->reauthentication->confirmByPasskey($request, $this->currentUser->user(), $request->request->getString('credential'));
+        if (!$result['confirmed']) {
+            $this->addFlash('error', Sentences::of($result['checked'] ? t('Passkey (FIDO2) refusée.') : t('Trop de tentatives.'), self::delaySentence($result['retryAfter'])));
+        }
+
+        return $this->redirectToRoute('app_security', ['_fragment' => 'password-title'], Response::HTTP_SEE_OTHER);
+    }
+
     #[Route('/securite/mot-de-passe', name: 'app_security_password', methods: ['POST'])]
     public function changePassword(
         Request $request,
@@ -148,12 +164,14 @@ final class SecurityController extends AbstractController
         Connection $connection,
     ): Response {
         $user = $this->currentUser->user();
-        // Current password checked with the same rate limit as signing in.
-        $confirmation = $this->reauthentication->confirm($request, $user, $request->request->getString('current_password'));
-        if (!$confirmation['confirmed']) {
-            $this->addFlash('error', Sentences::of($confirmation['checked'] ? t('Mot de passe actuel incorrect.') : t('Trop de tentatives.'), self::delaySentence($confirmation['retryAfter'])));
+        if (!$this->reauthentication->isFreshByPasskey($request)) {
+            // Current password checked with the same rate limit as signing in.
+            $confirmation = $this->reauthentication->confirm($request, $user, $request->request->getString('current_password'));
+            if (!$confirmation['confirmed']) {
+                $this->addFlash('error', Sentences::of($confirmation['checked'] ? t('Mot de passe actuel incorrect.') : t('Trop de tentatives.'), self::delaySentence($confirmation['retryAfter'])));
 
-            return $this->redirectToRoute('app_security', status: Response::HTTP_SEE_OTHER);
+                return $this->redirectToRoute('app_security', status: Response::HTTP_SEE_OTHER);
+            }
         }
 
         $new = $request->request->getString('new_password');
@@ -174,6 +192,7 @@ final class SecurityController extends AbstractController
             // Only the envelope changes: the data does not have to be re-encrypted.
             $dataKeys->savePasswordEnvelope($user->id, $key, $new);
         });
+        $this->reauthentication->forgetPasskey($request);
         // The current session stays open; all the others end.
         $tokens->getToken()?->setUser($provider->loadUserByIdentifier($user->getUserIdentifier()));
         $this->sessions->revokeOthers($request, $user->id);

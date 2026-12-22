@@ -65,7 +65,8 @@
             "description": "Images pinned by tag and digest: variables *_IMAGE of .gitlab-ci.yml, ARG of the Dockerfiles",
             "managerFilePatterns": [
                 "/^\\.gitlab-ci\\.yml$/",
-                "/^docker/Dockerfile$/"
+                "/^docker/Dockerfile$/",
+                "/^ci/(e2e|php)/Dockerfile$/"
             ],
             "matchStrings": [
                 "[A-Z_]+_IMAGE[:=] ?\"?(?<depName>[a-z0-9.-]+(?:/[a-z0-9._-]+)+):(?<currentValue>[A-Za-z0-9._-]+)@(?<currentDigest>sha256:[a-f0-9]{64})"

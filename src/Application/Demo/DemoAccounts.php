@@ -11,6 +11,7 @@ use Patrimeter\Http\Sentences;
 use Patrimeter\Infrastructure\Crypto\Aead;
 use Patrimeter\Infrastructure\Persistence\DemoAccountRepository;
 use Patrimeter\Security\RetryDelay;
+use Patrimeter\Security\Throttle\ClientNetwork;
 use Patrimeter\Security\User;
 use Patrimeter\Security\UserProvider;
 use Patrimeter\Security\Vault\Vault;
@@ -81,7 +82,7 @@ final class DemoAccounts
 
             return Sentences::of(t('La démonstration est complète pour le moment.'), RetryDelay::sentence($next === null ? 60 : $this->secondsUntil($next)));
         }
-        $perAddress = $this->demoStartLimiter->create($request->getClientIp() ?? 'inconnue')->consume();
+        $perAddress = $this->demoStartLimiter->create(ClientNetwork::of($request))->consume();
         $global = $this->demoStartGlobalLimiter->create('global')->consume();
         if (!$perAddress->isAccepted() || !$global->isAccepted()) {
             $wait = 1;

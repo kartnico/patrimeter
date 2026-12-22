@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Patrimeter\Domain;
 
 /**
- * Months in which a set of accounts has something to enter: from the first opening month to the month after the last
+ * Months in which a set of accounts has something to enter: from the first opening month to the month before the last
  * closing (open-ended while an account stays open). A gap between two accounts (one closed, the next opened later)
  * counts as active: this span only lets the monthly reminder, sent without the user's key, skip a household whose
  * accounts are all closed or not opened yet. The entry form itself applies Account::isActiveIn() to each account.
@@ -14,6 +14,7 @@ final class AccountActivity
 {
     private function __construct(
         public readonly ?Month $from,
+        /** Month of the last closing, excluded; null while an account stays open. */
         public readonly ?Month $until,
     ) {}
 

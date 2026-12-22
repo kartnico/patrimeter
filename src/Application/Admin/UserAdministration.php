@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Patrimeter\Application\Admin;
 
 use Patrimeter\Application\Calendar;
+use Patrimeter\Application\PasswordReset;
 use Patrimeter\Domain\EmailAddress;
 use Patrimeter\Domain\UserId;
 use Patrimeter\Http\PublicUrl;
@@ -27,6 +28,8 @@ use function Symfony\Component\Translation\t;
  *
  * - Creation (an email address or a login): the account has no password yet; the activation link (7 days, single use)
  *   lets the user choose one, then set up the authenticator app at the first sign-in, as any new account.
+ * - Lost password: a link to choose a new one (PasswordReset), for a server without SMTP or an account without address;
+ *   it asks for the recovery key, which keeps the data, so that the link alone never opens them, not even for the admin.
  * - Suspension: no more sign-in nor API token until reactivated; the open sessions end.
  * - TOTP reset: the app and the backup codes removed, the sessions ended; a new app is asked at the next sign-in.
  * - Deletion: immediate, the account and all its data, as when users delete their own account.
@@ -41,6 +44,7 @@ final class UserAdministration
     public function __construct(
         private readonly UserRepository $users,
         private readonly OneTimeTokens $tokens,
+        private readonly PasswordReset $passwordReset,
         private readonly PublicUrl $publicUrl,
         private readonly AccountMailer $mailer,
         private readonly UserSessions $sessions,
@@ -88,6 +92,19 @@ final class UserAdministration
         $this->journal->record(AdminJournal::USER_ACTIVATION_LINK, $user['email']);
 
         return $this->sendActivation($id, $user['email']);
+    }
+
+    /** Link to choose a new password, to hand over to the user; null for an account that never had one, or a demo. */
+    public function passwordLink(UserId $id): ?string
+    {
+        $identifier = $this->identifierOf($id);
+        if ($identifier === null || ($this->users->find($id)['password_hash'] ?? null) === null) {
+            return null;
+        }
+        $this->journal->record(AdminJournal::USER_PASSWORD_LINK, $identifier);
+        $this->notify($identifier, t('Patrimeter : lien de nouveau mot de passe'), t('L\'administrateur du serveur a créé un lien pour choisir un nouveau mot de passe. Il vous le transmet lui-même : si vous n\'avez rien demandé, prévenez-le.'));
+
+        return $this->passwordReset->linkToHandOver($id);
     }
 
     public function suspend(UserId $id): bool

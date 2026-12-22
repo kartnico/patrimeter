@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Patrimeter\Tests\Unit\Domain\Game;
 
+use Patrimeter\Domain\Budget\Household;
 use Patrimeter\Domain\Game\Challenge;
 use Patrimeter\Domain\Game\FirstStep;
 use Patrimeter\Domain\Game\GameFacts;
@@ -104,6 +105,15 @@ final class ChallengeTest extends TestCase
         self::assertSame(SaverStage::Serene, SaverStage::of(new GameFacts($month, $entered, completeMonths: 3, precautionMonths: 3, precautionTarget: 3, consumerCreditFreeMonths: 5)));
         self::assertSame(SaverStage::Builder, SaverStage::Serene->next());
         self::assertNull(SaverStage::Builder->next());
+    }
+
+    /** The months of spending aimed at by the emergency savings: those of the budget by default (3), not 6. */
+    public function testThePrecautionTargetDefaultsToTheBudgetOne(): void
+    {
+        $facts = new GameFacts(Month::fromString('2026-11'), precautionMonths: 3);
+
+        self::assertSame(Household::DEFAULT_PRECAUTION_MONTHS, $facts->precautionTarget);
+        self::assertTrue(SaverStage::Protected->isMet($facts), '3 mois de dépenses sur 3 visés');
     }
 
     public function testLevelsFromTheStarsEarned(): void

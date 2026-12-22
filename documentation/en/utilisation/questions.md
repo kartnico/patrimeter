@@ -8,8 +8,8 @@ Like an account whose nature is liability, with the outstanding principal as a p
 subtracts it.
 
 **I forgot my password.**
-"Forgotten your password?" link; with your recovery key, you keep your data
-([security](securite.md#forgotten-password)).
+**Forgotten your password?** link on the sign-in page or, without emails, a link given by the administrator; with your
+recovery key, you keep your data ([security](securite.md#forgotten-password)).
 
 **I lost my phone.**
 Sign in with a backup code, then change app in My account.
@@ -23,11 +23,11 @@ however, see your address, the number of your accounts and the months entered, a
 Yes: [export your data](donnees.md), then import it on the new instance.
 
 **Can the site be used without JavaScript?**
-Yes: every screen works without JavaScript, which only adds comfort (chart, month calendars, type lists you can
-type into).
+Yes, except passkeys and security keys, which need it. Elsewhere, JavaScript only adds comfort (chart, month
+calendars, type lists you can type into).
 
 **Which version of Patrimeter is installed?**
-It is shown at the bottom of every page, sign-in page included ("Patrimeter, version X.Y.Z").
+At the bottom of every page, sign-in page included ("version X.Y.Z"), unless the administrator has hidden it.
 
 **I started Patrimeter in November: how do I enter the months before?**
 Go to the month you want, then **Copy balances from another month** from November: the accounts opened since
@@ -36,14 +36,14 @@ are included, and saving moves their opening date back
 
 **After an update, the screen has not changed.**
 Reload the page, bypassing the browser cache (Ctrl+Shift+R). If nothing changes, the administrator checks
-the server's update ([checking the update](../exploitation/mise-a-jour.md#2-on-linux)).
+the [server's update](../exploitation/mise-a-jour.md).
 
 **How do I switch to French?**
 Click the language button (globe and **EN**), next to the theme button, then **Français**; same way to come
 back to **English**. The choice is remembered on the device.
 
-**Why is the "Monthly update" menu in bold, with a red dot?**
-No balance of the current month is entered yet: it reminds you, and goes back to normal as soon as you enter it. An
+**Why does the "Monthly update" menu have a red dot?**
+No balance of the current month is entered yet: the dot reminds you, and disappears as soon as you enter it. An
 email reminder is also possible ([My account, monthly reminder](securite.md#monthly-reminder)).
 
 **Where are my savings goals?**

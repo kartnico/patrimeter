@@ -3,7 +3,7 @@
 Patrimeter est un logiciel libre sous licence [MIT](https://opensource.org/license/mit). Il s'appuie sur les projets
 ci-dessous, chacun avec sa propre licence. La liste complète des dépendances livrées avec l'application, version par
 version, est dans
-[THIRD-PARTY-LICENSES.md](https://gitlab.example.org/kartzone/patrimeter/-/blob/main/THIRD-PARTY-LICENSES.md).
+[THIRD-PARTY-LICENSES.md](https://github.com/kartnico/patrimeter/blob/main/THIRD-PARTY-LICENSES.md).
 
 ## Plateforme
 

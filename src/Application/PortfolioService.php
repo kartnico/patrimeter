@@ -392,9 +392,8 @@ final class PortfolioService
         $id = $this->connection->transactional(function () use ($owner, $form, $initial): int {
             $id = $this->accounts->create($owner, $form->data);
             if ($initial !== null) {
-                $month = $this->calendar->currentMonth();
-                $opened = Month::fromDate($form->data['opened_on']);
-                $this->statements->save($owner, $id, $opened->compare($month) > 0 ? $opened : $month, $initial);
+                $month = Account::balanceMonth($form->data['opened_on'], null, $this->calendar->currentMonth());
+                $this->statements->save($owner, $id, $month, $initial);
             }
 
             return $id;

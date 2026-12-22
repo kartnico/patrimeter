@@ -23,6 +23,16 @@ final class AccountTest extends TestCase
         self::assertTrue($a->isArchived());
     }
 
+    public function testTheMonthOfABalanceGivenWithoutOne(): void
+    {
+        $current = Month::fromString('2026-11');
+        self::assertSame('2026-11', Account::balanceMonth('2020-01-15', null, $current)->toString(), 'the current month');
+        self::assertSame('2027-02', Account::balanceMonth('2027-02-01', null, $current)->toString(), 'the opening month, if later');
+        self::assertSame('2019-11', Account::balanceMonth('2015-03-01', '2019-12-31', $current)->toString(), 'the month before the closing');
+        self::assertSame('2026-11', Account::balanceMonth('2015-03-01', '2027-06-30', $current)->toString(), 'a closing to come');
+        self::assertSame('2026-10', Account::balanceMonth('2015-03-01', '2026-11-02', $current)->toString(), 'closed this month');
+    }
+
     public function testOpenAccountStaysActive(): void
     {
         $a = new Account(1, 'CC', 1, 'Compte courant', Level::Precaution, Nature::Asset, '2020-01-01');

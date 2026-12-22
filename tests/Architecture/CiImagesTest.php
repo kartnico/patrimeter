@@ -50,6 +50,29 @@ final class CiImagesTest extends TestCase
         }
     }
 
+    /**
+     * Regression (4.2.1): OpenSSF Scorecard reads the base image in the Dockerfile, and a build argument without a
+     * default is not pinned. The default is the image the job gives, which Renovate updates in both files (the default
+     * of 4.2.0 had gone stale: Renovate did not read ci/php/Dockerfile).
+     */
+    public function testEachDockerfileShowsTheBaseImageItsJobGives(): void
+    {
+        $variables = self::ci()['variables'] ?? null;
+        self::assertIsArray($variables);
+        [$filePatterns, $imagePattern] = self::renovateImageManager();
+        foreach (self::IMAGES as [, , $files, $arguments]) {
+            [$dockerfile, $base] = [$files[0], $arguments[0]];
+            $image = $variables[$base] ?? null;
+            self::assertIsString($image);
+            self::assertMatchesRegularExpression('/@sha256:[0-9a-f]{64}$/', $image, $base);
+            $content = (string) file_get_contents(self::ROOT . $dockerfile);
+            self::assertStringContainsString("\nARG $base=$image\nFROM \${" . $base . "}\n", $content, "$dockerfile: default of $base");
+            $read = array_filter($filePatterns, static fn(string $pattern): bool => preg_match("#$pattern#", $dockerfile) === 1);
+            self::assertNotEmpty($read, "$dockerfile: read by Renovate");
+            self::assertMatchesRegularExpression("#$imagePattern#", "ARG $base=$image", "$dockerfile: updated by Renovate");
+        }
+    }
+
     public function testThePhpJobsUseTheirImageOnceBuilt(): void
     {
         $ci = self::ci();
@@ -152,6 +175,28 @@ final class CiImagesTest extends TestCase
 
         self::assertSame(2, substr_count($script, 'buildah --storage-driver vfs build '), '.ci-image and container-image');
         self::assertDoesNotMatchRegularExpression('/\bbuildah build\b/', $script);
+    }
+
+    /**
+     * File patterns and match string of the Renovate manager of the images pinned by tag and digest.
+     *
+     * @return array{list<string>, string}
+     */
+    private static function renovateImageManager(): array
+    {
+        $config = json_decode((string) file_get_contents(self::ROOT . 'renovate.json'), true, flags: JSON_THROW_ON_ERROR);
+        self::assertIsArray($config);
+        $managers = $config['customManagers'] ?? null;
+        self::assertIsArray($managers);
+        foreach ($managers as $manager) {
+            $strings = is_array($manager) ? $manager['matchStrings'] ?? null : null;
+            $patterns = is_array($manager) ? $manager['managerFilePatterns'] ?? null : null;
+            if (is_array($strings) && is_array($patterns) && is_string($strings[0] ?? null) && str_contains($strings[0], '_IMAGE[:=]')) {
+                // "/…/" in renovate.json: the regular expression between the slashes.
+                return [array_values(array_map(static fn(mixed $pattern): string => is_string($pattern) ? substr($pattern, 1, -1) : '', $patterns)), $strings[0]];
+            }
+        }
+        self::fail('no Renovate manager for the images pinned by tag and digest');
     }
 
     /** @return array<mixed> */

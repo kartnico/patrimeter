@@ -35,19 +35,24 @@ schedules*) ; une planification sans `SECURITY_SCAN` lancerait le pipeline compl
   `ci-e2e` ([`ci/e2e/Dockerfile`](../ci/e2e/Dockerfile)) : l'image Node, avec PHP et les paquets Debian dont Chromium
   a besoin (ceux de `npx playwright install-deps chromium`). Le job `ci-e2e-image` la construit dans leurs pipelines,
   seulement si son étiquette manque (`CI_E2E_IMAGE` : empreinte du Dockerfile, de `install-php.sh`, de la clé, de
-  l'image Node et de la version de PHP). Le navigateur reste dans le cache des jobs, à la version de
-  `package-lock.json` ; si une nouvelle version de Playwright demande d'autres paquets, le job les installe et les
-  nomme dans son journal. La clé du dépôt
+  l'image Node et de la version de PHP). Le navigateur reste dans le cache des jobs (clé `playwright`) : une nouvelle
+  version de Playwright télécharge le sien et efface l'ancien ; si elle demande d'autres paquets, le job les installe
+  et les nomme dans son journal. La clé du dépôt
   est versionnée dans `ci/` (empreinte `1505 8500 A023 5D97 F5D1 0063 B188 E2B6 95BD 4743`,
   valable jusqu'au 04/02/2028 : la remplacer par la nouvelle clé publiée par Surý avant cette date).
   Les jobs qui installent encore PHP eux-mêmes gardent les paquets téléchargés en cache GitLab (`.cache/apt`, une
   clé par version de PHP et de Debian).
 - **Composer** : phar officiel en version figée, empreinte SHA-256 vérifiée
   ([`ci/install-composer.sh`](../ci/install-composer.sh)). Le job `composer` installe les
-  dépendances une seule fois et les transmet aux autres jobs (artefact `vendor/`, conservé 3 h).
+  dépendances une seule fois et les transmet aux autres jobs (artefact `vendor/`, conservé 3 h). Ses téléchargements
+  restent en cache (clé `composer`, lue aussi par `container-image` et `deployment`) : une mise à jour de
+  `composer.lock` ne télécharge que les paquets nouveaux. Deux jobs ne mettent jamais des dossiers différents sous
+  une même clé (`CiCachesTest`).
 - **Images** épinglées par empreinte (`@sha256:…`) et prises hors de Docker Hub pour éviter ses
   limites de téléchargement : miroir AWS des images officielles (`public.ecr.aws/docker/library`)
-  et `ghcr.io`. Mettre à jour une image = changer son empreinte dans les variables du pipeline.
+  et `ghcr.io`. Mettre à jour une image = changer son empreinte dans les variables du pipeline. Les Dockerfiles de
+  `ci/` en reprennent l'image de base comme valeur par défaut de leur `ARG`, pour OpenSSF Scorecard : Renovate met
+  à jour les deux, `CiImagesTest` les compare.
 - **Base de données** : fichier SQLite temporaire créé par les migrations au début de chaque job de
   tests ; aucun service de base n'est nécessaire.
 
@@ -96,7 +101,7 @@ schedules*) ; une planification sans `SECURITY_SCAN` lancerait le pipeline compl
 | report | `pipeline-report` | synthèse en artefact : `reports/pipeline-report.md` |
 | prepare | `renovate` | chaque jour : merge requests de mise à jour des dépendances ([Renovate](#renovate)) |
 | release | `container-publish` | publication de l'image une fois le smoke test et la barrière de sécurité passés : sous `vX.Y.Z`, `latest` et `vX.Y.Z-AAAAMMJJ-p<ID>` pour une étiquette de version, et chaque jour pour la dernière version reconstruite ([pipeline du jour](#controle-quotidien)) ; au moindre échec, rien n'est publié |
-| release | `release` | archive de livraison `release/patrimeter-<commit>.tar.gz` et son empreinte, vérifiée au démarrage ([`ci/build-release.sh`](../ci/build-release.sh)) ; conservée 90 jours |
+| release | `release` | archive de livraison `release/patrimeter-<commit>.tar.gz` et son empreinte, vérifiée au démarrage ([`ci/build-release.sh`](../ci/build-release.sh)), et sa copie pour GitHub dans `release/public/` : mêmes fichiers, avec le domaine d'exemple de la documentation publique au lieu du domaine privé ; conservées 90 jours |
 
 Toute dépréciation, notice ou avertissement PHP fait échouer PHPUnit.
 
@@ -172,8 +177,8 @@ violation de CSP ou une erreur JavaScript.
 
 - Inscription, confirmation de l'adresse, TOTP, clé de récupération, reconnexion.
 - Connexion par mot de passe et TOTP, refus d'un mauvais mot de passe.
-- Mot de passe oublié avec la clé de récupération.
-- Passkey avec PRF, passkey sans PRF, clé FIDO2 en second facteur.
+- Mot de passe oublié avec la clé de récupération, par e-mail ou avec un lien de l'administrateur.
+- Passkey avec PRF, passkey sans PRF, clé FIDO2 en second facteur, passkey à la place d'un mot de passe perdu.
 - Client MCP : découverte, connexion et consentement dans le navigateur, échange PKCE, appel d'un outil.
 - Thème, avec et sans JavaScript ; saisie mensuelle ; bien immobilier avec ses crédits.
 
@@ -553,7 +558,7 @@ Site Zensical bilingue publié sur GitHub Pages depuis les étiquettes protégé
 |---|---|---|
 | `documentation` | tous (sauf sécurité quotidienne) | construit les deux sites, pour vérifier qu'ils se construisent ; avec les vraies captures dans le pipeline complet |
 | `captures` | complet et tag public | captures d'écran de l'application réelle, dans chaque langue, données de démonstration (`playwright.captures.config.mjs`) |
-| `github-publish` | tag public | publie atomiquement le code, le tag et les sites avec captures sur GitHub |
+| `github-publish` | tag public | publie atomiquement le code, le tag et les sites avec captures sur GitHub ; joint à la Release l'archive, son empreinte, `compose.yaml` et `patrimeter.env.example`, puis la publie |
 
 Les procédures d'exploitation (`docs/X.md` et leur traduction `docs/X.en.md`), le CHANGELOG, SECURITY.md et la
 référence de l'API (générée depuis `docs/openapi.yaml` et `docs/openapi.en.yaml`) sont repris dans chaque site à la

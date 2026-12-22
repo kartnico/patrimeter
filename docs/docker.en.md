@@ -1,24 +1,26 @@
 # Installing with Docker
 
 Patrimeter runs in three containers described by `compose.yaml`: the application, the scheduled tasks and the daily
-backup. The commands run as **root** (or as a user of the `docker` group).
+backup. The commands run as **root** (or as a user of the `docker` group). On a Synology NAS:
+[Installing on a Synology NAS](synology.en.md).
 
 ## 1. Requirements
 
 - Linux with **Docker** and **Docker Compose** (or Podman 4.7 or newer, with `podman compose`).
-- The public Docker Hub repository name from the release README; no GitLab account is needed.
 - An **HTTPS reverse proxy** in front of the container: HTTPS is mandatory.
 - Optional: an SMTP server, for the emails (registrations, forgotten password, alerts).
 
 ## 2. Installing
 
-Open the version tag in the public GitHub repository. Download `compose.yaml` and `patrimeter.env.example` from
-the `docker/` directory. Replace `kartnico/patrimeter` below with the published repository.
+Download the two files of the latest version, then prepare the configuration:
 
 ```sh
-# Folder of the installation, with the two downloaded files
+# Folder of the installation
 mkdir -p /srv/patrimeter-docker
 cd /srv/patrimeter-docker
+# The two files of the latest version, published on GitHub
+curl -fsSLO https://raw.githubusercontent.com/kartnico/patrimeter/main/docker/compose.yaml
+curl -fsSLO https://raw.githubusercontent.com/kartnico/patrimeter/main/docker/patrimeter.env.example
 # Configuration from the template, readable by root only
 printf 'PATRIMETER_IMAGE=docker.io/kartnico/patrimeter:latest\n' > .env
 cp patrimeter.env.example patrimeter.env
@@ -51,7 +53,14 @@ Only `app` has an HTTP probe. `scheduler` and `backup` should be running, withou
 To check their activity, inspect `docker compose logs scheduler backup`.
 
 The container serves the site over HTTP on port 8080. The reverse proxy publishes it over HTTPS, for example with
-nginx:
+nginx on the same machine. Its `patrimeter` log format, which masks the single-use tokens of the addresses, is
+defined in `patrimeter-limits.conf`:
+
+```sh
+# Log format and limits of Patrimeter, in the http context of nginx
+curl -fsSL -o /etc/nginx/conf.d/patrimeter-limits.conf \
+    https://raw.githubusercontent.com/kartnico/patrimeter/main/docs/nginx/patrimeter-limits.conf
+```
 
 ```nginx
 server {
@@ -59,7 +68,7 @@ server {
     server_name patrimeter.example.fr;
     # ssl_certificate and ssl_certificate_key: your certificate
 
-    # Single-use tokens masked: "map" and "log_format patrimeter" of patrimeter-limits.conf (http context)
+    # Single-use tokens masked in the log (format of patrimeter-limits.conf)
     access_log /var/log/nginx/access.log patrimeter;
 
     location / {
@@ -80,9 +89,9 @@ terminal, never in the container's log:
 docker compose exec app patrimeter-console app:admin:setup-code
 ```
 
-Users are then created in the administration (`/admin`), with "Create an account" on the sign-in page, or with
-`docker compose exec app patrimeter-console app:user:create you@example.com` ([Administration](administration.en.md)).
-To change a setting later (demonstration mode, email server…): the administration or [Settings](reglages.en.md).
+Then create the users' accounts in the [administration](administration.en.md), or let them register from the
+sign-in page. To change a setting later (demonstration mode, email server…): the administration or
+[Settings](reglages.en.md).
 
 ## 4. Updating
 
@@ -99,9 +108,9 @@ docker compose up -d
 On every new version, the database is backed up before any change, in the data volume
 (`var/backups-before-update`, the latest three). The bottom of every page shows the installed version.
 
-**Optional automatic rollout (Docker Compose v2)**: after testing your backups, schedule
-`docker compose pull && docker compose up -d --wait` from the installation directory. Monitor failures. This follows
-the selected tag and preserves named volumes; never use `down -v`. A digest stays pinned.
+**Automatic update**, optional: once your backups are tested, you can schedule
+`docker compose pull && docker compose up -d --wait` from the installation folder, and watch for failures. Never run
+`docker compose down -v`, which would erase the data volumes.
 
 **Image tags**: `latest` follows the newest version; `vX.Y.Z` stays on that version. Every day, the image of the
 newest version is rebuilt with the security fixes of Debian and PHP, then `vX.Y.Z` and `latest` point to it;
@@ -146,6 +155,26 @@ docker compose stop app scheduler backup
 docker compose run --rm --no-deps backup patrimeter-restore --check "$ARCHIVE"
 docker compose run --rm --no-deps backup patrimeter-restore "$ARCHIVE"
 docker compose up -d
+```
+
+For an encrypted copy of each backup off the server, create an age key pair off the server
+([backup, § 2](backup.en.md#2-copying-off-the-server)), then set the public key and the copy command in
+`patrimeter.env`:
+
+```text
+PATRIMETER_BACKUP_AGE_RECIPIENTS=age1…
+PATRIMETER_BACKUP_COPY=cp -t /offsite
+```
+
+The destination folder, off the server (network share, USB drive), is mounted into the `backup` service only, by a
+`compose.override.yaml` file next to `compose.yaml`. `docker compose up -d` then applies both changes.
+
+```yaml
+# Folder /offsite of the backup service: the encrypted copy of each backup
+services:
+  backup:
+    volumes:
+      - /mnt/backup/patrimeter:/offsite
 ```
 
 ## 6. Podman

@@ -1,41 +1,31 @@
 # API REST et service MCP
 
-Deux accès aux mêmes données, avec **les mêmes mécanismes d'authentification que le site**, l'utilisateur
-se connectant dans son navigateur (mot de passe et TOTP, ou passkey) :
+Deux accès aux mêmes données, avec **les mêmes mécanismes d'authentification que le site** : l'utilisateur se connecte
+depuis son navigateur (mot de passe et TOTP, ou passkey).
 
 - **API REST** : `/api/v1/…`, JSON, montants en centimes (entiers), mois au format `AAAA-MM`.
-- **Service MCP** : `/mcp`, pour un assistant ou un client MCP. Révision `2026-07-28`, et révisions
-  antérieures pour les clients plus anciens, par [`symfony/mcp-bundle`](https://symfony.com/doc/current/ai/bundles/mcp-bundle.html)
-  (expérimental : figé dans `composer.lock`).
+- **Service MCP** : `/mcp`, pour un assistant ou un client MCP (révision `2026-07-28` du protocole, et les
+  précédentes pour les clients plus anciens).
 
 ## Activation
 
-L'API et le service MCP sont **désactivés par défaut**, chacun par sa variable d'environnement, comme dans
-Carbure : une instance n'expose que ses pages tant que l'administrateur n'en décide pas autrement. Dans
-`.env.local` ([installation § 3](installation.md#3-configurer)) ou le fichier d'environnement du
-conteneur :
+L'API et le service MCP sont **désactivés par défaut**. Pour les activer, dans `.env.local`
+([installation § 3](installation.md#3-configurer)), `patrimeter.env` avec Docker, ou dans l'administration
+([Réglages](reglages.md#5-dans-ladministration)) :
 
 ```sh
 API_ENABLED=true   # API REST, /api/v1/…
 MCP_ENABLED=true   # service MCP, /mcp
 ```
 
-Un service désactivé répond 404 sur toutes ses adresses, avant le routage et le pare-feu
-(`Http\ApiAvailabilitySubscriber`), métadonnées OAuth comprises. Le serveur d'autorisation OAuth (`/oauth/…`,
+Un service désactivé répond 404 sur toutes ses adresses, métadonnées OAuth comprises. Le serveur d'autorisation OAuth (`/oauth/…`,
 `/.well-known/oauth-authorization-server`) et les jetons personnels (page Mon compte) n'existent que si l'un des
 deux est activé. Les jetons déjà émis restent en base et resservent si le service est réactivé.
-
-Tous les contrôles propres à ces services demandent à `Http\ApiService` à quel service une requête s'adresse :
-disponibilité, origine des requêtes MCP, débit par jeton, destinataire du jeton, format des erreurs. Après le
-routage, la route résolue décide ; avant lui, le chemin décodé comme le décodent le routeur et les pare-feu
-(`/%6Dcp` est `/mcp`). Une requête n'est donc jamais routée vers un service et contrôlée comme un autre
-(`RouteServiceTest`, pour toutes les routes et leurs adresses encodées). Un jeton présenté à une route qui n'est ni
-l'API ni le MCP n'ouvre rien.
 
 ## Authentification
 
 Patrimeter est son propre serveur d'autorisation OAuth 2.1 : code d'autorisation avec PKCE (S256), clients
-publics, jeton porteur. Le pare-feu utilise l'authentificateur natif `access_token` de Symfony.
+publics, jeton porteur.
 
 | Accès | Obtention | Durée |
 |---|---|---|
@@ -44,12 +34,9 @@ publics, jeton porteur. Le pare-feu utilise l'authentificateur natif `access_tok
 
 Dans les deux cas : `Authorization: Bearer patrimeter_…`.
 
-- **Format reconnaissable** : un jeton commence toujours par `patrimeter_`, suivi de 24 caractères hexadécimaux, de
-  `_` et de 43 caractères base64url. Un détecteur de secrets repère ainsi un jeton publié par erreur (dépôt de code,
-  ticket, journal) : la règle `patrimeter-api-token` de [`.gitleaks.toml`](../.gitleaks.toml) l'applique à ce dépôt,
-  et son expression régulière se reprend dans tout autre outil. Les jetons de l'ancien format (`pm1.…`, avant la
-  2.23.0) restent valides jusqu'à leur expiration. Un jeton exposé se retire depuis l'onglet « Agents IA ».
-
+- **Format reconnaissable** : un jeton commence toujours par `patrimeter_`. Un détecteur de secrets repère ainsi un
+  jeton publié par erreur (dépôt de code, ticket, journal) ; l'expression de la règle `patrimeter-api-token` de
+  [`.gitleaks.toml`](../.gitleaks.toml) se reprend dans tout outil.
 - **Portées** : `patrimeter.read` (par défaut), `patrimeter.write` (écriture, comprend la lecture). Sans la
   bonne portée : `403` et `WWW-Authenticate: Bearer error="insufficient_scope"`.
 - **Destinataire** (RFC 8707) : un jeton OAuth ne vaut que pour sa ressource, `<DEFAULT_URI>/mcp` ou
@@ -68,9 +55,10 @@ resource_metadata="…"`, qui mène à `/.well-known/oauth-protected-resource/mc
 
 - **Document de métadonnées** (*Client ID Metadata Document*, préféré par la spécification MCP) : son
   `client_id` est l'adresse HTTPS d'un document JSON (`client_id`, `redirect_uris`, `client_name`). Le serveur
-  le lit avec le HttpClient de Symfony, jamais vers le réseau local ni la boucle locale, sans redirection, en
-  64 Ko au plus, et le garde une heure. Le serveur doit pouvoir joindre l'adresse du document.
-- **Inscription dynamique** (RFC 7591) sur `POST /oauth/register`, limitée à 10 par heure et par adresse IP.
+  le télécharge (jamais sur le réseau local ni la boucle locale, sans redirection, 64 Ko au plus) et le garde une
+  heure : il doit pouvoir joindre son adresse.
+- **Inscription dynamique** (RFC 7591) sur `POST /oauth/register`, limitée à 10 par heure et par adresse IP (par
+  réseau /64 en IPv6), et à 30 par heure au total, comptées à part des inscriptions d'utilisateurs.
 
 Adresses de retour en HTTPS, ou en HTTP sur la boucle locale.
 
@@ -84,8 +72,7 @@ Insomnia, Postman…) ou un générateur de code. Sa version lisible, avec chaqu
 et ses schémas : [référence de l'API](https://docs.patrimeter.fr/fr/exploitation/api-reference/)
 (documentation en ligne). Chaque instance sert aussi la référence de sa version, sans accès à Internet : Mon compte,
 onglet « Agents IA », **Référence de l'API de ce serveur** (`/securite/agents-ia/reference-api`, avec les deux
-descriptions à télécharger), tant que l'API REST est activée. Un test vérifie que la description couvre exactement les
-routes de l'API et que les réponses réelles respectent ses schémas.
+descriptions à télécharger), tant que l'API REST est activée.
 
 Avec `curl`, un jeton personnel dans `$TOKEN` :
 
@@ -116,9 +103,8 @@ curl -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' -X PU
 | `GET /api/v1/accounts/{id}/shares` | Parts d'un bien |
 | `PUT`, `DELETE /api/v1/accounts/{id}/shares/{mois}` | Part à partir d'un mois (`share_millionths`, de 1 à 1 000 000) |
 
-Les corps de requête sont en JSON (`Content-Type: application/json`, sinon `415`), lus et validés par
-`#[MapRequestPayload]` et les contraintes de Symfony. Un nombre décimal là où un entier est attendu est
-refusé, jamais tronqué.
+Les corps de requête sont en JSON (`Content-Type: application/json`, sinon `415`). Un nombre décimal là où un entier
+est attendu est refusé, jamais tronqué.
 
 Erreurs au format `application/problem+json` (RFC 9457) : `{"title", "status"}`, et `errors` (champ →
 message) pour une donnée refusée (`422`). Le compte d'un autre utilisateur répond `404`, comme un compte

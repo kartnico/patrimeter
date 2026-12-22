@@ -1,24 +1,26 @@
 # Installer avec Docker
 
 Patrimeter tourne dans trois conteneurs décrits par `compose.yaml` : l'application, les tâches planifiées et la
-sauvegarde quotidienne. Les commandes se lancent en **root** (ou avec un utilisateur du groupe `docker`).
+sauvegarde quotidienne. Les commandes se lancent en **root** (ou avec un utilisateur du groupe `docker`). Sur un NAS
+Synology : [Installer sur un NAS Synology](synology.md).
 
 ## 1. Prérequis
 
 - Linux avec **Docker** et **Docker Compose** (ou Podman 4.7 et plus récent, avec `podman compose`).
-- Le nom du dépôt Docker Hub public indiqué dans le README de la version ; aucun compte GitLab nécessaire.
 - Un **proxy inverse HTTPS** devant le conteneur : HTTPS est obligatoire.
 - Facultatif : un serveur SMTP, pour les e-mails (inscriptions, mot de passe oublié, alertes).
 
 ## 2. Installer
 
-Ouvrez le tag de version sur le dépôt GitHub public. Téléchargez `compose.yaml` et `patrimeter.env.example` depuis
-le dossier `docker/`. Remplacez `kartnico/patrimeter` ci-dessous par le dépôt publié.
+Téléchargez les deux fichiers de la dernière version, puis préparez la configuration :
 
 ```sh
-# Dossier de l'installation, avec les deux fichiers téléchargés
+# Dossier de l'installation
 mkdir -p /srv/patrimeter-docker
 cd /srv/patrimeter-docker
+# Les deux fichiers de la dernière version, publiés sur GitHub
+curl -fsSLO https://raw.githubusercontent.com/kartnico/patrimeter/main/docker/compose.yaml
+curl -fsSLO https://raw.githubusercontent.com/kartnico/patrimeter/main/docker/patrimeter.env.example
 # Configuration à partir du modèle, lisible par root seulement
 printf 'PATRIMETER_IMAGE=docker.io/kartnico/patrimeter:latest\n' > .env
 cp patrimeter.env.example patrimeter.env
@@ -50,7 +52,15 @@ docker compose ps
 Seul `app` a une sonde HTTP. `scheduler` et `backup` doivent être en cours d’exécution, sans mention `healthy`.
 Pour vérifier leur activité, consultez `docker compose logs scheduler backup`.
 
-Le conteneur sert le site en HTTP sur le port 8080. Le proxy inverse le publie en HTTPS, par exemple avec nginx :
+Le conteneur sert le site en HTTP sur le port 8080. Le proxy inverse le publie en HTTPS, par exemple avec nginx sur la
+même machine. Son format de journal `patrimeter`, qui masque les jetons à usage unique des adresses, est défini dans
+`patrimeter-limits.conf` :
+
+```sh
+# Format de journal et limites de Patrimeter, dans le contexte http de nginx
+curl -fsSL -o /etc/nginx/conf.d/patrimeter-limits.conf \
+    https://raw.githubusercontent.com/kartnico/patrimeter/main/docs/nginx/patrimeter-limits.conf
+```
 
 ```nginx
 server {
@@ -58,7 +68,7 @@ server {
     server_name patrimeter.example.fr;
     # ssl_certificate et ssl_certificate_key : votre certificat
 
-    # Jetons à usage unique masqués : « map » et « log_format patrimeter » de patrimeter-limits.conf (contexte http)
+    # Jetons à usage unique masqués dans le journal (format de patrimeter-limits.conf)
     access_log /var/log/nginx/access.log patrimeter;
 
     location / {
@@ -79,11 +89,9 @@ dans votre terminal, jamais dans le journal du conteneur :
 docker compose exec app patrimeter-console app:admin:setup-code
 ```
 
-Les utilisateurs se créent ensuite dans l'administration (`/admin`), par « Créer un compte » sur la page de connexion,
-ou par `docker compose exec app patrimeter-console app:user:create vous@example.fr`
-([Administration](administration.md)).
-Pour changer un réglage plus tard (mode démonstration, serveur d'e-mails…) : l'administration ou
-[Réglages](reglages.md).
+Créez ensuite les comptes des utilisateurs dans l'[administration](administration.md), ou laissez-les s'inscrire
+depuis la page de connexion. Pour changer un réglage plus tard (mode démonstration, serveur d'e-mails…) :
+l'administration ou [Réglages](reglages.md).
 
 ## 4. Mettre à jour
 
@@ -100,9 +108,9 @@ docker compose up -d
 À chaque nouvelle version, la base est sauvegardée avant tout changement, dans le volume des données
 (`var/backups-before-update`, les trois dernières). Le pied de chaque page affiche la version installée.
 
-**Déploiement automatique facultatif (Docker Compose v2)** : après avoir testé vos sauvegardes, planifiez
-`docker compose pull && docker compose up -d --wait` depuis le dossier d’installation. Surveillez les échecs. Cela suit
-le tag choisi et conserve les volumes nommés ; ne faites jamais `down -v`. Une empreinte reste figée.
+**Mise à jour automatique**, facultative : une fois vos sauvegardes testées, vous pouvez planifier
+`docker compose pull && docker compose up -d --wait` depuis le dossier de l'installation, et surveiller ses échecs. Ne
+lancez jamais `docker compose down -v`, qui effacerait les volumes de données.
 
 **Étiquettes de l'image** : `latest` suit la version la plus récente ; `vX.Y.Z` reste sur cette version. Chaque jour,
 l'image de la dernière version est reconstruite avec les correctifs de sécurité de Debian et de PHP, puis `vX.Y.Z` et
@@ -149,6 +157,27 @@ docker compose stop app scheduler backup
 docker compose run --rm --no-deps backup patrimeter-restore --check "$ARCHIVE"
 docker compose run --rm --no-deps backup patrimeter-restore "$ARCHIVE"
 docker compose up -d
+```
+
+Pour une copie chiffrée de chaque sauvegarde hors du serveur, créez une paire de clés age hors du serveur
+([sauvegarde, § 2](backup.md#2-copie-hors-du-serveur)), puis indiquez dans `patrimeter.env` la clé publique et la
+commande de copie :
+
+```text
+PATRIMETER_BACKUP_AGE_RECIPIENTS=age1…
+PATRIMETER_BACKUP_COPY=cp -t /offsite
+```
+
+Le dossier de destination, hors du serveur (partage réseau, disque USB), se monte dans le seul service `backup`, par
+un fichier `compose.override.yaml` à côté de `compose.yaml`. `docker compose up -d` applique ensuite les deux
+changements.
+
+```yaml
+# Dossier /offsite du service backup : la copie chiffrée de chaque sauvegarde
+services:
+  backup:
+    volumes:
+      - /mnt/sauvegarde/patrimeter:/offsite
 ```
 
 ## 6. Podman

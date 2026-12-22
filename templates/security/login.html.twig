@@ -20,9 +20,7 @@
         <input type="password" id="password" name="password" autocomplete="current-password" required{% if last_email %} autofocus{% endif %}>
         <button type="submit" class="btn btn-primary btn-block">{{ 'Se connecter'|trans }}</button>
     </form>
-    {%- if mail_configured() %}
     <p class="login-alt"><a href="{{ path('app_password_forgot') }}">{{ 'Mot de passe oublié ?'|trans }}</a></p>
-    {%- endif %}
     <form method="post" action="{{ path('app_passkey_login') }}" class="form webauthn-form" data-webauthn="authenticate" data-webauthn-options="{{ path('app_passkey_login_options') }}" data-webauthn-field="credential" data-webauthn-prf hidden>
         <input type="hidden" name="_csrf" value="{{ csrf_token('patrimeter') }}">
         <input type="hidden" name="credential">

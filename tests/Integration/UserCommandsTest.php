@@ -7,11 +7,13 @@ namespace Patrimeter\Tests\Integration;
 use Doctrine\DBAL\Connection;
 use Patrimeter\Application\Carbure\CarbureLink;
 use Patrimeter\Application\Registration;
+use Patrimeter\Domain\Game\Challenge;
 use Patrimeter\Domain\Month;
 use Patrimeter\Infrastructure\Persistence\AccountRepository;
 use Patrimeter\Infrastructure\Persistence\BudgetRepository;
 use Patrimeter\Infrastructure\Persistence\CarbureLinkRepository;
 use Patrimeter\Infrastructure\Persistence\FamilyMemberRepository;
+use Patrimeter\Infrastructure\Persistence\GameRepository;
 use Patrimeter\Infrastructure\Persistence\OwnershipShareRepository;
 use Patrimeter\Infrastructure\Persistence\StatementRepository;
 use Patrimeter\Infrastructure\Persistence\UserRepository;
@@ -74,7 +76,9 @@ final class UserCommandsTest extends IntegrationTestCase
 
         $refused = $this->execute('app:user:set-password', ['email' => TestUsers::EMAIL], [self::PASSWORD]);
         self::assertSame(Command::FAILURE, $refused->getStatusCode(), 'données chiffrées : --erase-data exigé');
+        self::assertStringContainsString('clé de récupération, créez-lui', $refused->getDisplay(), 'the way that keeps the data');
         $account = self::createAccount('Livret', 'livret_a');
+        self::createBudget($id, 'Alex', 'Logement', 'Loyer', 80_000);
 
         $command = $this->execute('app:user:set-password', ['email' => TestUsers::EMAIL, '--erase-data' => true], [self::PASSWORD]);
 
@@ -84,6 +88,7 @@ final class UserCommandsTest extends IntegrationTestCase
         self::assertNotSame($stampBefore, $user['session_stamp'] ?? null);
         self::assertSame(0, self::queryInt('SELECT COUNT(*) FROM accounts WHERE id = ?', [$account]), 'données effacées');
         self::assertSame(0, self::queryInt('SELECT COUNT(*) FROM key_envelopes WHERE user_id = ?', [$id->value]));
+        self::assertSame(0, self::queryInt('SELECT COUNT(*) FROM budget_categories WHERE user_id = ?', [$id->value]), 'the budget too: the lost key sealed it');
         self::assertSame(0, $throttle->passwordRetryAfter('198.51.100.1', TestUsers::EMAIL));
         self::assertSame(Command::FAILURE, $this->execute('app:user:set-password', ['email' => 'inconnu@example.test'], [self::PASSWORD])->getStatusCode());
     }
@@ -151,6 +156,7 @@ final class UserCommandsTest extends IntegrationTestCase
         self::service(CarbureLinkRepository::class)->save($owner, new CarbureLink(FakeCarbure::URL, FakeCarbure::TOKEN, [1 => 'Logement'], [1 => 0]));
         $before = self::service(Connection::class)->fetchOne('SELECT ciphertext FROM accounts WHERE id = ?', [$id]);
 
+        self::service(GameRepository::class)->raise($owner, Challenge::Precaution, 2, '2026-11-01');
         self::assertSame(Command::FAILURE, $this->execute('app:user:rotate-key', ['email' => TestUsers::EMAIL], ['faux mot de passe'])->getStatusCode());
         $command = $this->execute('app:user:rotate-key', ['email' => TestUsers::EMAIL], [TestUsers::PASSWORD]);
 
@@ -174,5 +180,6 @@ final class UserCommandsTest extends IntegrationTestCase
         self::assertSame('Sam', $imported?->name, 'membre du compte famille rechiffré');
         self::assertSame('Livret de Sam', is_array($imported->accounts[0] ?? null) ? $imported->accounts[0]['name'] : null);
         self::assertSame(FakeCarbure::TOKEN, self::service(CarbureLinkRepository::class)->find($owner)?->token, 'lien Carbure rechiffré');
+        self::assertSame(['precaution' => 2], self::service(GameRepository::class)->stars($owner), 'challenges encrypted again');
     }
 }

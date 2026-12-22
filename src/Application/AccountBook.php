@@ -79,9 +79,8 @@ final class AccountBook
         return $this->connection->transactional(function () use ($owner, $form): int {
             $id = $this->accounts->create($owner, $form->data);
             if ($form->initialCents !== null) {
-                $month = $this->calendar->currentMonth();
-                $opened = Month::fromDate($form->data['opened_on']);
-                $this->statements->save($owner, $id, $opened->compare($month) > 0 ? $opened : $month, $form->initialCents);
+                $month = Account::balanceMonth($form->data['opened_on'], null, $this->calendar->currentMonth());
+                $this->statements->save($owner, $id, $month, $form->initialCents);
             }
 
             return $id;

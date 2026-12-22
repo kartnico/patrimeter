@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Patrimeter\Domain\Game;
 
+use Patrimeter\Domain\Budget\Household;
 use Patrimeter\Domain\Month;
 
 /**
@@ -33,7 +34,7 @@ final class GameFacts
         public readonly bool $hasHousehold = false,
         public readonly bool $hasProperty = false,
         public readonly ?int $precautionMonths = null,
-        public readonly int $precautionTarget = 6,
+        public readonly int $precautionTarget = Household::DEFAULT_PRECAUTION_MONTHS,
         public readonly int $consumerCreditFreeMonths = 0,
         public readonly int $budgetMonths = 0,
         public readonly int $goalCount = 0,

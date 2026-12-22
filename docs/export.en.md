@@ -76,7 +76,7 @@ safe and delete it after use. The export requires a recent confirmation of ident
   ],
   "scenarios": [
     {
-      "name": "Arrêt de Camille",
+      "name": "Arrêt de Flo",
       "adult": 1,
       "periods": [{ "monthly_cents": 252000, "months": 12 }],
       "after_cents": 420000,
@@ -98,7 +98,7 @@ safe and delete it after use. The export requires a recent confirmation of ident
   ],
   "credits": [
     {
-      "name": "Voiture de Sam",
+      "name": "Voiture de Nico",
       "price_cents": 2400000,
       "down_payment_cents": 400000,
       "months": 48,
@@ -111,7 +111,7 @@ safe and delete it after use. The export requires a recent confirmation of ident
 
 - `ref`: identifier of the account in the file; `linked_asset_ref` refers to it for a loan linked to a
   property.
-- `holder` (since Patrimeter 4.2): who holds the account in the household, `null` for the whole household. `key` is
+- `holder`: who holds the account in the household, `null` for the whole household. `key` is
   `adulte-1`, `adulte-2`, `enfant-<number>` (the number of the child in the budget) or `couple`, with then
   `first_share`, the part of the first adult in millionths.
 - `type`: code of the account type (the same on every instance), not its number.
@@ -121,28 +121,26 @@ safe and delete it after use. The export requires a recent confirmation of ident
   for the shared budget, otherwise the adult's number. An item's `child_ref` and `account_ref` refer to the
   children and accounts of the file, an amount's `line_ref` to an item. `split_rule`: `income` (in proportion to
   income) or `fixed` (fixed share of the first adult, `first_adult_share_millionths`).
-  Since Patrimeter 2.26: `adult_birth_years` (in the order of the adults) and a child's `birth_year`, years of birth
-  (`null` if unknown); a month's `child_incomes`, incomes of a child of working age (16 in the year), `child_ref`
-  referring to the child. Absent from an older file, which is imported as it is.
-  Since Patrimeter 3.13: `joint_account`, `false` for a couple without a joint account (each adult pays their share of
-  the shared expenses directly); absent from an older file: `true`.
-- `goals`: the [savings goals](https://docs.patrimeter.fr/en/utilisation/objectifs/); `scope` is
-  `net` (net worth), `level` (level `level`) or `accounts` (accounts of the file, `account_refs`); the starting point
-  (`start_month`, `start_cents`) is kept as it is. Since Patrimeter 3.13: `scope` can be `net_excl_residence` (net
-  worth without the main residence); `withdrawal_rate_bps`, withdrawal rate of a financial independence goal
-  (400 = 4%), and `assumed_return_bps`, assumed real return, in basis points, or `null`.
-- `indicators` (since Patrimeter 3.4): the
-  [custom indicators](https://docs.patrimeter.fr/en/utilisation/indicateurs/), their levels
+  `adult_birth_years` (in the order of the adults) and a child's `birth_year`: years of birth (`null` if unknown); a
+  month's `child_incomes`: incomes of a child of working age (16 in the year), `child_ref` referring to the child.
+  `joint_account`: `false` for a couple without a joint account (each adult pays their share of the shared expenses
+  directly).
+- `goals`: the [savings goals](https://docs.patrimeter.fr/en/utilisation/objectifs/). `scope` is `net` (net
+  worth), `net_excl_residence` (without the main residence), `level` (level `level`) or `accounts` (accounts of the
+  file, `account_refs`); the starting point (`start_month`, `start_cents`) is kept as it is. For a financial
+  independence goal: `withdrawal_rate_bps`, the withdrawal rate (400 = 4%), and `assumed_return_bps`, the assumed
+  real return in basis points, or `null`.
+- `indicators`: the [custom indicators](https://docs.patrimeter.fr/en/utilisation/indicateurs/), their levels
   (`levels`) and their accounts of the file (`account_refs`).
-- `scenarios` (since Patrimeter 3.10): the [simulation scenarios](https://docs.patrimeter.fr/en/utilisation/simulation/),
+- `scenarios`: the [simulation scenarios](https://docs.patrimeter.fr/en/utilisation/simulation/),
   ten at most; `adult` is the number of the adult of the budget, `periods` one or two periods (36 months in all at
   most), `after_cents` the income afterwards, `wants_cut_percent` the cut of the wants (0 to 100).
-- `projections` (since Patrimeter 3.13): the long-term assumptions saved
+- `projections`: the long-term assumptions saved
   ([Simulation](https://docs.patrimeter.fr/en/utilisation/simulation/)), ten at most: horizon in years, monthly
   saving, yearly return of each level before inflation, inflation and withdrawal rate in basis points (250 = 2.5%),
   retirement pensions (`adult`: number of the adult, departure `age`, net amount a month) and one-off events (year,
   signed amount, level).
-- `credits` (since Patrimeter 4.2): the loan scenarios saved
+- `credits`: the loan scenarios saved
   ([Simulation](https://docs.patrimeter.fr/en/utilisation/simulation/)), ten at most: price, down payment, duration
   in months, yearly rate and yearly change of the value in basis points (-1500 = -15%), `null` when the item does not
   count in the net worth.
@@ -156,29 +154,18 @@ created again on the other instance.
 
 - Into an account that is **still empty**: the import does not merge with existing accounts, nor with a budget,
   goals, indicators or simulation scenarios already there.
-- A version 1 file (Patrimeter 2.7 and earlier, without a budget), 2 (Patrimeter 2.17 and earlier, without goals), 3
-  (Patrimeter 3.3 and earlier, without indicators), 4 (Patrimeter 3.9 and earlier, without scenarios), 5 (Patrimeter
-  3.12 and earlier, without long-term assumptions) or 6 (Patrimeter 4.1 and earlier, without loan scenarios or
-  holders) can still be imported.
 - **All or nothing**: at the slightest rejection (unknown type, month outside the opening period…), nothing is
   imported and the account at fault is named.
 - Same checks as the API: the data is encrypted again with the key of the importing user.
-- File of 2 MB at most. Together with a member's import into a family account, these are the only requests that nginx
-  accepts above 64 KB (`location ~ "^/donnees/import(-csv)?$"`, `location ~ "^/famille/membres(/[0-9]{1,9})?$"` and, for
-  a bank statement, `location ~ "^/comptes/[0-9]{1,9}/releves/fichier$"`), and the only ones for which php-fpm accepts a
-  file (`var/uploads`).
+- File of 2 MB at most. nginx accepts more than 64 KB only for the imports (data, CSV, member of a family account,
+  bank statement), and php-fpm accepts a file only for them (`var/uploads`).
 
 ## Family account
 
 The same file can be imported into a [family account](https://docs.patrimeter.fr/en/utilisation/famille/),
 for one of its two members at most:
 
-- **Same checks** as the import into an empty account (`ExportReader`, without a database): types, dates, months
-  within the opening period, shares only for real estate, loans linked to a property of the file, budget validated
-  by the domain rules. All or nothing.
-- The validated content is **kept as is**, encrypted with the family account's key (`family_members` table), apart
-  from the account's own accounts: it cannot be changed, and a new import **replaces** it.
-- When read, a member's accounts get negative identifiers based on their rank (`−(rank × 1,000,000 + n)`), and the
-  categories and items of their budget identifiers from `rank × 1,000,000 + 1`: they never mix with another
-  member's or with the family account's.
+- **Same checks** as the import into an empty account. All or nothing.
+- The validated content is **kept as is**, encrypted with the family account's key, apart from the account's own
+  accounts: it cannot be changed, and a new import **replaces** it.
 - The family account's export only contains its own data.

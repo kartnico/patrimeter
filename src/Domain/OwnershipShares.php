@@ -54,10 +54,13 @@ final class OwnershipShares
         return $sign * (intdiv($absolute, self::FULL) * $share + intdiv($absolute % self::FULL * $share + intdiv(self::FULL, 2), self::FULL));
     }
 
-    /** Percentage entered ("33,3333" or "50") in millionths; null if invalid or outside ]0; 100]. */
+    /**
+     * Percentage entered ("33,3333", "50" or "50 %", whatever the spaces: a share copied from a page has a no-break one
+     * before "%") in millionths; null if invalid or outside ]0; 100].
+     */
     public static function parsePercent(string $input): ?int
     {
-        $normalized = str_replace(',', '.', trim(str_replace('%', '', $input)));
+        $normalized = str_replace(',', '.', (string) preg_replace('/[\s\p{Z}\x{FEFF}%]/u', '', $input));
         if (preg_match('/\A(\d{1,3})(?:\.(\d{1,4}))?\z/', $normalized, $parts) !== 1) {
             return null;
         }

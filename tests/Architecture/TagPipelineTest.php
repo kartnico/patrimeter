@@ -49,6 +49,18 @@ final class TagPipelineTest extends TestCase
         }
     }
 
+    /** A need given by its name alone downloads the artifacts of the job: here release/public/, attached to the GitHub release. */
+    public function testTheGitHubReleaseReceivesTheArchive(): void
+    {
+        $ci = Yaml::parseFile(__DIR__ . '/../../.gitlab-ci.yml', Yaml::PARSE_CUSTOM_TAGS);
+        self::assertIsArray($ci);
+        $job = $ci['github-publish'] ?? null;
+        self::assertIsArray($job);
+        self::assertIsArray($job['needs'] ?? null);
+
+        self::assertContains('release', $job['needs']);
+    }
+
     /** @param array<mixed> $job */
     private static function excludedOnTag(array $job): bool
     {

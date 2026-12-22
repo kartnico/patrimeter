@@ -42,6 +42,7 @@ Contraintes qui guident presque tous ces choix :
 | Tâches planifiées | Scheduler et Messenger de Symfony | cron + commandes, minuteurs systemd par tâche | Tâches déclarées dans le code, testées comme le reste ; un seul service systemd |
 | E-mails | Mailer de Symfony, SMTP, texte brut | `mail()` de PHP, service d'envoi tiers (API) | Natif ; serveur SMTP de l'utilisateur ; texte brut : rien à styler, rien de distant à charger |
 | Journaux et alertes | Monolog : fichiers quotidiens gardés 14 jours, e-mail sur erreur critique (dédoublonné) | Sentry, Prometheus et Alertmanager, syslog | Aucun service supplémentaire à héberger ; une alerte par e-mail suffit pour quelques utilisateurs |
+| Métriques | Format texte de Prometheus sur `/sante/metriques`, écrit sans bibliothèque | SDK OpenTelemetry | Aucune dépendance hors de Symfony ; le collecteur OpenTelemetry lit ce format nativement (récepteur `prometheus`), comme la plupart des outils |
 | Client HTTP | HttpClient de Symfony (`NoPrivateNetworkHttpClient`) | Guzzle, curl direct | Natif ; interdit les adresses privées, utile contre les requêtes forgées vers l'intérieur |
 | Identifiants | UUID v7 (symfony/uid) pour les utilisateurs | Entiers auto-incrémentés, UUID v4 | Non devinables, connus avant l'insertion (le chiffrement lie chaque donnée à sa ligne), triés dans le temps |
 
@@ -113,7 +114,7 @@ Contraintes qui guident presque tous ces choix :
 | Pipelines | Rapide sur les branches et MR (environ 15 min) ; complet sur `main`, les étiquettes et à la demande | Tout à chaque push | Le runner est partagé et son disque est lent : le complet (environ 70 min) est réservé à ce qui est livré |
 | Images | Debian minimale (miroir public.ecr.aws), outils sur ghcr.io, épinglées par empreinte | Docker Hub, étiquettes flottantes | Pas de limite de téléchargement de Docker Hub ; une image compromise ne peut pas se substituer (cas de Trivy en mars 2026) |
 | Documentation testée | Le job `deployment` exécute `installation.md` et `backup.md` sur un Debian neuf | Documentation relue à la main | La procédure d'installation, de sauvegarde, de restauration et de mise à jour ne peut pas se périmer sans que la CI échoue |
-| Livraison | Archive construite par la CI (job `release`), versions étiquetées et Releases GitLab | `git pull` et Composer sur le serveur | Serveur sans Composer ni accès à Packagist |
+| Livraison | Archive construite par la CI (job `release`), versions étiquetées, Releases GitLab et GitHub | `git pull` et Composer sur le serveur | Serveur sans Composer ni accès à Packagist |
 | Versions | Versionnage sémantique, CHANGELOG au format Keep a Changelog, messages Conventional Commits | Numéros libres | Chaque version annonce ses étapes manuelles ; historique lisible |
 
 ## Exploitation

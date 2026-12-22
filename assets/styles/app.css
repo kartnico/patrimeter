@@ -624,7 +624,7 @@ p { margin: 0 0 .75rem; }
 .tab-head h2 .muted { font-weight: 400; }
 
 /* Messages: the icon in the left margin, as in Material, so that a message may hold links. */
-.flash { position: relative; padding: .65rem .85rem; margin: 0 0 var(--block-gap); }
+.flash { position: relative; padding: .65rem .85rem; margin: 0 0 var(--block-gap); overflow-wrap: anywhere; }
 .flash:has(> .icon:first-child) { padding-left: 2.45rem; }
 .flash > .icon:first-child { position: absolute; top: .8rem; left: .85rem; }
 
@@ -2204,9 +2204,11 @@ form[data-pending] .actions .btn-primary { background: var(--warning); border-co
     padding: .3rem; list-style: none; background: var(--surface); color: var(--text);
     border: 1px solid var(--border); border-radius: 8px; box-shadow: var(--shadow);
 }
-/* Use the invoking button as the implicit anchor. Older browsers center the native popover. */
+/* The invoking button is the implicit anchor, asked for by name: recent browsers no longer use it by default, and the
+   menu then opened in the corner of the page. Older browsers center the native popover. */
 @supports (top: anchor(bottom)) {
     .admin-actions-list {
+        position-anchor: auto;
         inset: auto; top: anchor(bottom); right: anchor(right); margin: .2rem 0;
         position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
     }

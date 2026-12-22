@@ -17,8 +17,8 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
  * A copy of the database alone therefore allows neither generating TOTP codes nor recovering the
  * backup codes. Distinct subkeys are derived from the server key (libsodium KDF).
  *
- * Rotation (docs/installation.md, § 12.5): the old key, in AUTH_SECRET_KEY_PREVIOUS, still serves to
- * decrypt and to check the backup codes; everything is encrypted with the new one, and
+ * Rotation (docs/installation.md#changer-la-cle-auth_secret_key): the old key, in AUTH_SECRET_KEY_PREVIOUS, still
+ * serves to decrypt and to check the backup codes; everything is encrypted with the new one, and
  * app:auth-secrets:rotate encrypts the existing TOTP secrets again.
  */
 final class AuthSecrets

@@ -2,7 +2,7 @@
 
 {% block title %}{{ 'Mon compte'|trans }}{% endblock %}
 
-{% block scripts %}{% if tab == 'sign_in' %}<script src="{{ asset('js/webauthn.js') }}" defer></script>{% endif %}{% endblock %}
+{% block scripts %}{% if tab == 'sign_in' or (tab == 'profile' and has_passkey) %}<script src="{{ asset('js/webauthn.js') }}" defer></script>{% endif %}{% endblock %}
 
 {% block body %}
 {{ include('_account_tabs.html.twig') }}
@@ -11,7 +11,7 @@
 <section class="card">
     <h2>{{ 'Profil'|trans }}</h2>
     <dl class="profile">
-        <div><dt>{{ 'Adresse de connexion'|trans }}</dt><dd>{{ user.email }}</dd></div>
+        <div><dt>{{ user.hasEmailAddress ? 'Adresse de connexion'|trans : 'Identifiant de connexion'|trans }}</dt><dd>{{ user.email }}</dd></div>
         <div><dt>{{ 'Connexion'|trans }}</dt><dd>{{ 'Mot de passe, puis application d\'authentification (%count% code de secours restant)|Mot de passe, puis application d\'authentification (%count% codes de secours restants)'|trans({'%count%': backup_codes_left}) }}</dd></div>
         <div><dt>{{ 'Passkeys (FIDO2) et clés de sécurité'|trans }}</dt><dd>{{ credentials|length }}</dd></div>
         {% if api_available.any %}<div><dt>{{ 'Accès des agents IA et des applications'|trans }}</dt><dd>{{ api_grants|length }}</dd></div>{% endif %}
@@ -19,15 +19,20 @@
 </section>
 
 {% if user.password %}
-<section class="card">
-    <h2>{{ 'Mot de passe'|trans }}</h2>
+<section class="card" aria-labelledby="password-title">
+    <h2 id="password-title">{{ 'Mot de passe'|trans }}</h2>
     <form method="post" action="{{ path('app_security_password') }}" class="form">
         <input type="hidden" name="_csrf" value="{{ csrf_token('patrimeter') }}">
         {#- Hidden account name, for password managers. -#}
         <label for="password_username" hidden>{{ 'Adresse e-mail'|trans }}</label>
         <input type="text" id="password_username" name="username" value="{{ user.email }}" autocomplete="username" hidden>
+        {% if confirmed_by_passkey %}
+        <p class="flash identity-notice">{{ icon('lock') }}
+            <strong>{{ 'Identité confirmée par votre passkey : choisissez votre nouveau mot de passe dans les 5 minutes.'|trans }}</strong></p>
+        {% else %}
         <label for="current_password">{{ 'Mot de passe actuel'|trans }}</label>
         <input type="password" id="current_password" name="current_password" autocomplete="current-password" required>
+        {% endif %}
         <div class="form-row">
             <div class="field">
                 <label for="new_password">{{ 'Nouveau mot de passe'|trans }}</label>
@@ -43,9 +48,21 @@
         <p class="hint" id="new-password-hint">{{ 'Vos autres sessions seront déconnectées.'|trans }}</p>
         <p class="actions"><button type="submit" class="btn btn-primary">{{ 'Changer le mot de passe'|trans }}</button></p>
     </form>
+    {% if has_passkey and not confirmed_by_passkey %}
+    {#- Current password lost: a passkey replaces it (webauthn.js shows this form if the browser supports it). -#}
+    <form method="post" action="{{ path('app_security_password_passkey') }}" class="form webauthn-form" data-webauthn="authenticate" data-webauthn-options="{{ path('app_security_password_passkey_options') }}" data-webauthn-field="credential" hidden>
+        <input type="hidden" name="_csrf" value="{{ csrf_token('patrimeter') }}">
+        <input type="hidden" name="credential">
+        <p class="hint">{{ 'Vous ne connaissez plus le mot de passe actuel ? Une de vos passkeys peut le remplacer.'|trans }}</p>
+        <p class="actions"><button type="submit" class="btn">{{ 'Confirmer avec une passkey (FIDO2)'|trans }}</button></p>
+        <p class="field-error" data-webauthn-error hidden>{{ 'La passkey (FIDO2) n\'a pas abouti. Réessayez.'|trans }}</p>
+    </form>
+    {% endif %}
 </section>
 {% endif %}
 
+{#- E-mail settings: only for an account with an address, on a server that sends e-mails. -#}
+{% if user.hasEmailAddress and mail_configured() %}
 <section class="card" aria-labelledby="reminder-title">
     <h2 id="reminder-title">{{ 'Rappel mensuel'|trans }}</h2>
     <p>{{ 'Un e-mail le jour choisi, vers %hour% h, si les soldes du mois ne sont pas encore saisis. Il ne contient aucun montant : sans vous, le serveur ne peut pas lire vos données.'|trans({'%hour%': reminder_hour}) }}</p>
@@ -83,6 +100,7 @@
         <p class="actions"><button type="submit" class="btn">{{ 'Enregistrer'|trans }}</button></p>
     </form>
 </section>
+{% endif %}
 
 {% if game_offered() %}
 {#- Challenges and stars: on or off for this account (ChallengeController). -#}
@@ -154,9 +172,13 @@
     <form method="post" action="{{ path('app_security_delete_account') }}" class="form"
           data-confirm="{{ 'Supprimer définitivement votre compte et toutes ses données ?'|trans }}">
         <input type="hidden" name="_csrf" value="{{ csrf_token('patrimeter') }}">
-        {% if user.email %}
+        {% if user.hasEmailAddress %}
         <label for="delete_email">{{ 'Pour confirmer, saisissez l\'adresse de votre compte : %email%'|trans({'%email%': user.email}) }}</label>
         <input type="email" id="delete_email" name="confirm_email" autocomplete="off" spellcheck="false" maxlength="254" required>
+        {% elseif user.email %}
+        {#- A login instead of an address: a field of type "email" would refuse it in the browser. -#}
+        <label for="delete_email">{{ 'Pour confirmer, saisissez l\'identifiant de votre compte : %login%'|trans({'%login%': user.email}) }}</label>
+        <input type="text" id="delete_email" name="confirm_email" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="254" required>
         {% else %}
         <label class="checkbox"><input type="checkbox" name="confirm" value="1" required> {{ 'Je comprends que mon compte et toutes ses données seront supprimés définitivement.'|trans }}</label>
         {% endif %}

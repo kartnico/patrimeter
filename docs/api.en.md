@@ -1,39 +1,31 @@
 # REST API and MCP service
 
-Two ways to access the same data, with **the same authentication mechanisms as the site**, the user signing in
-in their browser (password and TOTP, or passkey):
+Two ways to access the same data, with **the same authentication mechanisms as the site**: the user signs in from
+their browser (password and TOTP, or passkey).
 
 - **REST API**: `/api/v1/…`, JSON, amounts in cents (integers), months in `YYYY-MM` format.
-- **MCP service**: `/mcp`, for an assistant or an MCP client. Revision `2026-07-28`, and earlier revisions for
-  older clients, through [`symfony/mcp-bundle`](https://symfony.com/doc/current/ai/bundles/mcp-bundle.html)
-  (experimental: pinned in `composer.lock`).
+- **MCP service**: `/mcp`, for an assistant or an MCP client (revision `2026-07-28` of the protocol, and the earlier
+  ones for older clients).
 
 ## Enabling
 
-The API and the MCP service are **disabled by default**, each by its environment variable, as in Carbure: an
-instance only exposes its pages until the administrator decides otherwise. In `.env.local`
-([installation § 3](installation.en.md#3-configuring)) or the container's environment file:
+The API and the MCP service are **disabled by default**. To enable them, in `.env.local`
+([installation § 3](installation.en.md#3-configuring)), `patrimeter.env` with Docker, or in the administration
+([Settings](reglages.en.md#5-in-the-administration)):
 
 ```sh
 API_ENABLED=true   # REST API, /api/v1/…
 MCP_ENABLED=true   # MCP service, /mcp
 ```
 
-A disabled service answers 404 on all its addresses, before routing and the firewall
-(`Http\ApiAvailabilitySubscriber`), OAuth metadata included. The OAuth authorization server (`/oauth/…`,
+A disabled service answers 404 on all its addresses, OAuth metadata included. The OAuth authorization server (`/oauth/…`,
 `/.well-known/oauth-authorization-server`) and personal tokens (My account page) only exist if one of the two is
 enabled. Tokens already issued stay in the database and work again if the service is enabled again.
-
-Every check specific to these services asks `Http\ApiService` which service a request is meant for: availability,
-origin of the MCP requests, rate per token, audience of the token, format of the errors. After routing, the resolved
-route decides; before it, the path decoded as the router and the firewalls decode it (`/%6Dcp` is `/mcp`). A request
-is thus never routed to one service and checked as another (`RouteServiceTest`, for every route and its encoded
-addresses). A token presented to a route that is neither the API nor MCP opens nothing.
 
 ## Authentication
 
 Patrimeter is its own OAuth 2.1 authorization server: authorization code with PKCE (S256), public clients,
-bearer token. The firewall uses Symfony's native `access_token` authenticator.
+bearer token.
 
 | Access | How to get it | Lifetime |
 |---|---|---|
@@ -42,12 +34,9 @@ bearer token. The firewall uses Symfony's native `access_token` authenticator.
 
 In both cases: `Authorization: Bearer patrimeter_…`.
 
-- **Recognizable format**: a token always starts with `patrimeter_`, followed by 24 hexadecimal characters, `_` and
-  43 base64url characters. A secret detector thus spots a token published by mistake (code repository, ticket, log):
-  the `patrimeter-api-token` rule of [`.gitleaks.toml`](../.gitleaks.toml) applies it to this repository, and its
-  regular expression can be reused in any other tool. Tokens of the former format (`pm1.…`, before 2.23.0) stay valid
-  until they expire. An exposed token is revoked from the "AI agents" tab.
-
+- **Recognizable format**: a token always starts with `patrimeter_`. A secret detector thus spots a token published
+  by mistake (code repository, ticket, log); the expression of the `patrimeter-api-token` rule of
+  [`.gitleaks.toml`](../.gitleaks.toml) can be reused in any tool.
 - **Scopes**: `patrimeter.read` (default), `patrimeter.write` (writing, includes reading). Without the right
   scope: `403` and `WWW-Authenticate: Bearer error="insufficient_scope"`.
 - **Audience** (RFC 8707): an OAuth token is only valid for its resource, `<DEFAULT_URI>/mcp` or
@@ -65,10 +54,11 @@ resource_metadata="…"`, which leads to `/.well-known/oauth-protected-resource/
 `/.well-known/oauth-authorization-server`. Two ways for a client to make itself known:
 
 - **Metadata document** (*Client ID Metadata Document*, preferred by the MCP specification): its `client_id` is
-  the HTTPS address of a JSON document (`client_id`, `redirect_uris`, `client_name`). The server reads it with
-  Symfony's HttpClient, never towards the local network or the loopback, without redirects, 64 KB at most, and
-  keeps it for an hour. The server must be able to reach the address of the document.
-- **Dynamic registration** (RFC 7591) on `POST /oauth/register`, limited to 10 per hour and per IP address.
+  the HTTPS address of a JSON document (`client_id`, `redirect_uris`, `client_name`). The server downloads it
+  (never on the local network or the loopback, without redirects, 64 KB at most) and keeps it for an hour: it must
+  be able to reach its address.
+- **Dynamic registration** (RFC 7591) on `POST /oauth/register`, limited to 10 per hour and per IP address (per /64
+  network in IPv6), and to 30 per hour in total, counted apart from user registrations.
 
 Redirect addresses over HTTPS, or over HTTP on the loopback.
 
@@ -82,8 +72,7 @@ Insomnia, Postman…) or a code generator. Its readable version, with each opera
 its schemas: [API reference](https://docs.patrimeter.fr/en/exploitation/api-reference/) (online
 documentation). Each instance also serves the reference of its version, without Internet access: My account, "AI
 agents" tab, **API reference of this server** (`/securite/agents-ia/reference-api`, with both descriptions to
-download), while the REST API is enabled. A test checks that the description covers exactly the API routes and that
-the actual responses follow its schemas.
+download), while the REST API is enabled.
 
 With `curl`, a personal token in `$TOKEN`:
 
@@ -114,9 +103,8 @@ curl -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' -X PU
 | `GET /api/v1/accounts/{id}/shares` | Shares of a property |
 | `PUT`, `DELETE /api/v1/accounts/{id}/shares/{month}` | Share from a month on (`share_millionths`, from 1 to 1,000,000) |
 
-Request bodies are JSON (`Content-Type: application/json`, otherwise `415`), read and validated by
-`#[MapRequestPayload]` and Symfony's constraints. A decimal number where an integer is expected is rejected,
-never truncated.
+Request bodies are JSON (`Content-Type: application/json`, otherwise `415`). A decimal number where an integer is
+expected is rejected, never truncated.
 
 Errors in `application/problem+json` format (RFC 9457): `{"title", "status"}`, and `errors` (field → message)
 for rejected data (`422`). Another user's account answers `404`, like an account that does not exist.

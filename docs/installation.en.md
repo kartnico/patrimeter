@@ -1,8 +1,8 @@
 # Installing on Linux
 
-Installation from the archive of a version. For a container, see [Installing with Docker](docker.en.md).
-Run the commands as **root**. You can repeat the installation steps with the same archive without changing permissions
-on data in `var/`. For a new version, follow the [update procedure](mise-a-jour.en.md).
+Installation from the archive of a version, on your own server. With Docker, see
+[Installing with Docker](docker.en.md) or [Installing on Synology](synology.en.md) instead. Run the commands as
+**root**.
 
 ## 1. Requirements
 
@@ -13,14 +13,14 @@ on data in `var/`. For a new version, follow the [update procedure](mise-a-jour.
 - **nginx**.
 - The `sqlite3`, `openssl`, `curl` and `tar` tools.
 - **HTTPS**, mandatory: a reverse proxy in front of the server, or a certificate on the server ([§ 6](#6-nginx)).
-- Optional: an SMTP server, for the emails (registrations, forgotten password, alerts). Without it, an account is
-  created with a login rather than an email address, ready at once, and no "Forgotten password?" link is offered: the
-  administrator sets a lost password again (`app:user:set-password`).
+- Optional: an SMTP server, for the emails (registrations, forgotten password, alerts). Without it, accounts are
+  created with a simple login, and the administrator gives a
+  [new password link](administration.en.md#helping-a-user-who-lost-their-password) to whoever loses theirs.
 
 ## 2. Installing the archive
 
-Download the `patrimeter-vX.Y.Z.tar.gz` archive and its `patrimeter-vX.Y.Z.tar.gz.sha256` checksum from the page of
-the latest version (GitLab project, *Deploy > Releases*), into `/tmp`.
+Download the `patrimeter-vX.Y.Z.tar.gz` archive and its `patrimeter-vX.Y.Z.tar.gz.sha256` checksum into `/tmp`, from the
+files attached to the [latest version on GitHub](https://github.com/kartnico/patrimeter/releases/latest).
 
 <!-- ci:install -->
 ```sh
@@ -220,10 +220,7 @@ On error: `/srv/patrimeter/var/log/` (application) and `/var/log/nginx/` (web se
 - [Updating](mise-a-jour.en.md) and rolling back.
 - [Backup and restore](backup.en.md).
 - [Monitoring](supervision.en.md): health probe, metrics, check of new versions.
-- Users: they are created in the administration (`/admin`, activation link), from the sign-in page ("Create an
-  account", if `REGISTRATION_ENABLED=true`) or with `runuser -u www-data -- php /srv/patrimeter/bin/console
-  app:user:create you@example.com`; `app:user:list` lists them with their number of accounts, `list app` gives every
-  administration command ([Administration](administration.en.md)).
+- [Administration](administration.en.md): create the users' accounts, or let them register from the sign-in page.
 
 ### Rotating `AUTH_SECRET_KEY`
 

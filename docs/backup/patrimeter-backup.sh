@@ -43,10 +43,10 @@ mkdir -p "$backups"
 chmod 0700 "$backups"
 
 # The copy is made as www-data, owner of the database: root never opens the live file, and thus leaves no -wal or
-# -shm file of its own there.
-work="$(mktemp -d "$project/var/backup.XXXXXX")"
-trap 'rm -rf "$work"' EXIT
-chown www-data:www-data "$work"
+# -shm file of its own there. Everything in var/ is done as www-data, which owns that folder: root would follow there
+# a link planted by the application, and write into or hand over a file of the system.
+work="$(runuser -u www-data -- mktemp -d "$project/var/backup.XXXXXX")"
+trap 'runuser -u www-data -- rm -rf "$work"' EXIT
 copy="$work/copy.sqlite"
 runuser -u www-data -- sqlite3 -bail "$database" ".timeout 30000" ".backup '$copy'"
 
@@ -58,7 +58,7 @@ fi
 
 stamp="$(date -u +%Y%m%d-%H%M%S)"
 archive="$backups/patrimeter-$stamp.sqlite.gz"
-gzip -9 < "$copy" > "$archive.tmp"
+runuser -u www-data -- gzip -9c "$copy" > "$archive.tmp"
 mv "$archive.tmp" "$archive"
 (cd "$backups" && sha256sum "patrimeter-$stamp.sqlite.gz" > "patrimeter-$stamp.sqlite.gz.sha256")
 
@@ -105,9 +105,8 @@ if [ -n "$recipients" ]; then
 fi
 
 # Monitoring marker (/sante, docs/supervision.md): date of the last successful backup, readable by the application,
-# which has no access to the archives folder.
-mkdir -p "$project/var/supervision"
-date +%s > "$project/var/supervision/sauvegarde"
-chown -R www-data:www-data "$project/var/supervision"
+# which has no access to the archives folder. Written by www-data, and replaced rather than rewritten.
+runuser -u www-data -- sh -c 'mkdir -p "$1" && date +%s > "$1/sauvegarde.tmp" && mv -f "$1/sauvegarde.tmp" "$1/sauvegarde"' \
+    patrimeter-backup "$project/var/supervision"
 
 echo "Sauvegarde : $archive ($(wc -c < "$archive") octets)"

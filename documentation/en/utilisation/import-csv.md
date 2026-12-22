@@ -35,7 +35,7 @@ cell means "not given".
 | `type` | `type` | yes | Account type: its code (`livret_a`) or its label ("Livret A (regulated savings account)", "Unfurnished rental"), in English or French; [list of the types](#account-types) |
 | `opened_on` | `ouverture` | yes | Opening date: `YYYY-MM-DD` (2020-01-15) or `DD/MM/YYYY` (15/01/2020) |
 | `balance` | `solde` | no | Balance in euros, in the format of the interface language: `12,345.67` or `12345.67` in English, `12345,67` in French. For a loan, the **outstanding principal**, positive. For a property, its **total value**, even if you only own a share of it |
-| `month` | `mois` | no | Month of the balance: `YYYY-MM` (2026-10) or `MM/YYYY` (10/2026). Empty: the current month (or the opening month, if it is to come) |
+| `month` | `mois` | no | Month of the balance: `YYYY-MM` (2026-10) or `MM/YYYY` (10/2026). Empty: the current month (or the opening month, if it is to come); for a closed account, at the latest the month before its closing |
 | `level` | `niveau` | no | Level of the pyramid, if it is not that of the type: `residence`, `precaution`, `fonds_euros`, `actions`, `immobilier` or `exotique` |
 | `nature` | `nature` | no | `asset` or `liability` (`actif`, `passif`), if it is not that of the type |
 | `share` | `part` | no | For a **property**: your share as a percentage (`50`, `33.3333`), from the opening month. Empty: 100% |

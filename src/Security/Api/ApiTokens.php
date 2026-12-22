@@ -21,9 +21,8 @@ use Symfony\Component\Uid\Uuid;
  *
  * A token is "patrimeter_<selector>_<secret>" (24 hexadecimal characters, then 43 base64url ones): its fixed prefix
  * and length let secret detectors spot a token published by mistake (rule of .gitleaks.toml, PATTERN below). The
- * tokens of the former format "pm1.<selector>.<secret>" stay valid until they expire. The database only keeps the hash
- * of the secret and the data key wrapped under a key derived from it: reading the database gives neither the token
- * nor the data.
+ * database only keeps the hash of the secret and the data key wrapped under a key derived from it: reading the
+ * database gives neither the token nor the data.
  * Like a session, a token stops being valid as soon as the password or the session stamp changes.
  */
 final class ApiTokens
@@ -41,9 +40,9 @@ final class ApiTokens
     private const int TOUCH_INTERVAL = 300;
     /** Prefix of every token: recognizable by a secret detector, and by the user. */
     public const string PREFIX = 'patrimeter_';
-    /** Regular expression of a token, current or former format, for the secret detectors (.gitleaks.toml). */
-    public const string PATTERN = '(?:patrimeter_[0-9a-f]{24}_|pm1\.[0-9a-f]{24}\.)[A-Za-z0-9_-]{43}';
-    private const string FORMAT = '/\A(?:patrimeter_([0-9a-f]{24})_|pm1\.([0-9a-f]{24})\.)([A-Za-z0-9_-]{43})\z/';
+    /** Regular expression of a token, for the secret detectors (.gitleaks.toml). */
+    public const string PATTERN = 'patrimeter_[0-9a-f]{24}_[A-Za-z0-9_-]{43}';
+    private const string FORMAT = '/\Apatrimeter_([0-9a-f]{24})_([A-Za-z0-9_-]{43})\z/';
     private const string VERIFIER_FORMAT = '/\A[A-Za-z0-9._~-]{43,128}\z/';
 
     public function __construct(
@@ -261,7 +260,7 @@ final class ApiTokens
             return null;
         }
 
-        return [$match[1] !== '' ? $match[1] : $match[2], $match[3]];
+        return [$match[1], $match[2]];
     }
 
     private static function hash(#[\SensitiveParameter] string $encodedSecret): string

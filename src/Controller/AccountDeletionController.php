@@ -21,9 +21,9 @@ use function Symfony\Component\Translation\t;
 
 /**
  * Deletion of one's own account (My account > Profile): identity confirmed less than 5 minutes ago, then the address
- * of the account typed again; sign out (session and vault cookie), then deletion of the user and of all their data.
- * Reset of the portfolio (same tab): password and ticked box, then erasure of the portfolio data only; the account,
- * its sign-in methods and its keys stay. Both are recorded in the log and confirmed by e-mail.
+ * or the login of the account typed again; sign out (session and vault cookie), then deletion of the user and of all
+ * their data. Reset of the portfolio (same tab): password and ticked box, then erasure of the portfolio data only; the
+ * account, its sign-in methods and its keys stay. Both are recorded in the log and confirmed by e-mail.
  */
 final class AccountDeletionController extends AbstractController
 {
@@ -68,14 +68,16 @@ final class AccountDeletionController extends AbstractController
 
             return $this->redirectToRoute('app_security', status: Response::HTTP_SEE_OTHER);
         }
-        // The address of the account, typed again (or, for an account without address, the ticked box).
+        // The address or the login of the account, typed again (or, for an account without either, the ticked box).
         $confirmed = $user->email !== null
             ? mb_strtolower(trim($request->request->getString('confirm_email'))) === $user->email
             : $request->request->getString('confirm') === '1';
         if (!$confirmed) {
-            $this->addFlash('error', $user->email !== null
-                ? t('L\'adresse saisie n\'est pas celle du compte : rien n\'a été supprimé.')
-                : t('Cochez la case de confirmation pour supprimer votre compte.'));
+            $this->addFlash('error', match (true) {
+                $user->hasEmailAddress() => t('L\'adresse saisie n\'est pas celle du compte : rien n\'a été supprimé.'),
+                $user->email !== null => t('L\'identifiant saisi n\'est pas celui du compte : rien n\'a été supprimé.'),
+                default => t('Cochez la case de confirmation pour supprimer votre compte.'),
+            });
 
             return $this->redirectToRoute('app_security', status: Response::HTTP_SEE_OTHER);
         }

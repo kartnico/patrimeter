@@ -1,8 +1,7 @@
 # Installer sur Linux
 
-Installation à partir de l'archive d'une version. Pour un conteneur, voir [Installer avec Docker](docker.md).
-Lancez les commandes en **root**. Les étapes d’installation peuvent être rejouées avec la même archive sans modifier
-les droits des données dans `var/`. Pour une nouvelle version, suivez la [mise à jour](mise-a-jour.md).
+Installation à partir de l'archive d'une version, sur votre propre serveur. Avec Docker, voir plutôt
+[Installer avec Docker](docker.md) ou [Installer sur Synology](synology.md). Lancez les commandes en **root**.
 
 ## 1. Prérequis
 
@@ -13,14 +12,14 @@ les droits des données dans `var/`. Pour une nouvelle version, suivez la [mise 
 - **nginx**.
 - Les outils `sqlite3`, `openssl`, `curl` et `tar`.
 - **HTTPS**, obligatoire : un proxy inverse devant le serveur, ou un certificat sur le serveur ([§ 6](#6-nginx)).
-- Facultatif : un serveur SMTP, pour les e-mails (inscriptions, mot de passe oublié, alertes). Sans lui, un compte se
-  crée avec un identifiant plutôt qu'une adresse e-mail, prêt aussitôt, et aucun lien « Mot de passe oublié ? » n'est
-  proposé : l'administrateur redéfinit un mot de passe perdu (`app:user:set-password`).
+- Facultatif : un serveur SMTP, pour les e-mails (inscriptions, mot de passe oublié, alertes). Sans lui, les comptes
+  se créent avec un simple identifiant, et l'administrateur donne un
+  [lien de nouveau mot de passe](administration.md#aider-un-utilisateur-qui-a-perdu-son-mot-de-passe) à qui perd le sien.
 
 ## 2. Installer l'archive
 
-Téléchargez l'archive `patrimeter-vX.Y.Z.tar.gz` et son empreinte `patrimeter-vX.Y.Z.tar.gz.sha256` depuis la page de
-la dernière version (projet GitLab, *Deploy > Releases*), dans `/tmp`.
+Téléchargez l'archive `patrimeter-vX.Y.Z.tar.gz` et son empreinte `patrimeter-vX.Y.Z.tar.gz.sha256` dans `/tmp`, depuis
+les fichiers joints à la [dernière version sur GitHub](https://github.com/kartnico/patrimeter/releases/latest).
 
 <!-- ci:install -->
 ```sh
@@ -220,10 +219,8 @@ En cas d'erreur : `/srv/patrimeter/var/log/` (application) et `/var/log/nginx/` 
 - [Mise à jour](mise-a-jour.md) et retour arrière.
 - [Sauvegarde et restauration](backup.md).
 - [Supervision](supervision.md) : sonde de santé, métriques, vérification des nouvelles versions.
-- Utilisateurs : ils se créent dans l'administration (`/admin`, lien d'activation), depuis la page de connexion
-  (« Créer un compte », si `REGISTRATION_ENABLED=true`) ou par `runuser -u www-data -- php /srv/patrimeter/bin/console
-  app:user:create vous@example.fr` ; `app:user:list` les liste avec leur nombre de comptes, `list app` donne toutes les
-  commandes d'administration ([Administration](administration.md)).
+- [Administration](administration.md) : créer les comptes des utilisateurs, ou les laisser s'inscrire depuis la page
+  de connexion.
 
 ### Changer la clé `AUTH_SECRET_KEY`
 

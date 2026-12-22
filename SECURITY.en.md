@@ -49,10 +49,10 @@ Authentication flows: [docs/auth-flows.md](docs/auth-flows.md) (in French). Back
 | Request forged towards the inside by an OAuth client metadata document | Symfony's `NoPrivateNetworkHttpClient` (neither local network nor loopback, including after DNS resolution), without redirects, 64 KB at most, 10 s timeout; the document must name itself | `ClientMetadataDocuments` |
 | Hijacking the API's OAuth flow | Limited registration, exact redirect addresses (HTTPS or loopback), mandatory PKCE S256, single-use 60 s code, `state` and `iss` returned, explicit consent behind the complete sign-in | `OAuthServerController`, `ClientRedirect` |
 | Request from another site to MCP | Host checked (DNS rebinding); `Origin` header refused with `403`, even before the firewall, if it is neither the site nor an origin of `MCP_ALLOWED_ORIGINS`; no cookie: bearer token only | `config/packages/mcp.yaml`, `ApiSubscriber` |
-| Stolen backup | Wealth data encrypted in the archive; archives restricted to root (`0600`, folder `0700`); `AUTH_SECRET_KEY` outside the archive, to keep separately; copy off the server encrypted with age for public keys only, never in clear. Still readable: email addresses, password hashes, sign-in log and open sessions | `docs/backup/`, `docs/backup.en.md` |
+| Stolen backup | Wealth data encrypted in the archive; archives restricted to root (`0600`, folder `0700`); `AUTH_SECRET_KEY` outside the archive, to keep separately; copy off the server encrypted with age for public keys only, never in clear. Still readable: password hashes and the [visible metadata](#known-limits) | `docs/backup/`, `docs/backup.en.md` |
 | Leak of the database, backups or sessions | Data encrypted (XChaCha20-Poly1305) with a key per user, wrapped by their password (Argon2id) and their recovery key; ciphertext bound to its row and its owner; in the session, key wrapped under a key that only lives in an `HttpOnly` cookie | `Vault`, `DataKeys`, repositories |
 | Database leak | TOTP secrets encrypted (XChaCha20-Poly1305) and backup codes as HMAC-SHA256, with subkeys of `AUTH_SECRET_KEY` (environment only); tokens sent by email stored as hashes | `AuthSecrets`, `OneTimeTokens` |
-| Leak of `AUTH_SECRET_KEY` | Rotation without resetting the users: old key in `AUTH_SECRET_KEY_PREVIOUS` while the TOTP secrets are encrypted again (`app:auth-secrets:rotate`) and the backup codes regenerated (`docs/installation.en.md` [§ 12.1](docs/installation.en.md#rotating-auth_secret_key)) | `AuthSecrets`, `AuthSecretsRotateCommand` |
+| Leak of `AUTH_SECRET_KEY` | Rotation without resetting the users: old key in `AUTH_SECRET_KEY_PREVIOUS` while the TOTP secrets are encrypted again (`app:auth-secrets:rotate`) and the backup codes regenerated ([Rotating `AUTH_SECRET_KEY`](docs/installation.en.md#rotating-auth_secret_key)) | `AuthSecrets`, `AuthSecretsRotateCommand` |
 | Leak of a data export | Unencrypted file, by nature: export after confirming identity within 5 minutes, warning on screen; all-or-nothing import, into an empty account, with the API's validations | `DataTransferController`, `DataTransfer` |
 | Account enumeration | Same answer and same cost (one Argon2id hash) for an unknown address or a wrong password; registration of an existing address: same page, informative email to its holder; unconfirmed address only reported with the right password | `PasswordLoginAuthenticator`, `Registration` |
 | Registration in someone else's name | Confirmation link (24 h, single use) **and** the registration password required; a new registration of an unconfirmed address invalidates the old links; limits per IP (10 per hour), all addresses together (30 per hour) and per account (3 emails per hour) | `Registration`, `RegistrationController`, `AuthThrottle` |
@@ -63,7 +63,7 @@ Authentication flows: [docs/auth-flows.md](docs/auth-flows.md) (in French). Back
 | Poisoned links (Host header) | Links in emails built from `DEFAULT_URI`, never from the request | `PublicUrl` |
 | Session theft or fixation | New identifier at sign-in, `HttpOnly`, `SameSite=Strict` cookie, `Secure` over HTTPS (`__Host-` prefix in production); expiry after 30 min of inactivity and 12 h at most; TOTP secret never written to the session; sessions closed when the password changes; open sessions listed (IP address, browser, last activity), to sign out one by one or all together, effective at the next request | `framework.yaml`, `SessionIdleTimeoutSubscriber`, `User`, `UserSessions` |
 | Trusted browser misused | Explicit checkbox, never ticked by default; random `HttpOnly`, `SameSite=Strict` cookie, `Secure` with the `__Host-` prefix over HTTPS, of which only the hash is stored; valid 30 days, for this account only, and only with the credentials of that time (new password or signed-out sessions: void); spares the code, never the password; listed and removed from My account; sign-in without code recorded in the log | `TrustedBrowsers`, `SecondFactorCondition` |
-| Stolen session used to take over the account | Current password required to change it; confirmation of identity within 5 minutes before changing the TOTP app, regenerating the codes or closing the sessions; alert email after every change | `Reauthentication`, `SecurityController` |
+| Stolen session used to take over the account | Current password, or a passkey of the user, required to change it; confirmation of identity within 5 minutes before changing the TOTP app, regenerating the codes or closing the sessions; alert email after every change | `Reauthentication`, `SecurityController` |
 | Cross-site requests (CSRF) | Token checked on **every** POST before any controller, regenerated at sign-in; sign-out and TOTP code as POST with a token | `CsrfProtectionSubscriber` |
 | Script injection (XSS) | Twig's automatic escaping; strict CSP without `unsafe-inline` (no inline script or style, QR code as SVG without style); JSON data encoded without any character that could close a tag; every CSP violation reported by the browser (`report-uri`, `report-to`) and logged in `var/log/csp-*.log`, addresses without query and tokens masked, rate limited per IP | `SecurityHeadersSubscriber`, `HistoryController`, `QrCodeSvg`, `CspReportController` |
 | SQL injection | Prepared statements only, SQL confined to `src/Infrastructure/Persistence/`; taint analysis (Psalm) in the CI | repositories |
@@ -88,16 +88,18 @@ Only the type, the success, the IP address, the browser and the date are recorde
 - **Active administrator**: encryption protects against passive access (database, backups, sessions, logs). An
   administrator who changes the code can capture a password at the next sign-in; no web application escapes this.
 - **Metadata visible to the administrator**: email addresses, number of accounts, statements and ownership shares,
-  months entered, number of budget categories and items and the months in which its amounts were saved, number of
-  members of a family account, number of savings goals, order of the budget's categories and items, day of the monthly
-  reminder chosen, whether a Carbure link exists, technical dates, sign-in log, open sessions (IP
-  address, browser, dates) and trusted browsers. The `app:user:list` command shows part of it (addresses, dates,
-  number of accounts, last sign-in), without decrypting anything.
+  months entered and statements marked "to refine", number of budget categories and items and the months in which its
+  amounts were saved, order of the categories and items, number of members of a family account, of savings goals, of
+  indicators and of scenarios, day of the monthly reminder chosen (with the months of the first opening and of the last
+  closing), whether a Carbure link exists, challenges shown or not and stars of the entry streak, names of the passkeys
+  and of the API accesses, technical dates, sign-in log, open sessions and trusted browsers (IP address, browser,
+  dates). The `app:user:list` command shows part of it (addresses, dates, number of accounts, last sign-in), without
+  decrypting anything.
 - **Carbure**: the instance address comes from the user. Patrimeter only calls `…/api/mcp`, with POST, without
   redirects, with a bounded delay and size, never sends back the response, and limits calls per user; it never
   calls the machine that hosts it nor a link-local address (a hosting provider's metadata), even behind a name, unless
   `CARBURE_ALLOWED_HOSTS` names the host, which also restricts the hosts on an instance open to the public.
-- **Password lost without a recovery key**: the data is permanently lost.
+- **Password lost, with neither a recovery key nor a passkey that unlocks**: the data is permanently lost.
 - **Demo mode**: off by default; turned on (`DEMO_MODE=true`), it lets anyone who reaches the sign-in page create a
   temporary account. Only turn it on for an instance dedicated to the demo ([settings](docs/reglages.en.md)).
 - **Leaked passwords**: the check queries the Have I Been Pwned API (only the first 5 characters of the SHA-1
@@ -114,6 +116,7 @@ Only the type, the success, the IP address, the browser and the date are recorde
 - **Restoring a backup**: passwords, TOTP and recovery keys go back to their state at the time, and what was deleted
   since reappears ([docs/backup.en.md](docs/backup.en.md)).
 - **Limiting by IP address**: behind a reverse proxy, `TRUSTED_PROXIES` and `X-Forwarded-For` are essential,
-  otherwise all attempts seem to come from the proxy and share the same counter.
+  otherwise all attempts seem to come from the proxy and share the same counter. An IPv6 address counts with its
+  whole `/64` network, which a single device can roam.
 - **Global block**: 100 failures in one hour, all addresses together, block all sign-ins until the oldest ones leave
   this sliding hour; this is deliberate (distributed attack), at the cost of a possible denial of service.

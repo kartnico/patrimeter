@@ -1,7 +1,8 @@
 #!/bin/sh
 # Builds the delivery archive release/<name>.tar.gz and its .sha256 checksum: versioned files, without the tests and
 # development tools, plus vendor/ without development dependencies and public/assets/.
-# Then checks that the archive starts on its own. Usage: sh ci/build-release.sh <name>
+# Then checks that the archive starts on its own. In the CI, a public copy goes to release/public/, for the GitHub
+# release. Usage: sh ci/build-release.sh <name>
 set -eu
 
 name="$1"
@@ -34,9 +35,15 @@ APP_ENV=prod php bin/console lint:container --quiet
 APP_ENV=prod php bin/console doctrine:migrations:list --quiet
 rm -rf .env.local var/cache var/log var/*.sqlite*
 
-cd "$work"
-mkdir -p "$root/release"
-tar -czf "$root/release/$name.tar.gz" "$name"
-cd "$root/release"
-sha256sum "$name.tar.gz" > "$name.tar.gz.sha256"
-echo "Archive : release/$name.tar.gz ($(wc -c < "$name.tar.gz") octets)"
+pack() {
+    mkdir -p "$root/$1"
+    tar -czf "$root/$1/$name.tar.gz" -C "$work" "$name"
+    (cd "$root/$1" && sha256sum "$name.tar.gz" > "$name.tar.gz.sha256")
+    echo "Archive : $1/$name.tar.gz ($(wc -c < "$root/$1/$name.tar.gz") octets)"
+}
+pack release
+# Same files with the example domain of the public documentation, whose commands name them.
+if [ -n "${CI_SERVER_HOST:-}" ]; then
+    sh "$root/ci/prepare-public-tree.sh" "$work/$name"
+    pack release/public
+fi

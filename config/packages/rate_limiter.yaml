@@ -1,6 +1,7 @@
 # Attempt limiting (Patrimeter\Security\Throttle\AuthThrottle), on symfony/rate-limiter.
 # Counters in the cache.security pool (cache_items table): shared by the php-fpm processes and kept by
-# cache:clear.
+# cache:clear. "Per IP address" below means per IPv4 address, or per IPv6 /64 network: one connection
+# usually gets a whole /64 (Patrimeter\Security\Throttle\ClientNetwork).
 framework:
     rate_limiter:
         # Password, code or token failures, per IP address.
@@ -41,6 +42,18 @@ framework:
         # Registrations from all addresses together: a script that changes its IP address cannot create
         # accounts in bulk (AuthThrottle::registrationRetryAfter).
         registration_global:
+            policy: sliding_window
+            limit: 30
+            interval: '1 hour'
+            cache_pool: cache.security
+        # OAuth clients registered (Patrimeter\Security\Api\AuthorizationServer), per IP address and for all addresses
+        # together: counted apart from the users, so that neither can block the registrations of the other.
+        oauth_registration:
+            policy: fixed_window
+            limit: 10
+            interval: '1 hour'
+            cache_pool: cache.security
+        oauth_registration_global:
             policy: sliding_window
             limit: 30
             interval: '1 hour'

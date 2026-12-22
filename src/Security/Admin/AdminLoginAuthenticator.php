@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Patrimeter\Security\Admin;
 
+use Patrimeter\Domain\PasswordPolicy;
 use Patrimeter\Http\Flash;
 use Patrimeter\Http\Sentences;
 use Patrimeter\Security\LoginThrottledException;
@@ -56,8 +57,6 @@ final class AdminLoginAuthenticator extends AbstractAuthenticator implements Aut
     private const string PENDING_UNTIL_KEY = '_patrimeter_admin_pending_until';
     /** Time left to type the code after the password. */
     private const int PENDING_LIFETIME = 300;
-    private const string CSRF_TOKEN_ID = 'patrimeter';
-    private const int MAX_PASSWORD_BYTES = 4096;
 
     public function __construct(
         private readonly AdminAccounts $accounts,
@@ -86,7 +85,7 @@ final class AdminLoginAuthenticator extends AbstractAuthenticator implements Aut
             return $this->page('admin/login.html.twig', ['error' => Sentences::of(t('Trop de tentatives.'), RetryDelay::sentence($wait)), 'last_login' => $login], Response::HTTP_TOO_MANY_REQUESTS, $wait);
         }
         $password = $request->request->getString('password');
-        $admin = $this->passwordHolder($login, strlen($password) > self::MAX_PASSWORD_BYTES ? '' : $password);
+        $admin = $this->passwordHolder($login, strlen($password) > PasswordPolicy::MAX_BYTES ? '' : $password);
         if ($admin === null) {
             $this->throttle->recordPasswordFailure($ip, 'admin:' . $login);
             $wait = $this->throttle->passwordRetryAfter($ip, 'admin:' . $login);
@@ -121,7 +120,7 @@ final class AdminLoginAuthenticator extends AbstractAuthenticator implements Aut
     #[\Override]
     public function authenticate(Request $request): Passport
     {
-        if (!$this->csrfTokenManager->isTokenValid(new CsrfToken(self::CSRF_TOKEN_ID, $request->request->getString('_csrf')))) {
+        if (!$this->csrfTokenManager->isTokenValid(new CsrfToken(PasswordLoginAuthenticator::CSRF_TOKEN_ID, $request->request->getString('_csrf')))) {
             throw new InvalidCsrfTokenException();
         }
         $login = $this->pendingLogin($request->getSession())

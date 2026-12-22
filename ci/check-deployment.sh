@@ -80,7 +80,7 @@ echo "127.0.0.1 $domain" >> /etc/hosts
 
 step 'Procédure : docs/installation.md'
 run_doc docs/installation.md install
-# First account, its password read on standard input (docs/installation.md § 4).
+# First account, its password read on standard input (docs/administration.md § 4).
 printf '%s\n' "$PASSWORD" | runuser -u www-data -- php /srv/patrimeter/bin/console app:user:create "$email"
 
 # Repeat the actual installation over live data, including a private uploaded file.
@@ -176,7 +176,15 @@ php "$smoke" register inscrit@example.fr 'une autre phrase de passe pour le test
 php "$smoke" api "$email" "$PASSWORD" '1 234,56'
 
 step 'Sauvegarde : docs/backup.md'
+# The application (www-data) owns var/: a link planted there must never lead root to write into a file of the system.
+canary="$(mktemp)"
+echo canary > "$canary"
+runuser -u www-data -- mkdir -p /srv/patrimeter/var/supervision
+runuser -u www-data -- ln -sf "$canary" /srv/patrimeter/var/supervision/sauvegarde
 run_doc docs/backup.md backup
+test "$(cat "$canary")" = canary
+test -f /srv/patrimeter/var/supervision/sauvegarde && test ! -L /srv/patrimeter/var/supervision/sauvegarde
+expect_stat "$canary" 'root:root 600'
 expect_stat /var/backups/patrimeter 'root:root 700'
 archive="$(find /var/backups/patrimeter -maxdepth 1 -name 'patrimeter-*.sqlite.gz' | sort | tail -n 1)"
 test -n "$archive"
@@ -274,8 +282,15 @@ exec /usr/local/bin/systemctl "$@"
 SH
 chmod 0755 /tmp/adm-update-test/systemctl
 export UPDATE_SMOKE="$project/$smoke" UPDATE_EMAIL="$email" UPDATE_ACCOUNT="$account"
+# A link planted by the application in var/ must not lead the update (root) to hand a folder of the system over.
+install -d -m 0755 /tmp/update-canary
+runuser -u www-data -- mv /srv/patrimeter/var/uploads /srv/patrimeter/var/uploads.kept
+runuser -u www-data -- ln -s /tmp/update-canary /srv/patrimeter/var/uploads
 PATH="/tmp/adm-update-test:$PATH" run_doc docs/mise-a-jour.md update
 rm -r /tmp/adm-update-test
+expect_stat /tmp/update-canary 'root:root 755'
+runuser -u www-data -- rm /srv/patrimeter/var/uploads
+runuser -u www-data -- mv /srv/patrimeter/var/uploads.kept /srv/patrimeter/var/uploads
 set -- /srv/patrimeter.previous/.rollback/patrimeter-*.sqlite.gz
 snapshot="$1"
 test -s "$snapshot.sha256"

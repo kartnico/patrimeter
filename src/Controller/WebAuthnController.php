@@ -70,6 +70,13 @@ final class WebAuthnController extends AbstractController
         return $this->options($this->webAuthn->requestOptions($request, $user));
     }
 
+    /** Lost password: a passkey confirms the identity instead (SecurityController::confirmByPasskey). */
+    #[Route('/securite/mot-de-passe/passkey/options', name: 'app_security_password_passkey_options', methods: ['POST'])]
+    public function confirmationOptions(Request $request): JsonResponse
+    {
+        return $this->options($this->webAuthn->confirmationOptions($request, $this->currentUser->user()));
+    }
+
     #[Route('/securite/passkeys/options', name: 'app_passkey_options', methods: ['POST'])]
     public function creationOptions(Request $request): JsonResponse
     {

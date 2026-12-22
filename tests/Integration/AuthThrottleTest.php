@@ -12,8 +12,9 @@ use Patrimeter\Tests\Support\IntegrationTestCase;
 /**
  * Limiters of config/packages/rate_limiter.yaml: 5 failures per IP over 15 minutes, 5 per account then one per minute
  * without a lockout, 100 in total per hour, 5 wrong codes per user over 15 minutes; 10 registrations and 10 forgotten
- * password requests per IP, 30 registrations for all addresses together, 3 emails per account, per hour. The passing
- * of time belongs to symfony/rate-limiter, tested by Symfony: here, the thresholds and the separation of the counters.
+ * password requests per IP, 30 registrations for all addresses together (the same for OAuth clients, counted apart), 3
+ * emails per account, per hour. The passing of time belongs to symfony/rate-limiter, tested by Symfony: here, the
+ * thresholds and the separation of the counters.
  */
 final class AuthThrottleTest extends IntegrationTestCase
 {
@@ -150,6 +151,22 @@ final class AuthThrottleTest extends IntegrationTestCase
         self::assertSame(0, $this->throttle->registrationRetryAfter(self::OTHER_IP));
     }
 
+    public function testOAuthClientsAreCountedApartFromTheUsers(): void
+    {
+        for ($i = 1; $i <= 10; ++$i) {
+            self::assertSame(0, $this->throttle->clientRegistrationRetryAfter(self::IP));
+            $this->throttle->recordClientRegistration(self::IP);
+        }
+        self::assertGreaterThan(0, $this->throttle->clientRegistrationRetryAfter(self::IP), '10 applications par adresse et par heure');
+        for ($i = 1; $i <= 20; ++$i) {
+            $this->throttle->recordClientRegistration("10.2.0.$i");
+        }
+
+        self::assertGreaterThan(0, $this->throttle->clientRegistrationRetryAfter(self::OTHER_IP), '30 applications par heure au total');
+        self::assertSame(0, $this->throttle->registrationRetryAfter(self::OTHER_IP), 'les inscriptions des utilisateurs restent ouvertes');
+        self::assertSame(0, $this->throttle->registrationRetryAfter(self::IP));
+    }
+
     public function testEmailsPerAccountAreLimited(): void
     {
         $user = UserId::fromString('01890000-0000-7000-8000-000000000001');
@@ -158,6 +175,22 @@ final class AuthThrottleTest extends IntegrationTestCase
         self::assertTrue($this->throttle->allowEmail($user));
         self::assertFalse($this->throttle->allowEmail($user));
         self::assertTrue($this->throttle->allowEmail(UserId::fromString('01890000-0000-7000-8000-000000000002')));
+    }
+
+    public function testTheAddressesOfAnIpv6NetworkShareOneCounter(): void
+    {
+        for ($i = 1; $i <= 5; ++$i) {
+            $this->throttle->recordPasswordFailure("2001:db8:5:6::$i", "personne$i@example.test");
+            $this->throttle->recordRegistration("2001:db8:5:6:$i::1");
+        }
+
+        self::assertGreaterThan(0, $this->throttle->passwordRetryAfter('2001:db8:5:6:ffff::9', 'autre@example.test'), 'une nouvelle adresse du même réseau /64 est bloquée');
+        self::assertSame(0, $this->throttle->passwordRetryAfter('2001:db8:5:7::1', 'autre@example.test'), 'un autre réseau ne l\'est pas');
+        self::assertSame(0, $this->throttle->registrationRetryAfter('2001:db8:5:6::1'), 'inscriptions : 10 par réseau et par heure');
+        for ($i = 6; $i <= 10; ++$i) {
+            $this->throttle->recordRegistration("2001:db8:5:6:$i::1");
+        }
+        self::assertGreaterThan(0, $this->throttle->registrationRetryAfter('2001:db8:5:6:abcd::1'));
     }
 
     public function testIpCounterAlone(): void

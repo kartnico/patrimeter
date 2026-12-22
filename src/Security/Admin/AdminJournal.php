@@ -24,6 +24,7 @@ final class AdminJournal
     public const string USER_REACTIVATED = 'user_reactivated';
     public const string USER_TOTP_RESET = 'user_totp_reset';
     public const string USER_ACTIVATION_LINK = 'user_activation_link';
+    public const string USER_PASSWORD_LINK = 'user_password_link';
     public const string SETTING_CHANGED = 'setting_changed';
     public const string SETTING_RESET = 'setting_reset';
     public const string TEST_EMAIL = 'test_email';
@@ -39,6 +40,7 @@ final class AdminJournal
         self::USER_REACTIVATED => 'Utilisateur réactivé',
         self::USER_TOTP_RESET => 'Application d\'authentification réinitialisée',
         self::USER_ACTIVATION_LINK => 'Nouveau lien d\'activation',
+        self::USER_PASSWORD_LINK => 'Lien de nouveau mot de passe',
         self::SETTING_CHANGED => 'Réglage modifié',
         self::SETTING_RESET => 'Réglage rendu à l\'environnement',
         self::TEST_EMAIL => 'E-mail de test envoyé',

@@ -1,37 +1,29 @@
 # API and assistants (MCP)
 
-Patrimeter offers a **REST API** and an **MCP service** (for an assistant such as Claude) with the same
-authentication as the site:
+Patrimeter offers a **REST API** and an **MCP service**, so that an assistant such as Claude can read your data, or
+enter some. Access is given:
 
-- **personal token**, created in My account, "AI agents" tab (read only, or read and write,
-  limited lifetime);
-- or **access granted to an application**, after signing in and consenting in the browser (OAuth 2.1).
+- by a **personal token**, created in My account, "AI agents" tab (read only, or read and write, limited lifetime);
+- or by **access granted to an application**, after signing in and consenting in the browser (OAuth 2.1).
 
-Each access can be revoked from the same tab, which also gives the addresses of the MCP service and of the API
-to give to the AI agent (account menu, **AI agents**), each with a **Copy** button that puts it in the clipboard. An
-assistant that calls these tools sends your data to its
-provider: the consent covers this too.
+The same tab gives the addresses to give to the AI agent, and lets you revoke each access. An assistant that calls
+these tools sends your data to its provider: your consent covers this too.
 
-The rate is limited per token: 120 requests in a row, then one per second. Each answer tells what is left of it
-(`X-RateLimit-Remaining` header).
+The rate is limited per token: 120 requests in a row, then one per second.
 
-The API and the MCP service are **disabled by default**: the instance administrator enables each of them with the
-`API_ENABLED` and `MCP_ENABLED` variables ([API and MCP](../exploitation/api.md)). As long as neither is enabled,
-the "AI agents" tab does not appear in My account, nor in the account menu.
+The API and the MCP service are **disabled by default**: the instance administrator enables them
+([API and MCP](../exploitation/api.md)). Otherwise, the "AI agents" tab does not appear.
 
 ## Connecting an AI agent to the MCP service
 
-The "AI agents" tab gives these examples with the exact address of the MCP service of your instance; the copy icon, in
-the top right corner of each block of code, puts it in the clipboard (a tick confirms the copy). Below, replace
+The "AI agents" tab gives the examples below with the address of your instance, to copy in one click. Here, replace
 `https://patrimeter.example.org/mcp` with that address.
 
-**Approval in the browser** (OAuth) is the simplest: no token to copy, the agent opens Patrimeter's authorization
-page, then its access appears in the tab, where you revoke it. Otherwise, create a **personal token** and keep it in
-the `PATRIMETER_TOKEN` environment variable, never in a shared file or in a Git repository: whoever holds it reads
-your data.
+The simplest is **approval in the browser** (OAuth): there is no token to copy, the agent opens Patrimeter's
+authorization page. Otherwise, create a **personal token** and keep it in the `PATRIMETER_TOKEN` environment variable,
+never in a shared file or in a Git repository: whoever holds it reads your data.
 
-These formats are those documented by each publisher in December 2026; any MCP client that supports OAuth 2.1 or a
-bearer token works too.
+Any MCP client that supports OAuth 2.1 or a bearer token works.
 
 ![My account, AI agents tab](../captures/securite-agents-ia-ordinateur.png)
 
@@ -106,6 +98,5 @@ Complete reference (addresses, MCP tools, examples): [API and MCP](../exploitati
 its parameters and its responses: [API reference](../exploitation/api-reference.md), generated from the OpenAPI
 description ([openapi.yaml](../exploitation/openapi.yaml)).
 
-Your server also serves this reference, the one of its version, without Internet access: in the "AI agents" tab,
-**API reference of this server**, with the OpenAPI descriptions in French and in English to download. It only
-exists if the REST API is enabled.
+Your server also serves the reference of its own version: in the "AI agents" tab, **API reference of this server**,
+if the REST API is enabled.

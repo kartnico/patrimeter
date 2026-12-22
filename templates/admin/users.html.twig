@@ -129,6 +129,11 @@
                             <input type="hidden" name="_csrf" value="{{ csrf_token('patrimeter') }}">
                             <button type="submit" class="btn btn-small">{{ 'Lien d\'activation'|trans }}</button>
                         </form></li>
+                        {% else %}
+                        <li><form method="post" action="{{ path('app_admin_user_password_link', {id: admin_user.id}) }}">
+                            <input type="hidden" name="_csrf" value="{{ csrf_token('patrimeter') }}">
+                            <button type="submit" class="btn btn-small">{{ 'Lien de nouveau mot de passe'|trans }}</button>
+                        </form></li>
                         {% endif %}
                         {% if admin_user.suspended_at is null %}
                         <li><form method="post" action="{{ path('app_admin_user_suspend', {id: admin_user.id}) }}">

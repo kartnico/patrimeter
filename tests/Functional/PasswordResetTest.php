@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Patrimeter\Tests\Functional;
 
 use Doctrine\DBAL\Connection;
+use Patrimeter\Domain\Game\SaverStyle;
+use Patrimeter\Infrastructure\Persistence\GameRepository;
 use Patrimeter\Security\Vault\RecoveryKey;
 use Patrimeter\Tests\Support\FunctionalTestCase;
 use Patrimeter\Tests\Support\TestUsers;
@@ -127,6 +129,33 @@ final class PasswordResetTest extends FunctionalTestCase
         $this->logIn(self::EMAIL, self::NEW_PASSWORD);
         $this->client->followRedirect();
         self::assertResponseRedirects('/securite/cle-de-recuperation', Response::HTTP_SEE_OTHER, 'nouvelle clé de données, nouvelle clé de récupération');
+    }
+
+    public function testDataLostWithoutTheRecoveryKeyLeavesAnAccountThatWorks(): void
+    {
+        $owner = self::owner();
+        self::createAccount(self::MARKER, 'livret_a');
+        self::createBudget($owner, 'Alex', 'Logement', 'Loyer', 80_000);
+        self::createFamilyMember($owner, 'Lou', 'Livret de Lou', 10_000);
+        self::service(GameRepository::class)->saveStyle($owner, SaverStyle::Ant);
+
+        $this->resetWith($this->resetLink(), ['accept_data_loss' => '1', 'code' => TestUsers::totpCode(static::getContainer())]);
+        self::assertResponseRedirects('/connexion', Response::HTTP_SEE_OTHER);
+
+        // New data key: a row sealed with the lost one could never be read again.
+        foreach (['accounts', 'budget_households', 'budget_categories', 'budget_months', 'family_members', 'game_settings', 'key_envelopes'] as $table) {
+            self::assertSame(0, self::queryInt("SELECT COUNT(*) FROM $table WHERE user_id = ?", [$owner->value]), $table);
+        }
+        self::clock()->sleep(60);
+        $this->logIn(self::EMAIL, self::NEW_PASSWORD);
+        $crawler = $this->client->request('GET', '/securite/cle-de-recuperation');
+        $words = preg_split('/[\s-]+/', trim($crawler->filter('.secret-key code')->text()));
+        self::assertIsArray($words);
+        $this->submit('/securite/cle-de-recuperation', ['confirmation' => implode(' ', array_slice($words, -2))], '/securite/cle-de-recuperation');
+        foreach (['/', '/comptes', '/budget', '/famille', '/objectifs', '/simulation', '/donnees'] as $page) {
+            $this->client->request('GET', $page);
+            self::assertLessThan(500, $this->client->getResponse()->getStatusCode(), $page);
+        }
     }
 
     public function testWrongRecoveryKeyIsRefusedAndThrottled(): void

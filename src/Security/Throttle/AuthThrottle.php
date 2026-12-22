@@ -13,13 +13,14 @@ use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
  * counters in the cache.security pool (cache_items table), shared by the php-fpm processes and kept by
  * cache:clear.
  *
- * - per IP address: password, code or token failures, lockout beyond the threshold;
+ * - per IP address (an IPv6 address by its /64 network, ClientNetwork): password, code or token failures, lockout
+ *   beyond the threshold;
  * - per account: a few failures in a row, then one attempt per minute, never a lockout (a third party must
  *   not be able to lock the user out); the key is a hash of the address entered;
  * - global: against an attack spread over many addresses;
  * - wrong single-use codes, per user;
- * - registrations (per IP and for all addresses together) and forgotten password requests per IP, emails
- *   sent per account.
+ * - registrations of users, and apart from them those of OAuth clients (per IP and for all addresses together),
+ *   forgotten password requests per IP, emails sent per account.
  */
 final class AuthThrottle
 {
@@ -32,6 +33,8 @@ final class AuthThrottle
         private readonly RateLimiterFactoryInterface $authCodeLimiter,
         private readonly RateLimiterFactoryInterface $registrationLimiter,
         private readonly RateLimiterFactoryInterface $registrationGlobalLimiter,
+        private readonly RateLimiterFactoryInterface $oauthRegistrationLimiter,
+        private readonly RateLimiterFactoryInterface $oauthRegistrationGlobalLimiter,
         private readonly RateLimiterFactoryInterface $passwordResetLimiter,
         private readonly RateLimiterFactoryInterface $accountEmailLimiter,
     ) {}
@@ -50,58 +53,69 @@ final class AuthThrottle
     /** A success clears the failures of the IP address and of the account, not the global counter. */
     public function recordPasswordSuccess(string $ip, string $email): void
     {
-        $this->authIpLimiter->create($ip)->reset();
+        $this->authIpLimiter->create(ClientNetwork::key($ip))->reset();
         $this->authAccountLimiter->create(self::accountKey($email))->reset();
     }
 
     /** Wait before a password check outside sign-in (confirmation link…). */
     public function ipRetryAfter(string $ip): int
     {
-        return self::wait($this->authIpLimiter->create($ip));
+        return self::wait($this->authIpLimiter->create(ClientNetwork::key($ip)));
     }
 
     public function recordIpFailure(string $ip): void
     {
-        self::hit($this->authIpLimiter->create($ip));
+        self::hit($this->authIpLimiter->create(ClientNetwork::key($ip)));
     }
 
     /** Wait before a single-use code can be checked (0 = allowed). */
     public function codeRetryAfter(string $ip, UserId $user): int
     {
-        return self::wait($this->authIpLimiter->create($ip), $this->authCodeLimiter->create($user->value));
+        return self::wait($this->authIpLimiter->create(ClientNetwork::key($ip)), $this->authCodeLimiter->create($user->value));
     }
 
     public function recordCodeFailure(string $ip, UserId $user): void
     {
-        self::hit($this->authIpLimiter->create($ip), $this->authCodeLimiter->create($user->value));
+        self::hit($this->authIpLimiter->create(ClientNetwork::key($ip)), $this->authCodeLimiter->create($user->value));
     }
 
     public function recordCodeSuccess(string $ip, UserId $user): void
     {
-        $this->authIpLimiter->create($ip)->reset();
+        $this->authIpLimiter->create(ClientNetwork::key($ip))->reset();
         $this->authCodeLimiter->create($user->value)->reset();
     }
 
     /** Wait before a new registration from this IP (0 = allowed): per address, and all addresses together. */
     public function registrationRetryAfter(string $ip): int
     {
-        return self::wait($this->registrationLimiter->create($ip), $this->registrationGlobalLimiter->create(self::GLOBAL_KEY));
+        return self::wait($this->registrationLimiter->create(ClientNetwork::key($ip)), $this->registrationGlobalLimiter->create(self::GLOBAL_KEY));
     }
 
     public function recordRegistration(string $ip): void
     {
-        self::hit($this->registrationLimiter->create($ip), $this->registrationGlobalLimiter->create(self::GLOBAL_KEY));
+        self::hit($this->registrationLimiter->create(ClientNetwork::key($ip)), $this->registrationGlobalLimiter->create(self::GLOBAL_KEY));
+    }
+
+    /** Wait before a new OAuth client can be registered from this IP (0 = allowed): per address, and all together. */
+    public function clientRegistrationRetryAfter(string $ip): int
+    {
+        return self::wait($this->oauthRegistrationLimiter->create(ClientNetwork::key($ip)), $this->oauthRegistrationGlobalLimiter->create(self::GLOBAL_KEY));
+    }
+
+    public function recordClientRegistration(string $ip): void
+    {
+        self::hit($this->oauthRegistrationLimiter->create(ClientNetwork::key($ip)), $this->oauthRegistrationGlobalLimiter->create(self::GLOBAL_KEY));
     }
 
     /** Wait before a new reset request from this IP (0 = allowed). */
     public function passwordResetRetryAfter(string $ip): int
     {
-        return self::wait($this->passwordResetLimiter->create($ip));
+        return self::wait($this->passwordResetLimiter->create(ClientNetwork::key($ip)));
     }
 
     public function recordPasswordResetRequest(string $ip): void
     {
-        self::hit($this->passwordResetLimiter->create($ip));
+        self::hit($this->passwordResetLimiter->create(ClientNetwork::key($ip)));
     }
 
     /** True if a new email can be sent for this account; the sending is then counted. */
@@ -121,7 +135,7 @@ final class AuthThrottle
     private function passwordLimiters(string $ip, string $email): array
     {
         return [
-            $this->authIpLimiter->create($ip),
+            $this->authIpLimiter->create(ClientNetwork::key($ip)),
             $this->authAccountLimiter->create(self::accountKey($email)),
             $this->authGlobalLimiter->create(self::GLOBAL_KEY),
         ];
@@ -134,7 +148,7 @@ final class AuthThrottle
         foreach ($limiters as $limiter) {
             $limit = $limiter->consume(0);
             if ($limit->getRemainingTokens() === 0) {
-                // The deadline is rounded up to the next second: never wait one second too many.
+                // Rounded down to the second, one at least: never one second too many to wait.
                 $wait = max($wait, (int) floor((float) $limit->getRetryAfter()->getTimestamp() - microtime(true)), 1);
             }
         }

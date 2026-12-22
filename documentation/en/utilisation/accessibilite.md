@@ -16,8 +16,7 @@ the administrator of your instance.
       monthly values gives the same figures;
     - increases and decreases carry their sign (+ or −), carried-over balances the "carried over" label, loans in
       the monthly update the "owed" label, the "−" sign and a dotted underline, input errors a written message.
-- **Dark theme** if you wish (theme button), otherwise the system's theme; one colour and one density, with contrasts
-  checked in both themes and large targets easy to tap ([on a phone](securite.md#on-a-phone)).
+- **Dark theme** if you wish (theme button), otherwise the system's theme.
 - **Zoom**: the page follows the browser's zoom and text size; designed for mobile first (checked at 390 pixels
   wide), it rearranges itself into a single column instead of scrolling sideways.
 - **Screen readers**: language declared, headings in order, named navigation areas, fields linked to their

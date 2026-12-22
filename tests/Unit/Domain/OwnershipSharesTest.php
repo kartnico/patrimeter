@@ -48,6 +48,8 @@ final class OwnershipSharesTest extends TestCase
     {
         self::assertSame(333_333, OwnershipShares::parsePercent('33,3333'));
         self::assertSame(500_000, OwnershipShares::parsePercent(' 50 % '));
+        self::assertSame(500_000, OwnershipShares::parsePercent("50\u{00A0}%"), 'part copiée depuis une page');
+        self::assertSame(333_333, OwnershipShares::parsePercent("33,3333\u{202F}%"));
         self::assertSame(1_000_000, OwnershipShares::parsePercent('100'));
         self::assertSame(125_000, OwnershipShares::parsePercent('12.5'));
         foreach (['0', '100,01', '-5', 'abc', '', '33,33333'] as $invalid) {

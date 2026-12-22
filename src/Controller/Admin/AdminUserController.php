@@ -5,14 +5,15 @@ declare(strict_types=1);
 namespace Patrimeter\Controller\Admin;
 
 use Patrimeter\Application\Admin\UserAdministration;
+use Patrimeter\Application\PasswordReset;
 use Patrimeter\Domain\EmailAddress;
 use Patrimeter\Domain\UserId;
 use Patrimeter\Infrastructure\Mail\MailDelivery;
 use Patrimeter\Security\Admin\AdminAccounts;
 use Patrimeter\Security\Admin\AdminJournal;
 use Patrimeter\Security\Admin\AdminUser;
-use Patrimeter\Security\PasswordLoginAuthenticator;
 use Patrimeter\Security\RetryDelay;
+use Patrimeter\Security\Throttle\ClientNetwork;
 use Psr\Clock\ClockInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -23,10 +24,10 @@ use Symfony\Component\Routing\Attribute\Route;
 use function Symfony\Component\Translation\t;
 
 /**
- * Users of the instance, managed by the administrator (UserAdministration): list, creation with an activation link,
- * suspension, reactivation, TOTP reset and deletion, one account or several ticked at once. The page is read-only until the admin unlocks the actions with a
- * code of their authenticator app (10 minutes); deleting also asks the identifier typed again. The activation link is
- * shown once, in the message after the creation.
+ * Users of the instance, managed by the administrator (UserAdministration): list, creation with an activation link, link
+ * for a lost password, suspension, reactivation, TOTP reset and deletion, one account or several ticked at once. The page
+ * is read-only until the admin unlocks the actions with a code of their authenticator app (10 minutes); deleting also asks
+ * the identifier typed again. The links are shown once, in the message after their creation.
  */
 final class AdminUserController extends AbstractController
 {
@@ -69,7 +70,7 @@ final class AdminUserController extends AbstractController
             throw $this->createAccessDeniedException();
         }
         $request->getSession()->remove(self::UNLOCKED_UNTIL_KEY);
-        $ip = $adminUnlockLimiter->create('ip:' . PasswordLoginAuthenticator::clientIp($request));
+        $ip = $adminUnlockLimiter->create('ip:' . ClientNetwork::of($request));
         $account = $adminUnlockLimiter->create('admin:' . $admin->uuid);
         $limits = [$ip->consume(), $account->consume()];
         foreach ($limits as $limit) {
@@ -140,6 +141,20 @@ final class AdminUserController extends AbstractController
         $this->addFlash($link === null ? 'error' : 'success', $link === null
             ? t('Ce compte a déjà un mot de passe : pas de lien d\'activation.')
             : t('Nouveau lien d\'activation, affiché une seule fois : %link%', ['%link%' => $link]));
+
+        return $this->redirectToRoute('app_admin_users', status: Response::HTTP_SEE_OTHER);
+    }
+
+    #[Route('/admin/utilisateurs/{id}/mot-de-passe', name: 'app_admin_user_password_link', requirements: ['id' => self::UUID], methods: ['POST'])]
+    public function passwordLink(Request $request, string $id): Response
+    {
+        if (!$this->isUnlocked($request)) {
+            return $this->locked();
+        }
+        $link = $this->administration->passwordLink(UserId::fromString($id));
+        $this->addFlash($link === null ? 'error' : 'success', $link === null
+            ? t('Ce compte n\'a pas encore de mot de passe : donnez-lui un lien d\'activation.')
+            : t('Lien pour choisir un nouveau mot de passe, valable %hours% heures et affiché une seule fois. Transmettez-le à l\'utilisateur, qui aura besoin de sa clé de récupération pour garder ses données : %link%', ['%hours%' => intdiv(PasswordReset::HANDED_OVER_LIFETIME, 3600), '%link%' => $link]));
 
         return $this->redirectToRoute('app_admin_users', status: Response::HTTP_SEE_OTHER);
     }

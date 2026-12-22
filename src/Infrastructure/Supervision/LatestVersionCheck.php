@@ -12,9 +12,10 @@ use Symfony\Component\Mime\Email;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 
 /**
- * Daily check for the latest published version, disabled unless the administrator sets UPDATE_CHECK_URL: the GitLab
- * API address of the latest Release (…/api/v4/projects/<id>/releases/permalink/latest), with UPDATE_CHECK_TOKEN (a
- * read_api token) when the project is private. No other outgoing call, nothing about the users in the request.
+ * Daily check for the latest published version, disabled unless the administrator sets UPDATE_CHECK_URL: the API
+ * address of the latest Release, that of GitHub (SecurityHeadersSubscriber::LATEST_RELEASE_URL, also read by the
+ * administration's dashboard) or of a private GitLab project (…/api/v4/projects/<id>/releases/permalink/latest, with
+ * UPDATE_CHECK_TOKEN, a read_api token). No other outgoing call, nothing about the users in the request.
  *
  * A newer version is written in var/supervision/ (read by /sante) and reported once by email to ADMIN_EMAIL.
  */

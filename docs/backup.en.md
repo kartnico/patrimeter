@@ -1,8 +1,7 @@
 # Backup and restore
 
-All commands are run as **root**. The CI runs this page on a real deployment: backup, data change, restore,
-then signing in and reading the restored data (`deployment` job, see [ci.md](ci.md#deploiement), in French).
-The commands are the same as in the French version of this page.
+All commands are run as **root**. With Docker, see
+[Installing with Docker, § 5](docker.en.md#5-backing-up-and-restoring) instead.
 
 ## What to back up
 
@@ -102,15 +101,16 @@ A failing copy makes the backup fail: email alert, and the monitoring reports a 
   `/var/backups/patrimeter/` is part of it. After restoring the server, start again from an archive
   ([§ 4](#4-restoring-on-the-same-server)) rather than from the database, which may have been copied in the
   middle of a write.
-- **Copy pulled from another machine**: that machine does the reading, so a compromised server cannot erase
-  its copies. `rsync` package and SSH key on its side, `rsync` on the server. With the encryption above and no copy
-  command, pull only `chiffrees/`:
+- **Copy pulled from another machine**: that machine does the reading, so a compromised server cannot erase its
+  copies. `rsync` package and SSH key on its side, `rsync` on the server:
 
   ```sh
-  # On the backup machine, every day after 03:15.
+  # On the backup machine, every day after 03:15
   rsync -a --ignore-existing --exclude 'avant-restauration-*' \
       root@<server address>:/var/backups/patrimeter/ /path/to/backups/patrimeter/
   ```
+
+  With the encrypted copy above and no copy command, pull only `/var/backups/patrimeter/chiffrees/`.
 
 ## 3. Monitoring and checking
 
@@ -159,10 +159,17 @@ the scheduled tasks are active. It keeps the replaced database in
 closes the sessions and applies the missing migrations. If php-fpm crashed, an orphan socket may remain:
 delete `/run/php/patrimeter.sock` once php-fpm has really stopped.
 
-To undo, with php-fpm and the scheduled tasks stopped:
+To undo the restore:
 
 ```sh
-cp -p /var/backups/patrimeter/avant-restauration-…/patrimeter.sqlite* /srv/patrimeter/var/
+# Installed PHP version
+PHP=8.5
+# Stop, journal of the restored database removed, then the previous database put back
+systemctl stop "php$PHP-fpm" patrimeter-scheduler.service
+rm -f /srv/patrimeter/var/patrimeter.sqlite-wal /srv/patrimeter/var/patrimeter.sqlite-shm
+cp -p --remove-destination /var/backups/patrimeter/avant-restauration-…/patrimeter.sqlite* /srv/patrimeter/var/
+# Restart
+systemctl start "php$PHP-fpm" patrimeter-scheduler.service
 ```
 
 These folders are not rotated: delete them once all is well.
@@ -210,9 +217,8 @@ The whole database goes back to the date of the archive, for **all** users. To t
 
 ## 7. If `.env.local` is lost
 
-Create it again as in [§ 3](installation.en.md#3-configuring) of the installation. The data remains readable:
-it depends on each
-user's password, not on this file.
+Create it again as in [§ 3](installation.en.md#3-configuring) of the installation. The data remains readable: it
+depends on each user's password, not on this file.
 
 - A new `APP_SECRET` has no effect on the data.
 - With a new `AUTH_SECRET_KEY`, **every password sign-in ends on an error page** for the accounts that have
@@ -220,6 +226,7 @@ user's password, not on this file.
   holder if you are not alone on this server; they will set up a new app at their next sign-in:
 
   ```sh
-  runuser -u www-data -- sqlite3 /srv/patrimeter/var/patrimeter.sqlite 'SELECT email FROM users;'
-  runuser -u www-data -- php /srv/patrimeter/bin/console app:user:reset-2fa <email>
+  # Accounts and their second factor, then the reset of one account
+  runuser -u www-data -- php /srv/patrimeter/bin/console app:user:list
+  runuser -u www-data -- php /srv/patrimeter/bin/console app:user:reset-2fa <email or login>
   ```

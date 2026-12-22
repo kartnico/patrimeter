@@ -67,8 +67,8 @@ variables:
   # a new image, built by the first pipeline that needs it. PHP jobs (ci/php/Dockerfile): PHP 8.3 to 8.5 from Surý and
   # Composer already installed. Playwright jobs (ci/e2e/Dockerfile): the Node image, with PHP and the system packages
   # of Chromium.
-  CI_PHP_IMAGE: "$CI_REGISTRY_IMAGE/ci-php:dc0fcc638a77"
-  CI_E2E_IMAGE: "$CI_REGISTRY_IMAGE/ci-e2e:8c0cd7d545d5"
+  CI_PHP_IMAGE: "$CI_REGISTRY_IMAGE/ci-php:619b34432b04"
+  CI_E2E_IMAGE: "$CI_REGISTRY_IMAGE/ci-e2e:0249722e2921"
   # Container image built on every full pipeline, tested (smoke test, Trivy) before any publication.
   CI_IMAGE: "$CI_REGISTRY_IMAGE:ci-$CI_PIPELINE_ID"
   # Building the container image without a daemon nor privileged mode ("container-image" job). "buildah build" takes
@@ -258,9 +258,10 @@ composer:
   stage: prepare
   extends: .php
   needs: [ci-php-image]
+  # One key across the updates of composer.lock: Composer fetches only the new packages and trims its cache itself
+  # (CiCachesTest). Read by container-image and deployment.
   cache:
-    key:
-      files: [composer.lock]
+    key: composer
     paths: [.cache/composer]
   before_script:
     # Before any write: a full disk shows up here, not an hour later.
@@ -637,8 +638,9 @@ documentation:
 
 # Flows in Chromium (WebAuthn virtual authenticator with PRF), application in production mode, Mailpit for the
 # emails.
-# Playwright jobs: image of ci/e2e/Dockerfile (PHP, system packages of Chromium); the browser, in the cache, follows
-# package-lock.json.
+# Playwright jobs: image of ci/e2e/Dockerfile (PHP, system packages of Chromium); the browser stays in the cache,
+# whose key outlives the updates of package-lock.json: Playwright downloads only a browser its version lacks, and
+# deletes the others.
 .e2e:
   stage: e2e
   image: $CI_E2E_IMAGE
@@ -646,8 +648,7 @@ documentation:
   variables:
     PLAYWRIGHT_BROWSERS_PATH: "$CI_PROJECT_DIR/.cache/ms-playwright"
   cache:
-    key:
-      files: [package-lock.json]
+    key: playwright
     paths: [.cache/ms-playwright]
   before_script:
     - sh ci/install-php.sh "$PHP_VERSION" "php$PHP_VERSION-opcache"
@@ -698,8 +699,7 @@ deployment:
   cache:
     - key: apt-deployment-recommended
       paths: [.cache/apt]
-    - key:
-        files: [composer.lock]
+    - key: composer
       paths: [.cache/composer]
   script:
     - sh tests/deployment/update-switch.sh
@@ -1161,7 +1161,7 @@ pipeline-report:
 # ---------------------------------------------------------------- release
 
 # Archive ready to install: code, dependencies without the development tools, compiled assets. The server then needs
-# neither Composer nor Packagist (docs/installation.md, § 10).
+# neither Composer nor Packagist (docs/installation.md, § 2).
 release:
   stage: release
   extends: .php
@@ -1200,13 +1200,12 @@ container-image:
   needs: *after-disk-check
   # The build downloads the Composer packages from GitHub: a passing network cut must not fail the pipeline
   # (daily security pipeline 1666, timeouts on codeload.github.com and api.github.com). The download cache of the
-  # "composer" job (same lock file) is mounted into the build: only what it lacks is fetched.
+  # "composer" job is mounted into the build: only what it lacks is fetched.
   retry:
     max: 1
     when: script_failure
   cache:
-    key:
-      files: [composer.lock]
+    key: composer
     paths: [.cache/composer]
     policy: pull
   script:
@@ -1324,8 +1323,8 @@ github-publish:
   image: $PYTHON_IMAGE
   needs:
     - captures
-    - job: release
-      artifacts: false
+    # release/public/: the archive to attach to the GitHub release.
+    - release
     - job: container-publish
       artifacts: false
   before_script:

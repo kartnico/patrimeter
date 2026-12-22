@@ -75,14 +75,17 @@ docker compose exec app patrimeter-console app:alert 'Essai'
 | `DEFAULT_URI` | — | adresse publique du site : liens des e-mails, clés d'accès |
 | `TRUSTED_PROXIES` | vide | adresse du proxy inverse qui porte le HTTPS |
 | `APP_TIMEZONE` | `Europe/Paris` | fuseau horaire des dates et du mois en cours |
-| `SMTP_ENABLED` | `true` | Autoriser les envois sans modifier les réglages enregistrés. |
-| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_ENCRYPTION`, `MAIL_FROM` | vide | envoi des e-mails ; `SMTP_HOST` vide : aucun e-mail |
+| `SMTP_ENABLED` | `true` | envoi des e-mails ; `false` le coupe sans effacer les réglages |
+| `SMTP_HOST`, `SMTP_USER`, `SMTP_PASSWORD` | vide | serveur d'envoi des e-mails ; `SMTP_HOST` vide : aucun e-mail |
+| `SMTP_ENCRYPTION`, `SMTP_PORT` | `starttls`, vide | chiffrement et port de l'envoi ; port vide : celui du chiffrement (587, 465 ou 25) |
+| `MAIL_FROM` | `Patrimeter <patrimeter@localhost>` | expéditeur des e-mails, à remplacer : un expéditeur `@localhost` est souvent refusé |
 | `ADMIN_EMAIL` | `root@localhost` | destinataire des alertes du serveur |
 | `REGISTRATION_ENABLED` | `true` | « Créer un compte » sur la page de connexion |
 | `REGISTRATION_ALLOWED_DOMAINS` | vide | inscriptions réservées à ces domaines (`example.fr,example.com`) |
 | `DEMO_MODE` | `false` | bouton « Essayer la démo » |
 | `GAMIFICATION` | `true` | défis et étoiles (chacun peut aussi les masquer pour lui) |
 | `API_ENABLED`, `MCP_ENABLED` | `false` | API REST et service MCP pour les agents IA ([API](api.md)) |
+| `MCP_ALLOWED_ORIGINS` | vide | pages d'autres sites autorisées à appeler le service MCP depuis un navigateur (vide : le site seul) |
 | `CARBURE_ALLOWED_HOSTS` | vide | instances Carbure autorisées (vide : toutes, sauf cette machine) |
 | `DOCUMENTATION_URL`, `DOCUMENTATION_ON_LOGIN` | site de la documentation, `true` | lien vers cette documentation |
 | `SHOW_VERSION` | `true` | version au pied des pages |
@@ -108,42 +111,23 @@ Deux façons de régler Patrimeter, qui se combinent :
 | Prise en compte | au redémarrage du service ou du conteneur | dès la page suivante |
 | Priorité | valeur par défaut | **l'emporte** sur le fichier |
 
-Une valeur enregistrée dans l'administration est chiffrée dans la base et remplace celle du fichier ; le bouton
-« Rétablir » la retire, et le fichier s'applique de nouveau. À côté de chaque champ, la page affiche la valeur du fichier
-(sauf celle d'un secret). Le mot de passe SMTP ne se réaffiche jamais : laissé vide, il est conservé. « Envoyer un
-e-mail de test » envoie, avec les réglages enregistrés, un message à l'adresse saisie (par défaut `ADMIN_EMAIL`) et
-affiche la réponse du serveur d'envoi en cas d'échec ; un expéditeur `@localhost` est souvent refusé.
+Une valeur enregistrée dans l'administration est chiffrée dans la base et remplace celle du fichier. À côté de chaque
+champ, la page affiche la valeur du fichier, sauf pour un secret. **Rétablir la valeur système** retire une valeur
+enregistrée, et le fichier s'applique de nouveau ; **Rétablir les valeurs système**, en tête de page, les retire
+toutes, après confirmation. Si un champ est invalide, aucun réglage de son groupe n'est enregistré.
 
-Dans **Envoi des e-mails**, en bas de la page **Réglages**, chaque ligne présente la variable, sa configuration,
-sa description et sa valeur par défaut dans le système. **Rétablir la valeur système** annule la modification de
-cette seule ligne. Le mot de passe SMTP reste masqué.
+**Envoi des e-mails** :
 
-Le mot de passe est lié au serveur SMTP, au port, au chiffrement et à l'utilisateur. Si l'un change, saisissez le mot
-de passe de cette configuration ou effacez l'utilisateur pour envoyer sans authentification. Un mot de passe enregistré
-dans une ancienne version de l'administration doit être ressaisi une fois. Rétablir uniquement le mot de passe ne
-transmet pas celui du système à un autre relais.
-
-Désactivez **Activer les envois d'e-mails (SMTP)** (`SMTP_ENABLED`) pour masquer les champs et le test d'envoi.
-Enregistrer coupe tous les envois, y compris les réinitialisations de mot de passe. Les réglages et le mot de passe
-SMTP sont conservés. Pour reprendre les envois, réactivez SMTP et enregistrez.
-
-Sans serveur SMTP configuré ou si SMTP est désactivé, les inscriptions ouvertes se font par identifiant, sans adresse
-à vérifier. Une restriction de domaines (`REGISTRATION_ALLOWED_DOMAINS`) ne peut alors pas s'appliquer : tant que la
-liste n'est pas vide, les inscriptions restent **fermées**, plutôt qu'ouvertes à tous. Elles reprennent par e-mail avec
-les envois ; videz la liste pour les ouvrir à tous par identifiant.
-
-Les tableaux **Inscription et démonstration**, **API et MCP** et **Affichage** présentent, dans l'ordre, la variable
-d'environnement, la configuration, la description et la valeur par défaut du système (.env).
-Si une valeur a été remplacée, le bouton
-**Rétablir la valeur système** dans la dernière colonne restaure uniquement ce réglage. Si un champ est invalide,
-aucun réglage du groupe n'est enregistré.
-
-En tête de page, seul le fichier de l'installation est indiqué : `patrimeter.env` en conteneur, `.env.local` sinon.
-À côté du texte d'introduction, **Rétablir les valeurs système** demande confirmation avant de retirer les valeurs
-enregistrées dans **toutes** les rubriques, mot de passe SMTP compris. Pour un seul réglage, utilisez son bouton dédié.
-
-Le lien **Documentation** se trouve dans la barre du haut, à côté d'**Aller à l'application**, si l'adresse de la
-documentation est configurée.
+- **Envoyer un e-mail de test** envoie un message à l'adresse saisie (par défaut `ADMIN_EMAIL`), avec les réglages
+  enregistrés, et affiche la réponse du serveur en cas d'échec. Un expéditeur `@localhost` est souvent refusé.
+- Le mot de passe SMTP ne se réaffiche jamais : laissé vide, il est conservé. Il ne sert qu'avec le serveur, le port,
+  le chiffrement et l'utilisateur pour lesquels il a été saisi : si l'un d'eux change, saisissez-le de nouveau, ou
+  effacez l'utilisateur pour envoyer sans authentification. Celui du fichier n'est jamais envoyé à un autre serveur.
+- Décocher **Activer les envois d'e-mails (SMTP)** coupe tous les envois, réinitialisations de mot de passe
+  comprises, sans effacer les réglages.
+- Sans envoi d'e-mails, les inscriptions se font par identifiant, sans adresse à vérifier. Une restriction de
+  domaines (`REGISTRATION_ALLOWED_DOMAINS`) ne peut alors pas s'appliquer : tant que la liste n'est pas vide, les
+  inscriptions restent **fermées** jusqu'au retour des envois. Videz-la pour les ouvrir à tous par identifiant.
 
 Restent dans le fichier seulement : les secrets (`APP_SECRET`, `AUTH_SECRET_KEY`), l'adresse du site (`DEFAULT_URI`),
 le proxy (`TRUSTED_PROXIES`), le fuseau horaire, le cookie de session, la base, la sauvegarde et les adresses que le

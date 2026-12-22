@@ -6,6 +6,7 @@ namespace Patrimeter\Tests\Integration;
 
 use Doctrine\DBAL\Exception\ForeignKeyConstraintViolationException;
 use Doctrine\Migrations\Exception\AbortMigration;
+use Patrimeter\Infrastructure\Persistence\Row;
 use Patrimeter\Tests\Support\MigrationRunner;
 use PHPUnit\Framework\TestCase;
 
@@ -37,6 +38,7 @@ final class MigrationTest extends TestCase
     private const string APPROXIMATE = 'DoctrineMigrations\Version20261124080000';
     private const string SAVINGS_RATE = 'DoctrineMigrations\Version20261124090000';
     private const string CUSTOM_INDICATORS = 'DoctrineMigrations\Version20261124150000';
+    private const string ENCRYPTED_CHALLENGES = 'DoctrineMigrations\Version20261221220000';
     private const string USER = '01900000-0000-7000-8000-000000000001';
 
     private ?MigrationRunner $runner = null;
@@ -83,6 +85,50 @@ final class MigrationTest extends TestCase
         foreach (['url', 'token', 'mapping', 'categor'] as $column) {
             self::assertStringNotContainsString($column, $schema['carbure_links']);
         }
+        // Challenges: what tells of the household only in the ciphertext.
+        foreach (['style', 'rate', 'floor', 'challenge', 'earned'] as $column) {
+            self::assertStringNotContainsString($column, $schema['game_settings']);
+        }
+    }
+
+    /** Nobody but the user has the key: their challenges move as they are, for the application to encrypt (GameRepositoryTest). */
+    public function testTheChallengesOfEachUserMoveToOneTextWithoutLosingAnything(): void
+    {
+        $runner = $this->runner = MigrationRunner::temporary();
+        $runner->migrateToLatest();
+        $runner->migrateDown(self::ENCRYPTED_CHALLENGES);
+        $starsOnly = '01900000-0000-7000-8000-000000000002';
+        $settingsOnly = '01900000-0000-7000-8000-000000000003';
+        foreach ([self::USER, $starsOnly, $settingsOnly, '01900000-0000-7000-8000-000000000004'] as $user) {
+            $this->insertUser($runner, $user);
+        }
+        $runner->connection->executeStatement(
+            "INSERT INTO game_settings (user_id, enabled, saver_style, first_steps_hidden, savings_rate_target, floor, best_floor) VALUES (?, 1, 'ant', 1, 20, 'protected', 'serene'), (?, 0, NULL, 0, NULL, NULL, NULL)",
+            [self::USER, $settingsOnly],
+        );
+        $runner->connection->executeStatement(
+            "INSERT INTO game_stars (user_id, challenge, stars, earned_on, announcement_pending) VALUES (?, 'streak', 2, '2026-10-01', 0), (?, 'precaution', 3, '2026-11-02', 1), (?, 'budget', 1, '2026-11-03', 0)",
+            [self::USER, self::USER, $starsOnly],
+        );
+
+        $runner->migrateToLatest();
+
+        $rows = $runner->rows('game_settings');
+        self::assertSame([self::USER, $starsOnly, $settingsOnly], array_column($rows, 'user_id'), 'no row for a user without challenges');
+        self::assertSame([[1, 1, 2], [1, 0, 0], [0, 0, 0]], array_map(static fn(array $row): array => [$row['enabled'], $row['first_steps_hidden'], $row['streak_stars']], $rows));
+        $none = ['style' => null, 'savings_rate_target' => null, 'floor' => null, 'best_floor' => null, 'stars' => []];
+        self::assertEquals([
+            ['style' => 'ant', 'savings_rate_target' => 20, 'floor' => 'protected', 'best_floor' => 'serene', 'stars' => [
+                'precaution' => ['stars' => 3, 'earned_on' => '2026-11-02', 'pending' => 1],
+                'streak' => ['stars' => 2, 'earned_on' => '2026-10-01', 'pending' => 0],
+            ]],
+            ['stars' => ['budget' => ['stars' => 1, 'earned_on' => '2026-11-03', 'pending' => 0]]] + $none,
+            $none,
+        ], array_map(static fn(array $row): mixed => json_decode(Row::string($row, 'ciphertext'), true, 4, JSON_THROW_ON_ERROR), $rows));
+
+        $this->expectException(AbortMigration::class);
+        $this->expectExceptionMessage('ils ne peuvent pas être remis en clair');
+        $runner->migrateDown(self::ENCRYPTED_CHALLENGES);
     }
 
     public function testAnEmptyDatabaseCanBeRolledBackAndMigratedAgain(): void
@@ -100,8 +146,13 @@ final class MigrationTest extends TestCase
         self::assertStringContainsString('suspended_at', $latest['users']);
         self::assertArrayHasKey('instance_settings', $latest);
         self::assertMatchesRegularExpression('/\\bip\\b/', $latest['admin_journal']);
-        self::assertStringContainsString('best_floor', $latest['game_settings']);
         self::assertArrayHasKey('credit_scenarios', $latest);
+        self::assertStringContainsString('ciphertext', $latest['game_settings']);
+        self::assertArrayNotHasKey('game_stars', $latest);
+        $runner->migrateDown(self::ENCRYPTED_CHALLENGES);
+        $clear = $runner->normalizedSchema();
+        self::assertStringNotContainsString('ciphertext', $clear['game_settings']);
+        self::assertStringContainsString('best_floor', $clear['game_settings']);
         $runner->migrateDown('DoctrineMigrations\\Version20261219190000');
         self::assertArrayNotHasKey('credit_scenarios', $runner->normalizedSchema());
         $runner->migrateDown('DoctrineMigrations\\Version20261212120000');
@@ -137,14 +188,14 @@ final class MigrationTest extends TestCase
         self::assertArrayHasKey('custom_indicators', $latest);
         $runner->migrateDown(self::CUSTOM_INDICATORS);
         self::assertArrayNotHasKey('custom_indicators', $runner->normalizedSchema());
-        self::assertStringContainsString('savings_rate_target', $latest['game_settings']);
+        self::assertStringContainsString('savings_rate_target', $clear['game_settings']);
         $runner->migrateDown(self::SAVINGS_RATE);
         self::assertStringNotContainsString('savings_rate_target', $runner->normalizedSchema()['game_settings']);
         self::assertArrayHasKey('approximate_statements', $latest);
         $runner->migrateDown(self::APPROXIMATE);
         self::assertArrayNotHasKey('approximate_statements', $runner->normalizedSchema());
         self::assertArrayHasKey('statements', $runner->normalizedSchema());
-        self::assertArrayHasKey('game_stars', $latest);
+        self::assertArrayHasKey('game_stars', $clear);
         $runner->migrateDown(self::GAME);
         self::assertArrayNotHasKey('game_stars', $runner->normalizedSchema());
         self::assertArrayNotHasKey('game_settings', $runner->normalizedSchema());

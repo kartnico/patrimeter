@@ -10,9 +10,9 @@ use Patrimeter\Domain\UserId;
 use Patrimeter\Http\PublicUrl;
 use Patrimeter\Http\Sentences;
 use Patrimeter\Infrastructure\Mail\AccountMailer;
-use Patrimeter\Infrastructure\Persistence\AccountRepository;
 use Patrimeter\Infrastructure\Persistence\BackupCodeRepository;
 use Patrimeter\Infrastructure\Persistence\KeyEnvelopeRepository;
+use Patrimeter\Infrastructure\Persistence\PortfolioReset;
 use Patrimeter\Infrastructure\Persistence\UserRepository;
 use Patrimeter\Security\AuthJournal;
 use Patrimeter\Security\OneTimeTokens;
@@ -38,17 +38,21 @@ use Symfony\Contracts\Translation\TranslatableInterface;
 use function Symfony\Component\Translation\t;
 
 /**
- * Forgotten password: single-use link (30 minutes), then two cases.
+ * Forgotten password: single-use link, sent by email (30 minutes) or handed over by the administrator (24 hours, for a
+ * server without SMTP or an account without address), then two cases.
  *
  * - With the recovery key: the data key is kept, and so is the data. A valid TOTP or backup
  *   code keeps the second factor; without a code (lost phone), it is removed and must be set up
  *   again at the next sign-in.
  * - Without a recovery key: the second factor is required and the data, unreadable without the
  *   old password, is permanently erased after explicit confirmation.
+ *
+ * The link alone therefore never opens the data, whoever holds it.
  */
 final class PasswordReset
 {
     private const int LIFETIME = 1800;
+    public const int HANDED_OVER_LIFETIME = 86_400;
 
     public function __construct(
         private readonly PasswordRules $passwordRules,
@@ -62,7 +66,7 @@ final class PasswordReset
         private readonly AuthJournal $journal,
         private readonly DataKeys $dataKeys,
         private readonly KeyEnvelopeRepository $envelopes,
-        private readonly AccountRepository $accounts,
+        private readonly PortfolioReset $portfolio,
         private readonly BackupCodes $backupCodes,
         private readonly BackupCodeRepository $backupCodeRows,
         private readonly TotpAuthenticatorInterface $totp,
@@ -79,12 +83,16 @@ final class PasswordReset
         if ($email === null || $row === null || !$row['email_verified'] || !$this->throttle->allowEmail($row['id'])) {
             return;
         }
-        $this->tokens->revokeAll($row['id'], OneTimeTokens::PASSWORD_RESET);
-        $token = $this->tokens->issue($row['id'], OneTimeTokens::PASSWORD_RESET, self::LIFETIME);
         $this->mailer->send($email, t('Patrimeter : réinitialisation du mot de passe'), 'password_reset', [
-            'url' => $this->urls->generate('app_password_reset', ['token' => $token]),
+            'url' => $this->link($row['id'], self::LIFETIME),
             'minutes' => intdiv(self::LIFETIME, 60),
         ]);
+    }
+
+    /** Link for the administrator to hand over; the previous links of this user stop working. */
+    public function linkToHandOver(UserId $user): string
+    {
+        return $this->link($user, self::HANDED_OVER_LIFETIME);
     }
 
     public function isValid(#[\SensitiveParameter] string $token): bool
@@ -180,8 +188,8 @@ final class PasswordReset
         }
         $this->connection->transactional(function () use ($token, $user, $hash): void {
             $this->finish($token, $user->id, $hash);
-            $this->accounts->deleteAll($user->id);
-            $this->envelopes->deleteAll($user->id);
+            // All that the lost key sealed, budget and goals included: left behind, it would break every page reading it.
+            $this->portfolio->erase($user->id, fn() => $this->envelopes->deleteAll($user->id));
         });
         $this->conclude(
             $request,
@@ -191,6 +199,13 @@ final class PasswordReset
         );
 
         return null;
+    }
+
+    private function link(UserId $user, int $lifetime): string
+    {
+        $this->tokens->revokeAll($user, OneTimeTokens::PASSWORD_RESET);
+
+        return $this->urls->generate('app_password_reset', ['token' => $this->tokens->issue($user, OneTimeTokens::PASSWORD_RESET, $lifetime)]);
     }
 
     private function finish(#[\SensitiveParameter] string $token, UserId $user, #[\SensitiveParameter] string $hash): void

@@ -1,4 +1,4 @@
-# Patrimeter — scheduled tasks (Symfony Scheduler): docs/installation.md, § 9.
+# Patrimeter — scheduled tasks (Symfony Scheduler): docs/installation.md, § 7.
 # To copy into /etc/systemd/system/patrimeter-scheduler.service.
 [Unit]
 Description=Tâches planifiées de Patrimeter

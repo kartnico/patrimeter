@@ -15,7 +15,8 @@ domaine au [§ 9](#9-regles-par-domaine).
 - **Commits** au format [Conventional Commits](https://www.conventionalcommits.org/fr/v1.0.0/), **en anglais**
   (titre et corps), comme les MR, les issues, `ROADMAP.md` et les commentaires du code.
 - **Un bogue corrigé** l'est avec un test qui le reproduit (le test échoue sans le correctif).
-- **Un seul pipeline à la fois sur le runner** : sous la charge d'un autre, les mesures de charge (k6) échouent.
+- **Un seul pipeline à la fois sur le runner** : sous la charge d'un autre, les mesures de charge (k6) échouent, et
+  les jobs `deployment` et `playwright`, qui partagent le disque lent du runner, ralentissent.
 - **Jamais de secret dans le dépôt** : jetons et clés dans les variables masquées de GitLab ou dans
   `.env.local`. Gitleaks et la détection de secrets de GitLab le vérifient à chaque pipeline.
 
@@ -109,12 +110,13 @@ curl --request POST --header "PRIVATE-TOKEN: <jeton>" \
 4. **Pipeline de l'étiquette** (réduit par les règles de la CI, lancé par le push : rien à annuler à la main) : il
    construit l'archive (job `release`) et l'image ;
    `container-publish` la publie sous `vX.Y.Z-AAAAMMJJ-p<ID>`, `vX.Y.Z` et `latest` une fois le smoke test et la
-   barrière de sécurité passés ([étiquettes de l'image](ci.md#etiquettes-de-limage)). Un job en échec pour une
-   cause passagère (réseau) se relance (*Retry*) : la publication reprend là où elle s'était arrêtée.
+   barrière de sécurité passés ([étiquettes de l'image](ci.md#etiquettes-de-limage)) ; `github-publish` publie le code,
+   le site et la Release GitHub, avec ses fichiers. Un job en échec pour une cause passagère (réseau) se relance
+   (*Retry*) : la publication reprend là où elle s'était arrêtée.
 5. **Release GitLab** : *Deploy > Releases > New release*, étiquette `vX.Y.Z`, titre `Patrimeter X.Y.Z`, notes =
-   la section du CHANGELOG en français puis celle de `CHANGELOG.en.md`, et les quatre fichiers que citent les pages
-   d'installation, en liens directs : l'archive `patrimeter-vX.Y.Z.tar.gz` et son empreinte `.sha256` (fichiers du job
-   `release`), `compose.yaml` et `patrimeter.env.example` (fichiers de `docker/` à l'étiquette).
+   la section du CHANGELOG en français puis celle de `CHANGELOG.en.md`, et quatre fichiers en liens directs :
+   l'archive `patrimeter-vX.Y.Z.tar.gz` et son empreinte `.sha256` (fichiers du job `release`), que cite l'installation
+   sur Linux, puis `compose.yaml` et `patrimeter.env.example` (fichiers de `docker/` à l'étiquette).
 6. **Garder l'archive** : ouvrir le job `release` du pipeline de l'étiquette, bouton *Keep* (sinon elle expire au
    bout de 90 jours).
 
@@ -238,12 +240,8 @@ Le compte d'administration est distinct des utilisateurs et n'a pas de patrimoin
 
 La CI est décrite dans [ci.md](ci.md). Avant de la modifier :
 
-- Branches et merge requests : pipeline rapide (lint, analyse, tests, couverture, W3C, Gitleaks, documentation).
-  Pipeline complet sur `main`, ou sur une branche avec `FULL_PIPELINE=1` ([§ 3](#3-une-branche-une-merge-request)).
 - **Versions de PHP** : PHPStan analyse pour 8.3 à 8.5 (`phpVersion` de `phpstan.dist.neon`) ; chaque pipeline de
   `main` contrôle la syntaxe et fait tourner toutes les suites sur 8.3, 8.4 et 8.5 (`PhpVersionsCiTest`).
-- **Un seul pipeline à la fois** sur le runner : sous la charge d'un autre, k6 échoue, et les jobs `deployment` et
-  `playwright`, qui partagent déjà le disque lent du runner avec infection et les captures, ralentissent.
 - **Nouveau job** : il reçoit la règle `.not-renovate`, car le pipeline quotidien de Renovate ne lance que lui
   (`RenovatePipelineTest`), et la règle `.not-tag`, qui réduit le pipeline d'étiquette, sauf s'il sert la livraison
   (liste de `TagPipelineTest`).

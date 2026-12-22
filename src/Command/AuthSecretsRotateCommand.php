@@ -17,9 +17,10 @@ use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
 
 /**
- * Rotation of AUTH_SECRET_KEY (docs/installation.md, § 12.5): once the new key is in AUTH_SECRET_KEY and the
- * old one in AUTH_SECRET_KEY_PREVIOUS, encrypts all the TOTP secrets again with the new one. The backup codes
- * (HMAC hashes) cannot be recomputed: they stay valid as long as the old key is set. Safe to run again.
+ * Rotation of AUTH_SECRET_KEY (docs/installation.md#changer-la-cle-auth_secret_key): once the new key is in
+ * AUTH_SECRET_KEY and the old one in AUTH_SECRET_KEY_PREVIOUS, encrypts all the TOTP secrets again with the new one.
+ * The backup codes (HMAC hashes) cannot be recomputed: they stay valid as long as the old key is set. Safe to run
+ * again.
  */
 #[AsCommand(name: 'app:auth-secrets:rotate', description: 'Rechiffre les secrets TOTP avec la nouvelle AUTH_SECRET_KEY (rotation).')]
 final class AuthSecretsRotateCommand extends Command
@@ -39,7 +40,7 @@ final class AuthSecretsRotateCommand extends Command
     {
         $io = new SymfonyStyle($input, $output);
         if (!$this->secrets->hasPreviousKey()) {
-            $io->error('AUTH_SECRET_KEY_PREVIOUS est vide : renseignez l\'ancienne clé avant la rotation (docs/installation.md, § 12.5).');
+            $io->error('AUTH_SECRET_KEY_PREVIOUS est vide : renseignez l\'ancienne clé avant la rotation (docs/installation.md, « Changer la clé AUTH_SECRET_KEY »).');
 
             return Command::FAILURE;
         }

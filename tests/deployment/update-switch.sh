@@ -78,11 +78,8 @@ test "$(cat "$work/site/VERSION")" = old && test "$(cat "$work/site/var/data")" 
 
 # Run the real apply phase with inert system tools; no package, service or system path is modified.
 for tool in install runuser; do cp "$work/bin/chown" "$work/bin/$tool"; done
-mkdir -p "$work/backups"
-printf '%s\n' obsolete > "$work/backups/before-update.archive"
 cp "$work/updater" "$work/code/docs/update/patrimeter-update.sh"
 tar -C "$work" -czf "$archive" code
 (cd "$work" && sha256sum new.tar.gz > new.tar.gz.sha256)
 sh "$work/updater" "$archive"
 test "$(cat "$work/site/VERSION")" = new
-test ! -e "$work/backups/before-update.archive"

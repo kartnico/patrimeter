@@ -103,9 +103,9 @@ flowchart LR
 4. Le pare-feu recharge l'utilisateur depuis la base (la session prend fin si son mot de passe ou
    son tampon de session a changé), puis exige d'être connecté, sauf pour la connexion,
    l'inscription et le thème. La supervision (`/sante`) et les rapports de la CSP (`/csp/rapport`) sont hors
-   pare-feu, sans session ; l'API et le MCP ont leur propre pare-feu, à jeton porteur. Entre le mot de passe et le code,
-   seul le formulaire du code est
-   accessible (scheb/2fa-bundle).
+   pare-feu, sans session ; l'API et le MCP ont leur propre pare-feu, à jeton porteur (authentificateur
+   `access_token` de Symfony). Entre le mot de passe et le code, seul le formulaire du code est accessible
+   (scheb/2fa-bundle).
 5. `CsrfProtectionSubscriber` refuse tout POST sans jeton valide, avant le contrôleur : retour à la page du formulaire
    avec un message (même adresse en GET, ou page nommée par `_csrf_return` sur la route), sinon une erreur 400.
 6. `AccountGateSubscriber` impose les étapes manquantes : configurer le TOTP, déverrouiller les
@@ -116,6 +116,15 @@ flowchart LR
 7. Le contrôleur obtient le propriétaire auprès de `CurrentUser` (qui refuse toute
    authentification incomplète) et le passe aux dépôts ; `SecurityHeadersSubscriber` ajoute la
    CSP et les autres en-têtes à la réponse.
+
+**API et MCP** : un service désactivé (`API_ENABLED`, `MCP_ENABLED`) répond 404 avant le routage et le pare-feu
+(`Http\ApiAvailabilitySubscriber`). Tous les contrôles propres à ces services (disponibilité, origine des requêtes
+MCP, débit par jeton, destinataire du jeton, format des erreurs) demandent à `Http\ApiService` à quel service une
+requête s'adresse : après le routage, la route résolue décide ; avant lui, le chemin décodé comme le décodent le
+routeur et les pare-feu (`/%6Dcp` est `/mcp`). Une requête n'est donc jamais routée vers un service et contrôlée
+comme un autre (`RouteServiceTest`, pour toutes les routes et leurs adresses encodées). Un jeton présenté à une route
+qui n'est ni l'API ni le MCP n'ouvre rien. Les corps de requête de l'API sont lus et validés par
+`#[MapRequestPayload]` et les contraintes de Symfony.
 
 Parcours d'authentification détaillés (diagrammes) : [auth-flows.md](auth-flows.md).
 
@@ -157,10 +166,9 @@ déplacée vers un autre compte ne se déchiffre pas ([encryption.md](encryption
 
 ## Apparence
 
-- **Une seule apparence** depuis la 4.0, sans réglage : la couleur forêt et la densité confortable pour tous. Les
-  anciens cookies `patrimeter_accent`, `patrimeter_density` et `patrimeter_design` sont ignorés (`OneLookTest`) ; la
-  balise `theme-color` prend la teinte claire de la couleur forêt.
-- **Un seul design** depuis la 4.0 (« Pouce », retenu parmi cinq propositions essayées sur la recette) : cibles de 44 à
+- **Une seule apparence**, sans réglage : la couleur forêt et la densité confortable pour tous ; la balise
+  `theme-color` prend la teinte claire de la couleur forêt.
+- **Un seul design** (« Pouce ») : cibles de 44 à
   52 pixels, sans ombres, texte secondaire renforcé (`--muted` = `--muted-strong`), et sur un téléphone une barre de
   quatre entrées avec la saisie au centre, le menu « Plus » et des menus ouverts depuis le bas de l'écran. Le titre `h2`
   d'une carte (`.card`) ou d'une feuille (`.sheet`) commence par un trait de `--primary` (« Title of a block » dans

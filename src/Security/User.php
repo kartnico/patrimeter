@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Patrimeter\Security;
 
+use Patrimeter\Domain\EmailAddress;
 use Patrimeter\Domain\UserId;
 use Patrimeter\Security\Api\ApiScope;
 use Scheb\TwoFactorBundle\Model\Totp\TotpConfiguration;
@@ -40,6 +41,12 @@ final class User implements UserInterface, PasswordAuthenticatedUserInterface, E
         /** End of a demonstration account (UTC timestamp, see DemoAccounts), null for any other account. */
         public readonly ?string $demoExpiresAt = null,
     ) {}
+
+    /** Identifier that is an email address; false for a login (account created without email) or no identifier. */
+    public function hasEmailAddress(): bool
+    {
+        return $this->email !== null && EmailAddress::isEmail($this->email);
+    }
 
     /** Temporary account of the demonstration mode: signed in without a password nor TOTP, restricted (DemoGuard). */
     public function isDemo(): bool

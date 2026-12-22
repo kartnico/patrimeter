@@ -17,9 +17,7 @@ l'administrateur de votre instance.
     - les hausses et les baisses portent leur signe (+ ou −), les soldes reportés la mention « reporté », les
       crédits de la saisie la mention « dû », le signe « − » et un soulignement en pointillés, les erreurs de saisie
       un message écrit.
-- **Thème sombre** au choix (bouton du thème), sinon celui du système ; une seule couleur et une seule densité, aux
-  contrastes vérifiés dans les deux thèmes, avec de grandes cibles faciles à toucher
-  ([sur un téléphone](securite.md#sur-un-telephone)).
+- **Thème sombre** au choix (bouton du thème), sinon celui du système.
 - **Agrandissement** : la page suit le zoom et la taille de texte du navigateur ; conçue d'abord pour le
   mobile (vérifiée à 390 pixels de large), elle se réorganise sur une colonne au lieu de défiler à
   l'horizontale.

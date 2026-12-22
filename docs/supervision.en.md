@@ -1,10 +1,9 @@
 # Monitoring
 
 Two addresses, without session or authentication, for a probe or a metrics collector. They give no user data;
-like the rest of the site, nginx only serves them to private networks
-([§ 8](installation.en.md#6-nginx) of the [installation](installation.en.md)). To
-restrict them to the monitoring machine, add a
-`location ^~ /sante` with its own `allow` directives to `/etc/nginx/snippets/patrimeter-app.conf`.
+like the rest of the site, nginx only serves them to private networks ([installation, § 6](installation.en.md#6-nginx)).
+To restrict them to the monitoring machine, on Linux, add a `location ^~ /sante` with its own `allow` directives
+to `/etc/nginx/snippets/patrimeter-app.conf`.
 
 Do not expose either route to the Internet: disk space and backup age reveal operational information. Behind a
 reverse proxy, restrict access at the public entry point: nginx may see only the proxy’s private address.
@@ -14,16 +13,12 @@ reverse proxy, restrict access at the public entry point: nginx may see only the
 | `/sante` | JSON (`application/health+json`, ["health check" format](https://datatracker.ietf.org/doc/html/draft-inadarei-api-health-check)) | availability probe: Uptime Kuma, proxy monitoring… |
 | `/sante/metriques` | [Prometheus](https://prometheus.io/docs/instrumenting/exposition_formats/) text | Prometheus, Grafana Alloy, OpenTelemetry Collector |
 
-**Why Prometheus rather than OpenTelemetry?** The Prometheus format can be written without a library, whereas
-OpenTelemetry would require its SDK, a dependency to add outside Symfony. The OpenTelemetry Collector reads
-this format natively (`prometheus` receiver), and so do most tools: nothing is lost.
-
 ## Checks
 
 | Check | Failure | Threshold |
 |---|---|---|
 | Database | `fail`: `/sante` answers **503** | the database does not answer a basic query |
-| Last successful backup | `warn` | more than 26 hours (daily backup at 03:15) |
+| Last successful backup | `warn` | more than 26 hours (one backup a day) |
 | Last scheduled tasks | `warn` | more than 2 hours (run every hour) |
 | Free space on the `var/` disk | `warn` | less than 512 MiB |
 | New version | `warn` | a more recent version is published (daily check, if enabled) |
@@ -34,12 +29,16 @@ file that the backup script writes in `var/supervision/` (the application has no
 folder); the scheduled tasks write their own at every run. As long as one of them has never succeeded, its
 check stays in warning.
 
-**Latest published version**: disabled by default, Patrimeter then calls nothing outside. With `UPDATE_CHECK_URL`
-(address of the GitLab API of the latest Release, for instance
-`https://gitlab.example.org/api/v4/projects/56/releases/permalink/latest`) and, for a private project,
-`UPDATE_CHECK_TOKEN` (access token with the `read_api` scope, Reporter role), a scheduled task asks for it every day.
-A more recent version is reported once by email to `ADMIN_EMAIL`, then by the `update:available` check and the
-`patrimeter_update_available` metric until the update.
+**Latest published version**: disabled by default, Patrimeter then calls nothing outside. To turn it on, put the
+address of the latest published version in `UPDATE_CHECK_URL`:
+
+```text
+UPDATE_CHECK_URL=https://api.github.com/repos/kartnico/patrimeter/releases/latest
+```
+
+A scheduled task reads it every day. A more recent version is reported once by email to `ADMIN_EMAIL`, then by the
+`update:available` check and the `patrimeter_update_available` metric until the update. The Releases API of a GitLab
+project works too, with `UPDATE_CHECK_TOKEN` (`read_api` scope) for a private project.
 
 ```json
 {
@@ -99,7 +98,7 @@ groups:
       - alert: PatrimeterDiskFull
         expr: patrimeter_disk_free_bytes < 512 * 1024 * 1024
       - alert: PatrimeterHttpsUnseen
-        expr: time() - patrimeter_last_insecure_cookie_timestamp_seconds < 3600
+        expr: time() - patrimeter_last_insecure_cookie_timestamp_seconds < 24 * 3600
 ```
 
 OpenTelemetry Collector:
@@ -121,6 +120,7 @@ expected value `pass` (or a plain HTTP probe: 503 if the database does not answe
 
 ## Other signals
 
-- **Email alerts** (`ADMIN_EMAIL`): critical application error, failed backup or scheduled tasks
-  ([installation](installation.en.md#7-services)).
+- **Email alerts** (`ADMIN_EMAIL`): critical application error; on Linux, also a failed backup or scheduled tasks
+  ([installation](installation.en.md#7-services)). With Docker, these failures show in
+  `docker compose logs scheduler backup`.
 - **CSP violations** reported by browsers: `var/log/csp-YYYY-MM-DD.log` ([SECURITY.md](../SECURITY.en.md)).

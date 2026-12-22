@@ -12,7 +12,7 @@ use Symfony\Component\HttpFoundation\Response;
 
 /**
  * Instance without SMTP: an account is created with a login instead of an email address, ready at once (no link could
- * be sent), signs in with it; no forgotten password link is offered.
+ * be sent), signs in with it; the forgotten password page says to ask the administrator for a link.
  */
 final class RegistrationWithoutMailTest extends FunctionalTestCase
 {
@@ -48,7 +48,7 @@ final class RegistrationWithoutMailTest extends FunctionalTestCase
         $crawler = $this->client->followRedirect();
         self::assertStringContainsString('Compte « camille.martin » créé', $this->flashes());
         self::assertSelectorTextContains('label[for="email"]', 'Identifiant ou adresse e-mail');
-        self::assertCount(0, $crawler->filter('a[href="/mot-de-passe-oublie"]'), 'no forgotten password link');
+        self::assertCount(1, $crawler->filter('a[href="/mot-de-passe-oublie"]'));
 
         // The same login again: taken.
         $this->submit('/inscription', ['email' => 'camille.martin', 'password' => self::NEW_PASSWORD, 'password_confirmation' => self::NEW_PASSWORD], '/inscription');

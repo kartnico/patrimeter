@@ -8,12 +8,13 @@ In both cases, the database is **backed up automatically** before any change.
 
 ## 1. With Docker
 
-See [Installing with Docker, § 4](docker.en.md#4-updating): `docker compose pull`, then `docker compose up -d`.
+See [Installing with Docker, § 4](docker.en.md#4-updating): `docker compose pull`, then `docker compose up -d`. On a
+Synology NAS: [Installing on Synology, § 5](synology.en.md#5-updating).
 
 ## 2. On Linux
 
-Download the archive of the new version and its checksum (GitLab project, *Deploy > Releases*) into `/tmp`, then, as
-**root**:
+Download the archive and its checksum into `/tmp`, from the files attached to the
+[latest version on GitHub](https://github.com/kartnico/patrimeter/releases/latest), then, as **root**:
 
 <!-- ci:update -->
 ```sh
@@ -23,15 +24,10 @@ ARCHIVE="$(ls /tmp/patrimeter-v*.tar.gz | sort -V | tail -n 1)"
 patrimeter-update "$ARCHIVE"
 ```
 
-Starting with the 3.5 updater, `patrimeter-update` prepares the new release before stopping the web service and
-scheduled tasks. It then backs up the last confirmed entry, verifies the copy, applies migrations and restarts.
-The copy stays with the previous release, outside backup rotation. If creating or checking it fails, the old
-release restarts. A rollback verifies the copy before interrupting the running site.
-
-With updater 3.7.1 or later, the Release `.sha256` file is mandatory and must name the downloaded archive exactly.
-Verification uses a private copy before the site stops. A concurrent update or rollback is refused. If a directory
-move fails before migrations, the updater puts the code and data back and restarts the services. Rollback needs
-enough free space for an additional copy of `var/`. With an older updater, verify the checksum yourself first.
+`patrimeter-update` checks the archive against its `.sha256` file (mandatory), prepares the new version, then stops
+the site while it backs up the database, applies the migrations and restarts. If a step fails, the old version
+restarts. The backup is kept for a [rollback](#3-rolling-back-linux), which needs enough free space for a copy of
+`var/`.
 
 Then check:
 
@@ -64,8 +60,9 @@ The security fixes of PHP (Surý's repository) and of Debian come through the sy
 Patrimeter version. Apply them at least every week, and on the very day of a PHP security alert, as **root**:
 
 ```sh
-# System packages, PHP included, then PHP-FPM restarted on its new version
+# Installed PHP version
 PHP=8.5
+# System packages, PHP included, then php-fpm restarted on its new version
 apt-get update && apt-get upgrade
 systemctl restart "php$PHP-fpm"
 ```

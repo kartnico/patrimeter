@@ -19,6 +19,8 @@ final class MoneyTest extends TestCase
         yield 'espaces' => ['1 234 567,89', 123456789];
         yield 'espace insécable' => ["12\u{00A0}000,10", 1200010];
         yield 'espace fine' => ["12\u{202F}000", 1200000];
+        yield 'espace fine non insécable, copiée' => ["1\u{2009}234,56", 123456];
+        yield 'espace de chiffre' => ["1\u{2007}234", 123400];
         yield 'symbole euro' => ['250 €', 25000];
         yield 'milliers à points' => ['1.234.567,8', 123456780];
         yield 'milliers à point sans décimales' => ['12.345', 1234500];
@@ -53,6 +55,7 @@ final class MoneyTest extends TestCase
         yield 'signe seul' => ['-'];
         yield 'trop grand' => ['99999999999999'];
         yield 'exposant' => ['1e5'];
+        yield 'octets hors UTF-8' => ["12\xFF"];
     }
 
     #[DataProvider('invalidInputs')]
