@@ -1149,6 +1149,33 @@
   
   
     <li class="md-nav__item">
+      <a href="../exploitation/abonnement/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Charging for access
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../exploitation/mise-a-jour/" class="md-nav__link">
         
   
@@ -1980,6 +2007,9 @@ Only the type, the success, the IP address, the browser and the date are recorde
   temporary account. Only turn it on for an instance dedicated to the demo (<a href="../exploitation/reglages/">settings</a>).</li>
 <li><strong>Leaked passwords</strong>: the check queries the Have I Been Pwned API (only the first 5 characters of the SHA-1
   hash). Server without outbound access or service unreachable: it is skipped, and only the entropy is checked.</li>
+<li><strong>Subscription mode</strong> (<a href="../exploitation/abonnement/">documentation</a>), off by default: the user's email address goes to Stripe,
+  where they pay; neither their net worth nor their card goes from one to the other. The Stripe key is encrypted in the
+  database: give it as few permissions as possible.</li>
 <li><strong>Without HTTPS</strong>, the password, the code and the session cookie travel in clear on the network. Behind a reverse
   proxy, the last hop to the server remains HTTP: keep it to a trusted network, and restrict it to the proxy's
   address (<code>allow</code> in the virtual host).</li>
