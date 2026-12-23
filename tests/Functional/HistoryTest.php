@@ -7,7 +7,6 @@ namespace Patrimeter\Tests\Functional;
 use Patrimeter\Domain\Month;
 use Patrimeter\Infrastructure\Persistence\StatementRepository;
 use Patrimeter\Tests\Support\FunctionalTestCase;
-use Symfony\Component\HttpFoundation\Response;
 
 final class HistoryTest extends FunctionalTestCase
 {
@@ -25,18 +24,6 @@ final class HistoryTest extends FunctionalTestCase
 
         self::assertSelectorNotExists('#historique');
         self::assertSelectorNotExists('script[src*="chart.umd.min"]');
-    }
-
-    public function testFormerHistoryPageLeadsToTheBottomOfTheWealthPage(): void
-    {
-        $this->client->request('GET', '/historique?periode=tout&vue=niveaux');
-        self::assertResponseRedirects('/?periode=tout&vue=niveaux#historique', Response::HTTP_MOVED_PERMANENTLY);
-
-        $this->client->request('GET', '/historique?periode=inconnue');
-        self::assertResponseRedirects('/?periode=12#historique', Response::HTTP_MOVED_PERMANENTLY);
-
-        $this->client->request('GET', '/historique');
-        self::assertResponseRedirects('/#historique', Response::HTTP_MOVED_PERMANENTLY);
     }
 
     public function testChartDataAndMonthlyTable(): void

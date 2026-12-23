@@ -1,0 +1,8 @@
+{#- Reminder on every page, for a subscription that is over or whose payment failed. Variable: subscription. -#}
+{%- set state = subscription.status.value -%}
+{% if state in ['ended', 'past_due'] %}
+<p class="flash flash-error" role="status">{{ icon('warning') }}{{ state == 'ended'
+    ? 'Votre abonnement est terminé : vos données restent consultables, mais vous ne pouvez plus les modifier.'|trans
+    : 'Votre dernier paiement a échoué. Mettez votre carte à jour pour garder votre accès.'|trans }}
+    <a href="{{ path('app_subscription') }}">{{ 'Voir mon abonnement'|trans }}</a></p>
+{% endif %}

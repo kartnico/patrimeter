@@ -90,6 +90,9 @@ docker compose exec app patrimeter-console app:alert 'Essai'
 | `DOCUMENTATION_URL`, `DOCUMENTATION_ON_LOGIN` | site de la documentation, `true` | lien vers cette documentation |
 | `SHOW_VERSION` | `true` | version au pied des pages |
 | `ADMIN_SHORTCUT` | `false` | raccourci vers l'administration dans le menu **Mon compte** de chaque utilisateur |
+| `SUBSCRIPTION_ENABLED` | `false` | [faire payer l'accès](abonnement.md) à l'instance |
+| `STRIPE_SECRET_KEY`, `SUBSCRIPTION_KEY` | vide | clé de votre compte Stripe, clé d'activation de ce mode |
+| `SUBSCRIPTION_PRICE_MONTH`, `SUBSCRIPTION_PRICE_YEAR`, `SUBSCRIPTION_TRIAL_DAYS`, `SUBSCRIPTION_TERMS_URL` | vide | prix en euros, jours d'essai gratuit, adresse de vos conditions de vente |
 | `UPDATE_CHECK_URL`, `UPDATE_CHECK_TOKEN` | vide | vérification quotidienne des nouvelles versions ([supervision](supervision.md)) |
 
 ## 4. À ne pas changer
@@ -107,7 +110,7 @@ Deux façons de régler Patrimeter, qui se combinent :
 | | Fichier d'environnement | Interface d'administration |
 |---|---|---|
 | Où | `.env.local` (Linux) ou `patrimeter.env` (Docker) | `/admin`, page **Réglages** ([Administration](administration.md)) |
-| Quels réglages | tous | envoi des e-mails (`SMTP_*`, `MAIL_FROM`, `ADMIN_EMAIL`), inscription et démonstration (`REGISTRATION_ENABLED`, `REGISTRATION_ALLOWED_DOMAINS`, `DEMO_MODE`), API et MCP (`API_ENABLED`, `MCP_ENABLED`, `MCP_ALLOWED_ORIGINS`), affichage (`GAMIFICATION`, `DOCUMENTATION_URL`, `DOCUMENTATION_ON_LOGIN`, `SHOW_VERSION`, `ADMIN_SHORTCUT`) |
+| Quels réglages | tous | envoi des e-mails (`SMTP_*`, `MAIL_FROM`, `ADMIN_EMAIL`), inscription et démonstration (`REGISTRATION_ENABLED`, `REGISTRATION_ALLOWED_DOMAINS`, `DEMO_MODE`), API et MCP (`API_ENABLED`, `MCP_ENABLED`, `MCP_ALLOWED_ORIGINS`), affichage (`GAMIFICATION`, `DOCUMENTATION_URL`, `DOCUMENTATION_ON_LOGIN`, `SHOW_VERSION`, `ADMIN_SHORTCUT`), abonnement (`STRIPE_SECRET_KEY`, `SUBSCRIPTION_*`) |
 | Prise en compte | au redémarrage du service ou du conteneur | dès la page suivante |
 | Priorité | valeur par défaut | **l'emporte** sur le fichier |
 

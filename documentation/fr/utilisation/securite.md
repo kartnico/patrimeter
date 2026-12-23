@@ -15,6 +15,7 @@ La page **Mon compte** réunit tous les réglages, en onglets :
 | Foyer fiscal et catégories | Le foyer et les catégories du [budget](budget.md) |
 | Carbure | Le lien avec [Carbure](carbure.md) |
 | Agents IA | Les jetons et applications de l'[API et du service MCP](api.md) |
+| Abonnement | Votre abonnement, si l'administrateur [fait payer l'accès](../exploitation/abonnement.md) : prochain paiement, carte, factures, résiliation |
 
 ![Page Mon compte, onglet Profil](../captures/securite-ordinateur.png)
 

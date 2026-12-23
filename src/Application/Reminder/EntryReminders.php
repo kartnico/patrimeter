@@ -13,6 +13,8 @@ use Patrimeter\Http\PublicUrl;
 use Patrimeter\Infrastructure\Mail\AccountMailer;
 use Patrimeter\Infrastructure\Persistence\AccountRepository;
 use Patrimeter\Infrastructure\Persistence\EntryReminderRepository;
+use Patrimeter\Subscription\Access;
+use Patrimeter\Subscription\Subscriptions;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Symfony\Component\Mime\Address;
@@ -43,6 +45,7 @@ final class EntryReminders
         private readonly Calendar $calendar,
         private readonly TranslatorInterface $translator,
         private readonly Game $game,
+        private readonly Subscriptions $subscriptions,
         #[Autowire('%env(setting:MAIL_FROM)%')]
         private readonly string $from,
     ) {}
@@ -111,6 +114,9 @@ final class EntryReminders
         $day = (int) $now->format('j') - ((int) $now->format('G') < self::SEND_HOUR ? 1 : 0);
         $sent = 0;
         foreach ($this->reminders->due($month->toString(), $day) as $due) {
+            if ($this->subscriptions->access($due['user']) !== Access::Full) {
+                continue;
+            }
             $token = rtrim(strtr(base64_encode(random_bytes(32)), '+/', '-_'), '=');
             $hash = self::hash($token);
             if (!$this->reminders->claim($due['user'], $month->toString(), $hash, $this->calendar->now()->getTimestamp())) {

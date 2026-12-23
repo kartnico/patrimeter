@@ -95,22 +95,46 @@ it. Without encryption, the copy command is refused.
 A failing copy makes the backup fail: email alert, and the monitoring reports a backup that is too old
 ([supervision.md](supervision.en.md)). The local archive, for its part, is made.
 
-**Other options**:
+**Copy pulled from another machine**: that machine does the reading, so a compromised server cannot erase its copies.
+It uses an account of its own, `patrimeter-copie`, whose SSH key can only read the archives.
 
-- **Backup of the whole server** (virtual machine snapshot, system backup…): schedule it after 03:15.
-  `/var/backups/patrimeter/` is part of it. After restoring the server, start again from an archive
-  ([§ 4](#4-restoring-on-the-same-server)) rather than from the database, which may have been copied in the
-  middle of a write.
-- **Copy pulled from another machine**: that machine does the reading, so a compromised server cannot erase its
-  copies. `rsync` package and SSH key on its side, `rsync` on the server:
+On the backup machine, create the key: `ssh-keygen -t ed25519 -N '' -f ~/.ssh/patrimeter-copie`. Then, on the server,
+create the account. In place of `AAAA…`, put the public key, written in `~/.ssh/patrimeter-copie.pub`:
 
-  ```sh
-  # On the backup machine, every day after 03:15
-  rsync -a --ignore-existing --exclude 'avant-restauration-*' \
-      root@<server address>:/var/backups/patrimeter/ /path/to/backups/patrimeter/
-  ```
+<!-- ci:pull -->
+```sh
+apt-get install -y rsync python3
+# Account used only for this copy
+useradd --system --home-dir /var/lib/patrimeter-copie --shell /bin/sh patrimeter-copie
+install -d /var/lib/patrimeter-copie/.ssh
+# Its key can only read the archives: no command, no writing
+echo 'command="/usr/bin/rrsync -ro /var/backups/patrimeter",restrict ssh-ed25519 AAAA… copie' \
+    | install -m 0644 /dev/stdin /var/lib/patrimeter-copie/.ssh/authorized_keys
+```
 
-  With the encrypted copy above and no copy command, pull only `/var/backups/patrimeter/chiffrees/`.
+So that this account can read each new archive, still on the server, add these lines with
+`systemctl edit patrimeter-backup.service`, then run `systemctl start patrimeter-backup.service`:
+
+```ini
+[Service]
+ExecStartPost=/usr/bin/chgrp -R patrimeter-copie /var/backups/patrimeter
+ExecStartPost=/usr/bin/chmod -R g+rX /var/backups/patrimeter
+```
+
+Finally, on the backup machine, every day after 03:15:
+
+```sh
+rsync -a --ignore-existing --exclude 'avant-restauration-*' -e "ssh -i $HOME/.ssh/patrimeter-copie" \
+    patrimeter-copie@<server address>:/ /path/to/backups/patrimeter/
+```
+
+With the encrypted copy above and no copy command, limit the key instead to the folder
+`/var/backups/patrimeter/chiffrees`: the backup machine then only sees encrypted archives.
+
+**Backup of the whole server** (virtual machine snapshot, system backup…): schedule it after 03:15.
+`/var/backups/patrimeter/` is part of it. After restoring the server, start again from an archive
+([§ 4](#4-restoring-on-the-same-server)) rather than from the database, which may have been copied in the middle of a
+write.
 
 ## 3. Monitoring and checking
 

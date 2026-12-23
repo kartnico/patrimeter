@@ -7,6 +7,7 @@ namespace Patrimeter\Tests\Functional;
 use Doctrine\DBAL\Connection;
 use OTPHP\TOTP;
 use Patrimeter\Application\Budget\HouseholdBudget;
+use Patrimeter\Application\Settings\InstanceSettings;
 use Patrimeter\Domain\Budget\BudgetLine;
 use Patrimeter\Domain\Budget\Household;
 use Patrimeter\Domain\Budget\MonthlyBudget;
@@ -20,8 +21,12 @@ use Patrimeter\Infrastructure\Persistence\OAuthClientRepository;
 use Patrimeter\Infrastructure\Persistence\OwnershipShareRepository;
 use Patrimeter\Infrastructure\Persistence\SavingsGoalRepository;
 use Patrimeter\Infrastructure\Persistence\StatementRepository;
+use Patrimeter\Infrastructure\Persistence\SubscriptionRepository;
 use Patrimeter\Security\Vault\Vault;
+use Patrimeter\Subscription\Subscription;
+use Patrimeter\Subscription\SubscriptionStatus;
 use Patrimeter\Tests\Support\FakeCarbure;
+use Patrimeter\Tests\Support\FakeStripe;
 use Patrimeter\Tests\Support\FunctionalTestCase;
 use Patrimeter\Tests\Support\TestUsers;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -112,6 +117,29 @@ final class PageSnapshotTest extends FunctionalTestCase
         $this->client->request('GET', '/defis');
         self::assertResponseIsSuccessful();
         $this->saveSnapshot('defis-desactives');
+    }
+
+    /** Instance that charges for its access: registration with its price, subscription in each state, way back from Stripe. */
+    public function testSubscriptionPagesRender(): void
+    {
+        foreach (['SUBSCRIPTION_ENABLED' => '1', 'STRIPE_SECRET_KEY' => FakeStripe::TEST_KEY, 'SUBSCRIPTION_PRICE_MONTH' => '3', 'SUBSCRIPTION_PRICE_YEAR' => '30', 'SUBSCRIPTION_TRIAL_DAYS' => '14', 'SUBSCRIPTION_TERMS_URL' => 'https://example.org/cgv'] as $name => $value) {
+            self::service(InstanceSettings::class)->save($name, $value);
+        }
+        foreach (['inscription-payante' => '/inscription', 'abonnement-retour' => '/securite/abonnement/retour'] as $name => $path) {
+            $this->client->request('GET', $path);
+            self::assertResponseIsSuccessful();
+            $this->saveSnapshot($name);
+        }
+        $this->logIn();
+        foreach (SubscriptionStatus::cases() as $status) {
+            self::service(SubscriptionRepository::class)->save(self::owner(), new Subscription($status, 'cus_1', periodEnd: '2026-12-15T12:00:00Z'), '2026-11-15T11:00:00Z');
+            $this->client->request('GET', '/securite/abonnement');
+            self::assertResponseIsSuccessful();
+            $this->saveSnapshot("abonnement-$status->value");
+        }
+        $this->client->request('GET', '/');
+        self::assertSelectorExists('.flash-error a[href="/securite/abonnement"]');
+        $this->saveSnapshot('tableau-de-bord-abonnement-termine');
     }
 
     #[DataProvider('pages')]

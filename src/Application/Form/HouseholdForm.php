@@ -125,12 +125,12 @@ final class HouseholdForm
     ): self {
         return new self(
             trim($adults),
-            self::texts($adultNames),
-            self::texts($adultYears),
+            NumberedTexts::of($adultNames),
+            NumberedTexts::of($adultYears),
             trim($childrenCount),
-            self::texts($childIds),
-            self::texts($childNames),
-            self::texts($childYears),
+            NumberedTexts::of($childIds),
+            NumberedTexts::of($childNames),
+            NumberedTexts::of($childYears),
             trim($precautionMonths),
             trim($jointAccount),
             $current,
@@ -179,22 +179,5 @@ final class HouseholdForm
         }
 
         return $year;
-    }
-
-    /**
-     * @param array<mixed> $values
-     *
-     * @return array<int, string>
-     */
-    private static function texts(array $values): array
-    {
-        $texts = [];
-        foreach (array_keys($values) as $key) {
-            if (is_int($key) && is_string($values[$key])) {
-                $texts[$key] = trim($values[$key]);
-            }
-        }
-
-        return $texts;
     }
 }

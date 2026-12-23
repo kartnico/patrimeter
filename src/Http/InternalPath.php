@@ -13,7 +13,7 @@ final class InternalPath
     private const string FALLBACK = '/';
 
     /**
-     * The path if it is internal ("/historique?vue=niveaux"), otherwise "/": the result can only point to this site,
+     * The path if it is internal ("/budget?mois=2026-10"), otherwise "/": the result can only point to this site,
      * never to another scheme or host, so it is safe as a redirect target.
      *
      * @psalm-taint-escape redirect

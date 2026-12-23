@@ -15,6 +15,7 @@ The **My account** page gathers all the settings, in tabs:
 | Tax household and categories | The household and the categories of the [budget](budget.md) |
 | Carbure | The link with [Carbure](carbure.md) |
 | AI agents | The tokens and applications of the [API and the MCP service](api.md) |
+| Subscription | Your subscription, if the administrator [charges for access](../exploitation/abonnement.md): next payment, card, invoices, cancellation |
 
 ![My account page, Profile tab](../captures/securite-ordinateur.png)
 

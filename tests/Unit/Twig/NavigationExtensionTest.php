@@ -15,7 +15,6 @@ final class NavigationExtensionTest extends TestCase
     public static function paths(): iterable
     {
         yield 'wealth' => ['/', 'wealth', null];
-        yield 'former history' => ['/historique', 'wealth', null];
         yield 'report' => ['/rapport', 'wealth', null];
         yield 'budget' => ['/budget', 'budget', null];
         yield 'monthly entry' => ['/saisie', 'entry', null];
@@ -28,7 +27,6 @@ final class NavigationExtensionTest extends TestCase
         yield 'sign-in' => ['/securite/connexion', 'account', 'sign_in'];
         yield 'authenticator app' => ['/securite/application', 'account', 'sign_in'];
         yield 'agents' => ['/securite/agents-ia', 'account', 'agents'];
-        yield 'former journal' => ['/securite/journal', 'account', 'sign_in'];
         yield 'accounts' => ['/comptes', 'account', 'accounts'];
         yield 'one account' => ['/comptes/12', 'account', 'accounts'];
         yield 'properties' => ['/biens/nouveau', 'account', 'properties'];

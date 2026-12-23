@@ -1,0 +1,13 @@
+{#- Back from Stripe, without a session (SubscriptionController::back): on to the subscription page of the site. -#}
+{% extends 'oauth/_bare.html.twig' %}
+
+{% block title %}{{ 'Abonnement'|trans }}{% endblock %}
+
+{% block head_extra %}<meta http-equiv="refresh" content="0; url={{ path('app_subscription') }}">{% endblock %}
+
+{% block body %}
+<section class="card login-card">
+    <h1>{{ 'Abonnement'|trans }}</h1>
+    <p><a class="btn btn-primary btn-block" href="{{ path('app_subscription') }}">{{ 'Revenir à Patrimeter'|trans }}</a></p>
+</section>
+{% endblock %}

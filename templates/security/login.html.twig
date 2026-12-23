@@ -2,7 +2,8 @@
 
 {% block title %}{{ 'Connexion'|trans }}{% endblock %}
 
-{% block scripts %}<script src="{{ asset('js/webauthn.js') }}" defer></script>{% endblock %}
+{% block scripts %}<script src="{{ asset('js/webauthn.js') }}" defer></script>
+<script src="{{ asset('js/install.js') }}" defer></script>{% endblock %}
 
 {% block body %}
 <section class="card login-card">
@@ -34,6 +35,7 @@
     {% if documentation_on_login() %}
     <p class="login-alt"><a href="{{ documentation_url() }}" rel="help">{{ 'Documentation d\'utilisation'|trans }}</a></p>
     {% endif %}
+    {{ include('security/_install.html.twig') }}
 </section>
 {%- set demo_lifetime = demo_minutes() -%}
 {% if demo_lifetime is not null %}

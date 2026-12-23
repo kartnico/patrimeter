@@ -368,6 +368,11 @@ function stepWeb(string $mode): void
     $script = $login->find('/<script[^>]+src="(\/assets\/[^"]+\.js)"/', 'Script');
     $js = $browser->get(base() . $script);
     check($js->status === 200 && str_contains($js->header('content-type'), 'javascript'), "$script servi en JavaScript");
+    $manifestPath = $login->find('/<link rel="manifest" href="(\/assets\/[^"]+\.json)"/', 'Manifeste');
+    $manifest = $browser->get(base() . $manifestPath);
+    check($manifest->status === 200 && str_starts_with($manifest->header('content-type'), 'application/json'), "$manifestPath servi en JSON");
+    $icon = $browser->get(base() . dirname($manifestPath) . '/' . $manifest->find('/"src": "([^"]+)"/', 'Icône du manifeste'));
+    check($icon->status === 200 && $icon->header('content-type') === 'image/png', 'icône de l\'application installée servie');
     check($browser->get(base() . '/assets/inexistant.css')->status === 404, 'asset inconnu : 404');
     check($browser->get(base() . '/favicon.svg')->header('x-content-type-options') === 'nosniff', 'favicon servi');
     check($browser->get(base() . '/robots.txt')->status === 200, 'robots.txt servi');

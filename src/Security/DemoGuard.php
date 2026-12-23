@@ -37,7 +37,7 @@ final class DemoGuard implements EventSubscriberInterface
     /** Routes a demonstration account may use. */
     public const array ALLOWED_ROUTES = [
         'app_login', 'app_logout', 'app_theme', 'app_locale', 'app_demo_start', 'app_demo_tour',
-        'app_dashboard', 'app_history', 'app_report',
+        'app_dashboard', 'app_report',
         'app_entry', 'app_entry_save',
         'app_accounts', 'app_account_new', 'app_account_create', 'app_account_edit', 'app_account_update',
         'app_account_archive', 'app_account_unarchive', 'app_account_delete', 'app_statement_save', 'app_statement_delete',

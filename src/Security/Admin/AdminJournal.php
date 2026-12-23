@@ -29,6 +29,9 @@ final class AdminJournal
     public const string SETTING_RESET = 'setting_reset';
     public const string TEST_EMAIL = 'test_email';
     public const string ACTIONS_UNLOCKED = 'actions_unlocked';
+    public const string USER_ACCESS_OFFERED = 'user_access_offered';
+    public const string USER_ACCESS_WITHDRAWN = 'user_access_withdrawn';
+    public const string STRIPE_TESTED = 'stripe_tested';
 
     /** Label of each action, in French (translation keys). */
     public const array LABELS = [
@@ -45,6 +48,9 @@ final class AdminJournal
         self::SETTING_RESET => 'Réglage rendu à l\'environnement',
         self::TEST_EMAIL => 'E-mail de test envoyé',
         self::ACTIONS_UNLOCKED => 'Actions sur les utilisateurs déverrouillées',
+        self::USER_ACCESS_OFFERED => 'Accès offert à un utilisateur',
+        self::USER_ACCESS_WITHDRAWN => 'Accès offert retiré',
+        self::STRIPE_TESTED => 'Connexion à Stripe vérifiée',
     ];
 
     public const int SHOWN = 200;

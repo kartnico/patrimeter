@@ -1,0 +1,43 @@
+{#-
+    Installation of the site as an application (assets/js/install.js): the button asks the browser for it or, where the
+    browser only installs from its own menus (iPhone, iPad, Safari, Firefox), shows the steps of this browser. Hidden
+    without JavaScript, and in the application already installed.
+-#}
+<div class="install" data-install hidden>
+    <button type="button" class="btn btn-block" data-install-button>{{ icon('download') }}{{ 'Installer l\'application'|trans }}</button>
+    <div class="install-steps" role="status" data-install-steps></div>
+    <template data-install-for="ios">
+        <ol>
+            <li>{{ 'Touchez Partager, au besoin dans le menu « … » du navigateur.'|trans }}</li>
+            <li>{{ 'Choisissez « Sur l\'écran d\'accueil ».'|trans }}</li>
+            <li>{{ 'Touchez « Ajouter ».'|trans }}</li>
+        </ol>
+    </template>
+    <template data-install-for="android">
+        <ol>
+            <li>{{ 'Ouvrez le menu du navigateur.'|trans }}</li>
+            <li>{{ 'Choisissez « Installer » ou « Ajouter à l\'écran d\'accueil ».'|trans }}</li>
+        </ol>
+    </template>
+    <template data-install-for="safari">
+        <ol>
+            <li>{{ 'En haut de l\'écran, ouvrez le menu « Fichier ».'|trans }}</li>
+            <li>{{ 'Choisissez « Ajouter au Dock ».'|trans }}</li>
+        </ol>
+    </template>
+    <template data-install-for="chromium">
+        <ol>
+            <li>{{ 'Cliquez sur l\'icône d\'installation, à droite de la barre d\'adresse.'|trans }}</li>
+            <li>{{ 'Si elle n\'y est pas, cherchez « Installer » dans le menu du navigateur.'|trans }}</li>
+        </ol>
+    </template>
+    <template data-install-for="firefox">
+        <ol>
+            <li>{{ 'Cliquez sur l\'icône des applications web, à droite de la barre d\'adresse.'|trans }}</li>
+            <li>{{ 'Choisissez « Ajouter à la barre des tâches ».'|trans }}</li>
+        </ol>
+    </template>
+    <template data-install-for="other">
+        <p>{{ 'Ce navigateur n\'installe pas les applications web. Ouvrez cette page dans Chrome ou Edge, ou dans Safari sur un Mac.'|trans }}</p>
+    </template>
+</div>

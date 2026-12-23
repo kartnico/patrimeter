@@ -57,7 +57,7 @@ Once signed in, four pages are offered; **Go to the application** opens the user
 | Page | Content |
 |---|---|
 | **Status** | Patrimeter version and, checked by the browser, the latest published version ([§ 3.1](#31-up-to-date-version)); type of installation (archive or container), PHP, database size, free space, number of users; current configuration: variable, configured value, source (System or Overridden) and a link when the setting can be edited, the row under the mouse highlighted; the SMTP password is hidden |
-| **Users** | table of the accounts, one row each, read-only; actions unlocked for 10 minutes by a code from the authenticator app, then an Actions menu in the last column |
+| **Users** | table of the accounts, one row each, read-only; actions unlocked for 10 minutes by a code from the authenticator app, then an Actions menu in the last column; state of the subscription if [access is charged](abonnement.en.md) |
 | **Settings** | functional settings of the instance, which replace those of the environment file ([Settings](reglages.en.md#5-in-the-administration)): beside each field, the environment's value and, when replaced, "Restore"; switches to turn features on or off; test email to the address of your choice |
 | **Log** | the last 200 actions of the administration account, with their date, subject and the IP address they were made from |
 

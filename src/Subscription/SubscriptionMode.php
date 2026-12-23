@@ -1,0 +1,128 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Patrimeter\Subscription;
+
+use Patrimeter\Application\Settings\InstanceSettings;
+use Patrimeter\Domain\Money;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use Symfony\Contracts\Translation\TranslatableInterface;
+
+use function Symfony\Component\Translation\t;
+
+/**
+ * Subscription mode of the instance (/admin/reglages, group "Abonnement"): users pay the administrator, on Stripe, to
+ * use it. Off by default. It runs once switched on with a Stripe key, a price and, as soon as the Stripe key is a live
+ * one, an activation key for the address of the instance (ActivationKey); with a Stripe test key, the whole mode can be
+ * tried for free.
+ */
+final class SubscriptionMode
+{
+    /** Where an activation key is sold, by language of the interface. */
+    public const array KEY_SHOP = ['fr' => 'https://patrimeter.fr/activation.html', 'en' => 'https://patrimeter.fr/en/activation.html'];
+
+    private const string STRIPE_KEY = '/\A[sr]k_(test|live)_[A-Za-z0-9_]{8,250}\z/';
+
+    public function __construct(
+        private readonly InstanceSettings $settings,
+        #[Autowire(param: 'app.subscription.public_key')]
+        private readonly string $publicKey,
+        #[Autowire('%env(DEFAULT_URI)%')]
+        private readonly string $siteUri,
+    ) {}
+
+    /** The users pay: every check of the mode starts here. */
+    public function isActive(): bool
+    {
+        return $this->isRequested() && $this->problem() === null;
+    }
+
+    public function isRequested(): bool
+    {
+        return filter_var($this->settings->value('SUBSCRIPTION_ENABLED'), FILTER_VALIDATE_BOOL);
+    }
+
+    /** What the administrator still has to set for the mode to run, or null. */
+    public function problem(): ?TranslatableInterface
+    {
+        $key = $this->activationKey();
+
+        return match (true) {
+            preg_match(self::STRIPE_KEY, $this->stripeKey()) !== 1 => t('Saisissez la clé secrète de votre compte Stripe : elle commence par rk_ ou sk_.'),
+            $this->prices() === [] => t('Fixez un prix par mois, par an, ou les deux.'),
+            $this->isTest() => null,
+            $this->value('SUBSCRIPTION_KEY') === '' => t('Saisissez votre clé d\'activation : une clé Stripe de production en demande une.'),
+            $key === null => t('Cette clé d\'activation n\'est pas valable : recopiez-la en entier.'),
+            !$key->covers($this->host()) => t('Cette clé d\'activation est celle de %domain%, pas de %host% (DEFAULT_URI).', ['%domain%' => $key->domain, '%host%' => $this->host()]),
+            default => null,
+        };
+    }
+
+    /** Stripe test key: nothing is really paid. */
+    public function isTest(): bool
+    {
+        return preg_match(self::STRIPE_KEY, $this->stripeKey(), $match) === 1 && $match[1] === 'test';
+    }
+
+    public function stripeKey(): string
+    {
+        return $this->value('STRIPE_SECRET_KEY');
+    }
+
+    public function activationKey(): ?ActivationKey
+    {
+        return ActivationKey::read($this->value('SUBSCRIPTION_KEY'), $this->publicKey);
+    }
+
+    /** Address of the instance (DEFAULT_URI), without scheme nor port: the one an activation key is made for. */
+    public function host(): string
+    {
+        return strtolower((string) parse_url($this->siteUri, PHP_URL_HOST));
+    }
+
+    /** Price of a period, in cents, or null if it is not on sale. */
+    public function price(Period $period): ?int
+    {
+        $typed = $this->value($period === Period::Month ? 'SUBSCRIPTION_PRICE_MONTH' : 'SUBSCRIPTION_PRICE_YEAR');
+        try {
+            $cents = Money::parse($typed);
+        } catch (\InvalidArgumentException) {
+            return null;
+        }
+
+        return $cents > 0 ? $cents : null;
+    }
+
+    /** @return array<string, int> price in cents of each period on sale, by its value */
+    public function prices(): array
+    {
+        $prices = [];
+        foreach (Period::cases() as $period) {
+            $price = $this->price($period);
+            if ($price !== null) {
+                $prices[$period->value] = $price;
+            }
+        }
+
+        return $prices;
+    }
+
+    public function trialDays(): int
+    {
+        return (int) $this->value('SUBSCRIPTION_TRIAL_DAYS');
+    }
+
+    /** Address of the administrator's terms of sale, or null. */
+    public function termsUrl(): ?string
+    {
+        $url = $this->value('SUBSCRIPTION_TERMS_URL');
+
+        return $url === '' ? null : $url;
+    }
+
+    private function value(string $name): string
+    {
+        return trim($this->settings->value($name) ?? '');
+    }
+}

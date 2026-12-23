@@ -104,6 +104,9 @@ Only the type, the success, the IP address, the browser and the date are recorde
   temporary account. Only turn it on for an instance dedicated to the demo ([settings](docs/reglages.en.md)).
 - **Leaked passwords**: the check queries the Have I Been Pwned API (only the first 5 characters of the SHA-1
   hash). Server without outbound access or service unreachable: it is skipped, and only the entropy is checked.
+- **Subscription mode** ([documentation](docs/abonnement.en.md)), off by default: the user's email address goes to Stripe,
+  where they pay; neither their net worth nor their card goes from one to the other. The Stripe key is encrypted in the
+  database: give it as few permissions as possible.
 - **Without HTTPS**, the password, the code and the session cookie travel in clear on the network. Behind a reverse
   proxy, the last hop to the server remains HTTP: keep it to a trusted network, and restrict it to the proxy's
   address (`allow` in the virtual host).

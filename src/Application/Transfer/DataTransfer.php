@@ -36,18 +36,12 @@ use Patrimeter\Infrastructure\Persistence\SimulationScenarioRepository;
  * simulation scenarios and the long-term assumptions, in clear in a versioned JSON file
  * ("patrimeter" format, docs/export.md). The import goes through PortfolioService, like the API: same validations,
  * data encrypted with the key of the importing user. All or nothing, into a still empty account.
- * A file of version 1 (without budget), 2 (without savings goals), 3 (without indicators), 4 (without scenarios) or 5
- * (without long-term assumptions) can still be imported.
  */
 final class DataTransfer
 {
     public const string FORMAT = 'patrimeter';
+    /** Version of the files written, and the only one read. */
     public const int VERSION = 7;
-    /**
-     * Readable versions: 1 is 2 without budget, 2 is 3 without savings goals, 3 is 4 without custom indicators, 4 is 5
-     * without simulation scenarios, 5 is 6 without long-term assumptions, 6 is 7 without loan scenarios and holders.
-     */
-    public const array READABLE_VERSIONS = [1, 2, 3, 4, 5, 6, 7];
     public const int MAX_BYTES = 2 * 1024 * 1024;
     public const int MAX_ACCOUNTS = 500;
     public const int MAX_ROWS_PER_ACCOUNT = 1200;
@@ -182,7 +176,7 @@ final class DataTransfer
                 )));
                 $id = self::int($created['id'] ?? null);
                 $ids[$ref] = $id;
-                // Holder in the household (since 4.2.0); one that cannot be read leaves the account to the household.
+                // Holder in the household; one that cannot be read leaves the account to the household.
                 $holder = self::holder($account['holder'] ?? null, $budget);
                 if ($holder !== null) {
                     $this->accounts->setHolder($owner, $id, $holder);
@@ -307,7 +301,7 @@ final class DataTransfer
         $level = Level::tryFrom(self::text($record['level'] ?? null));
         $accounts = self::goalAccounts($record['account_refs'] ?? null, $ids, $index);
         $spending = $record['spending_months'] ?? null;
-        // Since 3.13.0: financial independence (withdrawal rate) and assumed return, in basis points.
+        // Financial independence (withdrawal rate) and assumed return, in basis points.
         $rate = $record['withdrawal_rate_bps'] ?? null;
         $return = $record['assumed_return_bps'] ?? null;
         if (!SavingsGoal::isValidName($name) || !is_int($target) || $target < 1 || $target > SavingsGoal::TARGET_MAX || !is_int($start) || abs($start) > Money::MAX_CENTS

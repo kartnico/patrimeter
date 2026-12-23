@@ -39,6 +39,7 @@ final class MigrationTest extends TestCase
     private const string SAVINGS_RATE = 'DoctrineMigrations\Version20261124090000';
     private const string CUSTOM_INDICATORS = 'DoctrineMigrations\Version20261124150000';
     private const string ENCRYPTED_CHALLENGES = 'DoctrineMigrations\Version20261221220000';
+    private const string SUBSCRIPTIONS = 'DoctrineMigrations\Version20261223080000';
     private const string USER = '01900000-0000-7000-8000-000000000001';
 
     private ?MigrationRunner $runner = null;
@@ -149,6 +150,9 @@ final class MigrationTest extends TestCase
         self::assertArrayHasKey('credit_scenarios', $latest);
         self::assertStringContainsString('ciphertext', $latest['game_settings']);
         self::assertArrayNotHasKey('game_stars', $latest);
+        self::assertArrayHasKey('subscriptions', $latest);
+        $runner->migrateDown(self::SUBSCRIPTIONS);
+        self::assertArrayNotHasKey('subscriptions', $runner->normalizedSchema());
         $runner->migrateDown(self::ENCRYPTED_CHALLENGES);
         $clear = $runner->normalizedSchema();
         self::assertStringNotContainsString('ciphertext', $clear['game_settings']);

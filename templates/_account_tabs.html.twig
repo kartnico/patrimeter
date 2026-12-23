@@ -1,6 +1,7 @@
 {#-
     Head of My account: title and tabs, one address each (works without JavaScript). Profile, sign-in and security,
-    accounts, properties, budget household and categories, Carbure, AI agents (when the API or the MCP is enabled).
+    accounts, properties, budget household and categories, Carbure, AI agents (when the API or the MCP is enabled),
+    subscription (when the instance charges for its access).
     The sign-in log is at the end of the sign-in and security tab. The current tab comes from the path (NavigationExtension).
 -#}
 {%- set account_tab_current = account_tab(app.request.pathInfo) -%}
@@ -11,7 +12,8 @@
     {tab: 'properties', route: 'app_properties', label: 'Biens immobiliers'|trans, icon: 'property'},
     {tab: 'budget', route: 'app_budget_household', label: 'Foyer fiscal et catégories'|trans, icon: 'budget'},
     {tab: 'carbure', route: 'app_budget_carbure', label: 'Carbure'|trans, icon: 'carbure'},
-]|merge(api_access_available() ? [{tab: 'agents', route: 'app_security_agents', label: 'Agents IA'|trans, icon: 'agents'}] : []) -%}
+]|merge(api_access_available() ? [{tab: 'agents', route: 'app_security_agents', label: 'Agents IA'|trans, icon: 'agents'}] : [])
+  |merge(subscription_mode() is not null ? [{tab: 'subscription', route: 'app_subscription', label: 'Abonnement'|trans, icon: 'card'}] : []) -%}
 <div class="page-head">
     <h1>{{ 'Mon compte'|trans }}</h1>
 </div>

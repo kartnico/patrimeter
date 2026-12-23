@@ -39,10 +39,12 @@ What's new: [CHANGELOG.en.md](CHANGELOG.en.md); roadmap: [ROADMAP.md](ROADMAP.md
 - **Administration**: a separate administration account, without any portfolio, created with a setup code; it
   manages the users (creation with an activation link, suspension, deletion) and the settings from the browser, or
   from the command line.
+- **Subscription mode**, optional: charge for access to your instance, on your Stripe account
+  ([documentation](docs/abonnement.en.md)).
 - **And also**: family account, link with [Carbure](https://github.com/ltoinel/Carbure), REST API and MCP service,
   export and import, demo mode.
-- Interface in French and in English, designed for the phone (sidebar on a computer), light or dark theme,
-  accessible.
+- Interface in French and in English, designed for the phone (sidebar on a computer), can be installed as an app, light
+  or dark theme, accessible.
 
 ### The pyramid
 

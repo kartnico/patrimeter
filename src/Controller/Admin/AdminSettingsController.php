@@ -9,6 +9,8 @@ use Patrimeter\Domain\EmailAddress;
 use Patrimeter\Infrastructure\Mail\AccountMailer;
 use Patrimeter\Infrastructure\Mail\MailDelivery;
 use Patrimeter\Security\Admin\AdminJournal;
+use Patrimeter\Subscription\SubscriptionMode;
+use Patrimeter\Subscription\Subscriptions;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\Request;
@@ -26,6 +28,7 @@ final class AdminSettingsController extends AbstractController
     public function __construct(
         private readonly InstanceSettings $settings,
         private readonly AdminJournal $journal,
+        private readonly SubscriptionMode $subscriptionMode,
     ) {}
 
     #[Route('/admin/reglages', name: 'app_admin_settings', methods: ['GET'])]
@@ -62,6 +65,7 @@ final class AdminSettingsController extends AbstractController
             'groups' => $groups,
             'environment_file' => $install === 'container' ? 'patrimeter.env' : '.env.local',
             'mail_configured' => $mailConfigured,
+            'subscription_settings' => $this->subscriptionMode,
             'smtp_enabled' => $this->settings->smtpEnabled(),
             'test_to' => $this->settings->value('ADMIN_EMAIL') ?? '',
             'mail_from' => $this->settings->value('MAIL_FROM') ?? '',
@@ -69,9 +73,10 @@ final class AdminSettingsController extends AbstractController
     }
 
     #[Route('/admin/reglages', name: 'app_admin_settings_save', methods: ['POST'])]
-    public function save(Request $request): Response
+    public function save(Request $request, Subscriptions $subscriptions): Response
     {
         $group = $request->request->getString('group');
+        $charged = $this->subscriptionMode->isActive();
         $typed = $request->request->all('settings');
         $result = $this->settings->saveGroup($group, $typed, $this->journal);
         foreach ($result['errors'] as $error) {
@@ -79,6 +84,15 @@ final class AdminSettingsController extends AbstractController
         }
         if ($result['changed']) {
             $this->addFlash('success', t('Réglages enregistrés : ils s\'appliquent dès la page suivante.'));
+        }
+        if (!$charged && $this->subscriptionMode->isActive()) {
+            $this->addFlash('success', t('Mode abonnement activé.'));
+            $offered = $subscriptions->offerToExisting();
+            if ($offered > 0) {
+                $this->addFlash('info', t('Le compte déjà créé garde un accès offert.|Les %count% comptes déjà créés gardent un accès offert.', ['%count%' => $offered]));
+            }
+        } elseif ($charged && !$this->subscriptionMode->isActive()) {
+            $this->addFlash('error', t('Mode abonnement arrêté : l\'accès est gratuit, mais Stripe continue de prélever les abonnés. Arrêtez leurs abonnements chez Stripe.'));
         }
 
         return $this->redirectToRoute('app_admin_settings', status: Response::HTTP_SEE_OTHER);

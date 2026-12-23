@@ -46,6 +46,7 @@ final class Icons
         'pyramid' => 'M12 3 22 20H2zM6.5 13h11M9.3 8h5.4',
         'lines' => 'M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01',
         'upload' => 'M12 16V4M7 9l5-5 5 5M5 20h14',
+        'download' => 'M12 4v12M7 11l5 5 5-5M5 20h14',
         'plus' => 'M12 5v14M5 12h14',
         'family' => 'M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM17 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3 20a6 6 0 0 1 12 0M13 20a6 6 0 0 1 8-5.6',
         // Challenges.

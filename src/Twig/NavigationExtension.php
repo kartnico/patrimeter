@@ -27,8 +27,9 @@ final class NavigationExtension extends AbstractExtension
 
     /** Tab of My account => path prefixes (first match wins, most specific first). */
     private const array ACCOUNT_TABS = [
-        'sign_in' => ['/securite/connexion', '/securite/application', '/securite/journal'],
+        'sign_in' => ['/securite/connexion', '/securite/application'],
         'agents' => ['/securite/agents-ia'],
+        'subscription' => ['/securite/abonnement'],
         'profile' => ['/securite', '/donnees', '/famille'],
         'accounts' => ['/comptes'],
         'properties' => ['/biens'],
@@ -76,7 +77,7 @@ final class NavigationExtension extends AbstractExtension
         if (self::under($path, '/simulation')) {
             return self::SIMULATION;
         }
-        if ($path === '/' || self::under($path, '/bienvenue') || self::under($path, '/historique') || self::under($path, '/rapport')) {
+        if ($path === '/' || self::under($path, '/bienvenue') || self::under($path, '/rapport')) {
             return self::WEALTH;
         }
 

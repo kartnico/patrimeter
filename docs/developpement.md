@@ -222,6 +222,13 @@ Le compte d'administration est distinct des utilisateurs et n'a pas de patrimoin
 - Réglage modifiable dans l'administration : l'ajouter à `InstanceSettings::DEFINITIONS` et le lire par
   `%env(setting:NOM)%` ; la valeur de l'interface l'emporte sur l'environnement. Jamais un secret, l'adresse du site
   ni une adresse que le serveur interroge.
+- **Mode abonnement** (`src/Subscription/`, [documentation](abonnement.md)) : rien ne change tant que
+  `SubscriptionMode::isActive()` est faux. Une nouvelle page suit la règle de `SubscriptionGate` sans rien ajouter ; une
+  tâche qui écrit à un utilisateur ou travaille pour lui vérifie `Subscriptions::access()`. Les tests parlent à
+  `Support\FakeStripe`.
+- **Clé d'activation** : Ed25519, vérifiée sans réseau avec la clé publique de `config/services.yaml`. Le format est partagé
+  avec le site, qui vend les clés : `ActivationKeyTest` en garde un exemple, à ne pas changer. La clé qui signe reste hors
+  du dépôt ; `php tools/activation-key.php <fichier> <domaine>` crée une clé à la main.
 
 ### 9.3 API et MCP
 
@@ -273,7 +280,7 @@ Les blocs `sh` précédés d'un commentaire `<!-- ci:… -->` dans [installation
 ### 9.6 Arborescence
 
 ```text
-assets/        CSS, JavaScript, Chart.js (assets/vendor/)
+assets/        CSS, JavaScript, Chart.js (assets/vendor/), manifeste et icônes de l'application installée (assets/pwa/)
 bin/console    console Symfony
 ci/            scripts de la CI : PHP de Surý, Composer et outils (k6, Nuclei, vacuum, SonarScanner), image CI (php/),
                déploiement réel, archive et image de livraison, audits, publications sur GitHub et Docker Hub
@@ -285,12 +292,13 @@ migrations/    migrations Doctrine (SQL explicite)
 public/        racine web unique (index.php, favicon)
 security/      exclusions justifiées et datées de la barrière de sécurité
 src/           Domain/, Application/, Infrastructure/ (tout le SQL dans Persistence/), Security/, Http/, Controller/,
-               Command/, Twig/
+               Command/, Twig/, Subscription/ (mode abonnement)
 templates/     gabarits Twig
 tests/         Unit/, Integration/, Functional/, Regression/, Architecture/, Support/, Fixtures/, js/ (Vitest),
                e2e/, perf/, dast/, deployment/
 tools/         seuils de couverture, barrière de sécurité, rapport du pipeline, licences tierces, règle PHPStan
-               (PHPStan/), routeur de make serve
+               (PHPStan/), routeur de make serve, icônes de assets/pwa/ (app-icons.mjs), clés d'activation du mode
+               abonnement (activation-key.php)
 var/           base SQLite, sessions, cache, journaux (seul dossier inscriptible par www-data)
 ```
 

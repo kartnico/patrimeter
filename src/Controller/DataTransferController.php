@@ -9,6 +9,7 @@ use Patrimeter\Application\Transfer\CsvImportFailed;
 use Patrimeter\Application\Transfer\DataTransfer;
 use Patrimeter\Application\ValidationFailed;
 use Patrimeter\Http\Sentences;
+use Patrimeter\Http\Upload;
 use Patrimeter\Security\CurrentUser;
 use Patrimeter\Security\Reauthentication;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -72,11 +73,9 @@ final class DataTransferController extends AbstractController
     #[Route('/donnees/import', name: 'app_data_import', methods: ['POST'])]
     public function import(#[MapUploadedFile(name: 'fichier')] ?UploadedFile $file = null): Response
     {
-        $json = $file !== null && $file->isValid() && $file->getSize() <= DataTransfer::MAX_BYTES
-            ? file_get_contents($file->getPathname())
-            : false;
+        $json = Upload::content($file, DataTransfer::MAX_BYTES);
         try {
-            if ($json === false) {
+            if ($json === null) {
                 throw new ValidationFailed(['file' => 'Choisissez un fichier d\'export de Patrimeter (2 Mo au plus).']);
             }
             $count = $this->transfer->import($this->currentUser->id(), $json);
@@ -93,11 +92,9 @@ final class DataTransferController extends AbstractController
     #[Route('/donnees/import-csv', name: 'app_data_import_csv', methods: ['POST'])]
     public function importCsv(Request $request, #[MapUploadedFile(name: 'fichier_csv')] ?UploadedFile $file = null): Response
     {
-        $csv = $file !== null && $file->isValid() && $file->getSize() <= CsvImport::MAX_BYTES
-            ? file_get_contents($file->getPathname())
-            : false;
+        $csv = Upload::content($file, CsvImport::MAX_BYTES);
         try {
-            if ($csv === false) {
+            if ($csv === null) {
                 throw new CsvImportFailed(0, [t('Choisissez un fichier CSV (1 Mo au plus).')]);
             }
             $count = $this->csv->import($this->currentUser->id(), $csv, $request->getLocale());

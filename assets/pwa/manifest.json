@@ -1,0 +1,30 @@
+{
+    "id": "/",
+    "name": "Patrimeter",
+    "short_name": "Patrimeter",
+    "start_url": "/",
+    "scope": "/",
+    "display": "standalone",
+    "background_color": "#2f6f5e",
+    "theme_color": "#2f6f5e",
+    "icons": [
+        {
+            "src": "icon-192-0088f51d49d3.digested.png",
+            "sizes": "192x192",
+            "type": "image/png",
+            "purpose": "any"
+        },
+        {
+            "src": "icon-512-40238098ee31.digested.png",
+            "sizes": "512x512",
+            "type": "image/png",
+            "purpose": "any"
+        },
+        {
+            "src": "icon-maskable-512-aace79ad50dc.digested.png",
+            "sizes": "512x512",
+            "type": "image/png",
+            "purpose": "maskable"
+        }
+    ]
+}

@@ -18,7 +18,8 @@ services:
     ports:
       - "${PATRIMETER_PORT:-8080}:8080"
     healthcheck:
-      test: ["CMD", "php", "-r", "exit(@file_get_contents('http://127.0.0.1:8080/connexion') === false ? 1 : 0);"]
+      # /sante: no session, unlike a page (a cookie sent without HTTPS would raise a false alarm there every hour).
+      test: ["CMD", "php", "-r", "exit(@file_get_contents('http://127.0.0.1:8080/sante') === false ? 1 : 0);"]
       interval: 30s
       timeout: 5s
       retries: 3

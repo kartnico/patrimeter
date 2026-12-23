@@ -88,8 +88,7 @@ final class DemoAccounts
             $wait = 1;
             foreach ([$perAddress, $global] as $limit) {
                 if (!$limit->isAccepted()) {
-                    // Rounded up to the next second: never wait one second too few.
-                    $wait = max($wait, (int) ceil((float) $limit->getRetryAfter()->format('U.u') - microtime(true)));
+                    $wait = max($wait, RetryDelay::seconds($limit));
                 }
             }
 

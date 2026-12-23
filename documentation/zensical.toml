@@ -48,6 +48,7 @@ nav = [
     "exploitation/docker.md",
     "exploitation/synology.md",
     "exploitation/administration.md",
+    "exploitation/abonnement.md",
     "exploitation/mise-a-jour.md",
     "exploitation/reglages.md",
     "exploitation/backup.md",

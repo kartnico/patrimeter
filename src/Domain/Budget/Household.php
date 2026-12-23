@@ -8,7 +8,7 @@ use Patrimeter\Domain\Month;
 
 /**
  * Tax household of the budget: one adult, or two, and children, named by their first name, with the year of birth of
- * each one (unknown for a household saved before 2.26.0); emergency savings target, in months of spending. Adults are
+ * each one (unknown if not given); emergency savings target, in months of spending. Adults are
  * numbered 1 and 2; a child keeps their number, never reused, even after being removed from the household. A child of
  * working age (16 in the year of the month) can have incomes of their own. A couple pays its shared categories from a
  * joint account (the default), or, without one, each adult pays their share of them directly (same split rule).

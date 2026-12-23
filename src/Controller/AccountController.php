@@ -13,6 +13,7 @@ use Patrimeter\Application\ValidationFailed;
 use Patrimeter\Domain\Account;
 use Patrimeter\Domain\Month;
 use Patrimeter\Domain\UserId;
+use Patrimeter\Http\Upload;
 use Patrimeter\Infrastructure\Persistence\AccountRepository;
 use Patrimeter\Infrastructure\Persistence\AccountTypeRepository;
 use Patrimeter\Infrastructure\Persistence\BudgetRepository;
@@ -178,7 +179,7 @@ final class AccountController extends AbstractController
     public function readStatementFile(Request $request, int $id, #[MapUploadedFile(name: 'releve')] ?UploadedFile $file = null): Response
     {
         $account = $this->findOr404($id);
-        $content = $file !== null && $file->isValid() && $file->getSize() <= self::STATEMENT_FILE_MAX_BYTES ? $file->getContent() : null;
+        $content = Upload::content($file, self::STATEMENT_FILE_MAX_BYTES);
         try {
             $proposal = $this->book->readStatement($account, $content, $request->getLocale());
         } catch (Refused $refused) {

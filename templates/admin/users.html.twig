@@ -1,6 +1,6 @@
 {#- Users of the instance (metadata only, never a portfolio). Read-only until the actions are unlocked with a code of the
     admin's authenticator app (10 minutes); then the creation form, a list of actions in the last cell, the deletion in
-    a pop-up asking the identifier again, and one action on the accounts ticked. Variables: users (UserAdministration::all()), unlocked, unlocked_until. -#}
+    a pop-up asking the identifier again, and one action on the accounts ticked. Variables: users (UserAdministration::all()), subscriptions (state by user, null on an instance that does not charge for its access), unlocked, unlocked_until. -#}
 {% extends 'admin/_layout.html.twig' %}
 
 {% block title %}{{ 'Utilisateurs'|trans }}{% endblock %}
@@ -113,6 +113,7 @@
                     {%- elseif admin_user.suspended_at is not null %}<span data-value class="badge badge-warning">{{ 'suspendu'|trans }}</span>
                     {%- elseif not admin_user.has_password %}<span data-value class="badge badge-pending">{{ 'à activer'|trans }}</span>
                     {%- else %}<span data-value class="badge badge-active">{{ 'actif'|trans }}</span>{% endif -%}
+                    {%- if subscriptions is not null and not admin_user.demo %} <span class="badge">{{ (subscriptions[admin_user.id] ?? constant('Patrimeter\\Subscription\\SubscriptionStatus::None')).label|trans }}</span>{% endif -%}
                 </td>
                 <td><span class="account-column-label" aria-hidden="true">{{ account_columns[2] }}</span><span data-value><time datetime="{{ admin_user.created_at|date('c', 'UTC') }}">{{ admin_user.created_at|datetime_fr }}</time></span></td>
                 <td><span class="account-column-label" aria-hidden="true">{{ account_columns[3] }}</span><span data-value>{% if admin_user.last_sign_in is null %}—{% else %}<time datetime="{{ admin_user.last_sign_in|date('c', 'UTC') }}">{{ admin_user.last_sign_in|datetime_fr }}</time>{% endif %}</span></td>
@@ -150,6 +151,14 @@
                         <li><form method="post" action="{{ path('app_admin_user_totp_reset', {id: admin_user.id}) }}">
                             <input type="hidden" name="_csrf" value="{{ csrf_token('patrimeter') }}">
                             <button type="submit" class="btn btn-small">{{ 'Réinitialiser le TOTP'|trans }}</button>
+                        </form></li>
+                        {% endif %}
+                        {%- set admin_subscription = (subscriptions[admin_user.id] ?? null).value ?? 'none' -%}
+                        {% if subscriptions is not null and admin_subscription in ['none', 'free', 'ended'] %}
+                        <li><form method="post" action="{{ path('app_admin_user_access', {id: admin_user.id}) }}">
+                            <input type="hidden" name="_csrf" value="{{ csrf_token('patrimeter') }}">
+                            <input type="hidden" name="offered" value="{{ admin_subscription == 'free' ? '0' : '1' }}">
+                            <button type="submit" class="btn btn-small">{{ admin_subscription == 'free' ? 'Retirer l\'accès offert'|trans : 'Offrir l\'accès'|trans }}</button>
                         </form></li>
                         {% endif %}
                         <li><button type="button" class="btn btn-small btn-danger" popovertarget="delete-{{ loop.index }}">{{ 'Supprimer'|trans }}</button></li>

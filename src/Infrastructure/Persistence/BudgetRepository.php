@@ -44,8 +44,7 @@ final class BudgetRepository
         $adults = self::names($data['adults'] ?? null);
         $children = self::names($data['children'] ?? null);
 
-        // Years of birth: since 2.26.0, absent from a household saved before. Joint account: since 3.13.0, a household
-        // saved before has one.
+        // Absent from a household saved by an earlier version: years of birth unknown, a joint account.
         return new Household(
             $adults,
             $children,

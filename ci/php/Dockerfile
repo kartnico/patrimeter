@@ -3,7 +3,7 @@
 # (ci/install-php.sh, ci/install-composer.sh): on this image, they only select the version. Never used in production.
 # The job gives DEBIAN_IMAGE, that of .gitlab-ci.yml. The default is the same image, updated with it by Renovate
 # (CiImagesTest): OpenSSF Scorecard reads a base image pinned by digest.
-ARG DEBIAN_IMAGE=public.ecr.aws/docker/library/debian:13-slim@sha256:353279db7fe205451ab3aaf24621c31ce51c344b72fc8a1e9e8003dc03833747
+ARG DEBIAN_IMAGE=public.ecr.aws/docker/library/debian:13-slim@sha256:faa19aad47c2bab02ff384beff2e98af8a452d6a089015a639b502e123d48979
 FROM ${DEBIAN_IMAGE}
 LABEL org.opencontainers.image.title="Patrimeter CI PHP" \
       org.opencontainers.image.source="https://gitlab.example.org/kartzone/patrimeter" \

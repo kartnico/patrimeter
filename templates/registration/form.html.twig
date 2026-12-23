@@ -9,6 +9,7 @@
     {% if not open %}
     <p class="flash flash-error" role="alert">{{ icon('alert') }}{{ 'Les inscriptions sont fermées sur ce serveur. Demandez un compte à son administrateur.'|trans }}</p>
     {% else %}
+    {% if subscription_mode() is not null %}{{ include('subscription/_offer.html.twig', {mode: subscription_mode()}, with_context = false) }}{% endif %}
     <form method="post" action="{{ path('app_register_submit') }}" class="form" novalidate>
         <input type="hidden" name="_csrf" value="{{ csrf_token('patrimeter') }}">
 

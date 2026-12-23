@@ -9,12 +9,14 @@ use Patrimeter\Application\NotFound;
 use Patrimeter\Application\ValidationFailed;
 use Patrimeter\Http\ApiService;
 use Patrimeter\Http\PublicUrl;
+use Patrimeter\Security\RetryDelay;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 use Symfony\Component\HttpFoundation\Exception\JsonException;
 use Symfony\Component\HttpFoundation\Exception\RequestExceptionInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Event\ExceptionEvent;
 use Symfony\Component\HttpKernel\Event\RequestEvent;
@@ -139,7 +141,7 @@ final class ApiSubscriber implements EventSubscriberInterface
         if ($limit->isAccepted()) {
             return;
         }
-        $wait = max(1, (int) ceil((float) $limit->getRetryAfter()->format('U.u') - microtime(true)));
+        $wait = RetryDelay::seconds($limit);
         $response = self::problem(Response::HTTP_TOO_MANY_REQUESTS, 'Trop de requêtes', ['retry_after' => $wait]);
         $response->headers->set('Retry-After', (string) $wait);
         $event->setResponse($response);
@@ -148,19 +150,26 @@ final class ApiSubscriber implements EventSubscriberInterface
     public function enforceMcpWriteScope(RequestEvent $event): void
     {
         $request = $event->getRequest();
-        if (!$event->isMainRequest() || ApiService::endpointOf($request) !== ApiService::Mcp || !$request->isMethod('POST')) {
-            return;
-        }
-        try {
-            $body = $request->toArray();
-        } catch (JsonException) {
-            return;
-        }
-        // One message, or a JSON-RPC batch of several (accepted by the SDK): each one is checked.
-        $messages = array_is_list($body) ? $body : [$body];
-        if (array_filter($messages, self::callsWriteTool(...)) !== [] && !$this->security->isGranted(ApiScope::WRITE_ROLE)) {
+        if ($event->isMainRequest() && ApiService::endpointOf($request) === ApiService::Mcp && self::writes($request)
+            && !$this->security->isGranted(ApiScope::WRITE_ROLE)) {
             $event->setResponse($this->responses->insufficientScope($request));
         }
+    }
+
+    /** The request, to the API or to the MCP service, changes the data. */
+    public static function writes(Request $request): bool
+    {
+        if (ApiService::endpointOf($request) !== ApiService::Mcp) {
+            return !$request->isMethodSafe();
+        }
+        try {
+            $body = $request->isMethod('POST') ? $request->toArray() : [];
+        } catch (JsonException) {
+            return false;
+        }
+
+        // One message, or a JSON-RPC batch of several (accepted by the SDK): each one is checked.
+        return array_filter(array_is_list($body) ? $body : [$body], self::callsWriteTool(...)) !== [];
     }
 
     /** The JSON-RPC message calls a tool that writes. */

@@ -211,9 +211,9 @@ Sont vérifiés, avec les fichiers de `docs/` tels quels :
   complet (découverte, inscription, consentement, jeton, outils) et API REST avec un jeton personnel.
 - **Deux variantes de vhost** : derrière un proxy inverse ([`reverse-proxy.conf`](../tests/deployment/reverse-proxy.conf))
   pour les parcours, TLS sur le serveur pour les contrôles HTTP.
-- **Sauvegarde et restauration** : archive sans donnée en clair, refus de restaurer sous php-fpm ou tâches
-  planifiées actifs,
-  montant modifié après la sauvegarde qui revient à sa valeur, données déchiffrées après reconnexion.
+- **Sauvegarde et restauration** : archive sans donnée en clair, copie chiffrée hors du serveur, copie tirée par un
+  compte qui ne peut que lire les archives, refus de restaurer sous php-fpm ou tâches planifiées actifs, montant
+  modifié après la sauvegarde qui revient à sa valeur, données déchiffrées après reconnexion.
 - **Tâches planifiées et alertes** ([§ 7](installation.md#7-services)) : unités valides, tâche
   horaire déclarée, e-mail d'alerte reçu.
 - **Mise à jour et retour arrière** ([mise-a-jour.md](mise-a-jour.md#2-sur-linux)) : `patrimeter-update` vers une

@@ -82,7 +82,7 @@ final class BudgetAmountsForm
      */
     public static function validate(Month $month, array $incomes, array $amounts, string $splitRule, string $firstShare, Household $household, array $lineIds, string $locale = 'fr', array $childIncomes = []): self
     {
-        return new self($month, self::texts($incomes), self::texts($amounts), trim($splitRule), trim($firstShare), $household, $lineIds, $locale, self::texts($childIncomes));
+        return new self($month, NumberedTexts::of($incomes), NumberedTexts::of($amounts), trim($splitRule), trim($firstShare), $household, $lineIds, $locale, NumberedTexts::of($childIncomes));
     }
 
     public function isValid(): bool
@@ -109,22 +109,5 @@ final class BudgetAmountsForm
         }
 
         return isset($this->errors[$field]) ? 0 : $cents;
-    }
-
-    /**
-     * @param array<mixed> $values
-     *
-     * @return array<int, string>
-     */
-    private static function texts(array $values): array
-    {
-        $texts = [];
-        foreach (array_keys($values) as $key) {
-            if (is_int($key) && is_string($values[$key])) {
-                $texts[$key] = trim($values[$key]);
-            }
-        }
-
-        return $texts;
     }
 }

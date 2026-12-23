@@ -8,7 +8,7 @@ use Patrimeter\Domain\Budget\Household;
 
 /**
  * Who in the household holds an account: one adult, a child, or the couple, with the first adult's part in millionths.
- * An account without a holder (saved before 4.2.0, or whose holder has left the household) belongs to the household
+ * An account without a holder (or whose holder has left the household) belongs to the household
  * as a whole: half each in a couple, all to a single adult. People are named by a key: "adulte-1", "adulte-2",
  * "enfant-<number>"; the couple by "couple".
  */

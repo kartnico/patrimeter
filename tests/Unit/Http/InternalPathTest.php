@@ -14,7 +14,7 @@ final class InternalPathTest extends TestCase
     public static function paths(): iterable
     {
         yield 'chemin simple' => ['/comptes', '/comptes'];
-        yield 'avec paramètres' => ['/historique?periode=tout&vue=niveaux', '/historique?periode=tout&vue=niveaux'];
+        yield 'avec paramètres' => ['/?periode=tout&vue=niveaux', '/?periode=tout&vue=niveaux'];
         yield 'racine' => ['/', '/'];
         yield 'absent' => [null, '/'];
         yield 'vide' => ['', '/'];

@@ -18,6 +18,9 @@ info:
 
     Les corps de requête sont en JSON (`Content-Type: application/json`, sinon `415`). Un nombre décimal là où un
     entier est attendu est refusé, jamais tronqué. Erreurs au format `application/problem+json` (RFC 9457).
+
+    Sur une instance qui fait payer son accès, un utilisateur sans abonnement reçoit `402` ; une fois son abonnement
+    terminé, il ne peut plus que lire.
   contact:
     name: Patrimeter
     url: https://github.com/kartnico/patrimeter

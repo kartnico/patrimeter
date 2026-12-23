@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Patrimeter\Application\Maintenance;
 
+use Patrimeter\Subscription\RefreshSubscriptions;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Scheduler\Attribute\AsSchedule;
 use Symfony\Component\Scheduler\RecurringMessage;
@@ -32,6 +33,8 @@ final class MaintenanceSchedule implements ScheduleProviderInterface
             ->add(RecurringMessage::every('1 day', new CheckLatestVersion()))
             // Monthly reminders to enter the balances, chosen by the users (each one once a month, on its day).
             ->add(RecurringMessage::every('1 hour', new SendEntryReminders()))
+            // Subscriptions read again from Stripe (does nothing unless the instance charges for its access).
+            ->add(RecurringMessage::every('1 hour', new RefreshSubscriptions()))
             // After a stop, a single run catches up on the missed runs.
             ->stateful($this->state)
             ->processOnlyLastMissedRun(true);

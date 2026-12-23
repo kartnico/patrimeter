@@ -39,10 +39,12 @@ Nouveautés : [CHANGELOG.md](CHANGELOG.md) ; feuille de route : [ROADMAP.md](ROA
 - **Administration** : un compte d'administration distinct, sans patrimoine, créé avec un code d'installation ; il
   gère les utilisateurs (création par lien d'activation, suspension, suppression) et les réglages depuis le
   navigateur, ou en ligne de commande.
+- **Mode abonnement**, facultatif : faire payer l'accès à votre instance, sur votre compte Stripe
+  ([documentation](docs/abonnement.md)).
 - **Et aussi** : compte famille, lien avec [Carbure](https://github.com/ltoinel/Carbure), API REST et service MCP,
   export et import, mode démonstration.
-- Interface en français et en anglais, pensée pour le téléphone (barre latérale sur ordinateur), thème clair ou
-  sombre, accessible.
+- Interface en français et en anglais, pensée pour le téléphone (barre latérale sur ordinateur), installable comme une
+  application, thème clair ou sombre, accessible.
 
 ### La pyramide
 

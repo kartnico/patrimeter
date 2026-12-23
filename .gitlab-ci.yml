@@ -44,10 +44,10 @@ variables:
   GIT_CONFIG_KEY_0: http.version
   GIT_CONFIG_VALUE_0: HTTP/1.1
   RUNNER_MIN_FREE_GB: "5"
-  DEBIAN_IMAGE: "public.ecr.aws/docker/library/debian:13-slim@sha256:353279db7fe205451ab3aaf24621c31ce51c344b72fc8a1e9e8003dc03833747"
+  DEBIAN_IMAGE: "public.ecr.aws/docker/library/debian:13-slim@sha256:faa19aad47c2bab02ff384beff2e98af8a452d6a089015a639b502e123d48979"
   # Recommended versions of the project: those of the published container image and of the checked installation
   # ("deployment" job).
-  RECOMMENDED_DEBIAN_IMAGE: "public.ecr.aws/docker/library/debian:13-slim@sha256:353279db7fe205451ab3aaf24621c31ce51c344b72fc8a1e9e8003dc03833747"
+  RECOMMENDED_DEBIAN_IMAGE: "public.ecr.aws/docker/library/debian:13-slim@sha256:faa19aad47c2bab02ff384beff2e98af8a452d6a089015a639b502e123d48979"
   RECOMMENDED_PHP_VERSION: "8.5"
   # Node 26 (LTS) on Debian 13: PHP is also installed on it from the Surý repository.
   NODE_IMAGE: "public.ecr.aws/docker/library/node:26-trixie-slim@sha256:d1bc497dd8ceb2b022365a924f667bca16d1cfe64079911ede70f426a8346818"
@@ -67,7 +67,7 @@ variables:
   # a new image, built by the first pipeline that needs it. PHP jobs (ci/php/Dockerfile): PHP 8.3 to 8.5 from Surý and
   # Composer already installed. Playwright jobs (ci/e2e/Dockerfile): the Node image, with PHP and the system packages
   # of Chromium.
-  CI_PHP_IMAGE: "$CI_REGISTRY_IMAGE/ci-php:619b34432b04"
+  CI_PHP_IMAGE: "$CI_REGISTRY_IMAGE/ci-php:11a5f5970371"
   CI_E2E_IMAGE: "$CI_REGISTRY_IMAGE/ci-e2e:0249722e2921"
   # Container image built on every full pipeline, tested (smoke test, Trivy) before any publication.
   CI_IMAGE: "$CI_REGISTRY_IMAGE:ci-$CI_PIPELINE_ID"

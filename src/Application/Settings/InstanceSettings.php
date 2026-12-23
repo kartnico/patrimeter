@@ -6,6 +6,7 @@ namespace Patrimeter\Application\Settings;
 
 use Doctrine\DBAL\Connection;
 use Patrimeter\Domain\EmailAddress;
+use Patrimeter\Domain\Money;
 use Patrimeter\Infrastructure\Persistence\InstanceSettingRepository;
 use Patrimeter\Security\Admin\AdminJournal;
 use Patrimeter\Security\AuthSecrets;
@@ -28,7 +29,7 @@ final class InstanceSettings implements ResetInterface
 {
     /**
      * Settings of the interface, by group, in the order of the page. Types: bool, text, secret, host, port,
-     * encryption, email, optional_email, domains, origins, url. Labels in French (translation keys).
+     * encryption, email, optional_email, domains, origins, url, price, days. Labels in French (translation keys).
      *
      * @var array<string, array{group: string, type: string, label: string}>
      */
@@ -52,6 +53,13 @@ final class InstanceSettings implements ResetInterface
         'DOCUMENTATION_ON_LOGIN' => ['group' => 'display', 'type' => 'bool', 'label' => 'Lien vers la documentation sur la page de connexion'],
         'SHOW_VERSION' => ['group' => 'display', 'type' => 'bool', 'label' => 'Version au pied des pages'],
         'ADMIN_SHORTCUT' => ['group' => 'display', 'type' => 'bool', 'label' => 'Raccourci vers l\'administration dans le menu Mon compte'],
+        'SUBSCRIPTION_ENABLED' => ['group' => 'subscription', 'type' => 'bool', 'label' => 'Faire payer l\'accès à cette instance'],
+        'STRIPE_SECRET_KEY' => ['group' => 'subscription', 'type' => 'secret', 'label' => 'Clé secrète de votre compte Stripe'],
+        'SUBSCRIPTION_PRICE_MONTH' => ['group' => 'subscription', 'type' => 'price', 'label' => 'Prix par mois, en euros'],
+        'SUBSCRIPTION_PRICE_YEAR' => ['group' => 'subscription', 'type' => 'price', 'label' => 'Prix par an, en euros'],
+        'SUBSCRIPTION_TRIAL_DAYS' => ['group' => 'subscription', 'type' => 'days', 'label' => 'Jours d\'essai gratuit'],
+        'SUBSCRIPTION_TERMS_URL' => ['group' => 'subscription', 'type' => 'url', 'label' => 'Adresse de vos conditions de vente'],
+        'SUBSCRIPTION_KEY' => ['group' => 'subscription', 'type' => 'text', 'label' => 'Clé d\'activation du mode abonnement'],
     ];
 
     /** Group titles, in French (translation keys). */
@@ -59,6 +67,7 @@ final class InstanceSettings implements ResetInterface
         'registration' => 'Inscription et démonstration',
         'api' => 'API et MCP',
         'display' => 'Affichage',
+        'subscription' => 'Abonnement',
         'mail' => 'Envoi des e-mails',
     ];
 
@@ -66,6 +75,8 @@ final class InstanceSettings implements ResetInterface
     private const array SMTP_DESTINATION = ['SMTP_HOST', 'SMTP_PORT', 'SMTP_ENCRYPTION', 'SMTP_USER'];
 
     private const int MAX_LENGTH = 500;
+    /** Longest free trial Stripe accepts. */
+    private const int MAX_TRIAL_DAYS = 730;
 
     /** @var array<string, string>|null values saved in the administration, by name (read once per request) */
     private ?array $overrides = null;
@@ -307,9 +318,23 @@ final class InstanceSettings implements ResetInterface
             'mail_from' => self::sender($value),
             'domains' => self::list($value, '/\A(?=.{1,253}\z)[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+\z/'),
             'origins' => self::list($value, '#\Ahttps?://[a-z0-9.-]+(:\d{1,5})?\z#'),
+            'price' => self::isPrice($value) ? $value : null,
+            'days' => $value === '' || (ctype_digit($value) && (int) $value <= self::MAX_TRIAL_DAYS) ? $value : null,
             'url' => $value === '' || (filter_var($value, FILTER_VALIDATE_URL) !== false && str_starts_with(strtolower($value), 'https://')) ? $value : null,
             default => null,
         };
+    }
+
+    /** Empty (not on sale), or an amount from 1 to 10,000 euros. */
+    private static function isPrice(string $value): bool
+    {
+        try {
+            $cents = $value === '' ? 100 : Money::parse($value);
+        } catch (\InvalidArgumentException) {
+            return false;
+        }
+
+        return $cents >= 100 && $cents <= 1_000_000;
     }
 
     /** Values saved in the administration are read again at the next request (long-running processes). */
@@ -375,6 +400,8 @@ final class InstanceSettings implements ResetInterface
             'domains' => t('Domaines invalides : par exemple exemple.fr, autre.org'),
             'origins' => t('Origines invalides : par exemple https://claude.ai'),
             'url' => t('Adresse invalide : une adresse https://, ou vide.'),
+            'price' => t('Prix invalide : par exemple 3 ou 2,50, ou vide.'),
+            'days' => t('Nombre de jours invalide : de 0 à 730, ou vide.'),
             default => t('Valeur invalide.'),
         };
     }

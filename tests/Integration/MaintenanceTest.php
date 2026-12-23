@@ -14,6 +14,7 @@ use Patrimeter\Infrastructure\Persistence\AuthEventRepository;
 use Patrimeter\Infrastructure\Supervision\LatestVersionCheck;
 use Patrimeter\Security\AuthJournal;
 use Patrimeter\Security\OneTimeTokens;
+use Patrimeter\Subscription\RefreshSubscriptions;
 use Patrimeter\Tests\Support\IntegrationTestCase;
 use Symfony\Bundle\FrameworkBundle\Console\Application;
 use Symfony\Component\Console\Tester\CommandTester;
@@ -27,7 +28,7 @@ final class MaintenanceTest extends IntegrationTestCase
     {
         $messages = self::service(MaintenanceSchedule::class)->getSchedule()->getRecurringMessages();
 
-        self::assertCount(3, $messages);
+        self::assertCount(4, $messages);
         $scheduled = [];
         foreach ($messages as $message) {
             $trigger = $message->getTrigger();
@@ -35,7 +36,7 @@ final class MaintenanceTest extends IntegrationTestCase
             $first = iterator_to_array($message->getMessages(new \Symfony\Component\Scheduler\Generator\MessageContext('maintenance', 'id', $trigger, new \DateTimeImmutable())))[0];
             $scheduled[$first::class] = (string) $trigger;
         }
-        self::assertSame([PurgeExpiredData::class => 'every 1 hour', CheckLatestVersion::class => 'every 1 day', SendEntryReminders::class => 'every 1 hour'], $scheduled);
+        self::assertSame([PurgeExpiredData::class => 'every 1 hour', CheckLatestVersion::class => 'every 1 day', SendEntryReminders::class => 'every 1 hour', RefreshSubscriptions::class => 'every 1 hour'], $scheduled);
     }
 
     public function testTheVersionCheckDoesNothingUntilAnAddressIsSet(): void

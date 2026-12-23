@@ -100,3 +100,16 @@ Then, the **First steps** card guides you until you see all your net worth ([cha
   browser's language. Amounts follow the language: `1 234,56 €` in French, `€1,234.56` in English.
 
 ![Net worth page in the dark theme](../captures/tableau-de-bord-sombre.png)
+
+## Installing the app
+
+On the sign-in page, **Install the app** adds Patrimeter to your phone or your computer: an icon opens it in its own
+window, without an address bar.
+
+- **With Chrome or Edge**, the browser asks you to confirm, at an `https://` address only.
+- **Elsewhere** (iPhone, iPad, Safari, Firefox), a site cannot start the installation: the button shows the steps to
+  follow in the browser's menus.
+
+The app shows the same pages as the site: it needs the server, and your amounts are not kept on the device. On an
+iPhone, sign in once more in the installed app, which does not share the browser's session. To remove it, uninstall it
+like any other.

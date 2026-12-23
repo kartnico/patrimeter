@@ -19,7 +19,7 @@
     {%- elseif setting.type == 'secret' -%}
     <input type="password" id="setting-{{ setting.name }}" name="settings[{{ setting.name }}]" autocomplete="new-password" placeholder="{{ setting.is_set ? 'Défini : laissez vide pour le garder'|trans : '' }}" aria-describedby="setting-{{ setting.name }}-source">
     {%- else -%}
-    <input type="{{ setting.type == 'optional_email' ? 'email' : (setting.type == 'url' ? 'url' : 'text') }}" id="setting-{{ setting.name }}" name="settings[{{ setting.name }}]" value="{{ setting.value }}" spellcheck="false" autocapitalize="none" maxlength="500"{% if setting.type == 'port' %} inputmode="numeric"{% endif %} aria-describedby="setting-{{ setting.name }}-source">
+    <input type="{{ setting.type == 'optional_email' ? 'email' : (setting.type == 'url' ? 'url' : 'text') }}" id="setting-{{ setting.name }}" name="settings[{{ setting.name }}]" value="{{ setting.value }}" spellcheck="false" autocapitalize="none" maxlength="500"{% if setting.type in ['port', 'days'] %} inputmode="numeric"{% elseif setting.type == 'price' %} inputmode="decimal"{% endif %} aria-describedby="setting-{{ setting.name }}-source">
     {%- endif -%}
 {% endmacro %}
 
@@ -33,7 +33,7 @@
     <h1>{{ 'Réglages'|trans }}</h1>
 </div>
 <div class="settings-intro">
-    <p class="page-intro">{{ 'Ces réglages remplacent les valeurs de %file% dès la page suivante. Les secrets, l\'adresse du site et les adresses que le serveur interroge restent dans le fichier d\'environnement.'|trans({'%file%': environment_file}) }}</p>
+    <p class="page-intro">{{ 'Ces réglages remplacent les valeurs de %file% dès la page suivante. Les clés de chiffrement, l\'adresse du site et les adresses que le serveur interroge restent dans le fichier d\'environnement.'|trans({'%file%': environment_file}) }}</p>
     <button type="button" class="btn" popovertarget="restore-all-settings">{{ 'Rétablir les valeurs système'|trans }}</button>
 </div>
 
@@ -78,6 +78,7 @@
         <input type="hidden" name="_csrf" value="{{ csrf_token('patrimeter') }}">
     </form>
     {% endfor %}
+    {% if group_name == 'subscription' %}{{ include('subscription/_admin.html.twig', {mode: subscription_settings}, with_context = false) }}{% endif %}
     {% if group_name == 'mail' and smtp_enabled %}
     <form method="post" action="{{ path('app_admin_settings_test_email') }}" class="admin-test-email" aria-labelledby="settings-test-email">
         <input type="hidden" name="_csrf" value="{{ csrf_token('patrimeter') }}">

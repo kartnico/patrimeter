@@ -712,6 +712,12 @@ input[aria-invalid="true"] { border-color: var(--danger); }
 .sent-cases { margin: 0 0 .75rem; padding-left: 1.2rem; }
 .sent-cases li { margin-bottom: .4rem; }
 .login-alt { margin: 1rem 0 0; text-align: center; font-size: .9rem; color: var(--muted); }
+/* Installation as an application: the button, then the steps in the menus of the browser. */
+.install { margin-top: 1rem; }
+.install-steps { font-size: .9rem; }
+.install-steps > * { margin: .75rem 0 0; }
+.install-steps ol { padding-left: 1.3rem; }
+.install-steps li + li { margin-top: .3rem; }
 /* Demonstration mode: offer under the sign-in card, banner of a demonstration account. */
 .demo-offer { margin-top: -1.5rem; }
 .demo-offer h2 { margin: 0 0 .5rem; font-size: 1.05rem; }
@@ -2228,6 +2234,8 @@ form[data-pending] .actions .btn-primary { background: var(--warning); border-co
 .smtp-warning p { margin: .25rem 0 0; }
 .settings-form:has([name="settings[SMTP_ENABLED]"]:checked) .smtp-warning,
 .settings-group:has(input[type="checkbox"][name="settings[SMTP_ENABLED]"]:not(:checked)) :is(.smtp-field, .admin-test-email) { display: none; }
+/* Subscription mode: whether it runs, under its settings. */
+.subscription-state { margin-top: 1rem; }
 .settings-table { font-size: .9rem; }
 .settings-table th[scope="row"] { white-space: nowrap; width: 1%; font-size: inherit; }
 .settings-table td:nth-child(3) { min-width: 5rem; overflow-wrap: anywhere; }

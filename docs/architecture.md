@@ -83,6 +83,10 @@ flowchart LR
   alerte d'un service en échec (`app:alert`).
 - **`src/Controller/`** : contrôleurs minces, un par écran ; ils lisent la requête, appellent le
   domaine et les dépôts, et rendent un gabarit.
+- **`src/Subscription/`** : mode abonnement ([documentation](abonnement.md)), éteint par défaut : réglages et clé d'activation
+  (`SubscriptionMode`, `ActivationKey`), appels à Stripe (`StripeClient`), état de chacun (`Subscriptions`) et accès qui
+  en découle (`SubscriptionGate`, après `AccountGateSubscriber`). Pas de webhook : l'état est relu chez Stripe sur la page
+  de l'abonnement et par une tâche planifiée.
 - **`src/Twig/`** : dessins SVG faits sur le serveur, sans bibliothèque ni style en ligne : pyramide (`PyramidSvg`),
   flux du budget (`BudgetSankeySvg`), jauge de l'épargne de précaution (`PrecautionGaugeSvg`), projection à long terme
   (`ProjectionSvg`), réserves et bandes des scénarios de la simulation (`SimulationSvg`), QR code du TOTP
@@ -225,6 +229,7 @@ Schéma : [`migrations/`](../migrations/).
 | `savings_goals` | objectifs d'épargne chiffrés ; leur suivi (`Domain\Goal\GoalProgress`) se calcule des relevés |
 | `custom_indicators` | indicateurs personnalisés chiffrés ; leurs valeurs (`Domain\Indicator\CustomIndicator`) se calculent des relevés |
 | `entry_reminders` | rappel mensuel de saisie choisi par l'utilisateur (jour, langue, dernier envoi) ; envoyé par les tâches planifiées |
+| `subscriptions` | mode abonnement : état de l'accès de chacun et identifiants Stripe, relus chez Stripe |
 | `demo_accounts` | comptes de démonstration (`DEMO_MODE`) et leur fin : supprimés avec leurs données à la déconnexion ou une fois expirés |
 | `key_envelopes` | enveloppes de la clé de données (mot de passe, passkey, clé de récupération) |
 | `webauthn_credentials` | passkeys et clés de sécurité : clé publique, compteur, usage |

@@ -16,6 +16,8 @@ use Patrimeter\Security\Admin\AdminJournal;
 use Patrimeter\Security\AuthJournal;
 use Patrimeter\Security\OneTimeTokens;
 use Patrimeter\Security\UserSessions;
+use Patrimeter\Subscription\StripeFailure;
+use Patrimeter\Subscription\Subscriptions;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Uid\Uuid;
 
@@ -52,6 +54,7 @@ final class UserAdministration
         private readonly AdminJournal $journal,
         private readonly Calendar $calendar,
         private readonly LoggerInterface $logger,
+        private readonly Subscriptions $subscriptions,
     ) {}
 
     /** @return list<UserLine> every account, demonstration ones included */
@@ -157,11 +160,33 @@ final class UserAdministration
         return true;
     }
 
-    /** Deletes the account and all its data at once; false if it does not exist. */
+    /** On an instance that charges for its access: free access for this user, or no more; false if they pay for it. */
+    public function offerAccess(UserId $id, bool $offered): bool
+    {
+        $identifier = $this->identifierOf($id);
+        if ($identifier === null || !$this->subscriptions->offer($id, $offered)) {
+            return false;
+        }
+        $this->journal->record($offered ? AdminJournal::USER_ACCESS_OFFERED : AdminJournal::USER_ACCESS_WITHDRAWN, $identifier);
+
+        return true;
+    }
+
+    /**
+     * Deletes the account and all its data at once; false if it does not exist, or if Stripe could not be told to stop
+     * its subscription.
+     */
     public function delete(UserId $id): bool
     {
         $identifier = $this->identifierOf($id);
         if ($identifier === null) {
+            return false;
+        }
+        try {
+            $this->subscriptions->stop($id);
+        } catch (StripeFailure $failure) {
+            $this->logger->error('Stripe: {reason}', ['reason' => $failure->getMessage()]);
+
             return false;
         }
         $locale = $this->users->emailLocale($id);

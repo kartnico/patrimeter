@@ -110,6 +110,9 @@ type, la réussite, l'adresse IP, le navigateur et la date sont enregistrés, ja
 - **Mots de passe divulgués** : la vérification interroge l'API de Have I Been Pwned (5 premiers caractères de
   l'empreinte SHA-1 seulement). Serveur sans accès sortant ou service injoignable : elle est sautée, et seule
   l'entropie est contrôlée.
+- **Mode abonnement** ([documentation](docs/abonnement.md)), désactivé par défaut : l'adresse e-mail de l'utilisateur
+  part chez Stripe, où il paie ; ni son patrimoine ni sa carte ne passent de l'un à l'autre. La clé Stripe est chiffrée
+  dans la base : donnez-lui le moins de droits possible.
 - **Sans HTTPS**, le mot de passe, le code et le cookie de session circulent en clair sur le
   réseau. Derrière un proxy inverse, le dernier tronçon jusqu'au serveur reste en HTTP : à réserver
   à un réseau de confiance, et à limiter à l'adresse du proxy (`allow` du vhost).

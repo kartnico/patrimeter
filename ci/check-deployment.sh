@@ -223,6 +223,37 @@ age --decrypt --identity "$offsite_key" "$copied" | cmp - "$latest"
 expect_stat /var/backups/patrimeter/chiffrees 'root:root 700'
 echo '  ok : archive chiffrée avec age, copiée, et déchiffrable seulement avec la clé privée'
 
+step 'Copie tirée depuis une autre machine : docs/backup.md § 2'
+run_doc docs/backup.md pull
+# The lines added to the backup service, run here: no systemd in the container.
+sed -n 's/^ExecStartPost=//p' docs/backup.md > /tmp/backup-post
+test "$(wc -l < /tmp/backup-post)" -eq 2
+sh -eux /tmp/backup-post
+# In place of ssh and sshd: the command that the key imposes, run as the account, receives the requested one.
+forced="$(sed -n 's/^command="\([^"]*\)",restrict .*/\1/p' /var/lib/patrimeter-copie/.ssh/authorized_keys)"
+test -n "$forced"
+cat > /tmp/pull-ssh <<SH
+#!/bin/sh
+while [ "\$#" -gt 0 ]; do case "\$1" in -l) shift 2 ;; -*) shift ;; *) break ;; esac; done
+shift
+exec runuser -u patrimeter-copie -- env SSH_ORIGINAL_COMMAND="\$*" sh -c '$forced'
+SH
+chmod 0755 /tmp/pull-ssh
+pulled="$(mktemp -d)"
+rsync -a --ignore-existing --exclude 'avant-restauration-*' -e /tmp/pull-ssh patrimeter-copie@serveur:/ "$pulled/"
+cmp "$latest" "$pulled/$(basename "$latest")"
+for attempt in "$latest patrimeter-copie@serveur:/" "patrimeter-copie@serveur:/../../../etc/passwd $pulled/"; do
+    # shellcheck disable=SC2086 # a source and a destination
+    if rsync -a -e /tmp/pull-ssh $attempt 2> /dev/null; then
+        echo "check-deployment : la clé de copie permet plus que lire les archives ($attempt)." >&2
+        exit 1
+    fi
+done
+# The monthly check of the archives keeps the access of the account.
+/usr/local/sbin/patrimeter-restore --check-latest
+expect_stat /var/backups/patrimeter 'root:patrimeter-copie 750'
+echo '  ok : archives lues par le compte de copie, sans écriture ni accès au reste du serveur'
+
 step 'Tâches planifiées et alertes : docs/installation.md § 7'
 if command -v systemd-analyze > /dev/null; then
     systemd-analyze verify /etc/systemd/system/patrimeter-scheduler.service /etc/systemd/system/patrimeter-alert@.service

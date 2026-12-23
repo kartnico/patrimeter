@@ -10,6 +10,7 @@ use Patrimeter\Application\Payload\LoanLinkPayload;
 use Patrimeter\Application\Payload\SharePayload;
 use Patrimeter\Application\Payload\StatementPayload;
 use Patrimeter\Application\PortfolioService;
+use Patrimeter\Application\Transfer\DataTransfer;
 use Patrimeter\Domain\Budget\BudgetLine;
 use Patrimeter\Domain\Budget\Household;
 use Patrimeter\Domain\Budget\MonthlyBudget;
@@ -281,7 +282,7 @@ final class DataTransferTest extends FunctionalTestCase
         $this->logIn();
         $accounts = [['ref' => 1, 'name' => 'Livret A', 'type' => 'livret_a', 'level' => 'precaution', 'nature' => 'asset', 'opened_on' => '2025-01-01', 'statements' => [], 'shares' => []]];
         $scenarios = [['name' => 'Trop long', 'adult' => 1, 'periods' => [['monthly_cents' => 0, 'months' => 40]], 'after_cents' => 0, 'pause_savings' => true, 'wants_cut_percent' => 0]];
-        $this->import(json_encode(['format' => 'patrimeter', 'version' => 5, 'accounts' => $accounts, 'budget' => null, 'goals' => [], 'indicators' => [], 'scenarios' => $scenarios], JSON_THROW_ON_ERROR));
+        $this->import(json_encode(['format' => 'patrimeter', 'version' => DataTransfer::VERSION, 'accounts' => $accounts, 'budget' => null, 'goals' => [], 'indicators' => [], 'scenarios' => $scenarios], JSON_THROW_ON_ERROR));
 
         $this->client->followRedirect();
         self::assertStringContainsString('Scénario 1 : réglages illisibles ou invalides.', $this->flashes());
@@ -300,7 +301,7 @@ final class DataTransferTest extends FunctionalTestCase
             static fn(int $number): array => ['name' => "Scénario $number", 'adult' => 1, 'periods' => [['monthly_cents' => 0, 'months' => 6]], 'after_cents' => 0, 'pause_savings' => true, 'wants_cut_percent' => 0],
             range(1, 6),
         );
-        $file = json_encode(['format' => 'patrimeter', 'version' => 5, 'accounts' => [], 'budget' => null, 'goals' => [], 'indicators' => [], 'scenarios' => $scenarios], JSON_THROW_ON_ERROR);
+        $file = json_encode(['format' => 'patrimeter', 'version' => DataTransfer::VERSION, 'accounts' => [], 'budget' => null, 'goals' => [], 'indicators' => [], 'scenarios' => $scenarios], JSON_THROW_ON_ERROR);
 
         $this->import($file);
         self::assertSame(6, self::queryInt('SELECT COUNT(*) FROM simulation_scenarios'));
@@ -316,7 +317,7 @@ final class DataTransferTest extends FunctionalTestCase
         $this->logIn(self::NEWCOMER);
         $accounts = [['ref' => 1, 'name' => 'Livret', 'type' => 'livret_a', 'opened_on' => '2025-01-01', 'statements' => [], 'shares' => []]];
         $goals = [['name' => 'Apport', 'target_cents' => 1000, 'target_month' => '2028-01', 'scope' => 'accounts', 'level' => null, 'account_refs' => [7], 'start_month' => '2026-01', 'start_cents' => 0]];
-        $this->import(json_encode(['format' => 'patrimeter', 'version' => 3, 'accounts' => $accounts, 'budget' => null, 'goals' => $goals], JSON_THROW_ON_ERROR));
+        $this->import(json_encode(['format' => 'patrimeter', 'version' => DataTransfer::VERSION, 'accounts' => $accounts, 'budget' => null, 'goals' => $goals], JSON_THROW_ON_ERROR));
 
         $this->client->followRedirect();
         self::assertStringContainsString('Objectif 1 : compte inconnu du fichier.', $this->flashes());
@@ -324,11 +325,11 @@ final class DataTransferTest extends FunctionalTestCase
 
         $goals[0]['account_refs'] = [1];
         $goals[0]['target_cents'] = -5;
-        $this->import(json_encode(['format' => 'patrimeter', 'version' => 3, 'accounts' => $accounts, 'budget' => null, 'goals' => $goals], JSON_THROW_ON_ERROR));
+        $this->import(json_encode(['format' => 'patrimeter', 'version' => DataTransfer::VERSION, 'accounts' => $accounts, 'budget' => null, 'goals' => $goals], JSON_THROW_ON_ERROR));
         $this->client->followRedirect();
         self::assertStringContainsString('Objectif 1 : nom, montant, mois ou périmètre invalides.', $this->flashes());
 
-        $this->import(json_encode(['format' => 'patrimeter', 'version' => 3, 'accounts' => $accounts, 'budget' => null, 'goals' => 'beaucoup'], JSON_THROW_ON_ERROR));
+        $this->import(json_encode(['format' => 'patrimeter', 'version' => DataTransfer::VERSION, 'accounts' => $accounts, 'budget' => null, 'goals' => 'beaucoup'], JSON_THROW_ON_ERROR));
         $this->client->followRedirect();
         self::assertStringContainsString('Objectifs d\'épargne illisibles ou trop nombreux.', $this->flashes());
         self::assertSame(0, self::queryInt('SELECT COUNT(*) FROM savings_goals'));
@@ -342,7 +343,7 @@ final class DataTransferTest extends FunctionalTestCase
             ['name' => 'Logement', 'group' => 'needs', 'adult' => null, 'lines' => [['ref' => 1, 'name' => 'Loyer', 'child_ref' => 9, 'account_ref' => null]]],
         ], 'months' => []];
         $accounts = [['ref' => 1, 'name' => 'Livret', 'type' => 'livret_a', 'opened_on' => '2025-01-01', 'statements' => [], 'shares' => []]];
-        $this->import(json_encode(['format' => 'patrimeter', 'version' => 2, 'accounts' => $accounts, 'budget' => $budget], JSON_THROW_ON_ERROR));
+        $this->import(json_encode(['format' => 'patrimeter', 'version' => DataTransfer::VERSION, 'accounts' => $accounts, 'budget' => $budget], JSON_THROW_ON_ERROR));
 
         $this->client->followRedirect();
         self::assertStringContainsString('Rien n\'a été importé. Budget du foyer illisible ou invalide.', $this->flashes());
@@ -360,7 +361,7 @@ final class DataTransferTest extends FunctionalTestCase
             ['ref' => 7, 'name' => 'Livret', 'type' => 'livret_a', 'opened_on' => '2025-01-01', 'statements' => [], 'shares' => []],
             ['ref' => 8, 'name' => 'Prêt', 'type' => 'credit_immo_rp', 'opened_on' => '2025-01-01', 'statements' => [], 'shares' => [], 'linked_asset_ref' => 7, 'loan_mode' => 'prorata'],
         ];
-        $this->import(json_encode(['format' => 'patrimeter', 'version' => 3, 'accounts' => $accounts], JSON_THROW_ON_ERROR));
+        $this->import(json_encode(['format' => 'patrimeter', 'version' => DataTransfer::VERSION, 'accounts' => $accounts], JSON_THROW_ON_ERROR));
 
         $this->client->followRedirect();
         self::assertStringContainsString('Rien n\'a été importé. Compte « Livret » : référence illisible ou déjà prise par un autre compte du fichier.', $this->flashes());
@@ -369,7 +370,7 @@ final class DataTransferTest extends FunctionalTestCase
         // An account without a reference takes its position in the file: another account cannot claim it either.
         unset($accounts[0]['ref']);
         $accounts[1]['ref'] = 0;
-        $this->import(json_encode(['format' => 'patrimeter', 'version' => 3, 'accounts' => $accounts], JSON_THROW_ON_ERROR));
+        $this->import(json_encode(['format' => 'patrimeter', 'version' => DataTransfer::VERSION, 'accounts' => $accounts], JSON_THROW_ON_ERROR));
 
         $this->client->followRedirect();
         self::assertStringContainsString('Compte « Livret » : référence illisible ou déjà prise', $this->flashes());
@@ -383,7 +384,7 @@ final class DataTransferTest extends FunctionalTestCase
         $accounts = [
             ['ref' => 1, 'name' => 'Prêt', 'type' => 'credit_immo_rp', 'opened_on' => '2025-01-01', 'statements' => [], 'shares' => [], 'linked_asset_ref' => 99, 'loan_mode' => 'prorata'],
         ];
-        $this->import(json_encode(['format' => 'patrimeter', 'version' => 3, 'accounts' => $accounts], JSON_THROW_ON_ERROR));
+        $this->import(json_encode(['format' => 'patrimeter', 'version' => DataTransfer::VERSION, 'accounts' => $accounts], JSON_THROW_ON_ERROR));
 
         $this->client->followRedirect();
         self::assertStringContainsString('Rien n\'a été importé. Compte « Prêt » : le bien lié à ce crédit manque dans le fichier.', $this->flashes());
@@ -400,13 +401,13 @@ final class DataTransferTest extends FunctionalTestCase
             ['ref' => 1, 'name' => 'Livret', 'type' => 'livret_a', 'opened_on' => '2025-01-01', 'statements' => [], 'shares' => []],
             ['ref' => 2, 'name' => 'Tirelire', 'type' => 'inconnu', 'opened_on' => '2025-01-01', 'statements' => [], 'shares' => []],
         ];
-        $this->import(json_encode(['format' => 'patrimeter', 'version' => 3, 'accounts' => $accounts], JSON_THROW_ON_ERROR));
+        $this->import(json_encode(['format' => 'patrimeter', 'version' => DataTransfer::VERSION, 'accounts' => $accounts], JSON_THROW_ON_ERROR));
 
         $this->client->followRedirect();
         self::assertStringContainsString('Nothing was imported. Account “Tirelire”: unknown account type.', $this->flashes());
 
         $accounts[1] = 'illisible';
-        $this->import(json_encode(['format' => 'patrimeter', 'version' => 3, 'accounts' => $accounts], JSON_THROW_ON_ERROR));
+        $this->import(json_encode(['format' => 'patrimeter', 'version' => DataTransfer::VERSION, 'accounts' => $accounts], JSON_THROW_ON_ERROR));
 
         $this->client->followRedirect();
         self::assertStringContainsString('Nothing was imported. Account no. 2 unreadable.', $this->flashes());
@@ -423,7 +424,7 @@ final class DataTransferTest extends FunctionalTestCase
                 ['ref' => 1, 'name' => 'Charges', 'child_ref' => null, 'account_ref' => null],
             ]],
         ], 'months' => [['month' => '2025-02', 'incomes' => [], 'split_rule' => 'income', 'first_adult_share_millionths' => 1000000, 'amounts' => [['line_ref' => 1, 'amount_cents' => 80000]]]]];
-        $this->import(json_encode(['format' => 'patrimeter', 'version' => 2, 'accounts' => [], 'budget' => $budget], JSON_THROW_ON_ERROR));
+        $this->import(json_encode(['format' => 'patrimeter', 'version' => DataTransfer::VERSION, 'accounts' => [], 'budget' => $budget], JSON_THROW_ON_ERROR));
 
         $this->client->followRedirect();
         self::assertStringContainsString('Rien n\'a été importé. Budget du foyer illisible ou invalide.', $this->flashes());
@@ -449,7 +450,7 @@ final class DataTransferTest extends FunctionalTestCase
     {
         self::createAccount('Déjà là', 'livret_a');
         $this->logIn();
-        $this->import('{"format": "patrimeter", "version": 1, "accounts": []}');
+        $this->import('{"format": "patrimeter", "version": 7, "accounts": []}');
 
         self::assertResponseRedirects('/donnees', Response::HTTP_SEE_OTHER);
         $this->client->followRedirect();
@@ -465,13 +466,13 @@ final class DataTransferTest extends FunctionalTestCase
             ['ref' => 1, 'name' => 'Correct', 'type' => 'livret_a', 'opened_on' => '2025-01-01', 'statements' => [['month' => '2025-02', 'amount_cents' => 100]], 'shares' => []],
             ['ref' => 2, 'name' => 'Inconnu', 'type' => 'type_inexistant', 'opened_on' => '2025-01-01', 'statements' => [], 'shares' => []],
         ];
-        $this->import(json_encode(['format' => 'patrimeter', 'version' => 1, 'accounts' => $accounts], JSON_THROW_ON_ERROR));
+        $this->import(json_encode(['format' => 'patrimeter', 'version' => DataTransfer::VERSION, 'accounts' => $accounts], JSON_THROW_ON_ERROR));
 
         $this->client->followRedirect();
         self::assertStringContainsString('Rien n\'a été importé. Compte « Inconnu » : type de compte inconnu.', $this->flashes());
         self::assertSame(0, self::queryInt('SELECT COUNT(*) FROM accounts'), 'tout ou rien');
 
-        foreach (['pas du JSON', '{"format": "autre", "version": 1, "accounts": []}'] as $content) {
+        foreach (['pas du JSON', '{"format": "autre", "version": 7, "accounts": []}', '{"format": "patrimeter", "version": 6, "accounts": []}'] as $content) {
             $this->import($content);
             $this->client->followRedirect();
             self::assertStringContainsString('pas un export de Patrimeter', $this->flashes());

@@ -19,6 +19,9 @@ info:
     Request bodies are JSON (`Content-Type: application/json`, otherwise `415`). A decimal number where an integer
     is expected is rejected, never truncated. Errors in `application/problem+json` format (RFC 9457). Error titles,
     account type labels and level names are in French.
+
+    On an instance that charges for its access, a user without a subscription gets `402`; once their subscription is over,
+    they can only read.
   contact:
     name: Patrimeter
     url: https://github.com/kartnico/patrimeter

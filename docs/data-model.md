@@ -17,6 +17,7 @@ erDiagram
     users ||--o{ savings_goals : ""
     users ||--o{ custom_indicators : ""
     users ||--o| entry_reminders : ""
+    users ||--o| subscriptions : ""
     accounts ||--o{ statements : "(id, user_id)"
     statements ||--o| approximate_statements : "(account_id, month)"
     users ||--o| budget_households : "possède"
@@ -44,6 +45,7 @@ erDiagram
 | `savings_goals` | `id`, `user_id`, `ciphertext`, `created_at` | Objectifs d'épargne : nom, montant et mois cibles, périmètre (patrimoine net, niveau ou comptes), point de départ, chiffrés (contexte `savings_goals:<ligne>:<propriétaire>:1`). Le suivi (statut, rythme) se recalcule à chaque affichage. |
 | `custom_indicators` | `id`, `user_id`, `ciphertext`, `created_at` | Indicateurs personnalisés : nom, niveaux et comptes choisis, part du patrimoine net ou non, chiffrés (contexte `custom_indicators:<ligne>:<propriétaire>:1`). Les valeurs se recalculent à chaque affichage. |
 | `entry_reminders` | `user_id`, `day`, `locale`, `last_sent_month`, `unsubscribe_hash`, `claim_hash`, `claim_until`, `activity_known`, `active_from`, `active_until` | Rappel mensuel de saisie par e-mail, au choix de l'utilisateur : jour, langue, dernier mois envoyé, empreinte SHA-256 du lien de désabonnement du dernier e-mail. `activity_known`, `active_from` et `active_until` : période où un compte est actif (premier mois d'ouverture, mois de la dernière clôture ; vide tant qu'un compte reste ouvert), relevée en session à chaque changement de compte, les comptes étant chiffrés ; tant qu'elle n'est pas relevée (`activity_known` à 0), le rappel part sans en tenir compte. `claim_hash` et `claim_until` : envoi réservé par la tâche planifiée (une heure au plus), libéré après l'envoi ou un échec du transport, pour qu'un rappel non parti soit retenté à l'heure suivante. En clair : aucune donnée patrimoniale. |
+| `subscriptions` | `user_id`, `status`, `customer`, `subscription`, `checkout`, `period_end`, `renews`, `checked_at` | Mode abonnement ([documentation](abonnement.md)) : `status` vaut `none`, `free` (accès offert), `trialing`, `active`, `past_due` ou `ended` ; `customer`, `subscription` et `checkout` (page de paiement ouverte) sont des identifiants Stripe. En clair, relu par une tâche planifiée : ni montant, ni moyen de paiement. |
 | `demo_accounts` | `user_id`, `expires_at` | Comptes de démonstration (`DEMO_MODE`) : utilisateur sans mot de passe ni TOTP, adresse en `@demo.invalid`, clé de données seulement en session ; supprimé avec ses données à la déconnexion, ou par les tâches planifiées une fois `expires_at` passé. |
 | `cache_items` | `item_id`, `item_data`, `item_lifetime`, `item_time` | Pool de cache `cache.security` (Symfony, `DoctrineDbalAdapter`) : compteurs des limiteurs et codes TOTP déjà utilisés. Clés hachées, aucune adresse e-mail en clair. |
 

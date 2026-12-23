@@ -19,7 +19,9 @@
 {%- set current_path = app.request.pathInfo -%}
 {%- set current_section = nav_section(current_path) -%}
 {%- set theme = theme_preference(app.request) -%}
-{%- set ready = account_ready() -%}
+{#- On an instance that charges for its access, no menu until the user subscribes. -#}
+{%- set layout_subscription = user_subscription() -%}
+{%- set ready = account_ready() and (layout_subscription is null or layout_subscription.status.value != 'none') -%}
 <!doctype html>
 <html lang="{{ app.request.locale }}"{% if theme %} data-theme="{{ theme }}"{% endif %}>
 <head>
@@ -30,6 +32,8 @@
 <meta name="robots" content="noindex, nofollow">
 <title>{% block title %}Patrimeter{% endblock %} · Patrimeter</title>
 <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
+<link rel="apple-touch-icon" href="{{ asset('pwa/apple-touch-icon.png') }}">
+<link rel="manifest" href="{{ asset('pwa/manifest.json') }}">
 <link rel="stylesheet" href="{{ asset('styles/app.css') }}">
 <script src="{{ asset('js/app.js') }}" defer></script>
 {% block scripts %}{% endblock %}
@@ -185,6 +189,7 @@
     </div>
 </div>
 {% endif %}
+{% if layout_subscription is not null and app.current_route != 'app_subscription' %}{{ include('subscription/_notice.html.twig', {subscription: layout_subscription}, with_context = false) }}{% endif %}
 {% for type, messages in app.flashes %}
 {% for message in messages %}
     <p class="flash flash-{{ type }}" role="{{ type == 'error' ? 'alert' : 'status' }}">{{ icon(type == 'error' ? 'alert' : (type == 'success' ? 'good' : 'info')) }}{{ message|trans }}</p>

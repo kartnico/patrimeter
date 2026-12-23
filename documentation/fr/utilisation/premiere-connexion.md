@@ -104,3 +104,16 @@ Ensuite, la carte **Premiers pas** vous guide jusqu'à voir tout votre patrimoin
   votre navigateur. Les montants suivent la langue : `1 234,56 €` en français, `€1,234.56` en anglais.
 
 ![Page Patrimoine en thème sombre](../captures/tableau-de-bord-sombre.png)
+
+## Installer l'application
+
+Sur la page de connexion, **Installer l'application** ajoute Patrimeter à votre téléphone ou à votre ordinateur : une
+icône l'ouvre dans sa propre fenêtre, sans barre d'adresse.
+
+- **Avec Chrome ou Edge**, le navigateur vous demande de confirmer, à une adresse en `https://` seulement.
+- **Ailleurs** (iPhone, iPad, Safari, Firefox), un site ne peut pas lancer l'installation : le bouton affiche les étapes
+  à suivre dans les menus du navigateur.
+
+L'application montre les mêmes pages que le site : elle a besoin du serveur, et vos montants ne sont pas gardés sur
+l'appareil. Sur un iPhone, connectez-vous une fois de plus dans l'application installée, qui ne partage pas la session
+du navigateur. Pour la retirer, désinstallez-la comme les autres.

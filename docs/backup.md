@@ -95,21 +95,45 @@ qu'avec elle. Sans chiffrement, la commande de copie est refusée.
 Une copie qui échoue fait échouer la sauvegarde : alerte par e-mail, et la supervision signale une sauvegarde trop
 ancienne ([supervision.md](supervision.md)). L'archive locale, elle, est faite.
 
-**Autres possibilités** :
+**Copie tirée depuis une autre machine** : c'est elle qui lit, donc un serveur compromis ne peut pas effacer ses
+copies. Elle passe par un compte à part, `patrimeter-copie`, dont la clé SSH ne permet que de lire les archives.
 
-- **Sauvegarde du serveur entier** (instantané de machine virtuelle, sauvegarde système…) : planifiez-la après
-  03:15. `/var/backups/patrimeter/` en fait partie. Après une restauration du serveur, repartez d'une
-  archive ([§ 4](#4-restaurer-sur-le-meme-serveur)) plutôt que de la base, qui a pu être copiée en pleine écriture.
-- **Copie tirée depuis une autre machine** : c'est elle qui lit, donc un serveur compromis ne peut pas effacer ses
-  copies. Paquet `rsync` et clé SSH de son côté, `rsync` sur le serveur :
+Sur la machine de sauvegarde, créez la clé : `ssh-keygen -t ed25519 -N '' -f ~/.ssh/patrimeter-copie`. Puis, sur le
+serveur, créez le compte. À la place de `AAAA…`, mettez la clé publique, écrite dans `~/.ssh/patrimeter-copie.pub` :
 
-  ```sh
-  # Sur la machine de sauvegarde, chaque jour après 03:15
-  rsync -a --ignore-existing --exclude 'avant-restauration-*' \
-      root@<adresse du serveur>:/var/backups/patrimeter/ /chemin/de/sauvegarde/patrimeter/
-  ```
+<!-- ci:pull -->
+```sh
+apt-get install -y rsync python3
+# Compte qui ne sert qu'à cette copie
+useradd --system --home-dir /var/lib/patrimeter-copie --shell /bin/sh patrimeter-copie
+install -d /var/lib/patrimeter-copie/.ssh
+# Sa clé ne permet que de lire les archives : ni commande, ni écriture
+echo 'command="/usr/bin/rrsync -ro /var/backups/patrimeter",restrict ssh-ed25519 AAAA… copie' \
+    | install -m 0644 /dev/stdin /var/lib/patrimeter-copie/.ssh/authorized_keys
+```
 
-  Avec la copie chiffrée ci-dessus, sans commande de copie, tirez seulement `/var/backups/patrimeter/chiffrees/`.
+Pour que ce compte puisse lire chaque nouvelle archive, toujours sur le serveur, ajoutez ces lignes avec
+`systemctl edit patrimeter-backup.service`, puis lancez `systemctl start patrimeter-backup.service` :
+
+```ini
+[Service]
+ExecStartPost=/usr/bin/chgrp -R patrimeter-copie /var/backups/patrimeter
+ExecStartPost=/usr/bin/chmod -R g+rX /var/backups/patrimeter
+```
+
+Enfin, sur la machine de sauvegarde, chaque jour après 03:15 :
+
+```sh
+rsync -a --ignore-existing --exclude 'avant-restauration-*' -e "ssh -i $HOME/.ssh/patrimeter-copie" \
+    patrimeter-copie@<adresse du serveur>:/ /chemin/de/sauvegarde/patrimeter/
+```
+
+Avec la copie chiffrée ci-dessus, sans commande de copie, limitez plutôt la clé au dossier
+`/var/backups/patrimeter/chiffrees` : la machine de sauvegarde ne voit alors que des archives chiffrées.
+
+**Sauvegarde du serveur entier** (instantané de machine virtuelle, sauvegarde système…) : planifiez-la après 03:15.
+`/var/backups/patrimeter/` en fait partie. Après une restauration du serveur, repartez d'une archive
+([§ 4](#4-restaurer-sur-le-meme-serveur)) plutôt que de la base, qui a pu être copiée en pleine écriture.
 
 ## 3. Surveiller et contrôler
 

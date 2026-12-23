@@ -1,0 +1,2 @@
+{#- Price of a period. Variables: period ("month" or "year"), price (cents). -#}
+{{ period == 'month' ? '%price% par mois'|trans({'%price%': price|money}) : '%price% par an'|trans({'%price%': price|money}) }}

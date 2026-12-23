@@ -90,6 +90,7 @@ security:
         - { path: ^/admin(/|$), roles: ROLE_ADMIN }
         - { path: ^/demo$, roles: PUBLIC_ACCESS }
         - { path: ^/rappel/desabonnement/, roles: PUBLIC_ACCESS }
+        - { path: ^/securite/abonnement/retour$, roles: PUBLIC_ACCESS }
         - { path: ^/mot-de-passe-oublie, roles: PUBLIC_ACCESS }
         - { path: ^/activation/, roles: PUBLIC_ACCESS }
         - { path: ^/theme$, roles: PUBLIC_ACCESS }

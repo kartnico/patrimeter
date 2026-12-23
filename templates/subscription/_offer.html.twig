@@ -1,0 +1,5 @@
+{#- Before the registration: what the access costs. Variable: mode (SubscriptionMode). -#}
+<p class="flash">{{ icon('card') }}{{ 'L\'accès à cette instance est payant :'|trans }}
+    {% for period, price in mode.prices %}{{ include('subscription/_price.html.twig', {period: period, price: price}, with_context = false)|trim }}{{ loop.last ? '.' : ', ' }}{% endfor %}
+    {% if mode.trialDays > 0 %}{{ 'Le premier jour est gratuit.|Les %count% premiers jours sont gratuits.'|trans({'%count%': mode.trialDays}) }}{% endif %}
+    {{ 'Vous paierez sur le site de Stripe, une fois votre compte créé.'|trans }}</p>

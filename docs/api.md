@@ -151,6 +151,8 @@ origines de `MCP_ALLOWED_ORIGINS` ; sinon : `403`, avant même la lecture du jet
   Many Requests` avec `Retry-After` (secondes) et `{"title": "Trop de requêtes", "status": 429,
   "retry_after": …}`. Chaque réponse à une requête comptée donne la limite et ce qu'il en reste :
   `X-RateLimit-Limit` et `X-RateLimit-Remaining` (les réponses `401` et `403`, données avant le décompte, non).
+- Sur une instance qui [fait payer son accès](abonnement.md), sans abonnement : `402` et `{"title": "Abonnement requis",
+  "status": 402}`. Une fois l'abonnement terminé, seule la lecture reste permise.
 - Le journal des connexions note l'accès accordé ou retiré, pas chaque appel. Chaque appel d'outil MCP est écrit dans
   le journal de l'application (outil, identifiant de l'utilisateur, résultat), sans ses arguments ni les données
   renvoyées : de quoi retracer ce qu'un agent a fait.

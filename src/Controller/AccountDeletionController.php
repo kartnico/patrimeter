@@ -10,6 +10,8 @@ use Patrimeter\Infrastructure\Persistence\UserRepository;
 use Patrimeter\Security\AuthJournal;
 use Patrimeter\Security\CurrentUser;
 use Patrimeter\Security\Reauthentication;
+use Patrimeter\Subscription\StripeFailure;
+use Patrimeter\Subscription\Subscriptions;
 use Psr\Log\LoggerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Bundle\SecurityBundle\Security;
@@ -34,6 +36,7 @@ final class AccountDeletionController extends AbstractController
         private readonly AccountMailer $mailer,
         private readonly AuthJournal $journal,
         private readonly LoggerInterface $logger,
+        private readonly Subscriptions $subscriptions,
     ) {}
 
     #[Route('/securite/reinitialiser-les-donnees', name: 'app_data_reset', methods: ['POST'])]
@@ -78,6 +81,15 @@ final class AccountDeletionController extends AbstractController
                 $user->email !== null => t('L\'identifiant saisi n\'est pas celui du compte : rien n\'a été supprimé.'),
                 default => t('Cochez la case de confirmation pour supprimer votre compte.'),
             });
+
+            return $this->redirectToRoute('app_security', status: Response::HTTP_SEE_OTHER);
+        }
+
+        try {
+            $this->subscriptions->stop($user->id);
+        } catch (StripeFailure $failure) {
+            $this->logger->error('Stripe: {reason}', ['reason' => $failure->getMessage()]);
+            $this->addFlash('error', t('Votre abonnement n\'a pas pu être arrêté : rien n\'a été supprimé. Réessayez dans quelques minutes.'));
 
             return $this->redirectToRoute('app_security', status: Response::HTTP_SEE_OTHER);
         }

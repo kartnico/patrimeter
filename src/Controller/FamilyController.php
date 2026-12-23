@@ -11,6 +11,7 @@ use Patrimeter\Application\NotFound;
 use Patrimeter\Application\Transfer\DataTransfer;
 use Patrimeter\Application\ValidationFailed;
 use Patrimeter\Http\Sentences;
+use Patrimeter\Http\Upload;
 use Patrimeter\Security\CurrentUser;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
@@ -92,11 +93,9 @@ final class FamilyController extends AbstractController
         if ($id !== null && $this->family->find($this->currentUser->id(), $id) === null) {
             throw $this->createNotFoundException();
         }
-        $json = $file !== null && $file->isValid() && $file->getSize() <= DataTransfer::MAX_BYTES
-            ? file_get_contents($file->getPathname())
-            : false;
+        $json = Upload::content($file, DataTransfer::MAX_BYTES);
         try {
-            if ($json === false) {
+            if ($json === null) {
                 throw new ValidationFailed(['file' => 'Choisissez un fichier d\'export de Patrimeter (2 Mo au plus).']);
             }
             $member = $this->family->import($this->currentUser->id(), $id, $name, $json);

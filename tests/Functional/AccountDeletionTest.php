@@ -32,6 +32,7 @@ final class AccountDeletionTest extends FunctionalTestCase
     private const array ACCESS_TABLES = [
         'users', 'auth_events', 'backup_codes', 'key_envelopes', 'webauthn_credentials', 'trusted_browsers',
         'user_sessions', 'one_time_tokens', 'api_grants', 'oauth_codes', 'demo_accounts',
+        'subscriptions',
     ];
 
     public function testPortfolioResetRequiresThePasswordAndOnlyErasesTheOwnersPortfolio(): void

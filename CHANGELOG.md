@@ -4,6 +4,44 @@ Toutes les évolutions notables de Patrimeter sont consignées ici. Format :
 [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ; numérotation :
 [versionnage sémantique](https://semver.org/lang/fr/).
 
+## [4.4.0] - 2026-12-23
+
+### Ajouté
+
+- **Installer l'application** : un bouton de la page de connexion ajoute Patrimeter à votre téléphone ou à votre
+  ordinateur. Chrome et Edge proposent l'installation ; sur iPhone, iPad, Safari et Firefox, le bouton affiche les
+  étapes à suivre.
+- **Mode abonnement**, facultatif et éteint par défaut ([documentation](docs/abonnement.md)) : faire payer l'accès à
+  votre instance, sur votre compte Stripe, par mois ou par an, avec ou sans essai gratuit. Tout s'essaie avec une clé de
+  test Stripe ; de vrais paiements demandent une clé d'activation, valable à vie pour une adresse.
+- **Copie des sauvegardes tirée par une autre machine** : elle passe par un compte à part, `patrimeter-copie`, dont la
+  clé SSH ne permet que de lire les archives ([Sauvegarde, § 2](docs/backup.md#2-copie-hors-du-serveur)). Elle se
+  connectait jusqu'ici en root : qui prenait la main sur cette machine la prenait aussi sur le serveur.
+
+### Modifié
+
+- **Import de vos données et de celles de la famille** : seuls les fichiers exportés depuis la version 4.2.0 sont
+  acceptés. Ce qui est déjà importé reste lisible.
+- **Contrôle d'une archive** : `patrimeter-restore` laisse au compte de copie l'accès au dossier des sauvegardes.
+- **Anciennes adresses** : `/historique` et `/securite/journal`, qui renvoyaient vers les pages actuelles, n'existent
+  plus.
+- **Développement** : outils npm et image Debian à jour ; trois morceaux de code répétés ne sont plus écrits qu'une
+  fois.
+
+### Corrigé
+
+- **Docker** : l'administration et `/sante` n'annoncent plus à tort un problème de HTTPS. Le contrôle du conteneur
+  ouvrait la page de connexion sans HTTPS, toutes les 30 secondes.
+
+### Installation
+
+- **Docker** : pour cette correction, reprenez le `compose.yaml` de cette version ; seul le contrôle (`healthcheck`) du
+  service `app` y change.
+- **Copie tirée en root** : si une autre machine copie ainsi vos archives, créez le compte `patrimeter-copie`, puis
+  retirez la clé de cette machine de `/root/.ssh/authorized_keys`.
+- **Fichiers exportés avant la 4.2.0** : ils ne s'importent plus. Exportez de nouveau vos données si vous comptez vous
+  en servir.
+
 ## [4.3.0] - 2026-12-22
 
 ### Ajouté
@@ -2215,6 +2253,7 @@ Première version : PHP natif, SQLite, mono-utilisateur.
 - Authentification par mot de passe unique (Argon2id), limitation des tentatives, sessions
   durcies, jeton CSRF, en-têtes de sécurité dont une CSP stricte.
 
+[4.4.0]: https://github.com/kartnico/patrimeter/compare/v4.3.0...v4.4.0
 [4.3.0]: https://github.com/kartnico/patrimeter/compare/v4.2.2...v4.3.0
 [4.2.2]: https://github.com/kartnico/patrimeter/compare/v4.2.1...v4.2.2
 [4.2.1]: https://github.com/kartnico/patrimeter/compare/v4.2.0...v4.2.1

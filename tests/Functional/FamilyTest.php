@@ -5,10 +5,13 @@ declare(strict_types=1);
 namespace Patrimeter\Tests\Functional;
 
 use Doctrine\DBAL\Connection;
+use Patrimeter\Application\Family\FamilyMember;
 use Patrimeter\Application\Family\FamilyPortfolio;
 use Patrimeter\Domain\Month;
+use Patrimeter\Infrastructure\Persistence\FamilyMemberRepository;
 use Patrimeter\Infrastructure\Persistence\StatementRepository;
 use Patrimeter\Tests\Support\FunctionalTestCase;
+use Patrimeter\Tests\Support\TestUsers;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -159,6 +162,27 @@ final class FamilyTest extends FunctionalTestCase
         $this->client->request('GET', '/budget?perimetre=compte');
         self::assertSelectorTextContains('h1', 'Budget du foyer');
         self::assertSelectorTextContains('.perimeter-nav [aria-current="true"]', 'Comptes de la famille');
+    }
+
+    /** The member keeps the content of their file: one from an earlier version, without its later fields, still opens. */
+    public function testAMemberImportedByAnEarlierVersionStillOpens(): void
+    {
+        $file = self::memberExport('Livret d\'Alex', 1_000_000, 300_000);
+        [$accounts, $budget] = [$file['accounts'], $file['budget']];
+        self::assertIsArray($accounts);
+        self::assertIsArray($accounts[0] ?? null);
+        self::assertIsArray($budget);
+        // Fields that the first versions of the file did not have.
+        unset($accounts[0]['holder'], $budget['joint_account'], $budget['adult_birth_years']);
+        TestUsers::unlock(static::getContainer(), self::owner());
+        self::service(FamilyMemberRepository::class)->create(self::owner(), new FamilyMember(0, 'Alex', '2026-11-02', '2026-11-01', array_values($accounts), $budget));
+
+        $crawler = $this->client->request('GET', '/');
+        self::assertResponseIsSuccessful();
+        self::assertSame("10\u{202F}000,00\u{00A0}€", trim($crawler->filter('.summary-total')->text()));
+        $this->client->request('GET', '/budget?mois=2026-11');
+        self::assertResponseIsSuccessful();
+        self::assertSelectorTextContains('h1', 'Budget');
     }
 
     public function testDashboardRecommendationsUseTheFamilyBudget(): void

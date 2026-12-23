@@ -116,7 +116,7 @@ final class BudgetTransfer
         try {
             $children = [];
             $childIds = [];
-            // Years of birth and incomes of the children: since 2.26.0, optional (absent from an older file).
+            // Years of birth and incomes of the children: optional.
             $childYears = [];
             foreach (self::rows($budget['children'] ?? [], Household::MAX_CHILDREN) as $index => $child) {
                 $children[$index + 1] = self::text($child['name'] ?? null);
@@ -135,7 +135,7 @@ final class BudgetTransfer
                     $adultYears[$index + 1] = self::int($years[$index]);
                 }
             }
-            // Joint account: since 3.13.0, absent from an older export (the household had one).
+            // Joint account: absent from a family member imported by an earlier version, whose household had one.
             $household = new Household($adults, $children, self::int($budget['precaution_months'] ?? null), count($children) + 1, $adultYears, $childYears, ($budget['joint_account'] ?? true) !== false);
 
             $categories = [];

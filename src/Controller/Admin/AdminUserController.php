@@ -14,6 +14,8 @@ use Patrimeter\Security\Admin\AdminJournal;
 use Patrimeter\Security\Admin\AdminUser;
 use Patrimeter\Security\RetryDelay;
 use Patrimeter\Security\Throttle\ClientNetwork;
+use Patrimeter\Subscription\SubscriptionMode;
+use Patrimeter\Subscription\Subscriptions;
 use Psr\Clock\ClockInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -48,7 +50,7 @@ final class AdminUserController extends AbstractController
     ) {}
 
     #[Route('/admin/utilisateurs', name: 'app_admin_users', methods: ['GET'])]
-    public function index(Request $request): Response
+    public function index(Request $request, SubscriptionMode $mode, Subscriptions $subscriptions): Response
     {
         $until = self::number($request->getSession()->get(self::UNLOCKED_UNTIL_KEY));
         $unlocked = $until !== null && $until > $this->now();
@@ -56,6 +58,7 @@ final class AdminUserController extends AbstractController
         return $this->render('admin/users.html.twig', [
             'admin_section' => 'users',
             'users' => $this->administration->all(),
+            'subscriptions' => $mode->isActive() ? $subscriptions->statuses() : null,
             'unlocked' => $unlocked,
             'unlocked_until' => $unlocked ? gmdate('Y-m-d\TH:i:s\Z', $until) : null,
         ]);
@@ -75,7 +78,7 @@ final class AdminUserController extends AbstractController
         $limits = [$ip->consume(), $account->consume()];
         foreach ($limits as $limit) {
             if (!$limit->isAccepted()) {
-                $wait = max(1, $limit->getRetryAfter()->getTimestamp() - time());
+                $wait = RetryDelay::seconds($limit);
                 $this->addFlash('error', RetryDelay::sentence($wait));
                 $response = $this->redirectToRoute('app_admin_users', status: Response::HTTP_SEE_OTHER);
                 $response->headers->set('Retry-After', (string) $wait);
@@ -186,6 +189,23 @@ final class AdminUserController extends AbstractController
         return $this->done($this->administration->resetTotp(UserId::fromString($id)), t('Application d\'authentification et codes de secours retirés : une nouvelle application sera demandée à la prochaine connexion.'));
     }
 
+    #[Route('/admin/utilisateurs/{id}/acces-offert', name: 'app_admin_user_access', requirements: ['id' => self::UUID], methods: ['POST'])]
+    public function offerAccess(Request $request, string $id): Response
+    {
+        if (!$this->isUnlocked($request)) {
+            return $this->locked();
+        }
+        $offered = $request->request->getString('offered') === '1';
+        $done = $this->administration->offerAccess(UserId::fromString($id), $offered);
+        $this->addFlash($done ? 'success' : 'error', match (true) {
+            !$done => t('Cet utilisateur paie son abonnement : arrêtez-le d\'abord chez Stripe.'),
+            $offered => t('Accès offert : cet utilisateur n\'a rien à payer.'),
+            default => t('Accès offert retiré : un abonnement lui sera demandé.'),
+        });
+
+        return $this->redirectToRoute('app_admin_users', status: Response::HTTP_SEE_OTHER);
+    }
+
     #[Route('/admin/utilisateurs/{id}/supprimer', name: 'app_admin_user_delete', requirements: ['id' => self::UUID], methods: ['POST'])]
     public function delete(Request $request, string $id): Response
     {
@@ -205,7 +225,13 @@ final class AdminUserController extends AbstractController
 
             return $this->redirectToRoute('app_admin_users', status: Response::HTTP_SEE_OTHER);
         }
-        return $this->done($this->administration->delete($user), t('Compte et données supprimés.'));
+        if (!$this->administration->delete($user)) {
+            $this->addFlash('error', t('Rien n\'a été supprimé : Stripe n\'a pas confirmé l\'arrêt de l\'abonnement. Réessayez dans quelques minutes.'));
+
+            return $this->redirectToRoute('app_admin_users', status: Response::HTTP_SEE_OTHER);
+        }
+
+        return $this->done(true, t('Compte et données supprimés.'));
     }
 
     /**

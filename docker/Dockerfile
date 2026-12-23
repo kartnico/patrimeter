@@ -5,7 +5,7 @@
 # Recommended versions: Debian 13 and PHP 8.5 (the same as the CI: .gitlab-ci.yml, RECOMMENDED_DEBIAN_IMAGE and
 # RECOMMENDED_PHP_VERSION). Base image pinned by its digest. PHP 8.3 to 8.5 and any recent Debian work:
 # --build-arg DEBIAN_IMAGE=… --build-arg PHP_VERSION=….
-ARG DEBIAN_IMAGE=public.ecr.aws/docker/library/debian:13-slim@sha256:353279db7fe205451ab3aaf24621c31ce51c344b72fc8a1e9e8003dc03833747
+ARG DEBIAN_IMAGE=public.ecr.aws/docker/library/debian:13-slim@sha256:faa19aad47c2bab02ff384beff2e98af8a452d6a089015a639b502e123d48979
 ARG PHP_VERSION=8.5
 
 # ---------------------------------------------------------------- build: dependencies and assets
@@ -87,6 +87,6 @@ RUN chown -R root:root /srv/patrimeter && install -d -o www-data -g www-data -m 
 VOLUME ["/srv/patrimeter/var", "/var/backups/patrimeter"]
 EXPOSE 8080
 HEALTHCHECK --interval=30s --timeout=5s --start-period=60s --retries=3 \
-    CMD ["php", "-r", "exit(@file_get_contents('http://127.0.0.1:8080/connexion') === false ? 1 : 0);"]
+    CMD ["php", "-r", "exit(@file_get_contents('http://127.0.0.1:8080/sante') === false ? 1 : 0);"]
 ENTRYPOINT ["tini", "-g", "--", "patrimeter-entrypoint"]
 CMD ["web"]

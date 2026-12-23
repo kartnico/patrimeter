@@ -23,6 +23,9 @@ parameters:
     app.demo.max_rows: 2000
     app.demo.history_years: 3
 
+    # Subscription mode: public half of the key that signs the activation keys (src/Subscription/ActivationKey.php).
+    app.subscription.public_key: '26mgLJlLIkZF01t/xuc2zFWECv1MJL5xgEg+Q0VRhow='
+
     # Attempt limiting: config/packages/rate_limiter.yaml.
 
 services:
@@ -60,6 +63,10 @@ services:
     patrimeter.update_check_http_client:
         alias: http_client
 
+    # Stripe, on an instance that charges for its access: Symfony's HttpClient, towards api.stripe.com only.
+    patrimeter.stripe_http_client:
+        alias: http_client
+
     # Metadata documents of the OAuth clients: Symfony's HttpClient, private networks forbidden.
     patrimeter.client_metadata_http_client:
         class: Symfony\Component\HttpClient\NoPrivateNetworkHttpClient
@@ -72,6 +79,8 @@ when@test:
         app.crypto.kdf_mem_limit: 8192
         # Monitoring markers specific to the tests, outside the development var/.
         app.supervision_dir: '%kernel.cache_dir%/supervision'
+        # Activation keys signed by the tests (tests/Support/FakeStripe).
+        app.subscription.public_key: 'iojj3XQJ8ZX9UtstPLpdcspnCb8dlBIb83SIAbQPb1w='
 
     services:
         # Metadata documents: simulated answers (tests/Support/ClientMetadataResponses), without network.
@@ -90,6 +99,14 @@ when@test:
             alias: patrimeter.carbure_http_client
 
         Patrimeter\Tests\Support\FakeCarbure:
+            public: true
+
+        # Simulated Stripe (tests/Support/FakeStripe), without network.
+        patrimeter.stripe_http_client:
+            class: Symfony\Component\HttpClient\MockHttpClient
+            arguments: ['@Patrimeter\Tests\Support\FakeStripe']
+
+        Patrimeter\Tests\Support\FakeStripe:
             public: true
 
         # The tests send their emails (Mailer assertions): an instance with SMTP; RegistrationWithoutMailTest says

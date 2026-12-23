@@ -150,6 +150,8 @@ header and is not concerned.
   Requests` with `Retry-After` (seconds) and `{"title": "Trop de requêtes", "status": 429, "retry_after": …}`
   (error titles are in French). Each answer to a counted request gives the limit and what is left of it:
   `X-RateLimit-Limit` and `X-RateLimit-Remaining` (not the `401` and `403` answers, given before the count).
+- On an instance that [charges for its access](abonnement.en.md), without a subscription: `402` and `{"title": "Abonnement
+  requis", "status": 402}`. Once the subscription is over, only reading is still allowed.
 - The sign-in log records access granted or revoked, not each call. Each MCP tool call is written to the application
   log (tool, user identifier, outcome), without its arguments nor the data returned: enough to trace what an agent
   did.

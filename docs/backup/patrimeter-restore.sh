@@ -44,8 +44,8 @@ if [ -f "$archive.sha256" ]; then
         || fail "l'empreinte ne correspond pas : archive altérée."
 fi
 
+# The access to an existing folder stays as the backup left it, for a copy account too (docs/backup.md, § 2).
 mkdir -p "$backups"
-chmod 0700 "$backups"
 work="$(mktemp -d "$backups/.restore.XXXXXX")"
 trap 'rm -rf "$work"' EXIT
 candidate="$work/candidate.sqlite"

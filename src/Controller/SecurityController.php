@@ -122,13 +122,6 @@ final class SecurityController extends AbstractController
         ]);
     }
 
-    #[Route('/securite/journal', name: 'app_security_journal', methods: ['GET'])]
-    public function journal(): Response
-    {
-        // Former tab (until 2.11.0): the sign-in log is now at the end of the sign-in and security tab.
-        return $this->redirectToRoute('app_security_signin', ['_fragment' => 'journal'], Response::HTTP_MOVED_PERMANENTLY);
-    }
-
     #[Route('/securite/confirmer', name: 'app_security_reauthenticate', methods: ['POST'])]
     public function reauthenticate(Request $request): Response
     {

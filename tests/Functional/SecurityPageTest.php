@@ -47,10 +47,6 @@ final class SecurityPageTest extends FunctionalTestCase
         self::assertSame('journal', $crawler->filter('main section.card')->last()->attr('id'));
         self::assertSelectorTextContains('#journal table.journal tbody tr', '15/11/2026 à 12:00');
         self::assertSelectorTextContains('#journal table.journal tbody tr', 'Connexion');
-
-        // The former tab of the log leads there.
-        $this->client->request('GET', '/securite/journal');
-        self::assertResponseRedirects('/securite/connexion#journal', Response::HTTP_MOVED_PERMANENTLY);
     }
 
     public function testTheAccountMenuGroupsProfileAiAgentsDocumentationAndSignOut(): void

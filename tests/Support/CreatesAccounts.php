@@ -6,6 +6,7 @@ namespace Patrimeter\Tests\Support;
 
 use Doctrine\DBAL\Connection;
 use Patrimeter\Application\Family\FamilyPortfolio;
+use Patrimeter\Application\Transfer\DataTransfer;
 use Patrimeter\Domain\Budget\BudgetGroup;
 use Patrimeter\Domain\Budget\Household;
 use Patrimeter\Domain\Budget\MonthlyBudget;
@@ -92,7 +93,7 @@ trait CreatesAccounts
     }
 
     /**
-     * Minimal export file ("patrimeter" format, version 2): a savings account opened in 2024, its balance
+     * Minimal export file ("patrimeter" format): a savings account opened in 2024, its balance
      * ($statementMonth) and, with $income, a one-adult budget (incomes, a €1,000 housing item, a savings item towards
      * the savings account).
      *
@@ -102,7 +103,7 @@ trait CreatesAccounts
     {
         return [
             'format' => 'patrimeter',
-            'version' => 2,
+            'version' => DataTransfer::VERSION,
             'exported_on' => '2026-11-01',
             'accounts' => [[
                 'ref' => 1, 'name' => $accountName, 'type' => 'livret_a', 'level' => 'precaution', 'nature' => 'asset',

@@ -22,11 +22,11 @@ use Patrimeter\Infrastructure\Persistence\SavingsGoalRepository;
 use Patrimeter\Infrastructure\Persistence\SimulationScenarioRepository;
 
 /**
- * In-memory reading of an export file ("patrimeter" format, versions of DataTransfer::READABLE_VERSIONS,
- * docs/export.md), without saving anything: accounts, statements, shares, links between properties and loans, household
+ * In-memory reading of an export file ("patrimeter" format, version DataTransfer::VERSION, docs/export.md), without saving anything: accounts, statements, shares, links between properties and loans, household
  * budget (the savings goals of a member are not read: a family account has its own). Same rules as the import into an
  * empty account (DataTransfer, which goes through PortfolioService), checked here without a database.
- * Used by the family account, which keeps the data imported from each of its members apart, encrypted.
+ * Used by the family account, which keeps the data imported from each of its members apart, encrypted, as their file
+ * gave it: read() still accepts the fields missing from a file imported by an earlier version.
  *
  * The identifiers are derived from the member's rank ($slot), so as never to mix with those of another member or of
  * the importing account: negative accounts (−(rank × 1,000,000 + n)), budget categories and items from
@@ -55,7 +55,7 @@ final class ExportReader
         } catch (\JsonException) {
             throw new ValidationFailed(['file' => 'Ce fichier n\'est pas un export de Patrimeter (JSON illisible).']);
         }
-        if (!is_array($data) || ($data['format'] ?? null) !== DataTransfer::FORMAT || !in_array($data['version'] ?? null, DataTransfer::READABLE_VERSIONS, true)
+        if (!is_array($data) || ($data['format'] ?? null) !== DataTransfer::FORMAT || ($data['version'] ?? null) !== DataTransfer::VERSION
             || !isset($data['accounts']) || !is_array($data['accounts']) || !array_is_list($data['accounts'])) {
             throw new ValidationFailed(['file' => 'Ce fichier n\'est pas un export de Patrimeter (format ou version inconnus).']);
         }
