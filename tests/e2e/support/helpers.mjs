@@ -56,6 +56,12 @@ export const freshTotp = async (secret, account) => {
     }
 };
 
+// Script of a page (addInitScript) for a browser that never installs a site at its request, like those of an iPhone.
+export const installsFromItsMenus = () => {
+    delete Navigator.prototype.install;
+    delete window.onbeforeinstallprompt;
+};
+
 export const logIn = async (page, email, password = PASSWORD, secret = TOTP_SECRET) => {
     await page.goto('/connexion');
     const labels = await signInLabels(page);

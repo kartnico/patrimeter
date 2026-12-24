@@ -74,9 +74,9 @@ final class Game
     }
 
     /**
-     * The first-steps card of the dashboard: each step and whether it is done, or null once the five steps are done (a
-     * star each, kept), when the user hid the card or turned the challenges off. Measures the first steps only: the
-     * dashboard does not pay for the other challenges.
+     * The first-steps card of the dashboard: the steps done, then those left to do (often the monthly entry alone) at the
+     * bottom of the list. Null once the five steps are done (a star each, kept), when the user hid the card or turned the
+     * challenges off. Measures the first steps only: the dashboard does not pay for the other challenges.
      *
      * @return list<array{step: FirstStep, done: bool}>|null
      */
@@ -90,12 +90,13 @@ final class Game
         }
         $facts = $this->facts->firstStepFacts($owner, $this->calendar->currentMonth());
         $steps = array_map(static fn(FirstStep $step): array => ['step' => $step, 'done' => $step->isDone($facts)], FirstStep::cases());
-        $done = count(array_filter($steps, static fn(array $step): bool => $step['done']));
-        if ($done > $best) {
-            $this->repository->raise($owner, Challenge::FirstSteps, $done, $this->calendar->today());
+        $done = array_filter($steps, static fn(array $step): bool => $step['done']);
+        $left = array_filter($steps, static fn(array $step): bool => !$step['done']);
+        if (count($done) > $best) {
+            $this->repository->raise($owner, Challenge::FirstSteps, count($done), $this->calendar->today());
         }
 
-        return $done < $total ? $steps : null;
+        return $left === [] ? null : [...$done, ...$left];
     }
 
     /**

@@ -36,6 +36,7 @@
 <link rel="manifest" href="{{ asset('pwa/manifest.json') }}">
 <link rel="stylesheet" href="{{ asset('styles/app.css') }}">
 <script src="{{ asset('js/app.js') }}" defer></script>
+<script src="{{ asset('js/install.js') }}" defer></script>
 {% block scripts %}{% endblock %}
 {% block head_extra %}{% endblock %}
 </head>
@@ -78,6 +79,11 @@
         same page when it shows a month. -#}
     {%- set topbar_month = current_month() -%}
     <p class="topbar-month"><a href="{{ current_month_path(app.request.pathInfo, topbar_month.toString) }}" title="{{ 'Revenir au mois en cours'|trans }}"><time datetime="{{ topbar_month.toString }}"><span class="visually-hidden">{{ 'Mois en cours :'|trans }} </span><span class="topbar-month-long">{{ topbar_month|month_label|capitalize }}</span><span class="topbar-month-short">{{ topbar_month|month_short|capitalize }}</span></time></a></p>
+    {% endif %}
+    {% if ready or app.current_route == 'app_login' %}
+    {{ include('_install_menu.html.twig', {quiet: ready}, with_context = false) }}
+    {% endif %}
+    {% if ready %}
     {#- Reminder that the data is encrypted, and how: a shield on the right, like the display buttons. -#}
     {{ include('_encryption_shield.html.twig') }}
     {% endif %}

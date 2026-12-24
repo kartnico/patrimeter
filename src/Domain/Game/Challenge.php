@@ -51,7 +51,7 @@ enum Challenge: string
             self::NoConsumerCredit => 'Des mois de suite sans crédit à la consommation à rembourser : 1, 6 puis 12 mois.',
             self::Goal => 'Faire avancer l\'objectif d\'épargne que vous vous êtes fixé : 25 %, 50 % puis 75 %.',
             self::Budget => 'Saisir le budget du foyer : 1, 3 puis 6 mois.',
-            self::Security => 'Se connecter avec une clé d\'accès, puis en garder une deuxième en secours.',
+            self::Security => 'Se connecter avec une passkey, puis en garder une deuxième en secours.',
             self::SavingsRate => 'Prévoir au budget une épargne au moins égale au taux choisi : 1, 3 puis 6 mois de suite.',
         };
     }
@@ -67,7 +67,7 @@ enum Challenge: string
             self::NoConsumerCredit => 'Mois sans crédit à la consommation : %count%',
             self::Goal => 'Objectif « %name% » : %count% %',
             self::Budget => 'Mois de budget saisis : %count%',
-            self::Security => 'Clés d\'accès : %count%',
+            self::Security => 'Passkeys : %count%',
             self::SavingsRate => 'Mois de suite à %rate% % ou plus : %count%',
         };
     }
@@ -86,7 +86,7 @@ enum Challenge: string
             self::NoConsumerCredit => 'Encore %count% mois de suite sans crédit à la consommation à rembourser.|Encore %count% mois de suite sans crédit à la consommation à rembourser.',
             self::Goal => 'Objectif « %name% » à porter à %next% % : encore %count% point.|Objectif « %name% » à porter à %next% % : encore %count% points.',
             self::Budget => 'Encore %count% mois de budget à saisir, pas forcément de suite.|Encore %count% mois de budget à saisir, pas forcément de suite.',
-            self::Security => 'Encore %count% clé d\'accès à enregistrer.|Encore %count% clés d\'accès à enregistrer.',
+            self::Security => 'Encore %count% passkey à enregistrer.|Encore %count% passkeys à enregistrer.',
             self::SavingsRate => 'Encore %count% mois de suite dont le budget prévoit au moins %rate% % d\'épargne.|Encore %count% mois de suite dont le budget prévoit au moins %rate% % d\'épargne.',
         };
     }

@@ -1,7 +1,11 @@
 // Elements wider than the page, and tiles of the wealth summary that leave their card (layout.spec.mjs, designs.spec.mjs).
+// The folded blocks of the page are opened first.
 export const overflows = (page) =>
     page.evaluate(() => {
         const found = [];
+        for (const details of document.querySelectorAll('main details')) {
+            details.open = true;
+        }
         if (document.documentElement.scrollWidth > window.innerWidth + 1) {
             found.push(`page : ${document.documentElement.scrollWidth} px pour ${window.innerWidth} px`);
         }
@@ -14,4 +18,28 @@ export const overflows = (page) =>
             }
         }
         return found;
+    });
+
+// Words of an element cut in two by the end of a line ("Cryptoacti / fs"). A break after a hyphen is a normal one.
+export const brokenWords = (locator) =>
+    locator.evaluate((element) => {
+        const found = new Set();
+        const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+        for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+            if (
+                node.parentElement.closest('.visually-hidden, code, pre, script, details:not([open]) > :not(summary)')
+            ) {
+                continue;
+            }
+            for (const word of node.data.matchAll(/[^\s-]+/g)) {
+                const range = document.createRange();
+                range.setStart(node, word.index);
+                range.setEnd(node, word.index + word[0].length);
+                // A word cut in two takes two boxes, one under the other.
+                if (new Set([...range.getClientRects()].map((box) => Math.round(box.top))).size > 1) {
+                    found.add(word[0]);
+                }
+            }
+        }
+        return [...found];
     });

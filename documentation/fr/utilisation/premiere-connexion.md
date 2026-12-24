@@ -107,12 +107,21 @@ Ensuite, la carte **Premiers pas** vous guide jusqu'à voir tout votre patrimoin
 
 ## Installer l'application
 
-Sur la page de connexion, **Installer l'application** ajoute Patrimeter à votre téléphone ou à votre ordinateur : une
-icône l'ouvre dans sa propre fenêtre, sans barre d'adresse.
+L'icône du téléphone, en haut de l'écran à côté du bouclier, ouvre **Installer l'application**. Patrimeter s'ajoute
+alors à votre téléphone ou à votre ordinateur : une icône l'ouvre dans sa propre fenêtre, sans barre d'adresse.
 
-- **Avec Chrome ou Edge**, le navigateur vous demande de confirmer, à une adresse en `https://` seulement.
-- **Ailleurs** (iPhone, iPad, Safari, Firefox), un site ne peut pas lancer l'installation : le bouton affiche les étapes
-  à suivre dans les menus du navigateur.
+- **Sur un iPhone ou un iPad**, que vous utilisiez Safari, Edge ou Chrome, un site ne peut pas lancer l'installation.
+  Touchez **Partager**, puis **Sur l'écran d'accueil** (au besoin après **En voir plus**), et enfin **Ajouter**.
+- **Avec Edge ou Chrome, sur un ordinateur ou sur Android**, cliquez sur **Installer**, puis confirmez. Il faut une
+  adresse en `https://` et une fenêtre qui n'est pas privée.
+- **Avec Firefox, sous Windows**, cliquez sur l'icône **Ajouter l'onglet à la barre des tâches**, à droite de la barre
+  d'adresse.
+- **Avec Safari, sur un Mac**, choisissez **Ajouter au Dock** dans le menu **Fichier**.
+
+![Installer l'application sur un iPhone](../captures/installation-iphone.png)
+
+Le panneau rappelle les étapes du navigateur que vous utilisez. L'icône est aussi sur la page de connexion, et elle
+disparaît dans l'application installée.
 
 L'application montre les mêmes pages que le site : elle a besoin du serveur, et vos montants ne sont pas gardés sur
 l'appareil. Sur un iPhone, connectez-vous une fois de plus dans l'application installée, qui ne partage pas la session

@@ -103,12 +103,20 @@ Then, the **First steps** card guides you until you see all your net worth ([cha
 
 ## Installing the app
 
-On the sign-in page, **Install the app** adds Patrimeter to your phone or your computer: an icon opens it in its own
-window, without an address bar.
+The phone icon, at the top of the screen beside the shield, opens **Install the app**. Patrimeter is then added to your
+phone or your computer: an icon opens it in its own window, without an address bar.
 
-- **With Chrome or Edge**, the browser asks you to confirm, at an `https://` address only.
-- **Elsewhere** (iPhone, iPad, Safari, Firefox), a site cannot start the installation: the button shows the steps to
-  follow in the browser's menus.
+- **On an iPhone or an iPad**, whether you use Safari, Edge or Chrome, a site cannot start the installation. Tap
+  **Share**, then **Add to Home Screen** (after **View More** if needed), and finally **Add**.
+- **With Edge or Chrome, on a computer or on Android**, click **Install**, then confirm. It takes an `https://` address
+  and a window that is not private.
+- **With Firefox, on Windows**, click the **Add tab to taskbar** icon, on the right of the address bar.
+- **With Safari, on a Mac**, choose **Add to Dock** in the **File** menu.
+
+![Installing the app on an iPhone](../captures/installation-iphone.png)
+
+The panel recalls the steps of the browser you are using. The icon is on the sign-in page too, and it disappears in the
+installed app.
 
 The app shows the same pages as the site: it needs the server, and your amounts are not kept on the device. On an
 iPhone, sign in once more in the installed app, which does not share the browser's session. To remove it, uninstall it

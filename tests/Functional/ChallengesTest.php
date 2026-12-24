@@ -231,6 +231,12 @@ final class ChallengesTest extends FunctionalTestCase
     {
         $crawler = $this->client->request('GET', '/');
         self::assertSame('1 étoile sur 5', $crawler->filter('.first-steps .stars .visually-hidden')->text(), 'accounts created, November not entered yet');
+        self::assertSame(
+            ['is-done', '', '', '', ''],
+            $crawler->filter('.first-steps-list li')->each(static fn(Crawler $step): string => (string) $step->attr('class')),
+            'the step done at the top, those left to do at the bottom',
+        );
+        self::assertStringContainsString('Créer vos comptes', $crawler->filter('.first-steps-list li')->first()->text());
         self::assertSelectorExists('.first-steps li:not(.is-done) a[href="/saisie"]', 'the next step');
         self::assertSelectorExists('.first-steps a[href="/defis"]');
         self::assertSelectorExists('.first-steps a[href="/securite#game-title"]', 'the saver style, asked while none is chosen');

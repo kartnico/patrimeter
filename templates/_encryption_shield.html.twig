@@ -4,13 +4,13 @@
     outside click or with Escape.
 -#}
 {%- set shield_demo = demo_end_time() is not null -%}
-<details class="shield-menu" data-dropdown>
-    <summary class="shield-toggle" title="{{ 'Vos données sont chiffrées'|trans }}">
+<details class="info-menu shield-menu" data-dropdown>
+    <summary class="info-toggle" title="{{ 'Vos données sont chiffrées'|trans }}">
         {{ icon('shield-check') }}
         <span class="visually-hidden">{{ 'Vos données sont chiffrées'|trans }}</span>
     </summary>
-    <div class="shield-panel">
-        <p class="shield-title">{{ icon('shield-check') }}{{ 'Vos données sont chiffrées'|trans }}</p>
+    <div class="info-panel">
+        <p class="info-title">{{ icon('shield-check') }}{{ 'Vos données sont chiffrées'|trans }}</p>
         <p>{{ 'Comptes, soldes, biens, budget, objectifs et scénarios sont chiffrés avant d\'être enregistrés, avec une clé qui n\'appartient qu\'à vous.'|trans }}</p>
         <dl class="shield-facts">
             {% if shield_demo %}

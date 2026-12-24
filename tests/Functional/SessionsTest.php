@@ -24,11 +24,17 @@ final class SessionsTest extends FunctionalTestCase
         $otherDevice = $this->saveSession();
         $this->client->getCookieJar()->clear();
         self::clock()->sleep(30);
+        $phone = 'Mozilla/5.0 (iPhone; CPU iPhone OS 26_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 EdgiOS/157.0.0.0 Mobile/15E148 Safari/605.1.15';
+        $this->client->setServerParameter('HTTP_USER_AGENT', $phone);
         $this->logIn();
 
         $crawler = $this->client->request('GET', '/securite/connexion');
         self::assertCount(2, $crawler->filter('#sessions tbody tr'));
-        self::assertStringContainsString('cette session', $crawler->filter('#sessions tr.is-current')->text());
+        // The device first, in plain words, the user agent under the pointer.
+        $device = $crawler->filter('#sessions tr.is-current td')->first();
+        self::assertSame('Edge sur iPhone cette session', $device->text());
+        self::assertSame($phone, $device->attr('title'));
+        self::assertSame('Edge sur iPhone', $crawler->filter('#journal tbody .journal-agent')->first()->text());
         self::assertSelectorNotExists('#sessions form', 'identity not confirmed yet');
         self::assertSelectorTextContains('#sessions .identity-notice', 'Confirmez votre identité ci-dessus pour déconnecter une session.');
 

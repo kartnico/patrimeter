@@ -60,6 +60,10 @@ final class ProjectionTest extends FunctionalTestCase
         // Regression (3.13.0, before release): the grid lines ended at the bottom right corner.
         $grid = $crawler->filter('svg.proj-chart line.sim-grid')->first();
         self::assertSame($grid->attr('y1'), $grid->attr('y2'), 'horizontal grid line');
+        // Regression (4.4.0): a single drawing, whose figures were 4 px high on a phone.
+        $narrow = $crawler->filter('svg.proj-chart.is-narrow');
+        self::assertSame('0 0 360 240', $narrow->attr('viewBox'), 'about one unit per pixel');
+        self::assertCount($narrow->count(), $crawler->filter('svg.proj-chart.is-wide'));
         $goal = (string) $crawler->filter('a.btn:contains("Suivre comme objectif")')->attr('href');
         self::assertStringStartsWith('/saisie/objectifs/nouveau?cible=independance&retrait=4', $goal);
     }

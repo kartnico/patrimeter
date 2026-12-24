@@ -66,8 +66,8 @@ the order of the challenges: it is not a risk profile test.
 ## "First steps" card
 
 At the start, the **Net worth** page offers five first steps: describe your household, create your accounts, enter the
-month's balances, add your home or a property, set a first goal. Each step is worth one star. **Hide this card**
-removes it.
+month's balances, add your home or a property, set a first goal. Each step is worth one star, and the ones left to do
+are at the bottom of the list. **Hide this card** removes it.
 
 ## Turning the challenges off
 

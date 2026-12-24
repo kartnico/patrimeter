@@ -282,15 +282,15 @@
     <div class="table-scroll" tabindex="0" role="region" aria-labelledby="sessions-title">
         <table class="table journal sessions">
             <thead>
-                <tr><th scope="col">{{ 'Ouverte le'|trans }}</th><th scope="col">{{ 'Dernière activité'|trans }}</th><th scope="col">{{ 'Adresse IP'|trans }}</th><th scope="col">{{ 'Navigateur'|trans }}</th>{% if reauthenticated %}<th scope="col"><span class="visually-hidden">{{ 'Action'|trans }}</span></th>{% endif %}</tr>
+                <tr><th scope="col">{{ 'Navigateur'|trans }}</th><th scope="col">{{ 'Ouverte le'|trans }}</th><th scope="col">{{ 'Dernière activité'|trans }}</th><th scope="col">{{ 'Adresse IP'|trans }}</th>{% if reauthenticated %}<th scope="col"><span class="visually-hidden">{{ 'Action'|trans }}</span></th>{% endif %}</tr>
             </thead>
             <tbody>
             {% for open_session in sessions %}
                 <tr{% if open_session.current %} class="is-current"{% endif %}>
-                    <td>{{ open_session.created_at|datetime_fr }}{% if open_session.current %} <span class="badge badge-entered">{{ 'cette session'|trans }}</span>{% endif %}</td>
+                    <td class="journal-agent"{% if open_session.user_agent %} title="{{ open_session.user_agent }}"{% endif %}>{{ open_session.user_agent|browser_name }}{% if open_session.current %} <span class="badge badge-entered">{{ 'cette session'|trans }}</span>{% endif %}</td>
+                    <td>{{ open_session.created_at|datetime_fr }}</td>
                     <td>{{ open_session.last_seen_at|datetime_fr }}</td>
                     <td>{{ open_session.ip ?? '—' }}</td>
-                    <td class="journal-agent">{{ open_session.user_agent ?? '—' }}</td>
                     {% if reauthenticated %}
                     <td>{% if not open_session.current %}
                         <form method="post" action="{{ path('app_security_session_revoke', {session: open_session.id}) }}">
@@ -328,16 +328,16 @@
     <div class="table-scroll" tabindex="0" role="region" aria-labelledby="trusted-browsers-title">
         <table class="table journal sessions">
             <thead>
-                <tr><th scope="col">{{ 'Ajouté le'|trans }}</th><th scope="col">{{ 'Dernière utilisation'|trans }}</th><th scope="col">{{ 'Jusqu\'au'|trans }}</th><th scope="col">{{ 'Adresse IP'|trans }}</th><th scope="col">{{ 'Navigateur'|trans }}</th>{% if reauthenticated %}<th scope="col"><span class="visually-hidden">{{ 'Action'|trans }}</span></th>{% endif %}</tr>
+                <tr><th scope="col">{{ 'Navigateur'|trans }}</th><th scope="col">{{ 'Ajouté le'|trans }}</th><th scope="col">{{ 'Dernière utilisation'|trans }}</th><th scope="col">{{ 'Jusqu\'au'|trans }}</th><th scope="col">{{ 'Adresse IP'|trans }}</th>{% if reauthenticated %}<th scope="col"><span class="visually-hidden">{{ 'Action'|trans }}</span></th>{% endif %}</tr>
             </thead>
             <tbody>
             {% for trusted_browser in trusted_browsers %}
                 <tr{% if trusted_browser.current %} class="is-current"{% endif %}>
-                    <td>{{ trusted_browser.created_at|datetime_fr }}{% if trusted_browser.current %} <span class="badge badge-entered">{{ 'ce navigateur'|trans }}</span>{% endif %}</td>
+                    <td class="journal-agent"{% if trusted_browser.user_agent %} title="{{ trusted_browser.user_agent }}"{% endif %}>{{ trusted_browser.user_agent|browser_name }}{% if trusted_browser.current %} <span class="badge badge-entered">{{ 'ce navigateur'|trans }}</span>{% endif %}</td>
+                    <td>{{ trusted_browser.created_at|datetime_fr }}</td>
                     <td>{{ trusted_browser.last_used_at is null ? '—' : trusted_browser.last_used_at|datetime_fr }}</td>
                     <td>{{ trusted_browser.expires_at|datetime_fr }}</td>
                     <td>{{ trusted_browser.ip ?? '—' }}</td>
-                    <td class="journal-agent">{{ trusted_browser.user_agent ?? '—' }}</td>
                     {% if reauthenticated %}
                     <td>
                         <form method="post" action="{{ path('app_security_trusted_browser_revoke', {browser: trusted_browser.id}) }}">
@@ -376,15 +376,15 @@
     <div class="table-scroll" tabindex="0" role="region" aria-labelledby="journal-title">
         <table class="table journal">
             <thead>
-                <tr><th scope="col">{{ 'Date'|trans }}</th><th scope="col">{{ 'Événement'|trans }}</th><th scope="col">{{ 'Adresse IP'|trans }}</th><th scope="col">{{ 'Navigateur'|trans }}</th></tr>
+                <tr><th scope="col">{{ 'Date'|trans }}</th><th scope="col">{{ 'Événement'|trans }}</th><th scope="col">{{ 'Navigateur'|trans }}</th><th scope="col">{{ 'Adresse IP'|trans }}</th></tr>
             </thead>
             <tbody>
             {% for event in events %}
                 <tr{% if not event.success %} class="is-failure"{% endif %}>
                     <td>{{ event.created_at|datetime_fr }}</td>
                     <td>{{ event.label|trans }}</td>
+                    <td class="journal-agent"{% if event.user_agent %} title="{{ event.user_agent }}"{% endif %}>{{ event.user_agent|browser_name }}</td>
                     <td>{{ event.ip ?? '—' }}</td>
-                    <td class="journal-agent">{{ event.user_agent ?? '—' }}</td>
                 </tr>
             {% endfor %}
             </tbody>

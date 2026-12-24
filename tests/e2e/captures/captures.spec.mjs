@@ -1,4 +1,4 @@
-import { expect, logIn, seededUser, test } from '../support/helpers.mjs';
+import { expect, installsFromItsMenus, logIn, seededUser, test } from '../support/helpers.mjs';
 
 // Screenshots of the user documentation, in each language, generated again on every main pipeline: they always show
 // the application as it is. Same file names in documentation/fr/captures and documentation/en/captures. Demonstration
@@ -90,6 +90,25 @@ for (const language of languages) {
             await context.close();
         });
     }
+
+    test(`capture de l'installation sur un iPhone (${language.code})`, async ({ browser, baseURL }) => {
+        const context = await browser.newContext({
+            baseURL,
+            locale: language.locale,
+            viewport: { width: 390, height: 560 },
+            userAgent:
+                'Mozilla/5.0 (iPhone; CPU iPhone OS 26_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.1 Mobile/15E148 Safari/604.1',
+            colorScheme: 'light',
+            reducedMotion: 'reduce',
+        });
+        const page = await context.newPage();
+        await page.addInitScript(installsFromItsMenus);
+        await page.goto('/connexion');
+        await page.locator('.install-menu > summary').click();
+        await expect(page.locator('.install-steps li')).toHaveCount(3);
+        await page.screenshot({ path: `${language.directory}/installation-iphone.png` });
+        await context.close();
+    });
 
     test(`capture du compte famille (${language.code})`, async ({ browser, baseURL }) => {
         const context = await browser.newContext({

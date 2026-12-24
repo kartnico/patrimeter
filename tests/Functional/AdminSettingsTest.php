@@ -74,7 +74,7 @@ final class AdminSettingsTest extends FunctionalTestCase
         $page = $this->client->request('GET', '/admin/reglages');
         self::assertCount(1, $page->filter('button[type="button"][popovertarget="restore-all-settings"]:not([popovertargetaction])'));
         self::assertSelectorTextContains('.settings-intro button', 'Rétablir les valeurs système');
-        self::assertSelectorTextContains('header .admin-topbar-link + a[rel="help"]', 'Documentation');
+        self::assertSelectorTextContains('header a[title="Aller à l\'application"] + a[rel="help"]', 'Documentation');
         self::assertSelectorNotExists('main a[rel="help"]');
         self::assertSame('false', self::service(InstanceSettings::class)->value('API_ENABLED'));
         $this->client->submit($page->filter('#restore-all-settings button[type="submit"]')->form());

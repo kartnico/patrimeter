@@ -10,7 +10,8 @@ export default defineConfig({
     outputDir: 'test-results/captures',
     workers: 1,
     timeout: 180_000,
-    expect: { timeout: 15_000 },
+    // As in playwright.config.mjs: the runner is sometimes very busy.
+    expect: { timeout: 45_000 },
     forbidOnly: Boolean(process.env.CI),
     retries: 0,
     reporter: [['list']],

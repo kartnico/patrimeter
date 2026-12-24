@@ -11,7 +11,7 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
  * Drawings of the Simulation page, in SVG (no inline style: colours through CSS classes, both themes):
- * - the chart of the reserves over the horizon: emergency savings, euro funds and investments stacked, and below the
+ * - the chart of the reserves over the horizon (ChartFrame): emergency savings, euro funds and investments stacked, and below the
  *   axis a mark for each month that no reserve covers any more;
  * - the strip of a scenario card: the months on a neutral track, those no reserve covers in red, a notch at the end of
  *   each year.
@@ -20,14 +20,10 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  */
 final class SimulationSvg
 {
-    /** Room on the left for the amounts of the scale ("113 584 €"). */
-    private const float LEFT = 86.0;
-    private const float RIGHT = 632.0;
-    private const float TOP = 14.0;
-    private const float BOTTOM = 186.0;
-    private const float MARK_Y = 194.0;
+    /** Marks of the months that no reserve covers, then labels of the months, from the axis. */
+    private const float MARKS = 8.0;
     private const float MARK_HEIGHT = 8.0;
-    private const float LABEL_Y = 222.0;
+    private const float LABELS = 36.0;
     /** Months labelled on the axis. */
     private const array TICKS = [1, 12, 24, 36];
 
@@ -42,42 +38,41 @@ final class SimulationSvg
         foreach ($result->months as $month) {
             $points[] = [$month->precaution, $month->fondsEuros, $month->investments];
         }
-        $svg = [];
-        // Bands stacked from the bottom, each between the total below it and its own top: one faded by the highlight
-        // does not show another through it.
-        foreach (['precaution' => 1, 'fonds-euros' => 2, 'investments' => 3] as $part => $layers) {
-            $top = [];
-            $bottom = [];
-            foreach ($points as $index => $values) {
-                $top[] = sprintf('%.1f %.1f', $this->x($index), $this->y(array_sum(array_slice($values, 0, $layers)), $scale));
-                $bottom[] = sprintf('%.1f %.1f', $this->x($index), $this->y(array_sum(array_slice($values, 0, $layers - 1)), $scale));
-            }
-            $svg[] = sprintf('<path class="sim-area sim-%1$s" data-part="%1$s" d="M%2$sL%3$sZ"/>', $part, implode('L', $top), implode('L', array_reverse($bottom)));
-        }
-        foreach ($result->months as $month) {
-            if ($month->uncovered > 0) {
-                $svg[] = sprintf('<rect class="sim-uncovered" data-part="uncovered" x="%.1f" y="%.1f" width="%.1f" height="%.1f"/>', $this->x($month->number - 1) + 1.0, self::MARK_Y, $this->x(1) - $this->x(0) - 2.0, self::MARK_HEIGHT);
-            }
-        }
-        $svg[] = sprintf('<line class="sim-axis" x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f"/>', self::LEFT, self::BOTTOM, self::RIGHT, self::BOTTOM);
-        $svg[] = sprintf('<line class="sim-grid" x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f"/>', self::LEFT, self::TOP, self::RIGHT, self::TOP);
-        $svg[] = $this->text(self::LEFT - 6.0, self::TOP + 4.0, 'sim-label is-end', Money::formatRounded($scale, $locale));
-        $svg[] = $this->text(self::LEFT - 6.0, self::BOTTOM + 4.0, 'sim-label is-end', Money::formatRounded(0, $locale));
-        foreach (self::TICKS as $tick) {
-            $class = match ($tick) {
-                1 => 'sim-label is-start',
-                IncomeLossScenario::HORIZON_MONTHS => 'sim-label is-end',
-                default => 'sim-label',
-            };
-            $x = $tick === 1 ? $this->x(0) : $this->x($tick);
-            $svg[] = $this->text($x, self::LABEL_Y, $class, $this->translator->trans('Mois %number%', ['%number%' => $tick]));
-        }
 
-        return sprintf(
-            '<svg class="sim-chart" viewBox="0 0 640 232" role="img" aria-label="%s">%s</svg>',
-            htmlspecialchars($this->summary($result), ENT_QUOTES | ENT_HTML5),
-            implode('', $svg),
-        );
+        return ChartFrame::render('sim-chart', $this->summary($result), function (ChartFrame $frame) use ($result, $points, $scale, $locale): array {
+            $last = IncomeLossScenario::HORIZON_MONTHS;
+            $svg = [];
+            // Bands stacked from the bottom, each between the total below it and its own top: one faded by the highlight
+            // does not show another through it.
+            foreach (['precaution' => 1, 'fonds-euros' => 2, 'investments' => 3] as $part => $layers) {
+                $top = [];
+                $bottom = [];
+                foreach ($points as $index => $values) {
+                    $top[] = sprintf('%.1f %.1f', $frame->x($index, $last), $frame->y(array_sum(array_slice($values, 0, $layers)), $scale));
+                    $bottom[] = sprintf('%.1f %.1f', $frame->x($index, $last), $frame->y(array_sum(array_slice($values, 0, $layers - 1)), $scale));
+                }
+                $svg[] = sprintf('<path class="sim-area sim-%1$s" data-part="%1$s" d="M%2$sL%3$sZ"/>', $part, implode('L', $top), implode('L', array_reverse($bottom)));
+            }
+            foreach ($result->months as $month) {
+                if ($month->uncovered > 0) {
+                    $svg[] = sprintf('<rect class="sim-uncovered" data-part="uncovered" x="%.1f" y="%.1f" width="%.1f" height="%.1f"/>', $frame->x($month->number - 1, $last) + 1.0, $frame->bottom + self::MARKS, $frame->x(1, $last) - $frame->x(0, $last) - 2.0, self::MARK_HEIGHT);
+                }
+            }
+            $svg[] = $frame->line('sim-axis', $frame->bottom);
+            $svg[] = $frame->line('sim-grid', $frame->top);
+            $svg[] = $frame->amount($frame->top, Money::formatRounded($scale, $locale));
+            $svg[] = $frame->amount($frame->bottom, Money::formatRounded(0, $locale));
+            foreach (self::TICKS as $tick) {
+                $class = match ($tick) {
+                    1 => 'sim-label is-start',
+                    $last => 'sim-label is-end',
+                    default => 'sim-label',
+                };
+                $svg[] = ChartFrame::text($frame->x($tick === 1 ? 0 : $tick, $last), $frame->bottom + self::LABELS, $class, $this->translator->trans('Mois %number%', ['%number%' => $tick]));
+            }
+
+            return $svg;
+        });
     }
 
     /**
@@ -136,20 +131,5 @@ final class SimulationSvg
         }
 
         return implode(' ; ', $parts) . '.';
-    }
-
-    private function x(int $index): float
-    {
-        return self::LEFT + (float) $index * (self::RIGHT - self::LEFT) / (float) IncomeLossScenario::HORIZON_MONTHS;
-    }
-
-    private function y(int $cents, int $scale): float
-    {
-        return self::BOTTOM - (float) max(0, $cents) / (float) $scale * (self::BOTTOM - self::TOP);
-    }
-
-    private function text(float $x, float $y, string $class, string $content): string
-    {
-        return sprintf('<text class="%s" x="%.1f" y="%.1f">%s</text>', $class, $x, $y, htmlspecialchars($content, ENT_QUOTES | ENT_HTML5));
     }
 }

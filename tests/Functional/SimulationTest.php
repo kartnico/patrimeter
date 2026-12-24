@@ -79,7 +79,8 @@ final class SimulationTest extends FunctionalTestCase
         self::assertSame(['1 an', '2 ans', '3 ans'], $cards->eq(0)->filter('.sim-years span')->each(static fn($year): string => $year->text()));
         self::assertSelectorTextContains('.sim-selected-title', 'Revenu de Camille réduit de 40 % pendant un an');
         self::assertSelectorTextContains('#sim-outlook-title', 'Situation couverte');
-        self::assertSelectorExists('svg.sim-chart[role="img"][aria-label]');
+        self::assertSelectorExists('svg.sim-chart.is-wide[role="img"][aria-label]');
+        self::assertSame('0 0 360 240', $crawler->filter('svg.sim-chart.is-narrow[role="img"][aria-label]')->attr('viewBox'), 'readable on a phone');
         self::assertSelectorExists('.sim-table table tbody tr:nth-child(36)', 'the figures of the chart, month by month');
         self::assertSelectorTextContains('.notice', 'ce n\'est pas un conseil en investissement');
         self::assertSelectorTextContains('.sim-scenarios-head a[href="/saisie/scenarios"]', 'Gérer les scénarios');

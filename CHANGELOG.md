@@ -4,6 +4,40 @@ Toutes les évolutions notables de Patrimeter sont consignées ici. Format :
 [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ; numérotation :
 [versionnage sémantique](https://semver.org/lang/fr/).
 
+## [4.4.1] - 2026-12-24
+
+### Modifié
+
+- **Installer l'application** : une icône de la barre du haut, à côté du bouclier, remplace le grand bouton de la page
+  de connexion et reste à portée une fois connecté. Chaque étape montre le bouton à chercher.
+- **Premiers pas** : ce qu'il reste à faire, souvent la saisie du mois, est en bas de la liste.
+- **Sessions ouvertes, navigateurs de confiance et journal des connexions** : l'appareil est nommé (« Edge sur
+  iPhone ») et vient en premier, au lieu d'un code technique.
+- **Administration** : l'en-tête tient sur une ligne, sur téléphone comme sur ordinateur.
+- **Développement** : outils npm à jour ; les tests d'affichage parcourent 25 pages au lieu de 14, en français et en
+  anglais, et l'administration passe elle aussi l'audit d'accessibilité.
+
+### Corrigé
+
+- **Étapes d'installation** : sur iPhone et iPad, elles passent par **En voir plus**, où iOS range désormais **Sur
+  l'écran d'accueil**, dans Safari comme dans Edge ou Chrome. Edge a ses propres étapes sous Windows. Avec Firefox sous
+  Windows, un clic suffit, et l'icône ne reste plus affichée dans l'application installée.
+- **Noms de comptes coupés au milieu d'un mot** (« Cryptoact / ifs ») : dans le détail par niveau et, sur téléphone,
+  dans les listes de comptes et de biens.
+- **Graphiques de la simulation, sur téléphone** : leurs chiffres étaient illisibles, hauts de 4 à 6 pixels.
+- **Pages plus larges que l'écran** : sur téléphone, **Construire ma pyramide**, et sur les plus petits la page
+  **Patrimoine**, le foyer, vos données et la famille ; sur tablette, la barre du haut en anglais. Sur un téléphone de
+  moins de 375 px de large, le mois passait sous le bouclier.
+- **Défis** : « Construire » ne déborde plus du sommet de la pyramide sur téléphone, et le défi **Compte protégé** parle
+  de passkeys, comme le reste de l'application.
+- **Administration, page Utilisateurs** : le bouton **Actions** ne se coupe plus sur trois lignes, et les loupes de
+  filtre sont assez grandes pour le doigt.
+
+### Sécurité
+
+- **`spomky-labs/pki-framework` 1.6.5**, qui corrige une faille de gravité moyenne (GHSA-p4fv-3wh4-fgcj) dans la lecture
+  des chaînes de certificats. Patrimeter n'en lit aucune : ses passkeys sont enregistrées sans certificat.
+
 ## [4.4.0] - 2026-12-23
 
 ### Ajouté
@@ -2253,6 +2287,7 @@ Première version : PHP natif, SQLite, mono-utilisateur.
 - Authentification par mot de passe unique (Argon2id), limitation des tentatives, sessions
   durcies, jeton CSRF, en-têtes de sécurité dont une CSP stricte.
 
+[4.4.1]: https://github.com/kartnico/patrimeter/compare/v4.4.0...v4.4.1
 [4.4.0]: https://github.com/kartnico/patrimeter/compare/v4.3.0...v4.4.0
 [4.3.0]: https://github.com/kartnico/patrimeter/compare/v4.2.2...v4.3.0
 [4.2.2]: https://github.com/kartnico/patrimeter/compare/v4.2.1...v4.2.2

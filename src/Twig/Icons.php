@@ -46,8 +46,13 @@ final class Icons
         'pyramid' => 'M12 3 22 20H2zM6.5 13h11M9.3 8h5.4',
         'lines' => 'M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01',
         'upload' => 'M12 16V4M7 9l5-5 5 5M5 20h14',
-        'download' => 'M12 4v12M7 11l5 5 5-5M5 20h14',
+        'install' => 'M7 2.5h10a1.5 1.5 0 0 1 1.5 1.5v16a1.5 1.5 0 0 1-1.5 1.5H7A1.5 1.5 0 0 1 5.5 20V4A1.5 1.5 0 0 1 7 2.5zM12 6.5v7M9 10.5l3 3 3-3M11 18h2',
         'plus' => 'M12 5v14M5 12h14',
+        // Steps of the installation, drawn like the buttons of the browsers: share and add on an iPhone, a window that
+        // goes to the taskbar on a computer.
+        'share' => 'M12 14.5V3M8.5 6.5 12 3l3.5 3.5M8.5 10h-3v11h13V10h-3',
+        'add-box' => 'M6 3.5h12A2.5 2.5 0 0 1 20.5 6v12a2.5 2.5 0 0 1-2.5 2.5H6A2.5 2.5 0 0 1 3.5 18V6A2.5 2.5 0 0 1 6 3.5zM12 8v8M8 12h8',
+        'add-window' => 'M8 4.5H3.5v15h17v-15H16M3.5 16h17M12 3v9M9 9l3 3 3-3',
         'family' => 'M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM17 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3 20a6 6 0 0 1 12 0M13 20a6 6 0 0 1 8-5.6',
         // Challenges.
         'copy' => 'M9 9h11v11H9zM5 15H4V4h11v1',

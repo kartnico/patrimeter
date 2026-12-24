@@ -61,9 +61,9 @@ final class NavigationTest extends FunctionalTestCase
         self::assertSame('Nov. 2026', $month->filter('.topbar-month-short')->text());
         self::assertSame('/?mois=2026-11', $crawler->filter('header.topbar > p.topbar-month > a')->attr('href'), 'back to the current month');
         self::assertSame('Mois en cours :', trim($month->filter('.visually-hidden')->text()));
-        // Between the navigation and the buttons, the encryption shield first among them.
-        self::assertSame(['a', 'nav', 'p', 'details', 'form'], array_slice($crawler->filter('header.topbar > *')->each(static fn($node): string => $node->nodeName()), 0, 5));
-        self::assertSame('shield-menu', $crawler->filter('header.topbar > details')->first()->attr('class'));
+        // Between the navigation and the buttons, the installation then the encryption shield first among them.
+        self::assertSame(['a', 'nav', 'p', 'details', 'details', 'form'], array_slice($crawler->filter('header.topbar > *')->each(static fn($node): string => $node->nodeName()), 0, 6));
+        self::assertSame(['info-menu install-menu', 'info-menu shield-menu'], array_slice($crawler->filter('header.topbar > details')->extract(['class']), 0, 2));
 
         $this->client->getCookieJar()->clear();
         $this->client->request('GET', '/connexion');

@@ -1,36 +1,69 @@
 // Layout: no page of the application is wider than the screen, from a phone to a large computer screen, and the tiles of
 // the wealth summary stay inside their card. A block wider than the screen (the budget flows) scrolls in its own frame.
-import { expect, logIn, seededUser, test } from './support/helpers.mjs';
-import { overflows } from './support/layout.mjs';
+import { expect, installsFromItsMenus, logIn, seededUser, test } from './support/helpers.mjs';
+import { brokenWords, overflows } from './support/layout.mjs';
 
 const PAGES = [
     '/',
+    '/indicateurs',
     '/saisie',
+    '/saisie/objectifs',
+    '/saisie/scenarios',
+    '/saisie/scenarios/choix',
     '/comptes',
+    '/comptes/nouveau',
     '/biens',
+    '/biens/nouveau',
     '/objectifs',
     '/budget',
     '/budget/saisie',
+    '/budget/foyer',
     '/simulation',
     '/simulation/credit',
+    '/simulation/long-terme',
     '/defis',
     '/securite',
+    '/securite/agents-ia',
+    '/donnees',
+    '/famille',
+    '/bienvenue/pyramide',
+    '/bienvenue/express',
+    '/bienvenue/questions',
 ];
-const WIDTHS = [390, 820, 1024, 1280, 1500];
+const WIDTHS = [320, 360, 390, 768, 820, 1024, 1280, 1500];
 
-test('mise en page : aucune page plus large que l’écran, du téléphone au grand écran', async ({ page }) => {
-    test.setTimeout(300_000);
-    await logIn(page, seededUser(17));
-    for (const path of PAGES) {
-        await page.setViewportSize({ width: 390, height: 844 });
-        await page.goto(path);
-        await expect(page.locator('h1').first()).toBeVisible();
-        for (const width of WIDTHS) {
-            await page.setViewportSize({ width, height: 900 });
-            expect.soft(await overflows(page), `${path}, ${width} px`).toEqual([]);
-        }
-    }
-});
+for (const [locale, user] of [
+    ['fr-FR', 17],
+    ['en-GB', 16],
+]) {
+    test.describe(`en ${locale}`, () => {
+        test.use({ locale });
+
+        test(`mise en page : aucune page plus large que l’écran, aucun mot coupé, du téléphone au grand écran (${locale})`, async ({
+            page,
+        }) => {
+            test.setTimeout(300_000);
+            // The top bar at its fullest, with the installation icon.
+            await page.addInitScript(installsFromItsMenus);
+            await logIn(page, seededUser(user));
+            for (const path of PAGES) {
+                await page.setViewportSize({ width: WIDTHS[0], height: 844 });
+                await page.goto(path);
+                await expect(page.locator('h1').first()).toBeVisible();
+                for (const width of WIDTHS) {
+                    await page.setViewportSize({ width, height: 900 });
+                    expect.soft(await overflows(page), `${path}, ${width} px`).toEqual([]);
+                    // 360 px: the narrowest phones of today.
+                    if (width >= 360) {
+                        expect
+                            .soft(await brokenWords(page.locator('main')), `mots coupés, ${path}, ${width} px`)
+                            .toEqual([]);
+                    }
+                }
+            }
+        });
+    });
+}
 
 test('premier démarrage : les cinq étapes sur une ligne, aucun mot coupé, du petit téléphone à l’ordinateur', async ({
     page,
@@ -41,32 +74,13 @@ test('premier démarrage : les cinq étapes sur une ligne, aucun mot coupé, du 
     await expect(steps).toHaveCount(5);
     for (const width of [320, 390, 820, 1280]) {
         await page.setViewportSize({ width, height: 844 });
-        const problems = await steps.evaluateAll((items) => {
-            const found = [];
-            const tops = new Set(items.map((item) => Math.round(item.getBoundingClientRect().top)));
-            if (tops.size > 1) {
-                found.push(`${tops.size} rangées`);
-            }
-            for (const item of items) {
-                const walker = document.createTreeWalker(item, NodeFilter.SHOW_TEXT);
-                for (let node = walker.nextNode(); node; node = walker.nextNode()) {
-                    if (node.parentElement.closest('.visually-hidden')) {
-                        continue;
-                    }
-                    // A word cut in two takes two boxes.
-                    for (const word of node.data.matchAll(/\S+/g)) {
-                        const range = document.createRange();
-                        range.setStart(node, word.index);
-                        range.setEnd(node, word.index + word[0].length);
-                        if (range.getClientRects().length > 1) {
-                            found.push(`« ${word[0]} » coupé`);
-                        }
-                    }
-                }
-            }
-            return found;
-        });
-        expect.soft(problems, `${width} px`).toEqual([]);
+        const tops = await steps.evaluateAll((items) =>
+            items.map((item) => Math.round(item.getBoundingClientRect().top)),
+        );
+        expect.soft(new Set(tops).size, `rangées, ${width} px`).toBe(1);
+        for (const step of await steps.all()) {
+            expect.soft(await brokenWords(step), `mots coupés, ${width} px`).toEqual([]);
+        }
     }
 });
 

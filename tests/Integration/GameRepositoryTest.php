@@ -24,9 +24,13 @@ final class GameRepositoryTest extends IntegrationTestCase
         $owner = self::owner();
         $game = $this->fill($owner);
 
-        $row = json_encode(self::service(Connection::class)->fetchAllAssociative('SELECT * FROM game_settings'), JSON_THROW_ON_ERROR);
-        foreach (['ant', 'protected', 'serene', 'precaution', 'streak"', '2026-11'] as $clear) {
-            self::assertStringNotContainsString($clear, $row);
+        $row = self::service(Connection::class)->fetchAssociative('SELECT * FROM game_settings');
+        self::assertIsArray($row);
+        self::assertSame(['user_id', 'enabled', 'first_steps_hidden', 'streak_stars', 'ciphertext'], array_keys($row), 'nothing else is stored');
+        // The words with the quotes of their JSON: alone, a short one ("ant") sometimes occurs by chance in base64.
+        self::assertStringStartsWith('v1.', self::stored($owner));
+        foreach (['"ant"', '"protected"', '"serene"', '"precaution"', '"streak"', '2026-11'] as $clear) {
+            self::assertStringNotContainsString($clear, self::stored($owner));
         }
 
         self::service(Vault::class)->reset();

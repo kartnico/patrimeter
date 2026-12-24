@@ -4,6 +4,40 @@ All notable changes to Patrimeter are recorded here (English translation of `CHA
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); numbering:
 [semantic versioning](https://semver.org/).
 
+## [4.4.1] - 2026-12-24
+
+### Changed
+
+- **Installing the app**: an icon in the top bar, beside the shield, replaces the large button of the sign-in page and
+  stays within reach once signed in. Each step shows the button to look for.
+- **First steps**: what is left to do, often the monthly update, is at the bottom of the list.
+- **Open sessions, trusted browsers and sign-in log**: the device is named ("Edge on iPhone") and comes first, instead of
+  a technical code.
+- **Administration**: the header holds on one line, on a phone as on a computer.
+- **Development**: npm tools up to date; the display tests go through 25 pages instead of 14, in French and in English,
+  and the administration goes through the accessibility audit too.
+
+### Fixed
+
+- **Installation steps**: on iPhone and iPad, they go through **View More**, where iOS now keeps **Add to Home Screen**,
+  in Safari as in Edge or Chrome. Edge has its own steps on Windows. With Firefox on Windows, one click is enough, and
+  the icon no longer stays in the installed app.
+- **Account names cut inside a word** ("Cryptoact / ifs"): in the breakdown by level and, on a phone, in the lists of
+  accounts and properties.
+- **Charts of the simulation, on a phone**: their figures were unreadable, 4 to 6 pixels high.
+- **Pages wider than the screen**: on a phone, **Build my pyramid**, and on the smallest ones the **Net worth** page, the
+  household, your data and the family; on a tablet, the top bar in English. On a phone less than 375 px wide, the month
+  ran under the shield.
+- **Challenges**: "Build" no longer leaves the top of the pyramid on a phone, and in French the **Protected account**
+  challenge speaks of passkeys, like the rest of the app.
+- **Administration, Users page**: the **Actions** button no longer breaks into three lines, and the filter buttons are
+  large enough for a finger.
+
+### Security
+
+- **`spomky-labs/pki-framework` 1.6.5**, which fixes a flaw of medium severity (GHSA-p4fv-3wh4-fgcj) in the reading of
+  certificate chains. Patrimeter reads none: its passkeys are registered without a certificate.
+
 ## [4.4.0] - 2026-12-23
 
 ### Added
@@ -2179,6 +2213,7 @@ First version: native PHP, SQLite, single user.
 - Authentication with a single password (Argon2id), limited attempts, hardened sessions, CSRF token, security
   headers including a strict CSP.
 
+[4.4.1]: https://github.com/kartnico/patrimeter/compare/v4.4.0...v4.4.1
 [4.4.0]: https://github.com/kartnico/patrimeter/compare/v4.3.0...v4.4.0
 [4.3.0]: https://github.com/kartnico/patrimeter/compare/v4.2.2...v4.3.0
 [4.2.2]: https://github.com/kartnico/patrimeter/compare/v4.2.1...v4.2.2

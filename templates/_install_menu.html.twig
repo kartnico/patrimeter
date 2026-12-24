@@ -1,0 +1,75 @@
+{#-
+    Installation of the site as an application (assets/js/install.js), beside the encryption shield and opened like it: the
+    button of the browser where a site may ask for the installation, otherwise the steps in the menus of this browser, in
+    the words of these menus (iPhone, iPad, Safari, Firefox). Hidden without JavaScript and in the application already
+    installed. Variable: quiet (true: no icon where there is nothing to install; the sign-in page says why).
+-#}
+{%- set install_guides = {
+    ios: {
+        steps: [
+            ['share', 'Touchez « Partager », dans la barre du navigateur ou dans son menu « … ».'|trans],
+            ['add-box', 'Touchez « Sur l\'écran d\'accueil ». S\'il n\'est pas visible, touchez d\'abord « En voir plus ».'|trans],
+            ['check', 'Laissez « Ouvrir comme app web » activé, puis touchez « Ajouter ».'|trans],
+        ],
+        help: 'Toujours pas de « Sur l\'écran d\'accueil » ? Ajoutez-le avec « Modifier les actions », tout en bas de la liste.'|trans,
+    },
+    android: {
+        steps: [
+            ['more', 'Ouvrez le menu du navigateur.'|trans],
+            ['install', 'Choisissez « Installer » ou « Ajouter à l\'écran d\'accueil ».'|trans],
+        ],
+    },
+    safari: {
+        steps: [
+            ['accounts', 'En haut de l\'écran, ouvrez le menu « Fichier ».'|trans],
+            ['add-box', 'Choisissez « Ajouter au Dock ».'|trans],
+        ],
+    },
+    edge: {
+        steps: [
+            ['more', 'Ouvrez le menu « … » d\'Edge, puis « Autres outils » et « Applications ».'|trans],
+            ['add-window', 'Choisissez « Installer ce site en tant qu\'application ».'|trans],
+        ],
+    },
+    chromium: {
+        steps: [
+            ['add-window', 'Cliquez sur l\'icône d\'installation, à droite de la barre d\'adresse.'|trans],
+            ['more', 'Si elle n\'y est pas, cherchez « Installer » dans le menu du navigateur.'|trans],
+        ],
+    },
+    firefox: {
+        steps: [
+            ['add-window', 'Cliquez sur « Ajouter l\'onglet à la barre des tâches », à droite de la barre d\'adresse.'|trans],
+            ['check', 'Patrimeter s\'ouvre dans sa propre fenêtre. Acceptez de l\'épingler à la barre des tâches.'|trans],
+        ],
+        help: 'L\'icône n\'y est pas ? Mettez Firefox à jour, ou quittez la navigation privée.'|trans,
+    },
+} -%}
+<details class="info-menu install-menu" data-dropdown data-install{% if quiet %} data-install-quiet{% endif %} hidden>
+    <summary class="info-toggle" title="{{ 'Installer l\'application'|trans }}">
+        {{ icon('install') }}
+        <span class="visually-hidden">{{ 'Installer l\'application'|trans }}</span>
+    </summary>
+    <div class="info-panel">
+        <p class="info-title">{{ icon('install') }}{{ 'Installer l\'application'|trans }}</p>
+        <p>{{ 'Une icône sur votre appareil ouvre Patrimeter dans sa propre fenêtre, comme une application.'|trans }}</p>
+        <button type="button" class="btn btn-primary btn-block" data-install-button hidden>{{ 'Installer'|trans }}</button>
+        <div role="status" data-install-steps></div>
+        {% for browser, guide in install_guides %}
+        <template data-install-for="{{ browser }}">
+            <p>{{ 'Votre navigateur l\'ajoute depuis ses propres menus :'|trans }}</p>
+            <ol class="install-steps">
+                {% for step in guide.steps %}
+                <li>{{ icon(step[0]) }}<span>{{ step[1] }}</span></li>
+                {% endfor %}
+            </ol>
+            {% if guide.help is defined %}
+            <p class="muted small">{{ guide.help }}</p>
+            {% endif %}
+        </template>
+        {% endfor %}
+        <template data-install-for="other">
+            <p>{{ 'Ce navigateur n\'installe pas les applications web. Ouvrez cette page dans Chrome ou Edge, ou dans Safari sur un Mac.'|trans }}</p>
+        </template>
+    </div>
+</details>

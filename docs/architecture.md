@@ -90,7 +90,8 @@ flowchart LR
 - **`src/Twig/`** : dessins SVG faits sur le serveur, sans bibliothèque ni style en ligne : pyramide (`PyramidSvg`),
   flux du budget (`BudgetSankeySvg`), jauge de l'épargne de précaution (`PrecautionGaugeSvg`), projection à long terme
   (`ProjectionSvg`), réserves et bandes des scénarios de la simulation (`SimulationSvg`), QR code du TOTP
-  (`QrCodeSvg`) et icônes (`Icons`). Jauge et données du graphique d'un objectif (`GoalVisuals`, graphique tracé par
+  (`QrCodeSvg`) et icônes (`Icons`). Les graphiques de la simulation sont dessinés deux fois, pour un ordinateur et
+  pour un téléphone (`ChartFrame`). Jauge et données du graphique d'un objectif (`GoalVisuals`, graphique tracé par
   Chart.js), données du sélecteur de mois (`MonthPicker`), formats de la langue (`AppExtension`), navigation
   (`NavigationExtension` ; `EntryDueExtension` met en évidence la saisie du mois non faite), défis (`GameExtension`),
   démonstration et visite guidée (`DemoExtension`), version en pied de page (`VersionExtension`) et lien vers la

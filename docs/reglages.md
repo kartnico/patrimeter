@@ -72,7 +72,7 @@ docker compose exec app patrimeter-console app:alert 'Essai'
 
 | Réglage | Par défaut | Effet |
 |---|---|---|
-| `DEFAULT_URI` | — | adresse publique du site : liens des e-mails, clés d'accès |
+| `DEFAULT_URI` | — | adresse publique du site : liens des e-mails, passkeys |
 | `TRUSTED_PROXIES` | vide | adresse du proxy inverse qui porte le HTTPS |
 | `APP_TIMEZONE` | `Europe/Paris` | fuseau horaire des dates et du mois en cours |
 | `SMTP_ENABLED` | `true` | envoi des e-mails ; `false` le coupe sans effacer les réglages |

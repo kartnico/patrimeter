@@ -34,7 +34,7 @@ Chaque défi donne jusqu'à trois étoiles :
 | Prendre le rythme | **Patrimoine à jour** | 1 mois où tous les comptes ont leur solde saisi | 6 mois | 12 mois |
 | Prendre le rythme | **Budget saisi** | 1 mois de budget saisi | 3 mois | 6 mois |
 | Se protéger | **Épargne de précaution** | 1 mois de dépenses de côté | la moitié de votre cible | votre cible |
-| Se protéger | **Compte protégé** | une clé d'accès (passkey) | une deuxième, en secours | |
+| Se protéger | **Compte protégé** | une passkey | une deuxième, en secours | |
 | Alléger ses crédits | **Sans crédit à la consommation** | 1 mois sans crédit à la consommation | 6 mois de suite | 12 mois de suite |
 | Construire | **Objectif d'épargne** | 25 % de votre objectif le plus avancé | 50 % | 75 % |
 | Construire | **Taux d'épargne tenu** | 1 mois au taux que vous visez | 3 mois de suite | 6 mois de suite |
@@ -66,8 +66,8 @@ seulement l'ordre des défis : ce n'est pas un test de profil de risque.
 ## Carte « Premiers pas »
 
 Au début, la page **Patrimoine** propose cinq premières étapes : décrire votre foyer, créer vos comptes, saisir les
-soldes du mois, ajouter votre résidence ou un bien, fixer un premier objectif. Chaque étape vaut une étoile. **Masquer
-cette carte** la retire.
+soldes du mois, ajouter votre résidence ou un bien, fixer un premier objectif. Chaque étape vaut une étoile, et celles
+qui restent à faire sont en bas de la liste. **Masquer cette carte** la retire.
 
 ## Désactiver les défis
 

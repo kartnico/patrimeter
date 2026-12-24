@@ -265,6 +265,9 @@ h2 { font-size: 1.15rem; }
 h3 { font-size: 1rem; }
 p { margin: 0 0 .75rem; }
 
+/* Whatever the display given to the element: a hidden button or field never shows. */
+[hidden] { display: none !important; }
+
 :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 
 /* The icon set (Twig\Icons): one drawing per name on a 24-unit grid, the same rounded stroke everywhere; each place
@@ -312,30 +315,44 @@ p { margin: 0 0 .75rem; }
 }
 .theme-toggle:hover, .locale-toggle:hover { background: var(--surface-2); }
 .locale-toggle { width: auto; gap: .3rem; padding: 0 .6rem; font-size: .85rem; font-weight: 700; letter-spacing: .02em; cursor: pointer; }
-/* Encryption reminder: a shield beside the display buttons that opens how the data is protected. */
-.shield-menu { position: relative; }
-.shield-menu > summary { list-style: none; }
-.shield-menu > summary::-webkit-details-marker { display: none; }
-.shield-toggle {
+/* Icons beside the display buttons that open a panel: installation of the application (install.js), and how the data is
+   encrypted (a shield, in green). */
+.info-menu { position: relative; }
+.info-menu > summary { list-style: none; }
+.info-menu > summary::-webkit-details-marker { display: none; }
+.info-toggle {
     display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px;
-    border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--positive); cursor: pointer;
+    border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--text); cursor: pointer;
 }
-.shield-toggle:hover, .shield-menu[open] > summary { background: var(--surface-2); }
-.shield-panel {
+.info-toggle:hover, .info-menu[open] > summary { background: var(--surface-2); }
+.info-panel {
     position: absolute; right: 0; top: calc(100% + 4px); z-index: 20; width: 24rem; padding: .9rem 1rem;
-    max-height: calc(100vh - 5rem); overflow-y: auto; font-size: .9rem;
+    max-height: calc(100dvh - 5rem); overflow-y: auto; font-size: .9rem;
     background: var(--surface); border: 1px solid var(--border); border-radius: 8px; box-shadow: var(--shadow);
 }
-.shield-panel p { margin: 0 0 .6rem; }
-.shield-title { display: flex; align-items: center; gap: .45rem; font-weight: 700; }
-.shield-title .icon { flex: none; color: var(--positive); }
+.info-panel p { margin: 0 0 .6rem; }
+.info-title { display: flex; align-items: center; gap: .45rem; font-weight: 700; }
+.info-title .icon { flex: none; }
+.shield-menu :is(.info-toggle, .info-title .icon) { color: var(--positive); }
 .shield-facts { margin: 0; }
 .shield-facts dt { margin-top: .5rem; font-weight: 600; }
 .shield-facts dd { margin: 0; color: var(--muted); }
-.shield-panel .shield-more { margin: .75rem 0 0; }
-/* Phone: the panel spans the screen under the top bar, whatever the place of the shield in it. */
+.info-panel .shield-more { margin: .75rem 0 0; }
+/* Steps of the installation: the button to look for in the browser, then what to do with it. */
+.install-steps { list-style: none; margin: 0; padding: 0; }
+.install-steps li { display: flex; align-items: center; gap: .65rem; }
+.install-steps li + li { margin-top: .5rem; }
+.install-steps .icon {
+    flex: none; box-sizing: border-box; width: 2.25rem; height: 2.25rem; padding: .5rem;
+    background: var(--surface-2); border-radius: 8px;
+}
+.info-panel .install-steps + p { margin: .75rem 0 0; }
+/* On the sign-in page, first of the buttons on the right. */
+.install-menu:not([hidden]) { margin-left: auto; }
+.install-menu:not([hidden]) ~ .theme-form { margin-left: 0; }
+/* Phone: the panel spans the screen under the top bar, whatever the place of its icon in it. */
 @media (max-width: 759px) {
-    .shield-panel { position: fixed; top: 3.75rem; left: .5rem; right: .5rem; width: auto; }
+    .info-panel { position: fixed; top: 3.75rem; left: .5rem; right: .5rem; width: auto; }
 }
 /* Language menu: drop-down list under the button, above the content. */
 .locale-menu { position: relative; }
@@ -439,23 +456,31 @@ p { margin: 0 0 .75rem; }
     width: 2.25rem; height: 2.25rem; padding: 0; cursor: pointer;
     background: var(--surface); color: var(--muted); border: 1px solid var(--field-border); border-radius: 8px;
 }
-.code-copy[hidden] { display: none; }
 .code-copy:hover { color: var(--text); }
 .code-copy .code-copy-done { display: none; }
 .code-copy.is-copied { color: var(--positive); border-color: var(--positive); }
 .code-copy.is-copied .code-copy-idle { display: none; }
 .code-copy.is-copied .code-copy-done { display: block; }
-@media (max-width: 480px) {
+@media (max-width: 1023px) {
     /* Label hidden on screen but read by screen readers: name of the account menu button. */
     .account-label {
         position: absolute; width: 1px; height: 1px; overflow: hidden;
         clip-path: inset(50%); white-space: nowrap; border: 0; padding: 0; margin: -1px;
     }
-    /* Language: "FR ▾" without the globe, so that the header fits on a phone. */
-    .locale-toggle { padding: 0 .45rem; }
-    .locale-toggle .icon { display: none; }
-    .profile div { grid-template-columns: 1fr; gap: 0; }
+    /* Bar at the top of the screen: five square buttons side by side, language ("FR") and account included, without
+       their arrow. They fit on a phone with the month, and on a tablet with the navigation. */
+    .topbar { gap: .25rem; padding: .6rem .75rem; }
+    .topbar-month { font-size: .9rem; }
+    .locale-toggle, .account-toggle { justify-content: center; width: 40px; padding: 0; }
+    .locale-toggle .icon, :is(.locale-toggle, .account-toggle) .caret { display: none; }
 }
+@media (max-width: 480px) { .profile div { grid-template-columns: 1fr; gap: 0; } }
+@media (max-width: 379px) {
+    .topbar-month { font-size: .85rem; }
+    :is(.theme-toggle, .locale-toggle, .info-toggle, .account-toggle) { width: 38px; }
+}
+/* Very narrow screen: the installation is offered on the sign-in page only. */
+@media (max-width: 349px) { .is-auth .install-menu { display: none; } }
 
 .nav {
     position: fixed; left: 0; right: 0; bottom: 0; z-index: 10;
@@ -468,27 +493,18 @@ p { margin: 0 0 .75rem; }
 }
 .nav a {
     display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
-    color: var(--muted); text-decoration: none; font-size: .75rem;
+    color: var(--muted); text-decoration: none; font-size: clamp(.68rem, 3.1vw, .75rem);
 }
 .nav a[aria-current] { color: var(--primary); font-weight: 600; }
 .nav svg { width: 22px; height: 22px; }
 .nav-long { display: none; }
-/* Narrow computer screen: the month is in each page's title, and the logo alone names the site (the link keeps its
-   accessible name), so that the five entries and the buttons fit. */
-@media (min-width: 760px) and (max-width: 1199px) {
+/* Tablet: the navigation, with its short labels, fits between the logo and the buttons. The month is in each page's
+   title, and the logo alone names the site (the link keeps its accessible name). */
+@media (min-width: 760px) and (max-width: 1023px) {
     .topbar-month { display: none; }
-    .theme-form { margin-left: auto; }
     .is-auth .brand span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-}
-
-/* Five entries on a medium screen: the short labels, and the account menu without its label. */
-@media (min-width: 760px) and (max-width: 1379px) {
     .nav .nav-long { display: none; }
     .nav .nav-short { display: inline; }
-    .account-label {
-        position: absolute; width: 1px; height: 1px; overflow: hidden;
-        clip-path: inset(50%); white-space: nowrap; border: 0; padding: 0; margin: -1px;
-    }
 }
 
 /* Monthly entry still to do: the item stands out (bold, framed) with a dot; the hidden text says it to screen readers. */
@@ -512,9 +528,9 @@ p { margin: 0 0 .75rem; }
 @media (min-width: 760px) {
     .nav {
         position: static; display: flex; gap: .25rem; height: auto; padding: 0;
-        border: 0; background: transparent; margin-left: 1rem;
+        border: 0; background: transparent; margin-left: .25rem;
     }
-    .nav a { flex-direction: row; gap: .4rem; padding: .45rem .7rem; border-radius: 8px; font-size: .95rem; white-space: nowrap; }
+    .nav a { flex-direction: row; gap: .35rem; padding: .45rem .55rem; border-radius: 8px; font-size: .95rem; white-space: nowrap; }
     .nav a:hover { background: var(--surface-2); }
     .nav a[aria-current] { background: var(--primary-soft); }
     .nav svg { width: 18px; height: 18px; }
@@ -530,6 +546,7 @@ p { margin: 0 0 .75rem; }
 @media (min-width: 760px) and (max-width: 979px) {
     .nav svg { display: none; }
     .nav { margin-left: .5rem; gap: 0; }
+    .nav a { padding-inline: .4rem; }
 }
 
 /*
@@ -574,9 +591,10 @@ p { margin: 0 0 .75rem; }
     .is-auth > .topbar .theme-form { grid-area: theme; margin: 0; }
     .is-auth > .topbar .locale-menu { grid-area: locale; justify-self: start; }
     .is-auth > .topbar .account-items, .is-auth > .topbar .locale-form { top: auto; bottom: calc(100% + 4px); left: 0; }
-    /* The encryption shield stays in the top right corner of the screen, over the page, which leaves it room; its
-       panel unfolds downwards. */
-    .is-auth > .topbar .shield-menu { position: fixed; top: .75rem; right: 1rem; --unfold-from: -4px; }
+    /* The encryption shield and the installation stay in the top right corner of the screen, over the page, which
+       leaves them room; their panels unfold downwards. */
+    .is-auth > .topbar .info-menu { position: fixed; top: .75rem; right: 1rem; --unfold-from: -4px; }
+    .is-auth > .topbar .install-menu { right: calc(1.5rem + 40px); }
 }
 
 /* ---------- Composants ---------- */
@@ -695,8 +713,6 @@ p { margin: 0 0 .75rem; }
 .form .error { font-size: .9rem; color: var(--danger); }
 /* Fields aligned at the top: a field without help is not stretched to the height of its neighbour. */
 .form-row { display: grid; gap: .75rem; align-items: start; }
-/* Rows of the people of the tax household beyond the numbers chosen (app.js). */
-.form-row[hidden], .form .field[hidden], .household-people[hidden] { display: none; }
 @media (min-width: 640px) { .form-row { grid-template-columns: 1fr 1fr; } }
 
 input[type="text"], input[type="email"], input[type="url"], input[type="password"], input[type="date"], input[type="month"], input[type="search"], input[type="number"], select, textarea {
@@ -706,18 +722,14 @@ input[type="text"], input[type="email"], input[type="url"], input[type="password
     font: inherit; font-size: 16px; /* avoids the automatic zoom of iOS */
 }
 input[aria-invalid="true"] { border-color: var(--danger); }
+/* The browser's own text beside the button of a file field is wider than a small phone. */
+input[type="file"] { width: 100%; min-width: 0; }
 .actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .5rem; }
 
 .login-card { max-width: 380px; margin: 3rem auto; }
 .sent-cases { margin: 0 0 .75rem; padding-left: 1.2rem; }
 .sent-cases li { margin-bottom: .4rem; }
 .login-alt { margin: 1rem 0 0; text-align: center; font-size: .9rem; color: var(--muted); }
-/* Installation as an application: the button, then the steps in the menus of the browser. */
-.install { margin-top: 1rem; }
-.install-steps { font-size: .9rem; }
-.install-steps > * { margin: .75rem 0 0; }
-.install-steps ol { padding-left: 1.3rem; }
-.install-steps li + li { margin-top: .3rem; }
 /* Demonstration mode: offer under the sign-in card, banner of a demonstration account. */
 .demo-offer { margin-top: -1.5rem; }
 .demo-offer h2 { margin: 0 0 .5rem; font-size: 1.05rem; }
@@ -767,9 +779,10 @@ input[aria-invalid="true"] { border-color: var(--danger); }
 .inline-form input { width: auto; flex: 1; min-width: 8rem; }
 .journal td { font-size: .9rem; }
 .journal .is-failure td { color: var(--danger); }
-.journal-agent { max-width: 16rem; overflow-wrap: anywhere; color: var(--muted); }
+.journal-agent { min-width: 6rem; max-width: 16rem; overflow-wrap: anywhere; color: var(--muted); }
 /* Open sessions: the current one marked by a badge (never colour alone), sign-out button at the end of the row. */
 .sessions .is-current td { font-weight: 600; }
+.sessions .journal-agent { color: inherit; }
 .sessions form { margin: 0; }
 /* Identity to confirm before an action: highlighted, with a padlock, so that the step is not missed. */
 .identity-notice { margin: .75rem 0 0; }
@@ -841,7 +854,6 @@ input[aria-invalid="true"] { border-color: var(--danger); }
 .mp-step.is-disabled { color: var(--muted); opacity: .4; cursor: default; }
 .mp-step.is-disabled:hover { background: none; }
 .mp-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: .35rem; }
-.mp-grid[hidden] { display: none; }
 .mp-years { max-height: 13.5rem; overflow-y: auto; }
 .mp-cell {
     display: flex; align-items: center; justify-content: center; width: 100%; min-height: 44px;
@@ -874,7 +886,6 @@ a.mp-cell:hover, button.mp-cell:hover { background: var(--surface-2); }
 @media (scripting: enabled) { .month-field input { display: none; } }
 /* A button that reads as a link (empty an optional year). */
 .link-button { padding: 0; border: 0; background: none; color: var(--primary); font: inherit; text-decoration: underline; cursor: pointer; }
-.month-field-panel[hidden] { display: none; }
 @media (min-width: 760px) { .month-picker-panel.month-field-panel { left: 0; right: auto; } }
 span.mp-year { cursor: default; }
 span.mp-year::after { content: none; }
@@ -899,7 +910,6 @@ span.mp-year::after { content: none; }
     margin: 0; padding: .25rem; list-style: none;
     background: var(--surface); border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 8px 28px rgb(0 0 0 / 18%);
 }
-.combobox-list[hidden] { display: none; }
 .combobox-section { break-inside: avoid; }
 .combobox-group { display: block; padding: .45rem .6rem .15rem; color: var(--muted); font-size: .8rem; font-weight: 700; }
 .combobox-group-options { margin: 0; padding: 0; list-style: none; }
@@ -964,7 +974,8 @@ details.sheet[open] > summary { margin-bottom: .25rem; }
 }
 .ledger tfoot td.num { text-align: right; font-size: 1rem; font-weight: 700; color: var(--text); }
 .ledger .num { font-variant-numeric: tabular-nums; }
-.ledger-name { font-weight: 600; overflow-wrap: anywhere; }
+/* A name breaks between its words, never inside one ("Cryptoactifs", not "Cryptoacti / fs"). */
+.ledger-name { font-weight: 600; overflow-wrap: break-word; }
 .ledger-sub { display: block; font-size: .75rem; color: var(--muted); }
 .ledger-status { width: 5.75rem; }
 .ledger-amount { width: 8.5rem; }
@@ -976,10 +987,18 @@ details.sheet[open] > summary { margin-bottom: .25rem; }
 }
 .ledger .badge-copied { border-radius: 2px; }
 .ledger .liability { text-decoration-color: var(--muted); }
-/* Detail row (loans of a property): indented, more discreet. */
 @media (min-width: 640px) {
     .ledger-status { width: 10.5rem; }
     .ledger-amount { width: 12rem; }
+}
+/* On a phone, the status goes under the amount: the name of the account keeps the room it needs. */
+@media (max-width: 479px) {
+    .ledger:has(.ledger-status) :is(thead, tbody, tfoot) { display: block; }
+    .ledger:has(.ledger-status) tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
+    .ledger thead .ledger-status { display: none; }
+    .ledger tbody th:has(+ .ledger-status) { grid-row: 1 / span 2; padding-right: .75rem; }
+    .ledger tbody .ledger-status { grid-area: 2 / 2; width: auto; padding-top: 0; border-top: 0; text-align: right; }
+    .ledger tbody .ledger-status + .num { grid-area: 1 / 2; padding-bottom: .25rem; }
 }
 
 /* Forms of a sheet: without a card, under the subheading. */
@@ -1048,7 +1067,7 @@ kbd {
 .entry-table thead th:nth-child(4) { width: 8.5rem; }
 .entry-cell input, .entry-diff, .entry-previous-inline, .entry-net strong { font-variant-numeric: tabular-nums; }
 
-.entry-account { padding-right: .6rem; overflow-wrap: anywhere; }
+.entry-account { padding-right: .6rem; overflow-wrap: break-word; }
 .entry-advance { display: block; font-size: .75rem; color: var(--primary); }
 .entry-previous-inline { display: block; font-size: .75rem; color: var(--muted); white-space: nowrap; }
 /* Phone: previous month column reduced to nothing (the fixed-layout table would keep its room); the previous
@@ -1092,7 +1111,6 @@ kbd {
     font: inherit; font-size: .75rem; line-height: 1.4; color: var(--muted); cursor: pointer;
 }
 .entry-same:hover, .entry-same:focus-visible { border-color: var(--primary); color: var(--primary); }
-.entry-same[hidden], .entry-diff[hidden] { display: none; }
 /* First balance given roughly on the welcome pages: dashed, as a carried-over balance, until saved again. */
 .badge-approximate {
     display: inline-block; margin-top: .2rem; padding: 0 .3rem; border: 1px dashed var(--carried); border-radius: 2px;
@@ -1136,8 +1154,6 @@ kbd {
 .budget-status p { margin: 0; color: var(--muted); font-size: .9rem; }
 .budget-status .actions { margin: 0; }
 .budget-headline { font-size: 1.1rem; }
-.summary-figures.budget-figures { grid-template-columns: 1fr 1fr; }
-.summary-figures.budget-figures div:last-child { grid-column: auto; }
 .budget-networth { margin: .75rem 0 0; }
 @media (min-width: 760px) { .summary-figures.budget-figures { grid-template-columns: repeat(4, 1fr); } }
 
@@ -1153,7 +1169,6 @@ kbd {
 .sankey-link.is-highlighted { stroke-opacity: .6; }
 /* Filters of the flow (app.js initHighlight): pills with their radio, the one chosen outlined. */
 .flow-filters { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; margin-bottom: .75rem; }
-.flow-filters[hidden] { display: none; }
 .flow-filters fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
 .flow-filters legend { padding: 0; margin-bottom: .3rem; font-size: .85rem; font-weight: 600; color: var(--muted); }
 .flow-filter-options { display: flex; flex-wrap: wrap; gap: .4rem; }
@@ -1190,7 +1205,8 @@ kbd {
 .budget-scope { margin: 1.5rem 0 .75rem; font-size: 1.15rem; }
 /* Budgets of the household, one tab per person (the shared budget first): underlined, unlike the My account tabs;
    the current one is marked by its line and its colour, its number of categories beside each name. */
-.scope-tabs { display: flex; overflow-x: auto; margin: .75rem 0 0; border-bottom: 1px solid var(--border); }
+/* Positioned: the hidden texts of the tabs scroll with them instead of widening the page. */
+.scope-tabs { position: relative; display: flex; overflow-x: auto; margin: .75rem 0 0; border-bottom: 1px solid var(--border); }
 /* One line: shared on a phone, side by side from the left on a wider screen; a long name scrolls sideways. */
 .scope-tabs a {
     display: inline-flex; flex: 1 0 auto; align-items: center; justify-content: center; gap: .45rem;
@@ -1266,19 +1282,18 @@ kbd {
 .summary-level a { color: var(--text); font-weight: 600; text-decoration: none; }
 .summary-level a:hover { text-decoration: underline; }
 .summary-variation .muted { font-weight: 400; }
-.summary-figures { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; margin: 0; }
-.summary-figures div:last-child { grid-column: 1 / -1; }
+/* On a phone, two tiles a line when their amounts fit, otherwise one; the last one fills its line. */
+.summary-figures { display: flex; flex-wrap: wrap; gap: .5rem; margin: 0; }
+.summary-figures > div { flex: 1 1 8rem; }
 .summary-figures div { background: var(--surface-2); border-radius: 8px; padding: .5rem .75rem; }
 .summary-figures dt { font-size: .8rem; color: var(--muted); }
 .summary-figures dd { margin: 0; font-weight: 600; }
 /*
- * Tiles of the wealth summary: all of the same size, two by two on a phone, on one line from a tablet on: under the
- * total while the width cannot hold them beside it (tablet, narrow computer screen), beside it from 1280 px.
+ * Tiles of the wealth summary: all of the same size, on one line from a tablet on: under the total while the width
+ * cannot hold them beside it (tablet, narrow computer screen), beside it from 1280 px.
  */
-.summary > .summary-figures div:last-child { grid-column: auto; }
 @media (min-width: 760px) {
-    .summary-figures { grid-template-columns: repeat(3, auto); }
-    .summary-figures div:last-child { grid-column: auto; }
+    .summary-figures { display: grid; grid-template-columns: repeat(3, auto); }
     .summary > .summary-figures { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 @media (min-width: 1280px) {
@@ -1323,7 +1338,6 @@ kbd {
 .goal-accounts .choice .muted { margin-left: .25rem; }
 /* With JavaScript, a goal field only shows when it applies: the "(if …)" mentions become useless. */
 .has-goal-conditions .goal-condition { display: none; }
-.form [data-goal-when][hidden] { display: none; }
 /* Projection chart (goals.js): the lines differ by their style (solid, dashed, dotted, thin), repeated in the legend. */
 .goal-chart { margin: 1rem 0 0; }
 .goal-chart-box { position: relative; height: 14rem; }
@@ -1370,6 +1384,9 @@ tr.is-highlighted > :first-child { box-shadow: inset 4px 0 0 var(--primary); }
 .pyr-label { font-size: 14px; font-weight: 700; }
 .pyr-amount { font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .pyr-share { font-size: 12px; }
+/* Half-tiers: a little towards the axis, away from the slanted side, which came to touch "Immobilier". */
+.pyr-actions text { transform: translateX(3px); }
+.pyr-immobilier text { transform: translateX(-3px); }
 .pyr-label.is-compact, .pyr-amount.is-compact { font-size: 13.5px; }
 
 /* Position among French households (under the pyramid) */
@@ -1382,7 +1399,7 @@ tr.is-highlighted > :first-child { box-shadow: inset 4px 0 0 var(--primary); }
 .allocation-table { border-collapse: collapse; width: 100%; max-width: 420px; margin: .25rem 0 .5rem; font-size: .95rem; }
 .allocation-table th, .allocation-table td { padding: .25rem .5rem .25rem 0; text-align: left; }
 .allocation-table .num { text-align: right; font-variant-numeric: tabular-nums; }
-.allocation-table thead th { color: var(--muted); font-weight: 600; font-size: .85rem; }
+.allocation-table thead th { color: var(--muted); font-weight: 600; font-size: .85rem; white-space: normal; }
 /* Savings of the year, under the source of the allocation. */
 .year-to-date-title { margin: 1rem 0 .25rem; font-size: 1rem; }
 .allocation-table tfoot th, .allocation-table tfoot td { border-top: 1px solid var(--border); font-weight: 600; }
@@ -1537,7 +1554,10 @@ a.wealth-tile-value { color: var(--text); }
 .level-figures { display: grid; justify-items: end; }
 .level-lines { list-style: none; margin: 0 0 .75rem; padding: 0 0 0 1.15rem; }
 .level-lines li { display: flex; justify-content: space-between; align-items: center; gap: .5rem; padding: .3rem 0; }
-.level-lines a { color: var(--text); overflow-wrap: anywhere; }
+/* The badge goes under the amount before the name has to break inside a word. */
+.level-lines li:not(.muted) > :first-child { max-width: calc(100% - 9.5rem); overflow-wrap: break-word; }
+.level-lines a { color: var(--text); }
+@media (max-width: 349px) { .level-lines .badge { white-space: normal; text-align: right; } }
 .line-value { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: .3rem; }
 
 /* ---------- Historique ---------- */
@@ -1584,7 +1604,6 @@ a.wealth-tile-value { color: var(--text); }
 .report-share { margin: 1rem 0 .5rem; }
 .report-share-main { display: flex; flex-wrap: wrap; gap: .5rem; }
 .report-share-main .btn { flex: 1 1 10rem; }
-.report-share-main .btn[hidden] { display: none; }
 .report-share-warning { margin: .6rem 0 0; color: var(--muted); }
 .report-share-label { margin: .9rem 0 .4rem; color: var(--muted); }
 .share-networks { display: flex; flex-wrap: wrap; gap: .5rem; margin: 0; padding: 0; list-style: none; }
@@ -1689,6 +1708,12 @@ a.wealth-tile-value { color: var(--text); }
 .welcome-levels .num { font-weight: 600; }
 .welcome-levels .level-name { display: flex; align-items: center; }
 .welcome-levels .level-dot { flex: none; }
+/* On a phone, the amount goes under the name of the level, beside the button. */
+@media (max-width: 479px) {
+    .welcome-levels li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 .6rem; }
+    .welcome-levels li > :nth-child(2) { grid-row: 2; }
+    .welcome-levels .btn { grid-area: 1 / 2 / span 2; }
+}
 .starter-level { margin: 0 0 1rem; padding: 0; border: 0; }
 .starter-level legend { margin-bottom: .4rem; padding: 0; font-weight: 700; }
 .starter-row {
@@ -1701,7 +1726,6 @@ a.wealth-tile-value { color: var(--text); }
 /* Simple questions: one per screen with JavaScript (app.js), large choices for the thumb. */
 .questions-progress { margin: 0 0 .5rem; font-size: .85rem; font-weight: 600; color: var(--muted); }
 .question { margin: 0 0 1.25rem; padding: 0; border: 0; min-width: 0; }
-.question[hidden] { display: none; }
 .question legend { margin-bottom: .75rem; padding: 0; font-size: 1.15rem; font-weight: 700; line-height: 1.35; }
 .question-choices { display: grid; gap: .5rem; }
 .question-choice {
@@ -1714,7 +1738,6 @@ a.wealth-tile-value { color: var(--text); }
 .question-why { margin-top: .75rem; font-size: .85rem; color: var(--muted); }
 .question-why summary { cursor: pointer; color: var(--primary); }
 .question-why p { margin: .4rem 0 0; max-width: 60ch; }
-.questions-actions [hidden] { display: none; }
 
 /* Challenges and stars: first-steps card, level, saver profile, challenges. The stars are always said in words too. */
 /* Stars: earned ones large and full, those still to earn outlined and muted, so that the next one draws the eye. */
@@ -1776,12 +1799,14 @@ a.wealth-tile-value { color: var(--text); }
 }
 .habit-floor a:focus-visible { outline: 3px solid var(--focus); outline-offset: -5px; }
 .habit-floor strong { font-size: .95rem; }
+@media (max-width: 479px) { .habit-floor-5 strong { font-size: .8rem; } }
 .habit-floor span { font-size: .8rem; }
 /* Number of the floor, as on its panel: a small framed figure before the name. */
 .habit-floor .habit-floor-number {
     display: inline-grid; place-items: center; width: 1.3rem; height: 1.3rem; margin-right: .4rem; border: 1.5px solid;
     border-radius: 6px; font-size: .75rem; line-height: 1; vertical-align: .1rem;
 }
+@media (max-width: 479px) { .habit-floor-5 .habit-floor-number { width: 1.1rem; height: 1.1rem; margin-right: .25rem; font-size: .7rem; } }
 .habit-floor.is-built { background: var(--lvl-color); color: var(--lvl-text); }
 .habit-floor.is-building { color: var(--text); }
 .habit-floor-fill { position: absolute; inset: 0; width: 100%; height: 100%; fill: var(--lvl-color); opacity: .25; }
@@ -1967,10 +1992,16 @@ a.wealth-tile-value { color: var(--text); }
 .sim-outlook p { margin: 0; }
 .sim-outlook-title { font-size: 1.15rem; }
 .summary-figures.sim-figures { grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); }
-.summary-figures.sim-figures div:last-child { grid-column: auto; }
+.sim-figures > div { flex-basis: 10rem; }
 .sim-figures dd { font-size: 1.15rem; }
 .sim-chart-card h2, .sim-results .card h2 { margin-top: 0; }
+/* Each chart is drawn for a computer and for a phone (ChartFrame): one of the two is shown. */
 .sim-chart { display: block; width: 100%; height: auto; }
+.sim-chart.is-narrow { display: none; }
+@media (max-width: 639px) {
+    .sim-chart.is-wide { display: none; }
+    .sim-chart.is-narrow { display: block; }
+}
 .sim-area.sim-precaution { fill: var(--sim-precaution); }
 .sim-area.sim-fonds-euros { fill: var(--sim-fonds-euros); }
 .sim-area.sim-investments { fill: var(--sim-investments); }
@@ -2075,7 +2106,7 @@ a.wealth-tile-value { color: var(--text); }
     /* A button pressed sinks slightly. */
     .btn:active:not(:disabled) { transform: translateY(1px); }
     /* The menus of the header unfold from their button; a message appears the same way. */
-    .locale-menu[open] > .locale-form, .account-menu[open] > .account-items, .shield-menu[open] > .shield-panel { animation: unfold .14s ease-out; }
+    .locale-menu[open] > .locale-form, .account-menu[open] > .account-items, .info-menu[open] > .info-panel { animation: unfold .14s ease-out; }
     .flash { animation: unfold .25s ease-out; }
     /* Monthly entry still to do: its dot pulses twice when the page opens, then stays still. */
     .nav-due { animation: pulse 1.2s ease-out .4s 2; }
@@ -2137,8 +2168,15 @@ a.wealth-tile-value { color: var(--text); }
 .settings-pending { display: none; align-items: center; gap: .35rem; color: var(--warning); font-weight: 600; }
 form[data-pending] .settings-pending { display: inline-flex; }
 form[data-pending] .actions .btn-primary { background: var(--warning); border-color: var(--warning); color: var(--surface); }
+/* Header: its links are icons, like the display buttons, with their name beside them on a large screen. */
 .admin-topbar { flex-wrap: wrap; }
-.admin-topbar-link { gap: .35rem; }
+.admin-topbar .info-toggle { font-family: inherit; text-decoration: none; }
+@media (max-width: 1399px) {
+    .admin-topbar-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+@media (min-width: 1400px) {
+    .admin-topbar .info-toggle { width: auto; gap: .35rem; padding: 0 .7rem; font-size: .9rem; font-weight: 600; }
+}
 .admin-app-link { margin-top: .75rem; gap: .4rem; }
 .admin-recovery { max-width: 620px; }
 /* Commands shown in full: they wrap instead of scrolling, beside the copy button. */
@@ -2178,11 +2216,12 @@ form[data-pending] .actions .btn-primary { background: var(--warning); border-co
 .admin-users [data-sort], .admin-users [data-filter-toggle] {
     background: transparent; color: var(--text); font: inherit; border: 0; cursor: pointer; padding: .2rem; vertical-align: middle;
 }
+/* Wide enough for a finger, like the arrow beside it is tall enough. */
+.admin-users [data-filter-toggle] { min-width: 1.75rem; }
 .admin-users [data-filter-toggle] .icon { width: 1rem; height: 1rem; }
 .admin-users [aria-sort] [data-arrow], .admin-users [aria-expanded="true"] { color: var(--primary); }
 .admin-users input[type="search"] { width: 100%; min-width: 0; padding: .3rem; }
 .admin-users [data-filter]:not([hidden]) { display: block; }
-.admin-users tr[hidden] { display: none; }
 .admin-users td { overflow-wrap: anywhere; }
 .account-column-label { display: none; }
 @media (max-width: 61.99rem) {
@@ -2200,11 +2239,7 @@ form[data-pending] .actions .btn-primary { background: var(--warning); border-co
     .admin-users .badge, .admin-users .admin-actions-toggle { justify-self: start; width: auto; }
     .account-column-label { display: block; color: var(--muted); }
 }
-/* On a phone, the header keeps the icons of the application link and of the sign-out (their text stays for readers). */
-@media (max-width: 559px) {
-    .admin-topbar-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-}
-.admin-actions-toggle { position: relative; width: 100%; justify-content: space-between; }
+.admin-actions-toggle { position: relative; width: 100%; justify-content: space-between; white-space: nowrap; }
 .admin-actions-list {
     width: max-content; max-width: calc(100vw - 1rem); max-height: calc(100dvh - 1rem); overflow: auto;
     padding: .3rem; list-style: none; background: var(--surface); color: var(--text);
@@ -2276,9 +2311,6 @@ form[data-pending] .actions .btn-primary { background: var(--warning); border-co
 /* Labels in sentence case, never in spaced capitals. */
 .summary-label,
 .goal-stat dt { text-transform: none; letter-spacing: normal; }
-/* A name breaks between its words, never inside one ("Cryptoactifs", not "Cryptoacti / fs"). */
-.ledger-name,
-.entry-account { overflow-wrap: break-word; }
 /* Amounts in tabular figures wherever they stand. */
 .summary-total,
 .summary-figures dd,

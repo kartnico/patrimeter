@@ -1,4 +1,5 @@
 import { execFileSync } from 'node:child_process';
+import { audit } from './support/accessibility.mjs';
 import { expect, freshTotp, logIn, RECOVERY_KEY, seededUser, test, TOTP_SECRET } from './support/helpers.mjs';
 
 const ADMIN = 'gestion';
@@ -41,6 +42,21 @@ test('mot de passe oublié sans e-mail : un lien de l’administrateur, les donn
     await page.locator('#unlock-code').fill(await freshTotp(secret, ADMIN));
     await page.getByRole('button', { name: /^Déverrouiller/ }).click();
     await expect(page.getByText('Actions déverrouillées pour 10 minutes.')).toBeVisible();
+
+    await test.step('pages accessibles, en-tête sur une seule ligne', async () => {
+        for (const path of ['/admin', '/admin/reglages', '/admin/journal', '/admin/utilisateurs']) {
+            await audit(page, path);
+        }
+        const middle = async (locator) => {
+            const box = await locator.boundingBox();
+            return box.y + box.height / 2;
+        };
+        for (const width of [1440, 1024, 820, 390]) {
+            await page.setViewportSize({ width, height: 844 });
+            const [brand, signOut] = [page.locator('header .brand'), page.locator('.admin-logout button')];
+            expect.soft(Math.abs((await middle(brand)) - (await middle(signOut))), `${width} px`).toBeLessThan(4);
+        }
+    });
 
     // The menu opens next to its button, not in the corner of the page.
     const row = page.locator('.admin-users tbody tr', { hasText: email });

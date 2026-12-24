@@ -10,7 +10,8 @@ export default defineConfig({
     // A single browser at a time: each flow has its own users, and Argon2id is expensive.
     workers: 1,
     timeout: 120_000,
-    expect: { timeout: 15_000 },
+    // Long enough for the runner at its busiest: a request of 40 ms once took 11 s there (pipeline 2093).
+    expect: { timeout: 45_000 },
     forbidOnly: Boolean(process.env.CI),
     retries: 0,
     reporter: [
