@@ -1,0 +1,34 @@
+{#-
+    Details of a floor of the pyramid, in a window: its state, its condition, how far it is, and the stars of its
+    challenges. Variables: game (GameView), floor (SaverStage), state (FloorState).
+-#}
+{%- set floor_measure = floor == game.pyramid.current ? game.pyramid.measure : null -%}
+{%- set floor_id = 'etage-' ~ floor.value -%}
+<div popover id="{{ floor_id }}" class="card game-sheet is-{{ state.value }}" role="dialog" aria-labelledby="{{ floor_id }}-title" data-floor="{{ floor.value }}">
+    <div class="game-sheet-head">
+        <span class="floor-badge" aria-hidden="true">{{ floor.number }}</span>
+        <div>
+            <h3 id="{{ floor_id }}-title">{{ floor.label|trans }}</h3>
+            <p class="floor-rank">{{ {
+                built: 'Étage %number% sur 5, construit',
+                building: 'Étage %number% sur 5, en construction',
+                rebuild: 'Étage %number% sur 5, à reconstruire',
+                upcoming: 'Étage %number% sur 5, à venir',
+            }[state.value]|trans({'%number%': floor.number}) }}</p>
+        </div>
+        {{ include('challenges/_close.html.twig', {target: floor_id}, with_context = false) }}
+    </div>
+    <p>{{ floor.requirement|trans }}</p>
+    {% if floor_measure %}
+    <p class="floor-measure">{{ '%name% : %count% sur %total%.'|trans({'%name%': floor.measureLabel|trans, '%count%': floor_measure.value, '%total%': floor_measure.target}) }}
+        <progress class="game-bar" value="{{ floor_measure.value }}" max="{{ floor_measure.target }}" aria-hidden="true"></progress></p>
+    {% endif %}
+    {% if state.value == 'rebuild' %}
+    <p class="floor-warning">{{ icon('warning') }}<span>{{ 'Cet étage tenait déjà : il redevient solide dès que sa condition est de nouveau remplie. Vos étoiles restent acquises.'|trans }}</span></p>
+    {% endif %}
+    <ul class="floor-challenges">
+        {% for floor_card in game.floorCards(floor) %}
+        <li>{{ floor_card.challenge.title|trans }} {{ include('challenges/_stars.html.twig', {earned: floor_card.stars, total: floor_card.result.maxStars}, with_context = false) }}</li>
+        {% endfor %}
+    </ul>
+</div>

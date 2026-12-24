@@ -1,6 +1,6 @@
 # Objectifs d'épargne
 
-Un objectif, c'est un montant à atteindre à une date. Chaque mois, Patrimeter vous dit si vous êtes sur la bonne voie,
+Un objectif, c'est un montant à atteindre à une date. Chaque mois, Patrimeter vous dit où vous en êtes et quoi faire,
 d'après vos soldes : il n'y a rien de plus à saisir.
 
 ![Objectifs d'épargne](../captures/objectifs-ordinateur.png)
@@ -35,8 +35,8 @@ Avec un **taux de retrait** de 4 %, la cible vaut 25 années de dépenses ; vous
 se mesure par défaut sur le patrimoine net hors résidence principale, car votre résidence vous loge sans produire de
 revenu.
 
-Le **Rendement réel supposé** (facultatif, après inflation) ajoute au graphique une projection où votre patrimoine
-fructifie à ce taux ; l'effort nécessaire en tient compte.
+Le **Rendement réel supposé** (facultatif, après inflation) fait fructifier votre patrimoine à ce taux dans le flux et
+dans une courbe de plus ; l'effort nécessaire est aussi donné avec lui.
 
 La règle des 4 % est une convention de calcul, et non une garantie. Montants avant impôts et prélèvements sociaux.
 
@@ -58,16 +58,28 @@ Il en déduit le **statut** :
 | **En retard** | le rythme couvre moins de 80 % de l'effort, ou la date est passée |
 | **Trop tôt pour juger** | l'objectif date de ce mois-ci |
 
-Si votre rythme ne suffit pas, Patrimeter dit **ce qui manque chaque mois** et le **mois où l'objectif serait
-atteint** à ce rythme.
+Si votre rythme ne suffit pas, Patrimeter dit **combien mettre de côté chaque mois** et le **mois où l'objectif serait
+atteint** à ce rythme. Quand votre budget prévoit déjà assez, il suffit de verser ce qui est prévu : reliez pour cela
+les [postes d'épargne](budget.md#foyer-fiscal-et-categories) à leurs comptes.
 
 ## Où le voir
 
-La page **Objectifs**, dans la barre principale, montre pour chaque objectif :
+La page **Objectifs**, dans la barre principale, montre pour chaque objectif la **part atteinte**, son **statut**, **ce
+qu'il y a à faire** et son **flux**, avec les couleurs de celui du [budget](budget.md) :
 
-- un **anneau** avec la part atteinte, et un **repère** là où vous devriez en être ce mois-ci ;
-- son **statut** et ses chiffres clés ;
-- un **graphique** : le réalisé, la trajectoire prévue, la projection à votre rythme et la cible.
+| Couleur | Ce qu'elle montre |
+|---|---|
+| **Vert** | ce qui est déjà épargné, compte par compte ou niveau par niveau |
+| **Bleu** | ce que votre rythme ajoutera d'ici la date |
+| **Orange** | ce qui manquera |
+| **Gris** | ce qui dépassera la cible |
+
+Sur un téléphone, le flux commence à **Déjà épargné**. En dessous, **Évolution mois par mois et détail du calcul** ouvre
+la courbe (le réalisé, la trajectoire prévue, votre rythme et la cible), le statut des derniers mois et les chiffres,
+avec le montant de chaque compte.
+
+![Objectifs sur un téléphone](../captures/objectifs-mobile.png)
+![Détail d'un objectif : sa courbe et ses chiffres](../captures/objectif-detail-ordinateur.png)
 
 Après la saisie du mois, un message signale chaque objectif qui change de statut.
 

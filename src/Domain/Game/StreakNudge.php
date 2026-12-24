@@ -17,7 +17,7 @@ final class StreakNudge
         public readonly int $months,
         /** Months in a row once the month is entered. */
         public readonly int $afterEntry,
-        /** Entering the month earns a star of the "Série de saisies" challenge. */
+        /** Entering the month earns a star of the "Mois de suite" challenge. */
         public readonly bool $newStar,
         /** Months in a row needed for the next star, if it is not the one earned now; null once all are earned. */
         public readonly ?int $nextStarAt,
@@ -25,7 +25,7 @@ final class StreakNudge
 
     /**
      * @param list<Month> $entered   months with balances entered, before $month
-     * @param int         $bestStars stars of the "Série de saisies" challenge already kept
+     * @param int         $bestStars stars of the "Mois de suite" challenge already kept
      */
     public static function of(array $entered, Month $month, int $bestStars): self
     {

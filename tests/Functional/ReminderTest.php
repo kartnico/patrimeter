@@ -230,7 +230,7 @@ final class ReminderTest extends FunctionalTestCase
         self::assertSame(1, $reminders->sendDue());
         $body = (string) self::lastEmail()->getTextBody();
         self::assertStringContainsString('Série de saisies : 2 mois de suite.', $body);
-        self::assertStringContainsString('En saisissant novembre 2026, votre série passe à 3 mois : une nouvelle étoile du défi « Série de saisies ».', $body);
+        self::assertStringContainsString('En saisissant novembre 2026, votre série passe à 3 mois : une nouvelle étoile du défi « Mois de suite ».', $body);
         self::assertStringContainsString('ce n\'est pas un conseil en investissement', $body);
         self::assertStringNotContainsString('5 000', $body, 'no amount');
         self::assertStringNotContainsString('€', $body, 'no amount');

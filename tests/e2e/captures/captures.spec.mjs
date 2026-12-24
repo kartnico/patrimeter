@@ -87,6 +87,25 @@ for (const language of languages) {
                 await expect(page.locator('h1').first()).toBeVisible();
                 await page.screenshot({ path: `${language.directory}/${name}-${device.name}.png`, fullPage: true });
             }
+            // What a click opens: the curve and the figures of a goal, then the details of a medal, on a phone.
+            if (device.name === 'ordinateur') {
+                // Tall enough for the whole goal: the icons of the top bar stay clear of it.
+                await page.setViewportSize({ width: device.viewport.width, height: 1700 });
+                await page.goto('/objectifs');
+                const goal = page.locator('section.goal').first();
+                await goal.locator('summary').click();
+                await expect
+                    .poll(() =>
+                        goal.locator('canvas').evaluate((canvas) => window.Chart?.getChart(canvas) !== undefined),
+                    )
+                    .toBe(true);
+                await goal.screenshot({ path: `${language.directory}/objectif-detail-ordinateur.png` });
+            } else {
+                await page.goto('/defis');
+                await page.locator('.medal-button[popovertarget="defi-precaution"]').click();
+                await expect(page.locator('#defi-precaution')).toBeVisible();
+                await page.screenshot({ path: `${language.directory}/defis-medaille-mobile.png` });
+            }
             await context.close();
         });
     }

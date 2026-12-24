@@ -203,7 +203,7 @@
 
     <section class="card" aria-labelledby="credit-budget-title">
         <h2 id="credit-budget-title">{{ 'Votre budget du mois, avec ce crédit'|trans }}</h2>
-        <div class="table-scroll">
+        <div class="table-scroll" tabindex="0" role="region" aria-labelledby="credit-budget-title">
             <table class="table">
                 <thead>
                     <tr>
@@ -270,8 +270,8 @@
         </ul>
         <p class="muted small">{{ 'La zone colorée entre les deux patrimoines est ce que l\'achat vous coûte : les intérêts et la valeur perdue par l\'objet. Votre autre épargne et les rendements ne sont pas comptés.'|trans }}{% if not credit_value %} {{ 'Sans évolution de sa valeur, l\'objet ne compte pas dans votre patrimoine.'|trans }}{% endif %}</p>
         <details class="sim-table">
-            <summary>{{ 'Voir les chiffres année par année'|trans }}</summary>
-            <div class="table-scroll">
+            <summary id="credit-figures-title">{{ 'Voir les chiffres année par année'|trans }}</summary>
+            <div class="table-scroll" tabindex="0" role="region" aria-labelledby="credit-figures-title">
                 <table class="table">
                     <caption class="visually-hidden">{{ 'Reste à rembourser, valeur de l\'objet et patrimoine net avec et sans l\'achat, avant l\'achat, à l\'achat puis à la fin de chaque année du crédit'|trans }}</caption>
                     <thead>

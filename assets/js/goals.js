@@ -189,24 +189,49 @@ const withAlpha = (color, alpha) => {
         : color;
 };
 
-{
-    document.addEventListener('DOMContentLoaded', () => {
-        if (typeof window.Chart === 'undefined') {
-            return;
-        }
-        const charts = [...document.querySelectorAll('canvas[data-goal-chart]')].map((canvas) => {
-            const data = JSON.parse(canvas.dataset.goalChart);
-            return { canvas, data, chart: renderGoalChart(canvas, data) };
+/** Chart.js, whose address comes with this script: asked for once, when the details of a first goal are opened. */
+let library = null;
+const loadLibrary = () => {
+    library ??= new Promise((resolve, reject) => {
+        const script = document.createElement('script');
+        script.src = document.querySelector('script[data-chart-library]').dataset.chartLibrary;
+        script.addEventListener('load', resolve);
+        script.addEventListener('error', () => {
+            // Asked for again at the next opening; meanwhile, the text under the curve gives its figures.
+            library = null;
+            reject(new Error('Chart.js did not load'));
         });
-        // The colours come from the theme shown: redrawn when the user switches theme (event sent by app.js).
-        document.addEventListener('patrimeter:themechange', () => {
-            charts.forEach((entry) => {
-                entry.chart.destroy();
-                entry.chart = renderGoalChart(entry.canvas, entry.data);
-            });
+        document.head.append(script);
+    });
+    return library;
+};
+
+document.addEventListener('DOMContentLoaded', () => {
+    const charts = new Map();
+    const waiting = () =>
+        [...document.querySelectorAll('[data-goal-details][open] canvas[data-goal-chart]')].filter(
+            (canvas) => !charts.has(canvas),
+        );
+    const draw = () =>
+        waiting().forEach((canvas) => {
+            const data = JSON.parse(canvas.dataset.goalChart);
+            charts.set(canvas, { data, chart: renderGoalChart(canvas, data) });
+        });
+    const refresh = () => {
+        if (waiting().length > 0) {
+            loadLibrary().then(draw, () => {});
+        }
+    };
+    document.querySelectorAll('[data-goal-details]').forEach((details) => details.addEventListener('toggle', refresh));
+    refresh();
+    // The colours come from the theme shown: redrawn when the user switches theme (event sent by app.js).
+    document.addEventListener('patrimeter:themechange', () => {
+        charts.forEach((entry, canvas) => {
+            entry.chart.destroy();
+            entry.chart = renderGoalChart(canvas, entry.data);
         });
     });
-}
+});
 
 // Pure part, exposed for the unit tests (tests/js/goals.test.mjs).
 window.PatrimeterGoals = { goalDatasets, withAlpha };

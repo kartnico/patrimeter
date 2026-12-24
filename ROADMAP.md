@@ -24,6 +24,8 @@ Every screen, email, API or MCP answer that shows benchmarks, challenges, profil
 
 ## Not tied to a version
 
+- **Net worth page**: the same lightening as the challenges and the goals in 4.5.0; it is the longest page, more than six
+  screens on a phone.
 - **Later**: single-file backup and restore of the instance from the administration (database and `.env.local`
   encrypted with a passphrase); meanwhile each user exports their own data and the instance is backed up by the
   scripts of `docs/backup.md`. Debt ratio challenge (needs the loan repayments in the budget); "budget exceeded" alert

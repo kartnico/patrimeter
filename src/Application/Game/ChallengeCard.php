@@ -7,22 +7,23 @@ namespace Patrimeter\Application\Game;
 use Patrimeter\Domain\Game\Challenge;
 use Patrimeter\Domain\Game\ChallengeResult;
 use Patrimeter\Domain\Game\FirstStep;
+use Patrimeter\Domain\Game\StarAction;
 
 /**
- * A challenge as its card on the Défis page shows it: the stars kept (the best ever reached), the state of each
- * threshold on the rail, and what is still missing for the next star. Prepared here so that the template only displays.
+ * A challenge as the Défis page shows it: a medal with the stars kept (the best ever reached), then what is still missing
+ * for the next one and what can be done now. Prepared here so that the templates only display.
  */
-final class ChallengeCard
+final readonly class ChallengeCard
 {
-    public const string EARNED = 'earned';
-    public const string NEXT = 'next';
-    public const string LATER = 'later';
-
-    /** @param list<FirstStep> $remainingSteps first steps not done yet ("Premiers pas" only) */
+    /**
+     * @param list<FirstStep> $remainingSteps first steps not done yet ("Premiers pas" only)
+     * @param StarAction|null $action         what to do now towards the next star; null when only time will tell
+     */
     public function __construct(
-        public readonly ChallengeResult $result,
-        public readonly int $stars,
-        public readonly array $remainingSteps = [],
+        public ChallengeResult $result,
+        public int $stars,
+        public array $remainingSteps = [],
+        public ?StarAction $action = null,
     ) {}
 
     public function challenge(): Challenge
@@ -35,37 +36,25 @@ final class ChallengeCard
         return $this->stars >= $this->result->maxStars();
     }
 
-    /** @return list<array{threshold: int, state: string}> the thresholds in order, earned, next or later */
-    public function steps(): array
+    /** State of the medal: every star earned, one at least or a first step towards it, or nothing yet. */
+    public function state(): string
     {
-        $steps = [];
-        foreach ($this->result->thresholds as $index => $threshold) {
-            $state = match (true) {
-                $index < $this->stars => self::EARNED,
-                $index === $this->stars => self::NEXT,
-                default => self::LATER,
-            };
-            $steps[] = ['threshold' => $threshold, 'state' => $state];
-        }
-
-        return $steps;
+        return match (true) {
+            $this->isComplete() => 'complete',
+            $this->stars > 0 || ($this->result->available && $this->result->value > 0) => 'started',
+            default => 'new',
+        };
     }
 
-    /** Rank of the next star (1 for the first), or null once they are all earned. */
-    public function nextRank(): ?int
-    {
-        return $this->isComplete() ? null : $this->stars + 1;
-    }
-
-    /** Heading of the block "what is missing": "Pour la 2ᵉ étoile" (French source string); null once complete. */
+    /** Heading of what is missing: "Pour la 2ᵉ étoile" (French source string); null once complete. */
     public function nextStarLabel(): ?string
     {
-        return match ($this->nextRank()) {
-            null => null,
-            1 => 'Pour la 1ʳᵉ étoile',
-            2 => 'Pour la 2ᵉ étoile',
-            3 => 'Pour la 3ᵉ étoile',
-            4 => 'Pour la 4ᵉ étoile',
+        return match (true) {
+            $this->isComplete() => null,
+            $this->stars === 0 => 'Pour la 1ʳᵉ étoile',
+            $this->stars === 1 => 'Pour la 2ᵉ étoile',
+            $this->stars === 2 => 'Pour la 3ᵉ étoile',
+            $this->stars === 3 => 'Pour la 4ᵉ étoile',
             default => 'Pour la 5ᵉ étoile',
         };
     }
@@ -84,9 +73,38 @@ final class ChallengeCard
         return max(1, $next - $this->result->value);
     }
 
+    /**
+     * What is left, in a number under the medal: the first steps not taken, one star each; what is missing for the next
+     * star of any other challenge.
+     */
+    public function left(): ?int
+    {
+        return $this->challenge() === Challenge::FirstSteps ? count($this->remainingSteps) : $this->missing();
+    }
+
     /** @return array<string, string|int> parameters of Challenge::missingLabel() */
     public function missingParameters(): array
     {
         return ['%count%' => $this->missing() ?? 0, '%next%' => $this->result->thresholds[$this->stars] ?? 0] + $this->result->parameters;
+    }
+
+    /** Whether the next star comes with the months, as long as the habit is kept. */
+    public function comesWithTime(): bool
+    {
+        return $this->result->available && match ($this->challenge()) {
+            Challenge::Streak, Challenge::UpToDate, Challenge::Budget => true,
+            Challenge::NoConsumerCredit, Challenge::SavingsRate => $this->result->value > 0,
+            Challenge::FirstSteps, Challenge::Precaution, Challenge::Goal, Challenge::Security => false,
+        };
+    }
+
+    /** Whether it takes money first: to set aside, to repay a loan, or a budget that saves the rate aimed at. */
+    public function takesSavings(): bool
+    {
+        return $this->result->available && match ($this->challenge()) {
+            Challenge::Precaution, Challenge::Goal => true,
+            Challenge::NoConsumerCredit, Challenge::SavingsRate => $this->result->value === 0,
+            Challenge::FirstSteps, Challenge::Streak, Challenge::UpToDate, Challenge::Budget, Challenge::Security => false,
+        };
     }
 }

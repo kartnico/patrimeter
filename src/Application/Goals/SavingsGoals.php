@@ -7,13 +7,11 @@ namespace Patrimeter\Application\Goals;
 use Patrimeter\Application\Calendar;
 use Patrimeter\Application\Form\GoalForm;
 use Patrimeter\Domain\Account;
-use Patrimeter\Domain\Budget\BudgetBook;
-use Patrimeter\Domain\Budget\BudgetOverview;
+use Patrimeter\Domain\Goal\GoalBook;
+use Patrimeter\Domain\Goal\GoalOverview;
 use Patrimeter\Domain\Goal\GoalProgress;
-use Patrimeter\Domain\Goal\GoalScope;
 use Patrimeter\Domain\Goal\GoalStatus;
 use Patrimeter\Domain\Goal\SavingsGoal;
-use Patrimeter\Domain\Level;
 use Patrimeter\Domain\Month;
 use Patrimeter\Domain\NetWorthCalculator;
 use Patrimeter\Domain\OwnershipShares;
@@ -26,18 +24,13 @@ use Patrimeter\Infrastructure\Persistence\StatementRepository;
 
 /**
  * Savings goals of a user: creation (starting point = value of the perimeter this month), change, deletion, and where
- * each one stands in a month (GoalProgress), computed from the statements and the household budget each time: nothing
- * else is stored. A goal in months of spending, or of financial independence, follows the spending (needs and wants)
- * of the budget in force; the savings items of the budget tied to the goal's accounts give the savings planned
- * towards it.
+ * each one stands in a month (GoalBook), computed from the statements and the household budget each time: nothing else
+ * is stored.
  *
  * @phpstan-type GoalFields array{name: string, target: string, target_month: string, scope: string, level: string, kind: string, spending_months: string, start_month: string, accounts: list<string>, withdrawal_rate?: string, assumed_return?: string}
  */
 final class SavingsGoals
 {
-    /** Months of history drawn on the projection chart, at most. */
-    public const int CHART_MONTHS = 36;
-
     public function __construct(
         private readonly SavingsGoalRepository $goals,
         private readonly AccountRepository $accounts,
@@ -81,7 +74,7 @@ final class SavingsGoals
         $spendingTarget = $this->spendingTarget($owner, $form, $current);
         if ($form->isValid() && $form->startMonthValue !== null) {
             $draft = $form->goal(0, 0, $spendingTarget);
-            $this->goals->create($owner, $form->goal(0, $draft->valueIn($this->calculator($owner)->snapshot($form->startMonthValue)), $spendingTarget));
+            $this->goals->create($owner, $form->goal(0, $this->book($owner)->value($draft, $form->startMonthValue), $spendingTarget));
         }
 
         return $form;
@@ -101,7 +94,7 @@ final class SavingsGoals
             $draft = $form->goal($goal->id, $goal->startCents, $spendingTarget);
             $startCents = $draft->startMonth->equals($goal->startMonth) && $draft->scope === $goal->scope && $draft->level === $goal->level && $draft->accountIds === $goal->accountIds
                 ? $goal->startCents
-                : $draft->valueIn($this->calculator($owner)->snapshot($draft->startMonth));
+                : $this->book($owner)->value($draft, $draft->startMonth);
             $this->goals->update($owner, $form->goal($goal->id, $startCents, $spendingTarget));
         }
 
@@ -120,39 +113,21 @@ final class SavingsGoals
         if ($goals === []) {
             return [];
         }
-        $snapshot = $this->calculator($owner)->snapshot(...);
         $book = $this->book($owner);
-        $accounts = $this->accounts->all($owner);
 
-        return array_map(
-            fn(SavingsGoal $goal): GoalProgress => GoalProgress::of($goal, $month, $snapshot, self::target($goal, $book), self::planned($goal, $book, $month, $accounts)),
-            $goals,
-        );
+        return array_map(static fn(SavingsGoal $goal): GoalProgress => $book->progress($goal, $month), $goals);
     }
 
-    /** @return list<GoalProgress> status of the goal in each of the last months up to $month */
-    public function history(UserId $owner, SavingsGoal $goal, Month $month): array
+    /** @return list<GoalOverview> all that the Goals page shows about each goal in $month */
+    public function overviews(UserId $owner, Month $month): array
     {
-        return GoalProgress::history($goal, $month, $this->calculator($owner)->snapshot(...), GoalProgress::PACE_MONTHS, self::target($goal, $this->book($owner)));
-    }
-
-    /**
-     * Value of the goal's perimeter each month from its start (the last CHART_MONTHS months at most) up to $month.
-     *
-     * @return list<array{month: Month, value: int}>
-     */
-    public function series(UserId $owner, SavingsGoal $goal, Month $month): array
-    {
-        $first = $month->addMonths(1 - self::CHART_MONTHS);
-        if ($first->compare($goal->startMonth) < 0) {
-            $first = $goal->startMonth;
-        }
-        if ($first->compare($month) > 0) {
+        $goals = $this->goals->all($owner);
+        if ($goals === []) {
             return [];
         }
-        $calculator = $this->calculator($owner);
+        $book = $this->book($owner);
 
-        return array_map(static fn(Month $m): array => ['month' => $m, 'value' => $goal->valueIn($calculator->snapshot($m))], Month::range($first, $month));
+        return array_map(static fn(SavingsGoal $goal): GoalOverview => $book->overview($goal, $month), $goals);
     }
 
     /**
@@ -181,70 +156,6 @@ final class SavingsGoals
     }
 
     /**
-     * Target of a goal that follows the budget, for each month: months × spending (needs and wants) of the budget in
-     * force, or the independence target (spending × 12 ÷ withdrawal rate); null for a goal in amount, or a month
-     * without budget (the amount saved with the goal then applies).
-     *
-     * @return (callable(Month): ?int)|null
-     */
-    private static function target(SavingsGoal $goal, ?BudgetBook $book): ?callable
-    {
-        if (($goal->spendingMonths === null && !$goal->isIndependence()) || $book === null) {
-            return null;
-        }
-
-        return static function (Month $month) use ($book, $goal): ?int {
-            $expenses = self::expenses($book, $month);
-
-            return $expenses === null || $expenses <= 0 ? null : self::targetFor($goal->spendingMonths, $goal->withdrawalRate, $expenses);
-        };
-    }
-
-    /** Target that follows the budget for a month of spending: months of spending, or financial independence. */
-    private static function targetFor(?int $spendingMonths, ?int $withdrawalRate, int $expenses): ?int
-    {
-        return match (true) {
-            $spendingMonths !== null => $spendingMonths * $expenses,
-            $withdrawalRate !== null => intdiv($expenses * 12 * 10_000 + intdiv($withdrawalRate, 2), $withdrawalRate),
-            default => null,
-        };
-    }
-
-    /**
-     * Savings planned this month by the budget's items tied to an account of the goal's perimeter; null without any.
-     *
-     * @param list<Account> $accounts
-     */
-    private static function planned(SavingsGoal $goal, ?BudgetBook $book, Month $month, array $accounts): ?int
-    {
-        $budget = $book?->budgetAt($month);
-        if ($book === null || $budget === null) {
-            return null;
-        }
-        $perimeter = match ($goal->scope) {
-            GoalScope::Accounts => $goal->accountIds,
-            GoalScope::Level => array_map(static fn(Account $a): int => $a->id, array_values(array_filter($accounts, static fn(Account $a): bool => $a->level === $goal->level))),
-            GoalScope::NetWorth => array_map(static fn(Account $a): int => $a->id, $accounts),
-            GoalScope::NetWorthWithoutResidence => array_map(static fn(Account $a): int => $a->id, array_values(array_filter($accounts, static fn(Account $a): bool => $a->level !== Level::Residence))),
-        };
-        $planned = null;
-        foreach ($book->lines as $line) {
-            if ($line->accountId !== null && in_array($line->accountId, $perimeter, true)) {
-                $planned = ($planned ?? 0) + $budget->amount($line->id);
-            }
-        }
-
-        return $planned;
-    }
-
-    private static function expenses(BudgetBook $book, Month $month): ?int
-    {
-        $budget = $book->budgetAt($month);
-
-        return $budget === null ? null : (new BudgetOverview($book->household, $budget, $book->categories, $book->lines))->expenses();
-    }
-
-    /**
      * Target of the form this month when it follows the budget (months of spending, financial independence); refuses
      * the form without a budget.
      */
@@ -253,15 +164,14 @@ final class SavingsGoals
         if ($form->spendingMonths === null && $form->withdrawalRate === null) {
             return null;
         }
-        $book = $this->book($owner);
-        $expenses = $book === null ? null : self::expenses($book, $month);
-        if ($expenses === null || $expenses <= 0) {
+        $expenses = $this->budgets->book($owner)?->expensesAt($month);
+        if ($expenses === null) {
             $form->refuseSpending();
 
             return null;
         }
 
-        return self::targetFor($form->spendingMonths, $form->withdrawalRate, $expenses);
+        return SavingsGoal::targetFor($form->spendingMonths, $form->withdrawalRate, $expenses);
     }
 
     /**
@@ -272,28 +182,26 @@ final class SavingsGoals
      */
     public function independence(UserId $owner): ?array
     {
-        $book = $this->book($owner);
-        $expenses = $book === null ? null : self::expenses($book, $this->calendar->currentMonth());
-        if ($expenses === null || $expenses <= 0) {
+        $expenses = $this->budgets->book($owner)?->expensesAt($this->calendar->currentMonth());
+        if ($expenses === null) {
             return null;
         }
         $targets = [];
         foreach (SavingsGoal::WITHDRAWAL_RATES as $rate) {
-            $targets[$rate] = (int) self::targetFor(null, $rate, $expenses);
+            $targets[$rate] = (int) SavingsGoal::targetFor(null, $rate, $expenses);
         }
 
         return ['expenses' => $expenses, 'targets' => $targets];
     }
 
-    private function book(UserId $owner): ?BudgetBook
+    private function book(UserId $owner): GoalBook
     {
-        $household = $this->budgets->household($owner);
+        $accounts = $this->accounts->all($owner);
 
-        return $household === null ? null : new BudgetBook($household, $this->budgets->categories($owner), $this->budgets->lines($owner), $this->budgets->budgets($owner));
-    }
-
-    private function calculator(UserId $owner): NetWorthCalculator
-    {
-        return new NetWorthCalculator($this->accounts->all($owner), $this->statements->valuation($owner), new OwnershipShares($this->shares->all($owner)));
+        return new GoalBook(
+            $accounts,
+            new NetWorthCalculator($accounts, $this->statements->valuation($owner), new OwnershipShares($this->shares->all($owner))),
+            $this->budgets->book($owner),
+        );
     }
 }

@@ -49,8 +49,8 @@
         {% if lt_target is not null %}<li><button type="button" class="chart-key" data-part="target" aria-pressed="false"><span class="sim-key proj-key-target" aria-hidden="true"></span>{{ 'Cible d\'indépendance financière (tirets)'|trans }}</button></li>{% endif %}
     </ul>
     <details class="sim-table">
-        <summary>{{ 'Voir les chiffres tous les cinq ans'|trans }}</summary>
-        <div class="table-scroll">
+        <summary id="lt-figures-title">{{ 'Voir les chiffres tous les cinq ans'|trans }}</summary>
+        <div class="table-scroll" tabindex="0" role="region" aria-labelledby="lt-figures-title">
             <table class="table">
                 <thead>
                     <tr>
@@ -92,7 +92,7 @@
     <dl class="summary-figures sim-figures">
         <div><dt>{{ 'Cible'|trans }}</dt><dd class="num">{{ lt_target|money_rounded }}</dd></div>
         <div><dt>{{ 'Atteinte'|trans }}</dt><dd>{{ lt_year is null ? 'après %year%'|trans({'%year%': lt_last}) : (lt_age is null ? lt_year : '%year%, à %age% ans'|trans({'%year%': lt_year, '%age%': lt_age})) }}</dd></div>
-        <div><dt>{{ 'Aujourd\'hui'|trans }}</dt><dd class="num">{{ '%percent% %'|trans({'%percent%': view.projection.percentToday}) }}</dd></div>
+        <div><dt>{{ 'Aujourd\'hui'|trans }}</dt><dd class="num">{{ view.projection.percentToday|percent(0) }}</dd></div>
     </dl>
     <ol class="sim-plan">
         {%- set lt_lever_year = view.leverYear -%}
@@ -123,7 +123,7 @@
 {% if lt_standards is not empty %}
 <section class="card" aria-labelledby="lt-standards-title">
     <h2 id="lt-standards-title">{{ 'Trois niveaux de vie'|trans }}</h2>
-    <div class="table-scroll">
+    <div class="table-scroll" tabindex="0" role="region" aria-labelledby="lt-standards-title">
         <table class="table">
             <thead>
                 <tr>

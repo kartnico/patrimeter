@@ -13,11 +13,13 @@ use Patrimeter\Domain\Game\HabitPyramid;
 use Patrimeter\Domain\Game\SaverLevel;
 use Patrimeter\Domain\Game\SaverStage;
 use Patrimeter\Domain\Game\SaverStyle;
+use Patrimeter\Domain\Game\StarAction;
 use Patrimeter\Domain\Game\Streak;
 
 /**
- * The game of a user this month: each challenge measured now, the best stars ever reached (kept, never lowered), the
- * pyramid of habits (its floors and the one to work on), the entry streak and the declared style.
+ * The game of a user this month: each challenge measured now and what to do for its next star, the best stars ever
+ * reached (kept, never lowered), the pyramid of habits (its floors and the one to work on), the entry streak and the
+ * declared style.
  */
 final class GameView
 {
@@ -34,17 +36,22 @@ final class GameView
         public readonly HabitPyramid $pyramid,
     ) {}
 
-    /** Stars shown for a challenge: the best ever reached, at most what the challenge gives now. */
-    public function stars(Challenge $challenge): int
+    /** Where a challenge stands this month. */
+    public function result(Challenge $challenge): ChallengeResult
     {
-        $best = $this->best[$challenge->value] ?? 0;
         foreach ($this->results as $result) {
             if ($result->challenge === $challenge) {
-                return min($best, $result->maxStars());
+                return $result;
             }
         }
 
-        return $best;
+        return $challenge->evaluate($this->facts);
+    }
+
+    /** Stars shown for a challenge: the best ever reached, at most what the challenge gives now. */
+    public function stars(Challenge $challenge): int
+    {
+        return min($this->best[$challenge->value] ?? 0, $this->result($challenge)->maxStars());
     }
 
     public function totalStars(): int
@@ -75,31 +82,81 @@ final class GameView
         return $this->facts->streak();
     }
 
-    /** Stars kept and stars possible on a floor of the pyramid. */
-    public function floorStars(SaverStage $floor): int
+    /** @return list<ChallengeCard> the challenges, in the order of the style */
+    public function cards(): array
     {
-        return array_sum(array_map($this->stars(...), $floor->challenges()));
+        return array_map($this->card(...), $this->results);
     }
 
-    public function floorMaxStars(SaverStage $floor): int
+    /** @return list<ChallengeCard> those of a floor of the pyramid */
+    public function floorCards(SaverStage $floor): array
     {
-        return array_sum(array_map(static fn(ChallengeResult $result): int => $result->maxStars(), $this->floorResults($floor)));
+        return array_values(array_filter($this->cards(), static fn(ChallengeCard $card): bool => in_array($card->challenge(), $floor->challenges(), true)));
     }
 
-    /** @return list<ChallengeResult> the challenges of a floor, in the order of the style */
-    public function floorResults(SaverStage $floor): array
+    private function card(ChallengeResult $result): ChallengeCard
     {
-        return array_values(array_filter($this->results, static fn(ChallengeResult $result): bool => in_array($result->challenge, $floor->challenges(), true)));
-    }
-
-    /** The card of a challenge: its kept stars, its rail and what is missing for the next star. */
-    public function card(ChallengeResult $result): ChallengeCard
-    {
+        $stars = $this->stars($result->challenge);
         $remaining = $result->challenge === Challenge::FirstSteps
             ? array_values(array_filter(FirstStep::cases(), fn(FirstStep $step): bool => !$step->isDone($this->facts)))
             : [];
 
-        return new ChallengeCard($result, $this->stars($result->challenge), $remaining);
+        return new ChallengeCard($result, $stars, $remaining, $stars >= $result->maxStars() ? null : $this->action($result, $remaining));
+    }
+
+    /**
+     * What to do now towards the next star of a challenge; null when there is nothing but to keep the habit next month.
+     *
+     * @param list<FirstStep> $remaining first steps not done yet
+     */
+    private function action(ChallengeResult $result, array $remaining): ?StarAction
+    {
+        $facts = $this->facts;
+        $entry = match (true) {
+            $facts->accountCount === 0 && !$facts->hasProperty => StarAction::Accounts,
+            !$facts->hasEntered($facts->month) => StarAction::MonthEntered,
+            !$facts->monthComplete => StarAction::MonthCompleted,
+            default => null,
+        };
+        $budget = match (true) {
+            !$facts->hasHousehold => StarAction::Household,
+            !$facts->budgetEntered => StarAction::BudgetEntered,
+            default => null,
+        };
+
+        return match ($result->challenge) {
+            Challenge::FirstSteps => self::firstStep($remaining),
+            Challenge::Streak => $entry === StarAction::MonthCompleted ? null : $entry,
+            Challenge::UpToDate => $entry,
+            Challenge::Budget => $budget,
+            Challenge::Security => StarAction::Passkey,
+            Challenge::Precaution => $result->available ? StarAction::SeeBudget : $budget,
+            Challenge::NoConsumerCredit => match (true) {
+                $facts->enteredMonths === [] => $entry,
+                $result->value === 0 => StarAction::SeeLoans,
+                default => null,
+            },
+            Challenge::Goal => $result->available ? StarAction::SeeGoals : StarAction::Goal,
+            Challenge::SavingsRate => match (true) {
+                $facts->savingsRateTarget === null => StarAction::SavingsRate,
+                !$result->available => $budget,
+                $result->value === 0 => StarAction::SeeBudget,
+                default => null,
+            },
+        };
+    }
+
+    /**
+     * The first step to take: a property comes last, as not everybody has one.
+     *
+     * @param list<FirstStep> $remaining
+     */
+    private static function firstStep(array $remaining): ?StarAction
+    {
+        $actions = array_map(static fn(FirstStep $step): StarAction => StarAction::from($step->value), $remaining);
+        $others = array_values(array_filter($actions, static fn(StarAction $action): bool => $action !== StarAction::Property));
+
+        return $others[0] ?? $actions[0] ?? null;
     }
 
     /** The months of a calendar year, as the entry streak sees them. */

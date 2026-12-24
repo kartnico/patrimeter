@@ -48,6 +48,7 @@ final class Icons
         'upload' => 'M12 16V4M7 9l5-5 5 5M5 20h14',
         'install' => 'M7 2.5h10a1.5 1.5 0 0 1 1.5 1.5v16a1.5 1.5 0 0 1-1.5 1.5H7A1.5 1.5 0 0 1 5.5 20V4A1.5 1.5 0 0 1 7 2.5zM12 6.5v7M9 10.5l3 3 3-3M11 18h2',
         'plus' => 'M12 5v14M5 12h14',
+        'close' => 'M6 6l12 12M18 6 6 18',
         // Steps of the installation, drawn like the buttons of the browsers: share and add on an iPhone, a window that
         // goes to the taskbar on a computer.
         'share' => 'M12 14.5V3M8.5 6.5 12 3l3.5 3.5M8.5 10h-3v11h13V10h-3',

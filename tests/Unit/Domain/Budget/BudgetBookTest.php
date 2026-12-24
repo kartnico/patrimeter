@@ -27,6 +27,24 @@ final class BudgetBookTest extends TestCase
         self::assertSame('2026-09', $book->budgetAt(Month::fromString('2026-11'))?->month->toString());
     }
 
+    public function testTheBudgetInForceIsWorkedOutForEachMonth(): void
+    {
+        $budget = static fn(string $month, int $rent, int $leisure): MonthlyBudget => new MonthlyBudget(Month::fromString($month), [1 => 200_000], [1 => $rent, 2 => $leisure, 3 => 30_000]);
+        $book = new BudgetBook(
+            new Household([1 => 'Alex']),
+            [new BudgetCategory(1, 'Logement', BudgetGroup::Needs), new BudgetCategory(2, 'Loisirs', BudgetGroup::Wants), new BudgetCategory(3, 'Épargne', BudgetGroup::Savings)],
+            [new BudgetLine(1, 1, 'Loyer'), new BudgetLine(2, 2, 'Sorties'), new BudgetLine(3, 3, 'Livret')],
+            [$budget('2026-06', 80_000, 20_000), $budget('2026-10', 0, 0)],
+        );
+
+        self::assertNull($book->overviewAt(Month::fromString('2026-05')), 'before the first budget');
+        self::assertNull($book->expensesAt(Month::fromString('2026-05')));
+        self::assertSame(200_000, $book->overviewAt(Month::fromString('2026-08'))?->income, 'carried over');
+        self::assertSame(100_000, $book->expensesAt(Month::fromString('2026-08')), 'needs and wants, without the savings');
+        self::assertSame(30_000, $book->overviewAt(Month::fromString('2026-10'))?->savings());
+        self::assertNull($book->expensesAt(Month::fromString('2026-10')), 'a budget that plans no spending');
+    }
+
     public function testSavingsRateMonthsCountTheBudgetsInForceBackFromTheMonth(): void
     {
         // €2,000 of incomes; savings planned: €300 (15 %) from June, €100 (5 %) in September, €400 (20 %) from October.

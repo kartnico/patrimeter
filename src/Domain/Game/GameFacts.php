@@ -16,12 +16,14 @@ final class GameFacts
     /**
      * @param list<Month> $enteredMonths            months with at least one balance entered (not carried), ascending
      * @param int         $completeMonths           months where every account open in that month has its balance entered
+     * @param bool        $monthComplete            this month is one of them
      * @param int         $accountCount             accounts and loans other than the properties
      * @param int|null    $precautionMonths         whole months of the budget's spending covered by the emergency savings;
      *                                              null without a budget
      * @param int         $precautionTarget         months of spending aimed at (tax household setting)
      * @param int         $consumerCreditFreeMonths months in a row, up to this one, without any consumer loan left to repay
      * @param int         $budgetMonths             months with a budget entered
+     * @param bool        $budgetEntered            this month is one of them, rather than the budget of an earlier month carried over
      * @param int|null    $goalPercent              percentage reached by the most advanced savings goal; null without a goal
      * @param int|null    $savingsRateTarget        savings rate aimed at, in percent, chosen by the user; null: not chosen
      * @param int         $savingsRateMonths        months in a row whose budget plans at least that savings rate
@@ -30,6 +32,7 @@ final class GameFacts
         public readonly Month $month,
         public readonly array $enteredMonths = [],
         public readonly int $completeMonths = 0,
+        public readonly bool $monthComplete = false,
         public readonly int $accountCount = 0,
         public readonly bool $hasHousehold = false,
         public readonly bool $hasProperty = false,
@@ -37,6 +40,7 @@ final class GameFacts
         public readonly int $precautionTarget = Household::DEFAULT_PRECAUTION_MONTHS,
         public readonly int $consumerCreditFreeMonths = 0,
         public readonly int $budgetMonths = 0,
+        public readonly bool $budgetEntered = false,
         public readonly int $goalCount = 0,
         public readonly ?string $goalName = null,
         public readonly ?int $goalPercent = null,

@@ -33,8 +33,10 @@ flowchart LR
   `PrecautionCoverage` et `SavingsTrack` le rapprochent du patrimoine du mois ; `BudgetBook` garde un budget complet
   en mémoire et réunit ceux des membres d'un compte famille ; `Reorder` change l'ordre des catégories et des postes).
   `Goal/` : objectifs d'épargne (`SavingsGoal`, `GoalProgress` : effort nécessaire, rythme des six derniers mois,
-  statut, mois projeté). `Trend` : tendances sur 3, 6 et 12 mois. `PyramidAdvice` tire les recommandations du tableau
-  de bord de la pyramide du mois.
+  statut, mois projeté ; `GoalOutlook` : de quoi la cible sera faite à la date visée ; `GoalBook` les calcule tous à
+  partir des relevés et du budget lus une seule fois). `Game/` : défis (`Challenge` : seuils des étoiles,
+  `HabitPyramid`, `Streak` : mois saisis de suite, `StarAction` : ce qui rapproche d'une étoile). `Trend` : tendances
+  sur 3, 6 et 12 mois. `PyramidAdvice` tire les recommandations du tableau de bord de la pyramide du mois.
 - **`src/Application/`** : services applicatifs. `Calendar` fournit la date du jour, le mois courant et les horodatages
   UTC, à partir de l'horloge injectée (figée dans les tests). `Registration` gère l'inscription et la confirmation de
   l'adresse e-mail, `PasswordReset` le mot de passe oublié, `PropertyPortfolio` les biens et leur valeur nette,
@@ -43,7 +45,8 @@ flowchart LR
   (`ExportReader` lit un fichier en mémoire, sans base), `Carbure/` les dépenses réelles lues dans Carbure
   (`CarbureBudget`, client MCP `Infrastructure\Carbure\CarbureClient`), `Family/` le compte famille (`FamilyPortfolio` :
   membres importés, périmètres famille, membre ou ce compte, portefeuille et budget réunis), `Goals/` les objectifs
-  d'épargne (`SavingsGoals` : création, suivi, cible en mois de dépenses, épargne prévue au budget), `Demo/` le mode
+  d'épargne (`SavingsGoals` : création, modification, suivi), `Game/` les défis (`Game` mesure le mois et garde les
+  meilleures étoiles, `GameView` prépare la page, `NextStar` choisit la prochaine étoile à viser), `Demo/` le mode
   démonstration (`DemoAccounts`, `DemoPortfolio` : données d'exemple), `Reminder/` le rappel mensuel par e-mail
   (`EntryReminders`), `Supervision/` l'état servi à la supervision, `Simulation/` la page Simulation et la saisie des
   scénarios (`IncomeSimulation` : situation du foyer tirée du budget et du patrimoine du mois, scénarios prêts et
@@ -88,15 +91,16 @@ flowchart LR
   en découle (`SubscriptionGate`, après `AccountGateSubscriber`). Pas de webhook : l'état est relu chez Stripe sur la page
   de l'abonnement et par une tâche planifiée.
 - **`src/Twig/`** : dessins SVG faits sur le serveur, sans bibliothèque ni style en ligne : pyramide (`PyramidSvg`),
-  flux du budget (`BudgetSankeySvg`), jauge de l'épargne de précaution (`PrecautionGaugeSvg`), projection à long terme
-  (`ProjectionSvg`), réserves et bandes des scénarios de la simulation (`SimulationSvg`), QR code du TOTP
-  (`QrCodeSvg`) et icônes (`Icons`). Les graphiques de la simulation sont dessinés deux fois, pour un ordinateur et
-  pour un téléphone (`ChartFrame`). Jauge et données du graphique d'un objectif (`GoalVisuals`, graphique tracé par
-  Chart.js), données du sélecteur de mois (`MonthPicker`), formats de la langue (`AppExtension`), navigation
-  (`NavigationExtension` ; `EntryDueExtension` met en évidence la saisie du mois non faite), défis (`GameExtension`),
-  démonstration et visite guidée (`DemoExtension`), version en pied de page (`VersionExtension`) et lien vers la
-  documentation (`DocumentationExtension`). Le périmètre d'un compte famille est retenu en session
-  (`Http\PerimeterSelection`).
+  flux du budget et d'un objectif (`BudgetSankeySvg`, `GoalFlowSvg`, sur le dessin commun `Flow\FlowDiagram`), jauge de
+  l'épargne de précaution (`PrecautionGaugeSvg`), projection à long terme (`ProjectionSvg`), réserves et bandes des
+  scénarios de la simulation (`SimulationSvg`), QR code du TOTP (`QrCodeSvg`) et icônes (`Icons`). Les graphiques de la
+  simulation et les flux sont dessinés deux fois, pour un ordinateur et pour un téléphone (`ChartFrame`,
+  `Flow\FlowFrame`). Objectifs (`GoalVisuals` : flux, `GoalAdvice` : ce qu'il y a à faire, `GoalFigures` : détail du
+  calcul, données de la courbe tracée par Chart.js, chargé à l'ouverture du détail), données du sélecteur de mois
+  (`MonthPicker`), formats de la langue (`AppExtension`), navigation (`NavigationExtension` ; `EntryDueExtension` met en
+  évidence la saisie du mois non faite), défis (`GameExtension`, médailles `MedalSvg`), démonstration et visite guidée
+  (`DemoExtension`), version en pied de page (`VersionExtension`) et lien vers la documentation
+  (`DocumentationExtension`). Le périmètre d'un compte famille est retenu en session (`Http\PerimeterSelection`).
 
 ## Cycle d'une requête
 
@@ -189,7 +193,7 @@ déplacée vers un autre compte ne se déchiffre pas ([encryption.md](encryption
 - **Barre latérale** sur ordinateur, à partir de 1 024 pixels : la barre du haut d'une page connectée devient une
   colonne, en CSS seul (`grid-template`, sélecteur `:has(> .topbar)` : le rapport, sans barre, garde toute la
   largeur). Le contenu prend la largeur de sa colonne (`width: 100%`) : avec ses marges automatiques, il prendrait
-  celle de son bloc le plus large, et un bloc qui défile dans son cadre (les flux du budget) élargirait la page.
+  celle de son bloc le plus large, et un bloc qui défile dans son cadre (un grand tableau) élargirait la page.
 - **Micro-animations** : toutes dans un bloc `@media (prefers-reduced-motion: no-preference)` d'`app.css`, ce que
   vérifie `MotionTest` ; les tests de bout en bout et les captures demandent la réduction des animations.
 - **Icônes** : un seul jeu (`Twig\Icons`, fonction Twig `icon()`), des tracés SVG sur une grille de 24 unités avec le

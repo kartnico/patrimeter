@@ -12,11 +12,12 @@ use Patrimeter\Infrastructure\Persistence\BudgetRepository;
 use Patrimeter\Infrastructure\Persistence\SavingsGoalRepository;
 use Patrimeter\Infrastructure\Persistence\StatementRepository;
 use Patrimeter\Tests\Support\FunctionalTestCase;
+use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Savings goals (My account > Goals): creation with its starting point, validation, change, deletion, card of the
- * dashboard, and goals whose status changes with the monthly entry. Clock frozen in November 2026.
+ * Savings goals: creation with its starting point, validation, change, deletion, Goals page, and goals whose status
+ * changes with the monthly entry. Clock frozen in November 2026.
  */
 final class GoalsTest extends FunctionalTestCase
 {
@@ -52,16 +53,22 @@ final class GoalsTest extends FunctionalTestCase
         self::assertStringContainsString('Précaution', $crawler->filter('table.goal-list')->text());
 
         $goal = $this->client->request('GET', '/objectifs')->filter('section.goal');
-        self::assertStringContainsString('Mesuré sur le niveau Épargne de précaution', self::plain($goal->text()));
-        self::assertStringContainsString('départ : 6 600,00 € en novembre 2026', self::plain($goal->text()));
         self::assertStringContainsString('Trop tôt pour juger', $goal->filter('.goal-status')->text());
-        self::assertStringContainsString('Il faut mettre de côté 450,00 € par mois jusqu\'en novembre 2027.', self::plain($goal->text()));
-        self::assertStringContainsString('Le rythme se mesurera à partir du mois prochain.', self::plain($goal->text()));
-        // Gauge: 55 % reached; the planned trajectory gives 55 % too in its first month.
-        self::assertSame('55 %', self::plain($goal->filter('svg.goal-gauge .goal-gauge-value')->text()));
-        self::assertStringContainsString('la trajectoire prévue en donne 55 % ce mois-ci', (string) $goal->filter('svg.goal-gauge')->attr('aria-label'));
-        self::assertSame(['Montant actuel', 'Cible', 'Effort nécessaire', 'Rythme constaté'], $goal->filter('.goal-stats dt')->each(static fn($term): string => $term->text()));
-        self::assertSame('à mesurer', $goal->filter('.goal-stats dd')->last()->text());
+        self::assertSame('55 % atteint', self::plain($goal->filter('.goal-percent')->text()));
+        self::assertSame('Mettez de côté 450 € par mois pour tenir la date. Le rythme se mesurera à partir du mois prochain.', self::plain($goal->filter('.goal-advice')->text()));
+        // Its flow, for a computer and for a phone: no pace yet, nothing is on its way.
+        self::assertCount(2, $goal->filter('figure.goal-flow svg.sankey'));
+        self::assertSame(
+            'Objectif Précaution. Livret A : 6 600 € ; Déjà épargné : 6 600 € · 55 % ; Il manque : 5 400 € · 45 % ; Objectif · 12 000 € : nov. 2027.',
+            self::plain((string) $goal->filter('svg.is-narrow')->attr('aria-label')),
+        );
+        self::assertSame([
+            'Point de départ : 6 600,00 € novembre 2026',
+            'Montant actuel : 6 600,00 € Mesuré sur le niveau Épargne de précaution Livret A : 6 600 € 55 % de la cible ; la trajectoire prévue en donne 55 % ce mois-ci',
+            'Cible : 12 000,00 € novembre 2027',
+            'Effort nécessaire : 450,00 € / mois',
+            'Rythme constaté : à mesurer à partir du mois prochain',
+        ], self::figures($goal));
     }
 
     public function testAGoalStartsFromAChosenPastMonth(): void
@@ -130,13 +137,13 @@ final class GoalsTest extends FunctionalTestCase
         $crawler = $this->client->request('GET', '/objectifs');
         $card = $crawler->filter('section.goal');
         self::assertCount(1, $card);
-        self::assertStringContainsString('En retard', $card->filter('.goal-status')->text());
-        self::assertStringContainsString('Il faut mettre de côté 450,00 € par mois jusqu\'en novembre 2027.', self::plain($card->text()));
-        self::assertStringContainsString('Rythme constaté : 100,00 € par mois (moyenne des 6 derniers mois).', self::plain($card->text()));
-        self::assertStringContainsString('Il manque 350,00 € par mois.', self::plain($card->text()));
-        self::assertStringContainsString('À ce rythme, objectif atteint en mai 2031, plus de 3 ans après la date prévue.', self::plain($card->text()));
-
-        self::assertCount(6, $crawler->filter('.goal-history li'));
+        self::assertSame('En retard', $card->filter('.goal-head .goal-status')->text());
+        self::assertSame('Mettez de côté 450 € par mois pour tenir la date. À votre rythme actuel, 100 € par mois, ce serait en mai 2031.', self::plain($card->filter('.goal-advice')->text()));
+        self::assertContains('Rythme constaté : 100,00 € / mois moyenne des 6 derniers mois', self::figures($card));
+        self::assertContains('Atteint à ce rythme : mai 2031 3 ans après la date prévue', self::figures($card));
+        self::assertCount(6, $card->filter('.goal-history li'));
+        self::assertNull($card->filter('details.goal-details')->attr('open'), 'the figures and the curve are folded');
+        self::assertStringContainsString('ce n\'est pas un conseil en investissement', $crawler->filter('main')->text());
         $this->client->request('GET', '/');
         self::assertSelectorNotExists('.goals-card', 'no longer on the wealth page');
     }
@@ -164,14 +171,13 @@ final class GoalsTest extends FunctionalTestCase
         $crawler = $this->client->followRedirect();
         self::assertStringContainsString('6 mois de dépenses', self::plain($crawler->filter('table.goal-list')->text()));
         $crawler = $this->client->request('GET', '/objectifs');
-        self::assertStringContainsString('cible : 6 mois de dépenses du budget', self::plain($crawler->filter('section.goal')->text()));
-        self::assertStringContainsString('Cible 6 000,00 €', self::plain($crawler->filter('section.goal .goal-stats')->text()));
+        self::assertContains('Cible : 6 000,00 € novembre 2027 6 mois de dépenses du budget', self::figures($crawler->filter('section.goal')));
 
         // The spending rises: the target follows.
         $budgets = self::service(BudgetRepository::class);
         $budgets->saveBudget($owner, new MonthlyBudget(Month::fromString('2026-11'), [1 => 300_000], [$ids['line'] => 150_000]));
         $crawler = $this->client->request('GET', '/objectifs');
-        self::assertStringContainsString('Cible 9 000,00 €', self::plain($crawler->filter('section.goal .goal-stats')->text()));
+        self::assertContains('Cible : 9 000,00 € novembre 2027 6 mois de dépenses du budget', self::figures($crawler->filter('section.goal')));
 
         $this->submit('/saisie/objectifs/nouveau', ['name' => 'X', 'kind' => 'spending', 'spending_months' => '99', 'target' => '', 'target_month' => '2027-11', 'scope' => 'net', 'level' => ''], '/saisie/objectifs/nouveau');
         self::assertStringContainsString('de 1 à 36', $this->client->getCrawler()->filter('#err-spending_months')->text());
@@ -201,13 +207,11 @@ final class GoalsTest extends FunctionalTestCase
         $this->submit('/saisie/objectifs/nouveau', $fields, '/saisie/objectifs/nouveau');
         self::assertResponseRedirects('/saisie/objectifs', Response::HTTP_SEE_OTHER);
         $crawler = $this->client->request('GET', '/objectifs');
-        $text = self::plain($crawler->filter('section.goal')->text());
-        self::assertStringContainsString('Mesuré sur le patrimoine net hors résidence principale', $text);
-        self::assertStringContainsString('cible : 25 fois les dépenses annuelles du budget (retrait de 4 % par an)', $text);
-        self::assertStringContainsString('Montant actuel 6 600,00 €', $text, 'the house is left out');
-        self::assertStringContainsString('Cible 300 000,00 €', $text);
-        self::assertStringContainsString('12 000 € de dépenses par an ÷ 4 %', $text);
-        self::assertStringContainsString('avec 2 % de rendement réel supposé', $text);
+        $figures = self::figures($crawler->filter('section.goal'));
+        self::assertStringStartsWith('Montant actuel : 6 600,00 € Mesuré sur le patrimoine net hors résidence principale', $figures[1], 'the house is left out');
+        self::assertSame('Cible : 300 000,00 € décembre 2048 12 000 € de dépenses par an au budget ÷ 4 %', $figures[2]);
+        self::assertStringEndsWith('avec 2 % de rendement réel supposé', $figures[3]);
+        $text = self::plain($crawler->filter('main')->text());
         self::assertStringContainsString('ce n\'est pas un conseil en investissement', $text);
         self::assertStringContainsString('Les rendements passés ne préjugent pas des rendements futurs', $text);
         $goal = self::service(SavingsGoalRepository::class)->all(self::owner())[0];
@@ -234,7 +238,8 @@ final class GoalsTest extends FunctionalTestCase
 
         $crawler = $this->client->request('GET', '/objectifs');
 
-        self::assertStringContainsString('Votre budget prévoit 300,00 € par mois vers ces comptes : il en faudrait 450,00 €.', self::plain($crawler->filter('section.goal')->text()));
+        self::assertSame('Mettez de côté 450 € par mois pour tenir la date. Votre budget en prévoit 300 € : ajoutez 150 €, ou repoussez la date.', self::plain($crawler->filter('.goal-advice')->text()));
+        self::assertContains('Prévu au budget : 300,00 € / mois', self::figures($crawler->filter('section.goal')));
         $chart = $crawler->filter('figure.goal-chart');
         self::assertCount(1, $chart);
         $canvas = $chart->filter('canvas[data-goal-chart]');
@@ -247,6 +252,29 @@ final class GoalsTest extends FunctionalTestCase
         self::assertSame([600_000, 610_000], array_slice((array) ($data['actual'] ?? []), 0, 2), 'reached, month after month');
         self::assertSame(780_000, ((array) ($data['projection'] ?? []))[18] ?? null, 'at the current pace by the target month');
         self::assertSame(1_200_000, ((array) ($data['plan'] ?? []))[18] ?? null, 'planned trajectory up to the target');
+    }
+
+    public function testAGoalWhoseDatePassedCanBeChangedRightAway(): void
+    {
+        $id = self::service(SavingsGoalRepository::class)->create(self::owner(), new SavingsGoal(0, 'Voyage', 700_000, Month::fromString('2026-10'), GoalScope::Accounts, null, [$this->livret], Month::fromString('2026-05'), 600_000));
+
+        $advice = $this->client->request('GET', '/objectifs')->filter('.goal-advice');
+
+        self::assertSame('Il manque encore 400 €. L\'échéance est passée : repoussez la date ou ajustez le montant. Modifier l\'objectif', self::plain($advice->text()));
+        self::assertSame("/saisie/objectifs/$id", $advice->filter('a')->attr('href'));
+    }
+
+    public function testChartJsIsOnlyNamedByThePage(): void
+    {
+        self::assertCount(0, $this->client->request('GET', '/objectifs')->filter('script[data-chart-library]'), 'no goal, no curve');
+        $this->givenAGoal();
+
+        $scripts = $this->client->request('GET', '/objectifs')->filter('script[data-chart-library]');
+
+        self::assertCount(1, $scripts);
+        self::assertStringContainsString('/js/goals', (string) $scripts->attr('src'));
+        self::assertStringContainsString('/vendor/chart.js/chart.umd.min', (string) $scripts->attr('data-chart-library'), 'loaded by goals.js when a curve is opened');
+        self::assertSelectorNotExists('script[src*="chart.umd"]');
     }
 
     public function testTheGoalsPageInvitesToSetAGoal(): void
@@ -268,6 +296,12 @@ final class GoalsTest extends FunctionalTestCase
         $this->submit('/saisie/objectifs/nouveau', ['name' => 'Encore', 'target' => '10', 'target_month' => '2027-01', 'scope' => 'net', 'level' => ''], '/objectifs');
         $this->client->followRedirect();
         self::assertStringContainsString('Vous avez déjà 20 objectifs', $this->flashes());
+    }
+
+    /** @return list<string> lines of the figures of a goal: "label : value and notes" */
+    private static function figures(Crawler $goal): array
+    {
+        return $goal->filter('.goal-figures > div')->each(static fn(Crawler $line): string => self::plain($line->filter('dt')->text() . ' : ' . $line->filter('dd')->text()));
     }
 
     /** Text with the spaces of the amounts (narrow no-break, no-break) as plain spaces. */

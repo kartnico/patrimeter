@@ -554,6 +554,27 @@ describe('graphiques dont les parties s’éclairent ensemble', () => {
         expect(button.getAttribute('aria-pressed')).toBe('false');
     });
 
+    test('a click on a part unfolds the block of its key under the chart, one at a time', () => {
+        start(`<section data-highlight>
+            <svg><path data-part="needs"/><path data-part="wants"/><path data-part="available"/></svg>
+            <details data-part="needs"></details><details data-part="wants"></details>
+        </section>`);
+        const click = (key) =>
+            document
+                .querySelector(`path[data-part="${key}"]`)
+                .dispatchEvent(new MouseEvent('click', { bubbles: true }));
+        const open = () => Array.from(document.querySelectorAll('details[open]'), (block) => block.dataset.part);
+        click('needs');
+        expect(open()).toEqual(['needs']);
+        click('wants');
+        expect(open()).toEqual(['wants']);
+        click('available');
+        expect(open()).toEqual([]);
+        click('needs');
+        click('needs');
+        expect(open()).toEqual([]);
+    });
+
     test('chaque graphique a sa boîte, et ceux que l’éditeur de scénarios redessine répondent aussi', () => {
         start('<div data-simulation-results></div>');
         // Drawn after the page has loaded, as simulation.js does.

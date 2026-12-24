@@ -19,7 +19,6 @@ final class HabitPyramidTest extends TestCase
         $pyramid = HabitPyramid::of(new GameFacts(self::month()), null);
 
         self::assertNull($pyramid->reached());
-        self::assertSame(0, $pyramid->builtCount());
         self::assertSame(SaverStage::Discovery, $pyramid->current());
         self::assertSame([FloorState::Building, FloorState::Upcoming, FloorState::Upcoming, FloorState::Upcoming, FloorState::Upcoming], self::states($pyramid));
     }
@@ -52,7 +51,6 @@ final class HabitPyramidTest extends TestCase
         self::assertSame(SaverStage::Serene, $pyramid->reached());
         self::assertSame(SaverStage::Serene, $pyramid->best());
         self::assertSame(SaverStage::Builder, $pyramid->current());
-        self::assertSame(4, $pyramid->builtCount());
     }
 
     public function testFiveFloorsThatHoldLeaveNothingToWorkOn(): void
@@ -64,7 +62,6 @@ final class HabitPyramidTest extends TestCase
 
         self::assertNull($pyramid->current());
         self::assertNull($pyramid->measure());
-        self::assertSame(5, $pyramid->builtCount());
         self::assertSame(array_fill(0, 5, FloorState::Built), self::states($pyramid));
     }
 

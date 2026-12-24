@@ -1,0 +1,42 @@
+{#-
+    The entry streak, in large, and the twelve months of the year as it sees them: entered, forgiven, missed, due, later,
+    each state said in words. An earlier year (?annee=) shows its own months. Variables: game (GameView), year.
+-#}
+{%- set streak_year = game.entryYear(year) -%}
+{%- set streak_now = year == game.facts.month.year -%}
+{%- set streak_forgiven = streak_year.count(constant('Patrimeter\\Domain\\Game\\EntryMonthState::Forgiven')) -%}
+{%- set streak_count = streak_now ? game.streak.length : streak_year.count(constant('Patrimeter\\Domain\\Game\\EntryMonthState::Entered')) -%}
+<section class="card streak" aria-labelledby="streak-title">
+    <h2 id="streak-title">{{ streak_now ? 'Votre série'|trans : 'Bilan %year%'|trans({'%year%': year}) }}</h2>
+    <p class="streak-count">
+        <span class="streak-flame">{{ icon(streak_now ? 'flame' : 'calendar-check') }}</span>
+        <strong>{{ streak_count }}</strong>
+        <span>{{ streak_now ? 'mois saisi de suite|mois saisis de suite'|trans({'%count%': streak_count}) : 'mois saisi|mois saisis'|trans({'%count%': streak_count}) }}</span>
+    </p>
+    <ol class="year-months">
+        {% for streak_month in streak_year.months %}
+        {%- set streak_state = streak_month.state.value -%}
+        <li class="is-{{ streak_state }}">
+            {%- if streak_state != 'later' %}<a href="{{ path('app_entry', {mois: streak_month.month.toString}) }}" title="{{ 'Saisir les soldes %of_month%'|trans({'%of_month%': streak_month.month|month_of}) }}">{% endif -%}
+            <span class="year-month-mark" aria-hidden="true">{% if streak_state == 'entered' %}{{ icon('check') }}{% endif %}</span>
+            <span class="year-month-name">{{ streak_month.month|month_name }}</span><span class="visually-hidden">{{ streak_month.state.label|trans }}</span>
+            {%- if streak_state != 'later' %}</a>{% endif %}</li>
+        {% endfor %}
+    </ol>
+    <p class="muted small">
+        {%- if not streak_now -%}
+        {{ streak_forgiven > 0 ? '%count% oubli pardonné|%count% oublis pardonnés'|trans({'%count%': streak_forgiven}) }}
+        {%- elseif game.streak.jokerLeftIn(year) -%}
+        {{ 'Un oubli par an est pardonné ; celui de %year% reste disponible.'|trans({'%year%': year}) }}
+        {%- else -%}
+        {{ 'L\'oubli pardonné de %year% est utilisé : le prochain arrêtera la série.'|trans({'%year%': year}) }}
+        {%- endif -%}
+    </p>
+    {% if year > game.firstYear or not streak_now %}
+    <p class="streak-years">
+        {%- if year > game.firstYear %}<a href="{{ path('app_challenges', {annee: year - 1, _fragment: 'streak-title'}) }}">{{ 'Bilan %year%'|trans({'%year%': year - 1}) }}</a>{% endif %}
+        {%- if year + 1 < game.facts.month.year %}<a href="{{ path('app_challenges', {annee: year + 1, _fragment: 'streak-title'}) }}">{{ 'Bilan %year%'|trans({'%year%': year + 1}) }}</a>{% endif %}
+        {%- if not streak_now %}<a href="{{ path('app_challenges', {_fragment: 'streak-title'}) }}">{{ 'Votre série'|trans }}</a>{% endif %}
+    </p>
+    {% endif %}
+</section>

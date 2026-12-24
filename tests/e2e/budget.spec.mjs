@@ -6,7 +6,17 @@ test('budget : totaux pendant la frappe, enregistrement du mois, flux et règle 
     await logIn(page, seededUser(16));
     await page.goto('/budget');
     await expect(page.locator('h1')).toContainText('Budget');
-    await expect(page.locator('svg.sankey')).toBeVisible();
+    // On a phone, the flow holds in the width of the screen; a touch on a group lists its categories, a second folds them.
+    const flow = page.locator('svg.sankey').filter({ visible: true });
+    await expect(flow).toHaveCount(1);
+    expect(await page.locator('.budget-flows').evaluate((card) => card.scrollWidth <= card.clientWidth)).toBe(true);
+    const needs = page.locator('.flow-groups details[data-part="needs"]');
+    await expect(needs.getByText('Logement')).toBeHidden();
+    await flow.locator('.sankey-label[data-part="needs"]').click();
+    await expect(needs.getByText('Logement')).toBeVisible();
+    await expect(needs).toHaveClass(/is-highlighted/);
+    await flow.locator('.sankey-label[data-part="needs"]').click();
+    await expect(needs.getByText('Logement')).toBeHidden();
     await expect(page.locator('.budget-rule tbody tr')).toHaveCount(4);
 
     await page.getByRole('link', { name: /^Modifier le budget/ }).click();

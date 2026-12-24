@@ -381,7 +381,10 @@ final class DemoTest extends FunctionalTestCase
         self::assertResponseIsSuccessful();
         self::assertSelectorExists('nav.nav a[href="/defis"]');
         self::assertMatchesRegularExpression('/[1-9]\d* étoiles?/', $crawler->filter('.star-total')->text(), 'three years of example data earn stars');
-        self::assertGreaterThan(0, $crawler->filter('.floor-panel.is-shown .challenge-row')->count(), 'and leave a floor to build, with its challenges');
+        self::assertCount(1, $crawler->filter('.habit-floor.is-building'), 'and leave a floor to build');
+        // Nothing the demonstration refuses: neither a passkey to register, nor the settings of the profile.
+        self::assertCount(1, $crawler->filter('.next-star'));
+        self::assertCount(0, $crawler->filter('main a[href^="/securite"]'));
     }
 
     public function testAnExpiredSignInPageLeadsBackToItInsteadOfAnError(): void

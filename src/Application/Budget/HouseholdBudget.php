@@ -210,9 +210,7 @@ final class HouseholdBudget
      */
     public function trends(UserId $owner, Month $month): ?array
     {
-        $household = $this->budgets->household($owner);
-
-        return $household === null ? null : self::trendsOf(new BudgetBook($household, $this->budgets->categories($owner), $this->budgets->lines($owner), $this->budgets->budgets($owner)), $month);
+        return self::trendsOf($this->budgets->book($owner), $month);
     }
 
     /**
@@ -225,15 +223,10 @@ final class HouseholdBudget
         if ($book === null) {
             return null;
         }
-        $overview = static function (Month $m) use ($book): ?BudgetOverview {
-            $budget = $book->budgetAt($m);
-
-            return $budget === null ? null : new BudgetOverview($book->household, $budget, $book->categories, $book->lines);
-        };
 
         return [
-            'expenses' => Trend::averages(static fn(Month $m): ?int => $overview($m)?->expenses(), $month),
-            'savings' => Trend::averages(static fn(Month $m): ?int => $overview($m)?->savings(), $month),
+            'expenses' => Trend::averages(static fn(Month $m): ?int => $book->overviewAt($m)?->expenses(), $month),
+            'savings' => Trend::averages(static fn(Month $m): ?int => $book->overviewAt($m)?->savings(), $month),
         ];
     }
 

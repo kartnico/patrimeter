@@ -236,7 +236,6 @@
         document.querySelectorAll('[data-theme-toggle]').forEach(initThemeToggle);
         document.querySelectorAll('[data-locale-menu], [data-dropdown]').forEach(initDropdown);
         initHighlights();
-        document.querySelectorAll('[data-floor-board]').forEach(initFloorBoard);
         document.querySelectorAll('select[data-household-count]').forEach(initHouseholdCount);
         document.querySelectorAll('[data-month-field]').forEach(initMonthField);
         document.querySelectorAll('[data-password-meter]').forEach(initPasswordMeter);
@@ -1269,7 +1268,8 @@
      * simulation chart. Inside a box marked data-highlight, an element with data-part="<key> [<key>…]" belongs to each
      * of its keys and answers to the first one: hovered, focused or clicked, it highlights every element of that key
      * (is-highlighted; the box gets has-highlight and fades the rest). A click keeps the highlight (aria-pressed on a
-     * legend button); a second click, a click elsewhere or Escape lets it go. Filters (radio groups
+     * legend button) and unfolds the block of that key under the chart, if any (categories of a budget group on a
+     * phone); a second click, a click elsewhere or Escape lets it go. Filters (radio groups
      * data-highlight-filter, hidden without this script) highlight what belongs to every key chosen, while nothing is
      * hovered nor kept. The listeners sit on the document, so that the charts the scenario editor redraws
      * (simulation.js) answer too. The tiers of the pyramid carry their level in their class (pyr-<level>, PyramidSvg,
@@ -1355,6 +1355,9 @@
                     kept.set(scope, key);
                 }
                 show(scope, key);
+                scope.querySelectorAll('details[data-part]').forEach((block) => {
+                    block.open = kept.get(scope) === block.dataset.part;
+                });
             }
         });
         document.addEventListener('change', (event) => {
@@ -1370,85 +1373,6 @@
                     kept.delete(scope);
                     show(scope, null);
                 });
-            }
-        });
-    }
-
-    /**
-     * Challenges page: the panel of one floor beside the pyramid of habits, as the levels of the wealth pyramid. A
-     * floor hovered or focused shows its panel while the pointer or the focus stays on it; touched or clicked, it keeps
-     * it (and brings it into view when it sits below the pyramid, on a phone). A link to #etage-<floor> opens with that
-     * floor. Without JavaScript every panel follows the pyramid and the floors are links to them.
-     */
-    function initFloorBoard(board) {
-        const panels = board.querySelector('.floor-panels');
-        const floors = Array.from(board.querySelectorAll('.habit-floor[data-floor]'));
-        if (!panels || floors.length === 0) {
-            return;
-        }
-        const still = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
-        const panelOf = (floor) => panels.querySelector(`.floor-panel[data-floor="${floor}"]`);
-        let kept = panels.querySelector('.floor-panel.is-shown')?.dataset.floor ?? floors[0].dataset.floor;
-        const floorInAddress = () => {
-            const floor = window.location.hash.match(/^#etage-([a-z_]+)$/)?.[1];
-            return floor && panelOf(floor) ? floor : null;
-        };
-        kept = floorInAddress() ?? kept;
-        const show = (floor) => {
-            panels.querySelectorAll('.floor-panel').forEach((panel) => {
-                panel.classList.toggle('is-shown', panel.dataset.floor === floor);
-            });
-            floors.forEach((item) => {
-                item.classList.toggle('is-shown', item.dataset.floor === floor);
-                item.querySelector('a')?.setAttribute('aria-expanded', String(item.dataset.floor === floor));
-            });
-        };
-        panels.classList.add('is-interactive');
-        board.classList.add('has-floor-panels');
-        show(kept);
-        // A link to another floor on this very page (the pyramid of the dashboard card, a bookmark).
-        window.addEventListener('hashchange', () => {
-            kept = floorInAddress() ?? kept;
-            show(kept);
-        });
-
-        const floorOf = (target) => target?.closest?.('.habit-floor[data-floor]')?.dataset.floor ?? null;
-        const pyramid = floors[0].closest('ol');
-        pyramid.addEventListener('mouseover', (event) => {
-            const floor = floorOf(event.target);
-            if (floor !== null) {
-                board.classList.add('is-pointing');
-                show(floor);
-            }
-        });
-        pyramid.addEventListener('mouseleave', () => {
-            board.classList.remove('is-pointing');
-            show(kept);
-        });
-        pyramid.addEventListener('focusin', (event) => {
-            const floor = floorOf(event.target);
-            if (floor !== null) {
-                show(floor);
-            }
-        });
-        pyramid.addEventListener('focusout', (event) => {
-            if (floorOf(event.relatedTarget) === null) {
-                show(kept);
-            }
-        });
-        pyramid.addEventListener('click', (event) => {
-            const floor = floorOf(event.target);
-            if (floor === null) {
-                return;
-            }
-            event.preventDefault();
-            kept = floor;
-            show(floor);
-            history.replaceState(null, '', `#etage-${floor}`);
-            // On a phone the panel sits under the pyramid: brought into view, its top just under the header.
-            const panel = panelOf(floor);
-            if (panel && panel.getBoundingClientRect().top > window.innerHeight * 0.6) {
-                panel.scrollIntoView({ block: 'start', behavior: still ? 'auto' : 'smooth' });
             }
         });
     }

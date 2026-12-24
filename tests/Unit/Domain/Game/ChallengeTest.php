@@ -33,13 +33,10 @@ final class ChallengeTest extends TestCase
 
         $up = Challenge::UpToDate->evaluate($facts);
         self::assertSame([2, 3, 6], [$up->stars(), $up->maxStars(), $up->value]);
-        self::assertSame(12, $up->nextThreshold());
-        self::assertSame(0, $up->percent(), '6 of 12, from the second star at 6');
 
         $precaution = Challenge::Precaution->evaluate($facts);
         self::assertSame([1, 3, 6], $precaution->thresholds, 'one month, half of the target, the target');
         self::assertSame(1, $precaution->stars());
-        self::assertSame(50, $precaution->percent(), '2 months, from 1 to 3');
 
         self::assertSame(3, Challenge::NoConsumerCredit->evaluate($facts)->stars());
         self::assertSame(1, Challenge::Budget->evaluate($facts)->stars());

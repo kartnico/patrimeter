@@ -58,7 +58,8 @@ another month.
 
 - **Summary**: your savings rate, income, expenses, savings and what is left **available** (or the **overspend**).
 - **Budget flows**: a chart that follows the money, from each person's income to the categories. The **Household
-  member** and **Type** filters highlight one person or one group of expenses.
+  member** and **Type** filters highlight one person or one group of expenses. On a phone, the chart stops at the
+  groups: tap one to see its categories.
 - **50/30/20 rule**: the share of income of each group, against its target.
 - **Joint account**: each adult's payment. Without a joint account, **Shared expenses** gives each person's share.
 - **What each person has left**: their income, minus their payment into the joint account, minus their own expenses

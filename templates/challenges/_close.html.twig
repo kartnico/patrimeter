@@ -1,0 +1,3 @@
+{#- Closes the window it sits in (popover attribute). It takes the focus when the window opens: the keyboard and the screen
+    reader are inside it, and find its content just after. Variable: target (id of the window). -#}
+<button type="button" class="game-sheet-close" popovertarget="{{ target }}" popovertargetaction="hide" autofocus>{{ icon('close') }}<span class="visually-hidden">{{ 'Fermer'|trans }}</span></button>

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Patrimeter\Infrastructure\Persistence;
 
 use Doctrine\DBAL\Connection;
+use Patrimeter\Domain\Budget\BudgetBook;
 use Patrimeter\Domain\Budget\BudgetCategory;
 use Patrimeter\Domain\Budget\BudgetGroup;
 use Patrimeter\Domain\Budget\BudgetLine;
@@ -32,6 +33,14 @@ final class BudgetRepository
         private readonly Connection $connection,
         private readonly Vault $vault,
     ) {}
+
+    /** Whole budget of the user, with every month saved; null without a household. */
+    public function book(UserId $owner): ?BudgetBook
+    {
+        $household = $this->household($owner);
+
+        return $household === null ? null : new BudgetBook($household, $this->categories($owner), $this->lines($owner), $this->budgets($owner));
+    }
 
     public function household(UserId $owner): ?Household
     {

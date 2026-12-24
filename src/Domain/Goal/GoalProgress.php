@@ -13,7 +13,7 @@ use Patrimeter\Domain\NetWorthSnapshot;
  * - pace: average change of the perimeter over the last 6 months (fewer since the start of the goal), which smooths
  *   the ups and downs of the markets;
  * - status: Ahead from 120 % of the effort, On track from 100 %, Watch from 80 %, Late below (or target month passed);
- * - projected month at the current pace, and the shortfall per month;
+ * - projected month at the current pace;
  * - with a real return assumed by the user (goal of financial independence), the same effort and projected month with
  *   that growth: each month the perimeter grows by the monthly rate ((1 + yearly rate)^(1/12) − 1), then the pace is
  *   added. Rates are computed in floating point, amounts are rounded to the cent.
@@ -114,6 +114,20 @@ final class GoalProgress
         return $values;
     }
 
+    /**
+     * Value of the perimeter in the target month at the current pace, with the assumed return if there is one; null if
+     * there is nothing left to project (target reached, target month passed) or no pace yet.
+     */
+    public function valueInTargetMonth(): ?int
+    {
+        if ($this->pace === null || $this->required === null || $this->overdue) {
+            return null;
+        }
+        $months = $this->month->monthsUntil($this->goal->targetMonth);
+
+        return $this->growthValues($months)[$months] ?? $this->value + $this->pace * $months;
+    }
+
     /** Saving needed each month to go from $value to $target in $months at $rate (0 if growth alone is enough). */
     private static function payment(int $value, int $target, int $months, float $rate): int
     {
@@ -185,24 +199,10 @@ final class GoalProgress
         return max(0, min(100, intdiv(max(0, $planned) * 100, $goal->targetCents)));
     }
 
-    /** What the pace lacks each month to keep the date (cents), 0 if it is enough. */
-    public function shortfall(): int
-    {
-        return $this->required === null || $this->overdue ? 0 : max(0, $this->required - ($this->pace ?? 0));
-    }
-
     /** What the budget's planned savings lack to cover the effort needed each month (cents), 0 if enough, null if unknown. */
     public function plannedShortfall(): ?int
     {
         return $this->planned === null || $this->required === null || $this->overdue ? null : max(0, $this->required - $this->planned);
-    }
-
-    /** Whole years between the target month and the projected month (rounded down), or null. */
-    public function delayYears(): ?int
-    {
-        $months = $this->delayMonths();
-
-        return $months === null ? null : intdiv($months, 12);
     }
 
     /** Months between the target month and the projected month (positive: later than planned), or null. */

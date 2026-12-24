@@ -1,111 +1,55 @@
 {% extends 'base.html.twig' %}
 
-{#- Challenges and stars: the pyramid of habits (five floors built from the base) beside the panel of one floor, its
-    condition and its challenges (the floor to work on, another one hovered or touched), the year of entries, settings.
-    Every value is prepared by GameView. -#}
+{#-
+    Challenges and stars at a glance: the star to aim at now, the pyramid of habits, the streak and its year, then a medal
+    for each challenge. A floor or a medal touched opens its details in a window of the browser (popover attribute, no
+    script). Every value is prepared by GameView and NextStar.
+-#}
 {% block title %}{{ 'Défis'|trans }}{% endblock %}
 
 {% block body %}
-{%- set game_pyramid = game.pyramid -%}
-{%- set game_current = game_pyramid.current -%}
-{%- set game_measure = game_pyramid.measure -%}
-{%- set game_streak = game.streak -%}
-{#- Floor shown beside the pyramid: the one to work on, the top one when the five hold. -#}
-{%- set game_shown = game_current ?? (game_pyramid.floors|last).floor -%}
 <div class="page-head">
     <h1>{{ 'Défis'|trans }}</h1>
     <p class="star-total">{{ include('challenges/_star.html.twig', with_context = false) }}<strong>{{ game.totalStars }}</strong> <span>{{ 'étoile sur %total%|étoiles sur %total%'|trans({'%count%': game.totalStars, '%total%': game.maxStars}) }}</span></p>
 </div>
 
-{#- Hovered, focused or touched, a floor of the pyramid shows its panel beside it, as the levels of the wealth pyramid
-    do (app.js, data-floor-board); without JavaScript every panel follows the pyramid. -#}
-<div class="pyramid-board" data-floor-board>
-    <section class="card habit-pyramid" aria-labelledby="pyramid-title">
-        <h2 id="pyramid-title">{{ 'Votre pyramide d\'habitudes'|trans }}</h2>
-        <p class="caption">{{ '%count% étage construit sur 5, %month%|%count% étages construits sur 5, %month%'|trans({'%count%': game_pyramid.builtCount, '%month%': game.facts.month|month_label}) }}</p>
-        {{ include('challenges/_pyramid.html.twig', {pyramid: game_pyramid, link_base: '', shown: game_shown}, with_context = false) }}
-        {% if game_current is null %}
-        <p class="floor-complete">{{ 'Les cinq étages tiennent ce mois-ci.'|trans }}</p>
-        {% endif %}
-    </section>
+{{ include('challenges/_next.html.twig', {game: game, next: next_star(game)}, with_context = false) }}
 
-    <div class="floor-panels">
-        {% for game_floor in game_pyramid.floors %}
-        {%- set game_state = game_floor.state.value -%}
-        {%- set game_value = game_floor.floor.value -%}
-        <section id="etage-{{ game_value }}" class="card floor-panel is-{{ game_state }}{{ game_floor.floor == game_shown ? ' is-shown' }}" data-floor="{{ game_value }}" aria-labelledby="etage-{{ game_value }}-title">
-            <div class="floor-panel-head">
-                <span class="floor-badge" aria-hidden="true">{{ game_floor.floor.number }}</span>
-                <div class="floor-panel-name">
-                    <h2 id="etage-{{ game_value }}-title">{{ game_floor.floor.label|trans }}</h2>
-                    <p class="floor-rank">{{ {
-                        built: 'Étage %number% sur 5, construit',
-                        building: 'Étage %number% sur 5, en construction',
-                        rebuild: 'Étage %number% sur 5, à reconstruire',
-                        upcoming: 'Étage %number% sur 5, à venir',
-                    }[game_state]|trans({'%number%': game_floor.floor.number}) }}</p>
-                </div>
-                {{ include('challenges/_stars.html.twig', {earned: game.floorStars(game_floor.floor), total: game.floorMaxStars(game_floor.floor)}, with_context = false) }}
-            </div>
-            <p class="floor-requirement">{{ game_floor.floor.requirement|trans }}</p>
-            {% if game_floor.floor == game_current and game_measure %}
-            <div class="bar-item"><span>{{ game_current.measureLabel|trans }}</span><b>{{ '%count% sur %total%'|trans({'%count%': game_measure.value, '%total%': game_measure.target}) }}</b>
-                <progress class="game-bar" value="{{ game_measure.value }}" max="{{ game_measure.target }}" aria-label="{{ '%name% : %count% sur %total%'|trans({'%name%': game_current.measureLabel|trans, '%count%': game_measure.value, '%total%': game_measure.target}) }}"></progress></div>
-            {% endif %}
-            {% if game_state == 'rebuild' %}
-            <p class="floor-warning">{{ icon('warning') }}<span>{{ 'Cet étage tenait déjà : il redevient solide dès que sa condition est de nouveau remplie. Vos étoiles restent acquises.'|trans }}</span></p>
-            {% endif %}
-            <ul class="challenge-rows">
-                {% for result in game.floorResults(game_floor.floor) %}{{ include('challenges/_challenge.html.twig', {card: game.card(result), savings_rates: savings_rates, savings_rate_target: game.facts.savingsRateTarget}, with_context = false) }}{% endfor %}
-            </ul>
-        </section>
+<div class="game-board">
+    <section class="card habit-pyramid" aria-labelledby="pyramid-title">
+        <h2 id="pyramid-title">{{ 'Votre pyramide'|trans }}</h2>
+        {{ include('challenges/_pyramid.html.twig', {pyramid: game.pyramid, details: true}, with_context = false) }}
+        {% for game_floor in game.pyramid.floors %}
+        {{ include('challenges/_floor.html.twig', {game: game, floor: game_floor.floor, state: game_floor.state}, with_context = false) }}
         {% endfor %}
-    </div>
+    </section>
+    {{ include('challenges/_streak.html.twig', {game: game, year: year}, with_context = false) }}
 </div>
 
-{%- set game_year = game.entryYear(year) -%}
-<section class="card entry-year" aria-labelledby="entry-year-title">
-    <div class="entry-year-head">
-        <h2 id="entry-year-title">{{ year == game.facts.month.year ? 'Votre année %year%'|trans({'%year%': year}) : 'Bilan %year%'|trans({'%year%': year}) }}</h2>
-        <p>{{ '%count% mois saisi|%count% mois saisis'|trans({'%count%': game_year.count(constant('Patrimeter\\Domain\\Game\\EntryMonthState::Entered'))}) }}
-            {%- set game_forgiven = game_year.count(constant('Patrimeter\\Domain\\Game\\EntryMonthState::Forgiven')) -%}
-            {%- if game_forgiven > 0 %}, {{ '%count% oubli pardonné|%count% oublis pardonnés'|trans({'%count%': game_forgiven}) }}{% endif %}</p>
-    </div>
-    <ol class="year-months">
-        {% for game_month in game_year.months %}
-        <li class="is-{{ game_month.state.value }}">
-            {%- if game_month.state.value != 'later' %}<a href="{{ path('app_entry', {mois: game_month.month.toString}) }}" title="{{ 'Saisir les soldes %of_month%'|trans({'%of_month%': game_month.month|month_of}) }}">{% endif -%}
-            <span class="year-month-mark" aria-hidden="true">{% if game_month.state.value == 'entered' %}{{ icon('check') }}{% endif %}</span>
-            <span class="year-month-name">{{ game_month.month|month_name }}</span><span class="visually-hidden">{{ game_month.state.label|trans }}</span>
-            {%- if game_month.state.value != 'later' %}</a>{% endif %}</li>
+<section class="card" aria-labelledby="medals-title">
+    <h2 id="medals-title">{{ 'Vos récompenses'|trans }}</h2>
+    <ul class="medals">
+        {% for game_card in game.cards %}
+        {%- set game_challenge = game_card.challenge -%}
+        <li>
+            <button type="button" class="medal-button" popovertarget="defi-{{ game_challenge.value }}">
+                {{ medal(game_card) }}
+                <strong>{{ game_challenge.title|trans }}</strong>
+                <span class="medal-note is-{{ game_card.state }}">
+                    {%- if game_card.complete %}{{ 'gagné'|trans }}
+                    {%- elseif game_card.state == 'started' and game_card.left %}{{ game_challenge.leftLabel|trans({'%count%': game_card.left}) }}
+                    {%- else %}{{ 'à commencer'|trans }}{% endif -%}
+                </span>
+                <span class="visually-hidden">{{ '%count% étoile sur %total%|%count% étoiles sur %total%'|trans({'%count%': game_card.stars, '%total%': game_card.result.maxStars}) }}</span>
+            </button>
+            {{ include('challenges/_challenge.html.twig', {game: game, card: game_card, savings_rates: savings_rates}, with_context = false) }}
+        </li>
         {% endfor %}
-    </ol>
-    {% if year == game.facts.month.year %}
-    <p class="entry-year-streak"><strong>{{ '%count% mois saisi de suite|%count% mois saisis de suite'|trans({'%count%': game_streak.length}) }}</strong>
-        <span>{{ game_streak.jokerLeftIn(year)
-            ? 'Un oubli par an est pardonné ; celui de %year% reste disponible.'|trans({'%year%': year})
-            : 'L\'oubli pardonné de %year% est utilisé : le prochain arrêtera la série.'|trans({'%year%': year}) }}</span></p>
-    {% endif %}
-    {% if year > game.firstYear or year < game.facts.month.year %}
-    <p class="entry-year-nav">
-        {%- if year > game.firstYear %}<a href="{{ path('app_challenges', {annee: year - 1, _fragment: 'entry-year-title'}) }}">{{ 'Bilan %year%'|trans({'%year%': year - 1}) }}</a>{% endif %}
-        {%- if year < game.facts.month.year %}<a href="{{ path('app_challenges', {annee: year + 1, _fragment: 'entry-year-title'}) }}">{{ year + 1 == game.facts.month.year ? 'Votre année %year%'|trans({'%year%': year + 1}) : 'Bilan %year%'|trans({'%year%': year + 1}) }}</a>{% endif %}
-    </p>
-    {% endif %}
+    </ul>
 </section>
 
-<p class="notice">{{ 'Repères indicatifs, à adapter à votre situation : ce n\'est pas un conseil en investissement.'|trans }}</p>
-
-<section class="game-settings" aria-labelledby="game-settings-title">
-    <h2 id="game-settings-title" class="visually-hidden">{{ 'Réglages des défis'|trans }}</h2>
-    <form method="post" action="{{ path('app_challenges_settings') }}" class="actions">
-        <input type="hidden" name="_csrf" value="{{ csrf_token('patrimeter') }}">
-        <input type="hidden" name="_return" value="{{ path('app_challenges') }}">
-        {% if game.firstStepsHidden %}
-        <button type="submit" name="action" value="show_first_steps" class="btn btn-small">{{ 'Afficher la carte « Premiers pas » de la page Patrimoine'|trans }}</button>
-        {% endif %}
-        <button type="submit" name="action" value="disable" class="btn btn-small">{{ 'Désactiver les défis et les étoiles'|trans }}</button>
-    </form>
-    <p class="muted small">{{ 'Vos étoiles sont gardées ; les défis se réactivent depuis Mon profil.'|trans }}</p>
-</section>
+<div class="game-foot">
+    <p>{{ 'Repères indicatifs, à adapter à votre situation : ce n\'est pas un conseil en investissement.'|trans }}</p>
+    {% if demo_allows('app_security') %}<p><a href="{{ path('app_security', {_fragment: 'game-title'}) }}">{{ 'Régler ou désactiver les défis'|trans }}</a></p>{% endif %}
+</div>
 {% endblock %}

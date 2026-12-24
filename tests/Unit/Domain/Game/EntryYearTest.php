@@ -9,7 +9,7 @@ use Patrimeter\Domain\Game\EntryYear;
 use Patrimeter\Domain\Month;
 use PHPUnit\Framework\TestCase;
 
-/** The twelve months of a year of entries: entered, forgiven by the streak, missed, due and later. */
+/** The twelve months of a year of entries: before the first one, entered, forgiven by the streak, missed, due and later. */
 final class EntryYearTest extends TestCase
 {
     public function testThisYearShowsTheForgivenMonthTheDueOneAndTheLaterOnes(): void
@@ -38,6 +38,16 @@ final class EntryYearTest extends TestCase
         self::assertSame(0, $year->count(EntryMonthState::Due));
         self::assertSame(0, $year->count(EntryMonthState::Later));
         self::assertSame(9, $year->count(EntryMonthState::Entered));
+    }
+
+    /** Nobody missed the months before they started. */
+    public function testTheMonthsBeforeTheFirstOneAreNotMissed(): void
+    {
+        $year = EntryYear::of(self::months('2026', [8, 10]), Month::fromString('2026-11'), 2026);
+        self::assertSame(['before', 'before', 'before', 'before', 'before', 'before', 'before', 'entered', 'forgiven', 'entered', 'due', 'later'], self::states($year));
+
+        $none = self::states(EntryYear::of([], Month::fromString('2026-11'), 2026));
+        self::assertSame(['before', 'due', 'later'], [$none[9], $none[10], $none[11]]);
     }
 
     /**

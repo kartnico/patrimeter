@@ -41,18 +41,9 @@ final class GoalController extends AbstractController
     #[Route('/objectifs', name: 'app_goals', methods: ['GET'])]
     public function index(): Response
     {
-        $owner = $this->currentUser->id();
         $month = $this->calendar->currentMonth();
-        $lines = [];
-        foreach ($this->goals->progress($owner, $month) as $progress) {
-            $lines[] = [
-                'progress' => $progress,
-                'history' => $this->goals->history($owner, $progress->goal, $month),
-                'series' => $this->goals->series($owner, $progress->goal, $month),
-            ];
-        }
 
-        return $this->render('goals/index.html.twig', ['lines' => $lines, 'month' => $month]);
+        return $this->render('goals/index.html.twig', ['overviews' => $this->goals->overviews($this->currentUser->id(), $month), 'month' => $month]);
     }
 
     /** Monthly entry > Goals: the goals to change, and the button to add one. */

@@ -8,7 +8,6 @@ use Patrimeter\Application\Budget\HouseholdBudget;
 use Patrimeter\Application\Goals\SavingsGoals;
 use Patrimeter\Application\PropertyPortfolio;
 use Patrimeter\Domain\Account;
-use Patrimeter\Domain\Budget\BudgetBook;
 use Patrimeter\Domain\Game\GameFacts;
 use Patrimeter\Domain\Goal\GoalProgress;
 use Patrimeter\Domain\Goal\GoalStatus;
@@ -79,38 +78,29 @@ final class GameFactsBuilder
         $coverage = $precaution['coverage']->months();
         $progress = $this->goals->progress($owner, $month);
         $best = self::bestGoal($progress);
+        $budgets = array_filter($this->budgets->months($owner), static fn(Month $m): bool => $m->compare($month) <= 0);
 
         return new GameFacts(
             month: $month,
             enteredMonths: $entered,
-            completeMonths: $first === null ? 0 : self::completeMonths($accounts, $statements, $first, $month),
+            completeMonths: $first === null ? 0 : count(array_filter(Month::range($first, $month), static fn(Month $m): bool => self::isComplete($accounts, $statements, $m))),
+            monthComplete: self::isComplete($accounts, $statements, $month),
             accountCount: count(array_filter($accounts, static fn(Account $account): bool => !PropertyPortfolio::isProperty($account))),
             hasHousehold: $this->budgets->household($owner) !== null,
             hasProperty: array_filter($accounts, PropertyPortfolio::isProperty(...)) !== [],
             precautionMonths: $precaution['budgeted'] && $coverage !== null ? (int) floor($coverage) : null,
             precautionTarget: $precaution['coverage']->targetMonths,
             consumerCreditFreeMonths: $first === null ? 0 : $this->consumerCreditFreeMonths($accounts, $valuation, $first, $month),
-            budgetMonths: count(array_filter($this->budgets->months($owner), static fn(Month $m): bool => $m->compare($month) <= 0)),
+            budgetMonths: count($budgets),
+            budgetEntered: array_filter($budgets, $month->equals(...)) !== [],
             goalCount: count($progress),
             goalName: $best?->goal->name,
             goalPercent: $best?->percent(),
             goalReached: array_filter($progress, static fn(GoalProgress $p): bool => $p->status === GoalStatus::Reached) !== [],
             passkeys: count($this->passkeys->all($owner)),
             savingsRateTarget: $savingsRateTarget,
-            savingsRateMonths: $savingsRateTarget === null ? 0 : $this->savingsRateMonths($owner, $month, $savingsRateTarget),
+            savingsRateMonths: $savingsRateTarget === null ? 0 : ($this->budgets->book($owner)?->savingsRateMonths($month, $savingsRateTarget) ?? 0),
         );
-    }
-
-    /** Months in a row whose budget plans at least the savings rate aimed at (0 without a household). */
-    private function savingsRateMonths(UserId $owner, Month $month, int $percent): int
-    {
-        $household = $this->budgets->household($owner);
-        if ($household === null) {
-            return 0;
-        }
-
-        return (new BudgetBook($household, $this->budgets->categories($owner), $this->budgets->lines($owner), $this->budgets->budgets($owner)))
-            ->savingsRateMonths($month, $percent);
     }
 
     /**
@@ -139,28 +129,16 @@ final class GameFactsBuilder
     }
 
     /**
-     * Months from the first one entered where every account open in that month has its own balance (not carried).
+     * Whether every account open in a month has its own balance (not carried over); false without any account.
      *
      * @param list<Account>                  $accounts
      * @param array<int, array<string, int>> $statements
      */
-    private static function completeMonths(array $accounts, array $statements, Month $first, Month $month): int
+    private static function isComplete(array $accounts, array $statements, Month $month): bool
     {
-        $complete = 0;
-        foreach (Month::range($first, $month) as $candidate) {
-            $open = array_filter($accounts, static fn(Account $account): bool => $account->isActiveIn($candidate));
-            if ($open === []) {
-                continue;
-            }
-            foreach ($open as $account) {
-                if (!isset($statements[$account->id][$candidate->toString()])) {
-                    continue 2;
-                }
-            }
-            ++$complete;
-        }
+        $open = array_filter($accounts, static fn(Account $account): bool => $account->isActiveIn($month));
 
-        return $complete;
+        return $open !== [] && array_filter($open, static fn(Account $account): bool => !isset($statements[$account->id][$month->toString()])) === [];
     }
 
     /**

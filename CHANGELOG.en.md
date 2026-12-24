@@ -4,6 +4,34 @@ All notable changes to Patrimeter are recorded here (English translation of `CHA
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); numbering:
 [semantic versioning](https://semver.org/).
 
+## [4.5.0] - 2026-12-24
+
+The challenges and the goals now read at a glance, in the colours of the budget flow: green for what is earned, blue for
+what is coming, orange for what is missing, grey for what goes beyond or is still to start.
+
+### Added
+
+- **Challenges, your next star**: at the top of the page, a ring shows how far you have come and one sentence says what
+  to do to earn the next one, with the button to get there.
+- **New stars celebrated**: after the monthly entry, their medals light up on the **Net worth** page.
+
+### Changed
+
+- **Goals**: each goal has its flow, like the budget: what is already saved, account by account, what your pace will add
+  by the date and what will be missing. One sentence says what to do. The curve and the figures stay, folded below.
+- **Challenges**: a medal for each challenge replaces the boxes; tap it to see where you stand and what is left to do. The
+  pyramid only keeps the name of its floors, ticked when they hold, and your streak of months is shown in large. The
+  settings are in **My profile**.
+- **Budget flow, on a phone**: it fits the width of the screen instead of scrolling. Tapping a group shows its categories.
+- **Configuration examples and commands**: a line that is too long wraps instead of scrolling.
+- **A lighter Goals page**: your data is read only once, whatever the number of goals, and the library of the curves
+  (75 KB) only comes when you open the details of one.
+
+### Fixed
+
+- **Challenges**: the months before your first entry no longer count as forgotten.
+- **Accessibility**: the wide tables of the simulation and of the budget can also be browsed with the keyboard.
+
 ## [4.4.1] - 2026-12-24
 
 ### Changed
@@ -2213,6 +2241,7 @@ First version: native PHP, SQLite, single user.
 - Authentication with a single password (Argon2id), limited attempts, hardened sessions, CSRF token, security
   headers including a strict CSP.
 
+[4.5.0]: https://github.com/kartnico/patrimeter/compare/v4.4.1...v4.5.0
 [4.4.1]: https://github.com/kartnico/patrimeter/compare/v4.4.0...v4.4.1
 [4.4.0]: https://github.com/kartnico/patrimeter/compare/v4.3.0...v4.4.0
 [4.3.0]: https://github.com/kartnico/patrimeter/compare/v4.2.2...v4.3.0

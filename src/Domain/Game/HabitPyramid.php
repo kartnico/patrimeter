@@ -60,12 +60,6 @@ final class HabitPyramid
         return $floor === $current ? FloorState::Building : FloorState::Upcoming;
     }
 
-    /** Floors standing this month. */
-    public function builtCount(): int
-    {
-        return $this->reached()?->number() ?? 0;
-    }
-
     /**
      * How far the floor to work on is: the value measured, capped at the target, and the target; null when its
      * condition is a yes or no, cannot be measured yet, or once the five floors hold.

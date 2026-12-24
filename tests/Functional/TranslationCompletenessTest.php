@@ -13,6 +13,7 @@ use Patrimeter\Domain\Game\EntryMonthState;
 use Patrimeter\Domain\Game\FirstStep;
 use Patrimeter\Domain\Game\FloorState;
 use Patrimeter\Domain\Game\SaverStage;
+use Patrimeter\Domain\Game\StarAction;
 use Patrimeter\Domain\Goal\GoalScope;
 use Patrimeter\Domain\Goal\GoalStatus;
 use Patrimeter\Domain\Level;
@@ -154,11 +155,14 @@ final class TranslationCompletenessTest extends KernelTestCase
     {
         $labels = [];
         foreach (Challenge::cases() as $challenge) {
-            array_push($labels, $challenge->title(), $challenge->description(), $challenge->progressLabel(), $challenge->missingLabel());
+            array_push($labels, $challenge->title(), $challenge->description(), $challenge->progressLabel(), $challenge->missingLabel(), $challenge->leftLabel());
             $unavailable = $challenge->unavailableLabel();
             if ($unavailable !== null) {
                 $labels[] = $unavailable;
             }
+        }
+        foreach (StarAction::cases() as $action) {
+            array_push($labels, $action->button(), $action->sentence() ?? $action->button());
         }
         foreach (SaverStage::cases() as $stage) {
             array_push($labels, $stage->label(), $stage->requirement());

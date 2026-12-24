@@ -85,6 +85,12 @@ final class DemoGuard implements EventSubscriberInterface
         private readonly RateLimiterFactoryInterface $demoWriteLimiter,
     ) {}
 
+    /** True if the account may use a route: always, except a demonstration account. */
+    public static function allows(?User $user, string $route): bool
+    {
+        return $user?->isDemo() !== true || in_array($route, self::ALLOWED_ROUTES, true);
+    }
+
     #[\Override]
     public static function getSubscribedEvents(): array
     {
@@ -120,7 +126,7 @@ final class DemoGuard implements EventSubscriberInterface
         if ($route === '' || str_starts_with($route, '_')) {
             return;
         }
-        if (!in_array($route, self::ALLOWED_ROUTES, true)) {
+        if (!self::allows($user, $route)) {
             $this->refuse($event, t('Cette fonction n\'est pas disponible dans la démonstration.'), $this->urls->generate('app_dashboard'));
 
             return;

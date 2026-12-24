@@ -1,19 +1,22 @@
-{#- The pyramid of habits (HabitPyramid): five floors, in reading order from the base and drawn from the bottom up, each
-    with its number (that of its panel) and its state in words; the floor under construction shows the part already
-    built. A floor links to its panel on
-    the Défis page (link_base: '' on that page, its address elsewhere); shown: the floor whose panel is in view. -#}
+{#-
+    The pyramid of habits (HabitPyramid): five floors, in reading order from the base and drawn from the bottom up; a tick
+    on those that hold, the part already built of the one under construction, and each state in words. With details, a
+    floor opens its own (_floor.html.twig).
+-#}
 {%- set pyramid_measure = pyramid.measure -%}
 <ol class="habit-floors">
     {% for pyramid_floor in pyramid.floors %}
     {%- set pyramid_state = pyramid_floor.state.value -%}
-    <li class="habit-floor habit-floor-{{ loop.index }} is-{{ pyramid_state }}{{ (shown ?? null) == pyramid_floor.floor ? ' is-shown' }}" data-floor="{{ pyramid_floor.floor.value }}">
+    {%- set pyramid_label -%}
+        <strong>{% if pyramid_state == 'built' %}{{ icon('check') }}{% endif %}{{ pyramid_floor.floor.label|trans }}</strong>
+        <span class="{{ pyramid_state == 'rebuild' ? 'habit-floor-state' : 'visually-hidden' }}">{{ pyramid_floor.state.label|trans }}{% if pyramid_state == 'building' and pyramid_measure %}, {{ '%count% sur %total%'|trans({'%count%': pyramid_measure.value, '%total%': pyramid_measure.target}) }}{% endif %}</span>
+    {%- endset -%}
+    <li class="habit-floor habit-floor-{{ loop.index }} is-{{ pyramid_state }}" data-floor="{{ pyramid_floor.floor.value }}">
         {%- if pyramid_state == 'building' and pyramid_measure %}
         <svg class="habit-floor-fill" viewBox="0 0 {{ pyramid_measure.target }} 1" preserveAspectRatio="none" aria-hidden="true"><rect width="{{ pyramid_measure.value }}" height="1"/></svg>
         {%- endif %}
-        <a href="{{ link_base }}#etage-{{ pyramid_floor.floor.value }}"{% if link_base == '' %} aria-controls="etage-{{ pyramid_floor.floor.value }}"{% endif %}>
-            <strong><span class="habit-floor-number" aria-hidden="true">{{ loop.index }}</span>{{ pyramid_floor.floor.label|trans }}</strong>
-            <span>{{ pyramid_floor.state.label|trans }}{% if pyramid_state == 'building' and pyramid_measure %}, {{ '%count% sur %total%'|trans({'%count%': pyramid_measure.value, '%total%': pyramid_measure.target}) }}{% endif %}</span>
-        </a>
+        {% if details ?? false %}<button type="button" class="habit-floor-name" popovertarget="etage-{{ pyramid_floor.floor.value }}">{{ pyramid_label }}</button>
+        {% else %}<span class="habit-floor-name">{{ pyramid_label }}</span>{% endif %}
     </li>
     {% endfor %}
 </ol>

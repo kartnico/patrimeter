@@ -1,7 +1,7 @@
 # Savings goals
 
-A goal is an amount to reach by a date. Each month, Patrimeter tells you whether you are on track, from your balances:
-there is nothing more to enter.
+A goal is an amount to reach by a date. Each month, Patrimeter tells you where you stand and what to do, from your
+balances: there is nothing more to enter.
 
 ![Savings goals](../captures/objectifs-ordinateur.png)
 
@@ -33,8 +33,8 @@ It is the capital whose withdrawals would cover your spending:
 With a **withdrawal rate** of 4%, the target is 25 years of spending; you can choose it between 3% and 5%. By default,
 it is measured on net worth without the main residence, because your home houses you without producing income.
 
-The **Assumed real return** (optional, after inflation) adds to the chart a projection where your wealth grows at that
-rate; the effort needed takes it into account.
+The **Assumed real return** (optional, after inflation) makes your wealth grow at that rate in the flow and in one more
+curve; the effort needed is also given with it.
 
 The 4% rule is a calculation convention, not a guarantee. Amounts before tax and social charges.
 
@@ -56,16 +56,28 @@ From these, it works out the **status**:
 | **Behind** | the pace covers less than 80% of the effort, or the date has passed |
 | **Too early to tell** | the goal dates from this month |
 
-If your pace is not enough, Patrimeter tells you **what is missing each month** and the **month the goal would be
-reached** at that pace.
+If your pace is not enough, Patrimeter tells you **how much to set aside each month** and the **month the goal would be
+reached** at that pace. When your budget already plans enough, paying in what is planned will do: for this, tie the
+[savings items](budget.md#tax-household-and-categories) to their accounts.
 
 ## Where to see it
 
-The **Goals** page, in the main bar, shows for each goal:
+The **Goals** page, in the main bar, shows for each goal the **share reached**, its **status**, **what to do** and its
+**flow**, in the colours of the [budget](budget.md) one:
 
-- a **ring** with the share reached, and a **mark** where you should be this month;
-- its **status** and key figures;
-- a **chart**: actual, planned path, projection at your pace and target.
+| Colour | What it shows |
+|---|---|
+| **Green** | what is already saved, account by account or level by level |
+| **Blue** | what your pace will add by the date |
+| **Orange** | what will be missing |
+| **Grey** | what will go beyond the target |
+
+On a phone, the flow starts at **Already saved**. Below it, **Month by month, and how it is worked out** opens the curve
+(actual, planned path, your pace and the target), the status of the last months and the figures, with the amount of each
+account.
+
+![Goals on a phone](../captures/objectifs-mobile.png)
+![Details of a goal: its curve and its figures](../captures/objectif-detail-ordinateur.png)
 
 After the monthly entry, a message points out each goal whose status changes.
 

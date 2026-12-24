@@ -32,37 +32,17 @@ final class ChallengeResult
     /** Stars given by the value measured this month (the best ones ever reached are kept apart). */
     public function stars(): int
     {
-        if (!$this->available) {
-            return 0;
-        }
+        return $this->available ? $this->starsAt($this->value) : 0;
+    }
 
-        return count(array_filter($this->thresholds, fn(int $threshold): bool => $this->value >= $threshold));
+    /** Stars that another value would give. */
+    public function starsAt(int $value): int
+    {
+        return count(array_filter($this->thresholds, static fn(int $threshold): bool => $value >= $threshold));
     }
 
     public function maxStars(): int
     {
         return count($this->thresholds);
-    }
-
-    /** Value of the next star, or null once they are all reached. */
-    public function nextThreshold(): ?int
-    {
-        return $this->available ? ($this->thresholds[$this->stars()] ?? null) : $this->thresholds[0];
-    }
-
-    /** Progress towards the next star, from the previous threshold: 0 to 100. */
-    public function percent(): int
-    {
-        $next = $this->nextThreshold();
-        if ($next === null) {
-            return 100;
-        }
-        $stars = $this->stars();
-        $from = $stars === 0 ? 0 : ($this->thresholds[$stars - 1] ?? 0);
-        if (!$this->available || $next <= $from) {
-            return 0;
-        }
-
-        return max(0, min(100, intdiv(100 * ($this->value - $from), $next - $from)));
     }
 }

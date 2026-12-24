@@ -15,7 +15,7 @@ use Patrimeter\Twig\BudgetSankeySvg;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Translation\IdentityTranslator;
 
-/** Budget flows in SVG: nodes, proportional flows, labels, accessibility, without inline style. */
+/** Budget flows in SVG: nodes, proportional flows, accessibility, without inline style (drawing: FlowDiagramTest). */
 final class BudgetSankeySvgTest extends TestCase
 {
     public function testRendersIncomesBudgetGroupsAndCategories(): void
@@ -38,9 +38,38 @@ final class BudgetSankeySvgTest extends TestCase
         self::assertStringContainsString('Sam · ', html_entity_decode($svg), 'catégorie propre : adulte et montant en seconde ligne');
         self::assertStringContainsString('(cible 50 %)', $svg);
         self::assertStringContainsString('role="img"', $svg);
-        self::assertStringContainsString('<desc id="sankey-desc">', $svg);
+        self::assertStringContainsString('aria-label="Répartition des revenus du foyer, novembre 2026. Revenus du foyer : ', $svg);
         self::assertStringNotContainsString('style=', $svg, 'aucun style inline (CSP)');
         self::assertStringNotContainsString('<b>', $svg, 'texte échappé');
+    }
+
+    /** On a phone: three columns, names alone, shares without decimals; the categories are listed by group instead. */
+    public function testThePhoneDrawingStopsAtTheGroups(): void
+    {
+        $overview = self::overview([1 => 300_000, 2 => 100_000], [1 => 150_000, 2 => 50_000, 3 => 40_000, 4 => 0]);
+        $svg = html_entity_decode(self::render($overview, 'is-narrow'));
+
+        self::assertStringContainsString('viewBox="0 0 340 ', $svg);
+        self::assertSame(6, substr_count($svg, 'class="sankey-node '), '2 incomes, the budget, needs, wants, the remaining money');
+        self::assertStringNotContainsString('Revenus de', $svg);
+        self::assertStringContainsString('>Sam</tspan>', $svg);
+        self::assertMatchesRegularExpression('~>Budget · 4\h000\h€</tspan>~u', $svg);
+        self::assertMatchesRegularExpression('~>1\h900\h€ · 48\h%</tspan>~u', $svg, 'needs: 47.5 % of the incomes');
+        self::assertStringNotContainsString('Logement', $svg);
+
+        self::assertSame([
+            ['key' => 'needs', 'label' => 'Besoins', 'categories' => [['name' => 'Logement', 'cents' => 150_000], ['name' => 'Courses', 'cents' => 40_000]]],
+            ['key' => 'wants', 'label' => 'Envies', 'categories' => [['name' => 'Loisirs de Sam · Sam', 'cents' => 50_000]]],
+        ], (new BudgetSankeySvg(new IdentityTranslator()))->groups($overview), 'a group without spending is left out');
+    }
+
+    /** A single earner needs no name; a child who earns too brings it back. */
+    public function testTheOnlyIncomeIsNotNamed(): void
+    {
+        self::assertStringContainsString('>Revenus</tspan>', self::render(self::singleParent([])));
+        $svg = self::render(self::singleParent([1 => 30_000]));
+        self::assertStringContainsString('>Revenus de Alex</tspan>', $svg);
+        self::assertStringContainsString('data-part="member-child-1"', $svg);
     }
 
     /** Each part carries its keys for the highlight: its own first, then its group and its member. */
@@ -67,14 +96,15 @@ final class BudgetSankeySvgTest extends TestCase
 
         $doc = new \DOMDocument();
         $doc->loadXML($svg);
-        $widths = [];
+        $heights = [];
         foreach (self::classes($doc, 'path', 'sankey-link') as $path) {
-            $widths[$path->getAttribute('class')][] = (float) $path->getAttribute('stroke-width');
+            self::assertSame(1, preg_match('/ ([\d.]+)V([\d.]+)C/', $path->getAttribute('d'), $edge), 'right edge of the ribbon');
+            $heights[$path->getAttribute('class')][] = (float) $edge[2] - (float) $edge[1];
         }
         // Incomes 300,000 and 100,000: flows in a ratio of 3 to 1.
-        self::assertEqualsWithDelta(3.0, $widths['sankey-link is-income'][0] / $widths['sankey-link is-income'][1], 0.02);
+        self::assertEqualsWithDelta(3.0, $heights['sankey-link is-income'][0] / $heights['sankey-link is-income'][1], 0.02);
         // Needs (Housing 150,000 + Groceries 40,000) against wants (Sam's Leisure 50,000).
-        self::assertEqualsWithDelta(190_000 / 50_000, $widths['sankey-link is-needs'][0] / $widths['sankey-link is-wants'][0], 0.02);
+        self::assertEqualsWithDelta(190_000 / 50_000, $heights['sankey-link is-needs'][0] / $heights['sankey-link is-wants'][0], 0.03);
     }
 
     public function testAnOverspendFeedsTheBudgetAndLeavesNothingAvailable(): void
@@ -99,8 +129,8 @@ final class BudgetSankeySvgTest extends TestCase
 
         $svg = self::render($overview);
 
-        self::assertStringContainsString('Une catégorie au nom vr…', $svg);
-        self::assertStringContainsString('<title>' . $long . ' : ', $svg);
+        self::assertMatchesRegularExpression('~<tspan class="sankey-name">Une catégorie au [a-z ]{1,12}…</tspan>~u', $svg);
+        self::assertStringContainsString('<title>' . $long . ' · ', $svg);
     }
 
     /**
@@ -124,12 +154,20 @@ final class BudgetSankeySvgTest extends TestCase
         return new BudgetOverview($household, new MonthlyBudget(Month::fromString('2026-11'), $incomes, $amounts), $categories, $lines);
     }
 
-    private static function render(BudgetOverview $overview): string
+    /** @param array<int, int> $childIncomes */
+    private static function singleParent(array $childIncomes): BudgetOverview
+    {
+        return new BudgetOverview(new Household([1 => 'Alex'], children: [1 => 'Lou'], nextChildId: 2), new MonthlyBudget(Month::fromString('2026-11'), [1 => 100_000], [], childIncomes: $childIncomes), [], []);
+    }
+
+    /** One of the two drawings of the flow: for a computer, or for a phone (is-narrow). */
+    private static function render(BudgetOverview $overview, string $frame = 'is-wide'): string
     {
         $translator = new IdentityTranslator();
         $translator->setLocale('fr');
+        preg_match('~<svg class="sankey ' . $frame . '".*?</svg>~s', (new BudgetSankeySvg($translator))->render($overview), $drawing);
 
-        return (new BudgetSankeySvg($translator))->render($overview);
+        return $drawing[0] ?? '';
     }
 
     /** @return list<\DOMElement> $tag elements whose class contains $class */

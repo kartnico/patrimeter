@@ -9,7 +9,7 @@
 {{ 'Série de saisies : %count% mois de suite.|Série de saisies : %count% mois de suite.'|trans({'%count%': streak.months}) }}
 {% endif -%}
 {% if streak.newStar -%}
-{{ 'En saisissant %month%, votre série passe à %count% mois : une nouvelle étoile du défi « Série de saisies ».|En saisissant %month%, votre série passe à %count% mois : une nouvelle étoile du défi « Série de saisies ».'|trans({'%month%': month, '%count%': streak.afterEntry}) }}
+{{ 'En saisissant %month%, votre série passe à %count% mois : une nouvelle étoile du défi « Mois de suite ».|En saisissant %month%, votre série passe à %count% mois : une nouvelle étoile du défi « Mois de suite ».'|trans({'%month%': month, '%count%': streak.afterEntry}) }}
 {% elseif streak.nextStarAt -%}
 {{ 'En saisissant %month%, votre série passe à %count% mois ; prochaine étoile à %next% mois de suite.|En saisissant %month%, votre série passe à %count% mois ; prochaine étoile à %next% mois de suite.'|trans({'%month%': month, '%count%': streak.afterEntry, '%next%': streak.nextStarAt}) }}
 {% else -%}

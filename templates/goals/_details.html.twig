@@ -1,0 +1,43 @@
+{#-
+    Details of a savings goal, folded: its curve, drawn by goals.js when they are first opened, its status in the last
+    months, and the figures behind it. Variable: goal_overview.
+-#}
+{%- set goal = goal_overview.progress.goal -%}
+{%- set goal_curve = goal_chart(goal_overview) -%}
+<details class="goal-details" data-goal-details>
+    <summary>{{ 'Évolution mois par mois et détail du calcul'|trans }}</summary>
+    {% if goal_curve is not null %}
+    <figure class="goal-chart">
+        <div class="goal-chart-box">
+            <canvas data-goal-chart="{{ goal_curve|json_encode }}" role="img" aria-label="{{ goal_curve.title }}"></canvas>
+        </div>
+        <ul class="goal-chart-legend">
+            <li><span class="key key-actual" aria-hidden="true"></span>{{ 'Réalisé (trait plein)'|trans }}</li>
+            <li><span class="key key-plan" aria-hidden="true"></span>{{ 'Trajectoire prévue (tirets)'|trans }}</li>
+            <li><span class="key key-projection" aria-hidden="true"></span>{{ goal_curve.growth is not null ? 'Au rythme actuel, sans rendement (pointillés)'|trans : 'Au rythme actuel (pointillés)'|trans }}</li>
+            {% if goal_curve.growth is not null %}
+            <li><span class="key key-growth" aria-hidden="true"></span>{{ 'Au rythme actuel, avec %rate% par an (tirets et points)'|trans({'%rate%': (goal.assumedReturn / 100)|percent(goal.assumedReturn % 100 == 0 ? 0 : 2)}) }}</li>
+            {% endif %}
+            <li><span class="key key-target" aria-hidden="true"></span>{{ 'Cible (trait fin)'|trans }}</li>
+        </ul>
+        <figcaption class="goal-chart-summary">{{ goal_curve.description }}</figcaption>
+    </figure>
+    {% endif %}
+    {% if goal_overview.history|length > 1 %}
+    <h3>{{ 'Les derniers mois'|trans }}</h3>
+    <ol class="goal-history">
+        {% for goal_month in goal_overview.history %}
+        <li><span class="muted">{{ goal_month.month|month_short }}</span> <span class="goal-status status-{{ goal_month.status.value }}">{{ goal_month.status.label|trans }}</span></li>
+        {% endfor %}
+    </ol>
+    {% endif %}
+    <h3>{{ 'Le calcul'|trans }}</h3>
+    <dl class="goal-figures">
+        {% for goal_figure in goal_figures(goal_overview) %}
+        <div><dt>{{ goal_figure.label }}</dt><dd><strong class="num">{{ goal_figure.value }}</strong>{% for goal_note in goal_figure.notes %} <small>{{ goal_note }}</small>{% endfor %}</dd></div>
+        {% endfor %}
+    </dl>
+    {% if goal.isIndependence %}
+    <p class="muted small">{{ goal.assumedReturn is not null ? 'Le rendement supposé est le vôtre. Les rendements passés ne préjugent pas des rendements futurs.'|trans : 'La règle des 4 % est une convention de calcul, pas une garantie.'|trans }}</p>
+    {% endif %}
+</details>

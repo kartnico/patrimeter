@@ -9,6 +9,14 @@ de vos données : il n'y a rien à saisir en plus.
 
 ![Défis et étoiles](../captures/defis-ordinateur.png)
 
+## Votre prochaine étoile
+
+En haut de la page, une phrase dit **quoi faire** pour gagner la prochaine étoile, avec le bouton pour y aller. À côté,
+un anneau se remplit en vert avec vos étoiles, et la prochaine est en orange.
+
+Patrimeter propose d'abord ce qui donne une étoile tout de suite (une première étape, la saisie ou le budget du mois, une
+passkey), puis l'habitude qui en est la plus proche, enfin ce qui demande d'épargner.
+
 ## La pyramide d'habitudes
 
 Vos habitudes forment une pyramide de cinq étages, construite par la base :
@@ -19,43 +27,46 @@ Vos habitudes forment une pyramide de cinq étages, construite par la base :
 4. **Alléger ses crédits** : n'avoir plus aucun crédit à la consommation ;
 5. **Construire** : atteindre un objectif d'épargne et saisir douze mois de suite.
 
-La pyramide se recalcule chaque mois. Un étage est **Construit**, **En construction** (le premier qui ne tient pas,
-celui sur lequel travailler), **À reconstruire** (atteint, puis perdu) ou **À venir**. Passez la souris sur un étage,
-ou touchez-le, pour voir sa condition et ses défis.
+La pyramide se recalcule chaque mois. Un étage coché est **construit**. Celui qui se remplit est **en construction** :
+c'est sur lui qu'il faut travailler. Un étage atteint, puis perdu, est **à reconstruire**. Touchez un étage pour voir sa
+condition et ses défis.
 
-## Les défis
+## Votre série
 
-Chaque défi donne jusqu'à trois étoiles :
+**Votre série** compte les mois saisis de suite. Dessous, les douze mois de l'année montrent chacun s'il est saisi,
+pardonné, oublié, à saisir ou à venir. Un clic sur un mois ouvre sa saisie, et **Bilan 2025** montre une année passée.
+
+## Vos récompenses
+
+Chaque défi a sa **médaille**, entourée d'autant d'arcs que d'étoiles à gagner : verte quand vous les avez toutes, bleue
+quand le défi avance, grise quand il reste à commencer. Touchez une médaille pour voir où vous en êtes, ce qu'il reste à
+faire et la règle du défi.
+
+![Une médaille ouverte, sur un téléphone](../captures/defis-medaille-mobile.png)
 
 | Étage | Défi | Une étoile | Deux étoiles | Trois étoiles |
 |---|---|---|---|---|
 | Faire le point | **Premiers pas** | une étoile par étape faite, cinq en tout (voir plus bas) | | |
-| Prendre le rythme | **Mois saisis de suite** | 3 mois de suite | 6 mois de suite | 12 mois de suite |
+| Prendre le rythme | **Mois de suite** | 3 mois de suite | 6 mois de suite | 12 mois de suite |
 | Prendre le rythme | **Patrimoine à jour** | 1 mois où tous les comptes ont leur solde saisi | 6 mois | 12 mois |
 | Prendre le rythme | **Budget saisi** | 1 mois de budget saisi | 3 mois | 6 mois |
 | Se protéger | **Épargne de précaution** | 1 mois de dépenses de côté | la moitié de votre cible | votre cible |
 | Se protéger | **Compte protégé** | une passkey | une deuxième, en secours | |
-| Alléger ses crédits | **Sans crédit à la consommation** | 1 mois sans crédit à la consommation | 6 mois de suite | 12 mois de suite |
-| Construire | **Objectif d'épargne** | 25 % de votre objectif le plus avancé | 50 % | 75 % |
-| Construire | **Taux d'épargne tenu** | 1 mois au taux que vous visez | 3 mois de suite | 6 mois de suite |
+| Alléger ses crédits | **Sans crédit conso** | 1 mois sans crédit à la consommation | 6 mois de suite | 12 mois de suite |
+| Construire | **Objectif** | 25 % de votre objectif le plus avancé | 50 % | 75 % |
+| Construire | **Taux d'épargne** | 1 mois au taux que vous visez | 3 mois de suite | 6 mois de suite |
 
 - Un mois compte comme **saisi** dès qu'un de ses soldes est saisi. Un mois oublié par an est pardonné.
 - L'**épargne de précaution** se mesure en mois de dépenses de votre [budget](budget.md). La cible est celle du foyer :
   3 mois par défaut.
-- Pour le **taux d'épargne tenu**, c'est **vous** qui choisissez le taux visé, de 5 % à 50 %, sous le défi.
+- Pour le **taux d'épargne**, c'est **vous** qui choisissez le taux visé, de 5 % à 50 %, en touchant sa médaille.
 
-Chaque défi dit **Où vous en êtes** et **Ce qu'il reste à faire** pour la prochaine étoile. **Une étoile gagnée ne se
-perd jamais** : seule la pyramide peut redescendre.
-
-## Votre année
-
-Sous la pyramide, les douze mois de l'année montrent chacun s'il est saisi, pardonné, oublié, à saisir ou à venir. Un
-clic sur un mois ouvre sa saisie.
+**Une étoile gagnée ne se perd jamais** : seule la pyramide peut redescendre.
 
 ## Après la saisie du mois
 
-Après la saisie, la page **Patrimoine** montre une fois une carte avec votre série de mois saisis, la pyramide et les
-**nouvelles étoiles**.
+Après la saisie, la page **Patrimoine** fête une fois vos **nouvelles étoiles** : leurs médailles s'allument, au-dessus
+de votre série et de la pyramide.
 
 ## Style d'épargnant
 
@@ -67,12 +78,13 @@ seulement l'ordre des défis : ce n'est pas un test de profil de risque.
 
 Au début, la page **Patrimoine** propose cinq premières étapes : décrire votre foyer, créer vos comptes, saisir les
 soldes du mois, ajouter votre résidence ou un bien, fixer un premier objectif. Chaque étape vaut une étoile, et celles
-qui restent à faire sont en bas de la liste. **Masquer cette carte** la retire.
+qui restent à faire sont en bas de la liste. **Masquer cette carte** la retire ; la médaille **Premiers pas** permet de
+la retrouver.
 
 ## Désactiver les défis
 
-**Désactiver les défis et les étoiles**, en bas de la page Défis ou dans **Mon profil**, retire les défis de
-l'application. Vos étoiles restent gardées si vous les réactivez.
+**Régler ou désactiver les défis**, en bas de la page Défis, mène à **Mon profil** : **Désactiver les défis et les étoiles**
+les retire de l'application. Vos étoiles restent gardées si vous les réactivez.
 
 L'administrateur peut aussi les retirer pour tous (`GAMIFICATION=false`,
 [réglages](../exploitation/reglages.md#3-principaux-reglages)).

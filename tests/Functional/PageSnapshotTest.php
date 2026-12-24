@@ -202,7 +202,7 @@ final class PageSnapshotTest extends FunctionalTestCase
         self::service(SavingsGoalRepository::class)->create(self::owner(), new SavingsGoal(0, 'Précaution', 500_000, Month::fromString('2027-06'), GoalScope::Accounts, null, [$account], Month::fromString('2025-11'), 150_000, null));
         $this->client->request('GET', '/objectifs');
         self::assertSelectorExists('figure.goal-chart canvas[data-goal-chart]');
-        self::assertSelectorExists('svg.goal-gauge');
+        self::assertSelectorCount(4, 'section.goal svg.sankey', 'a flow for a computer and one for a phone, for each goal');
         $this->saveSnapshot('objectifs-graphique');
 
         $this->client->request('GET', '/rappel/desabonnement/' . str_repeat('A', 43));

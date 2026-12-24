@@ -7,9 +7,9 @@ namespace Patrimeter\Domain\Game;
 use Patrimeter\Domain\Month;
 
 /**
- * The twelve months of a calendar year as the entry streak sees them: entered, forgiven (the missed month of the year
- * that the streak forgives), missed, due (this month, not entered yet) or later. Months and states only, never an
- * amount.
+ * The twelve months of a calendar year as the entry streak sees them: before the first one entered, entered, forgiven
+ * (the missed month of the year that the streak forgives), missed, due (this month, not entered yet) or later. Months and
+ * states only, never an amount.
  */
 final class EntryYear
 {
@@ -19,7 +19,7 @@ final class EntryYear
         public readonly array $months,
     ) {}
 
-    /** @param list<Month> $entered months with balances entered */
+    /** @param list<Month> $entered months with balances entered, ascending */
     public static function of(array $entered, Month $current, int $year): self
     {
         $isEntered = [];
@@ -40,6 +40,7 @@ final class EntryYear
                 isset($isEntered[$key]) => EntryMonthState::Entered,
                 $month->compare($current) > 0 => EntryMonthState::Later,
                 $month->equals($current) => EntryMonthState::Due,
+                $entered === [] || $month->compare($entered[0]) < 0 => EntryMonthState::Before,
                 isset($forgiven[$key]) => EntryMonthState::Forgiven,
                 default => EntryMonthState::Missed,
             };

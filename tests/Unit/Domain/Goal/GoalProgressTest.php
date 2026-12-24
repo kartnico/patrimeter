@@ -14,6 +14,7 @@ use Patrimeter\Domain\Month;
 use Patrimeter\Domain\Nature;
 use Patrimeter\Domain\NetWorthCalculator;
 use Patrimeter\Domain\Valuation;
+use Patrimeter\Tests\Support\GoalFixtures;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -71,7 +72,7 @@ final class GoalProgressTest extends TestCase
         self::assertSame($expected, self::progress($step)->status);
     }
 
-    public function testEffortPaceProjectionAndShortfall(): void
+    public function testEffortPaceAndProjection(): void
     {
         $progress = self::progress(10_000);
 
@@ -79,12 +80,10 @@ final class GoalProgressTest extends TestCase
         self::assertSame(45_000, $progress->required, '5 400 € in 12 months');
         self::assertSame(10_000, $progress->pace);
         self::assertSame(6, $progress->paceMonths);
-        self::assertSame(35_000, $progress->shortfall());
         self::assertSame('2031-05', $progress->projectedMonth?->toString(), '54 months at 100 €');
         self::assertSame(42, $progress->delayMonths());
         self::assertSame(55, $progress->percent());
         self::assertFalse($progress->overdue);
-        self::assertTrue($progress->status->isAlert());
     }
 
     public function testTheExpectedShareFollowsThePlannedTrajectory(): void
@@ -105,8 +104,6 @@ final class GoalProgressTest extends TestCase
         self::assertNull($progress->required);
         self::assertNull($progress->projectedMonth);
         self::assertSame(100, $progress->percent());
-        self::assertSame(0, $progress->shortfall());
-        self::assertFalse($progress->status->isAlert());
     }
 
     public function testTooEarlyToJudgeInTheStartMonth(): void
@@ -135,7 +132,6 @@ final class GoalProgressTest extends TestCase
         self::assertSame(GoalStatus::Late, $progress->status);
         self::assertTrue($progress->overdue);
         self::assertSame(540_000, $progress->required, 'what is still missing');
-        self::assertSame(0, $progress->shortfall());
     }
 
     public function testThePerimeterIsTheNetWorthALevelOrTheAccounts(): void
@@ -161,9 +157,66 @@ final class GoalProgressTest extends TestCase
         self::assertSame([], GoalProgress::history(self::goal(start: '2027-01'), Month::fromString('2026-11'), self::calculator(10_000)->snapshot(...)));
     }
 
+    /** @return iterable<string, array{int, GoalStatus}> average change of the last six months => status, for 10 000 needed each month */
+    public static function bounds(): iterable
+    {
+        yield 'from 120 % of the effort, ahead' => [12_000, GoalStatus::Ahead];
+        yield 'just under, on track' => [11_990, GoalStatus::OnTrack];
+        yield 'exactly the effort, on track' => [10_000, GoalStatus::OnTrack];
+        yield 'just under, to watch' => [9_999, GoalStatus::Watch];
+        yield 'from 80 % of the effort, to watch' => [8_000, GoalStatus::Watch];
+        yield 'just under, late' => [7_999, GoalStatus::Late];
+    }
+
+    #[DataProvider('bounds')]
+    public function testTheStatusChangesExactlyAtItsBounds(int $pace, GoalStatus $expected): void
+    {
+        // 1 200 € missing, twelve months left: 100 € a month.
+        $progress = GoalFixtures::progress(1_080_000 - 6 * $pace, 1_080_000);
+
+        self::assertSame([10_000, $pace, $expected], [$progress->required, $progress->pace, $progress->status]);
+    }
+
+    public function testTheTargetMonthItselfIsTooLateForAnEffortAMonth(): void
+    {
+        $progress = GoalFixtures::progress(600_000, 1_190_000, GoalFixtures::goal(targetMonth: '2026-11'));
+
+        self::assertTrue($progress->overdue);
+        self::assertSame(10_000, $progress->required, 'all that is missing');
+        self::assertSame(GoalStatus::Late, $progress->status, 'however fast it goes');
+    }
+
+    public function testTheEffortAndTheMonthReachedAreRoundedUp(): void
+    {
+        self::assertSame(45_001, GoalFixtures::progress(600_000, 659_999)->required, '5 400,01 € in 12 months');
+        // 5 380 € missing at 103,33 € a month: 52.07 months.
+        self::assertSame('2031-04', GoalFixtures::progress(600_000, 662_000)->projectedMonth?->toString());
+        self::assertSame('2126-11', GoalFixtures::progress(1_079_400, 1_080_000)->projectedMonth?->toString(), 'a hundred years exactly');
+        self::assertSame(100, GoalFixtures::progress(600_000, 1_250_000)->percent(), 'never beyond');
+    }
+
+    public function testTheEffortWithAReturnAtItsBounds(): void
+    {
+        $with = static fn(int $now, int $return, string $month = '2027-11'): ?int => GoalFixtures::progress(600_000, $now, GoalFixtures::goal(targetMonth: $month, assumedReturn: $return))->requiredWithReturn;
+
+        self::assertSame(0, $with(1_190_000, 1_200), 'growth alone is enough');
+        self::assertSame(540_001, $with(659_999, 0, '2026-12'), 'one month left');
+        self::assertSame(180_001, $with(659_999, 0, '2027-02'), 'rounded up without a return too');
+    }
+
+    /** Before the first month of history, the assumed return applies to what is saved, without any new saving. */
+    public function testWithoutAPaceOnlyTheReturnGrows(): void
+    {
+        $values = GoalFixtures::progress(600_000, 660_000, GoalFixtures::goal(start: '2026-11', assumedReturn: 1_200))->growthValues(12);
+
+        // 12 % a year: 6 600 € × 1,12 in a year; each month rounded to the nearest cent.
+        self::assertSame([660_000, 666_263, 685_409, 739_200], [$values[0] ?? null, $values[1] ?? null, $values[4] ?? null, $values[12] ?? null]);
+    }
+
     public function testNameAndLabels(): void
     {
         self::assertTrue(SavingsGoal::isValidName('Apport maison'));
+        self::assertTrue(SavingsGoal::isValidName('É'));
         self::assertFalse(SavingsGoal::isValidName(''));
         self::assertFalse(SavingsGoal::isValidName(str_repeat('a', 61)));
         self::assertFalse(SavingsGoal::isValidName("a\nb"));
@@ -263,14 +316,6 @@ final class GoalProgressTest extends TestCase
         $progress = self::progress(100);
 
         self::assertNull($progress->projectedMonth);
-        self::assertNull($progress->delayYears());
-    }
-
-    public function testTheDelayIsAlsoGivenInYears(): void
-    {
-        // 1 200 € a month missing… at 100 € a month, 2 400 € left in 2026-11: 24 months, 12 after 2027-11.
-        $progress = self::progress(10_000, self::goal(target: 900_000));
-
-        self::assertSame($progress->delayMonths() === null ? null : intdiv($progress->delayMonths(), 12), $progress->delayYears());
+        self::assertNull($progress->delayMonths());
     }
 }

@@ -54,8 +54,8 @@ final class ColorAccessibilityTest extends TestCase
         ['positive', 'surface-2'], ['negative', 'surface-2'],
         // Stars of the challenges: on the cards, on their tinted background (total, icons).
         ['star', 'surface'], ['star', 'star-soft'], ['text', 'star-soft'],
-        // Défis page: thresholds on the rail of a card, captions of the two statuses on their tinted background.
-        ['star', 'surface-2'], ['muted', 'star-soft'], ['muted', 'primary-soft'],
+        // Défis page: score of a star on a tile, the next star on its soft background, what is left under a medal.
+        ['star', 'surface-2'], ['muted', 'star-soft'], ['muted', 'primary-soft'], ['grp-needs', 'surface'],
         // Pyramid of habits: floors to rebuild (hatched with the surface), upcoming floors (and testHabitFloors).
         ['rebuild', 'rebuild-soft'], ['rebuild', 'surface'], ['text', 'primary-soft'],
         ['muted-strong', 'surface-2'],
@@ -78,6 +78,10 @@ final class ColorAccessibilityTest extends TestCase
         ['warning', 'adm-warning-soft'],
         // Stars drawn (icons, earned stars), on the cards and on the star total; the forgiven month of the year.
         ['star-fill', 'surface'], ['star-fill', 'star-soft'], ['star-fill', 'bg'],
+        // Ring of the stars beside the next one, on its soft background: earned, to earn.
+        ['grp-savings', 'primary-soft'], ['grp-wants', 'primary-soft'],
+        // Medals and months entered (their tick in the colour of the surface), month due, flame of the streak.
+        ['grp-savings', 'surface'], ['grp-needs', 'surface'], ['grp-available', 'surface'], ['grp-wants', 'surface'], ['grp-wants', 'surface-2'],
         // Pyramid of habits: the missed months of the year, the floors.
         ['rebuild', 'surface'], ['primary', 'surface'],
     ];

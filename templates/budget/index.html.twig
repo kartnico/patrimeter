@@ -75,8 +75,9 @@
 </section>
 
 {#-
-    Flow of the incomes to the groups and the categories; the chart scrolls on a phone. A part hovered or clicked, or
-    the filters by member and by type (shown by app.js), highlight what they concern (initHighlight, data-part).
+    Flow of the incomes to the groups and the categories. A part hovered or clicked, or the filters by member and by type
+    (shown by app.js), highlight what they concern (initHighlights, data-part). On a phone the drawing stops at the
+    groups: their categories are folded below, a touch on a group opens them too, in place of the filter by type.
 -#}
 {% if overview.income > 0 or overview.spending > 0 %}
 {%- set flow_filters = budget_sankey_filters(overview) -%}
@@ -97,7 +98,7 @@
         </fieldset>
         {%- endif %}
         {%- if flow_filters.types|length > 1 %}
-        <fieldset data-highlight-filter>
+        <fieldset class="flow-types" data-highlight-filter>
             <legend>{{ 'Type'|trans }}</legend>
             <div class="flow-filter-options">
                 <label><input type="radio" name="flux-type" value="" checked>{{ 'Tous'|trans }}</label>
@@ -109,8 +110,18 @@
         {%- endif %}
     </div>
     {%- endif %}
-    <div class="sankey-scroll" tabindex="0" role="region" aria-label="{{ 'Flux du budget, défilement horizontal'|trans }}">
-        {{ budget_sankey(overview) }}
+    {{ budget_sankey(overview) }}
+    <div class="flow-groups">
+        {% for flow_group in budget_sankey_groups(overview) %}
+        <details data-part="{{ flow_group.key }}">
+            <summary><span class="group-dot is-{{ flow_group.key }}" aria-hidden="true"></span>{{ flow_group.label|trans }} <span class="muted">{{ '%count% catégorie|%count% catégories'|trans({'%count%': flow_group.categories|length}) }}</span></summary>
+            <dl>
+                {% for flow_category in flow_group.categories %}
+                <div><dt>{{ flow_category.name }}</dt><dd class="num">{{ flow_category.cents|money }}</dd></div>
+                {% endfor %}
+            </dl>
+        </details>
+        {% endfor %}
     </div>
 </section>
 {% endif %}
@@ -173,7 +184,7 @@
     <p class="advice is-info">{{ carbure_ui.tag('info') }} {{ 'Aucune catégorie de Carbure n\'est rapprochée d\'une catégorie du budget.'|trans }}</p>
     {% else %}
     {%- set actual_scale = max(1, max(carbure.comparison.rows|map(r => max(r.planned, r.actual)))) -%}
-    <div class="table-scroll">
+    <div class="table-scroll" tabindex="0" role="region" aria-labelledby="budget-actuals-title">
     <table class="ledger budget-actuals-table">
         <thead>
             <tr>

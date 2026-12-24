@@ -70,6 +70,7 @@ final class AppExtension extends AbstractExtension
             new TwigFunction('pyramid', fn(NetWorthSnapshot $snapshot, bool $amounts = true): string => $this->pyramid->render($snapshot, $amounts), ['is_safe' => ['html']]),
             new TwigFunction('budget_sankey', fn(BudgetOverview $overview): string => $this->sankey->render($overview), ['is_safe' => ['html']]),
             new TwigFunction('budget_sankey_filters', $this->sankey->filters(...)),
+            new TwigFunction('budget_sankey_groups', $this->sankey->groups(...)),
             new TwigFunction('precaution_gauge', fn(PrecautionCoverage $coverage): string => $this->gauge->render($coverage), ['is_safe' => ['html']]),
             new TwigFunction('budget_groups', static fn(): array => BudgetGroup::cases()),
             new TwigFunction('month_picker', fn(Month $selected, Month $max, ?Month $first, string $base, ?Month $today = null): MonthPicker => new MonthPicker($selected, $max, $first, $base, $this->locale(), $today)),

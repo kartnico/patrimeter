@@ -29,14 +29,14 @@ enum Challenge: string
     {
         return match ($this) {
             self::FirstSteps => 'Premiers pas',
-            self::Streak => 'Mois saisis de suite',
+            self::Streak => 'Mois de suite',
             self::UpToDate => 'Patrimoine à jour',
             self::Precaution => 'Épargne de précaution',
-            self::NoConsumerCredit => 'Sans crédit à la consommation',
-            self::Goal => 'Objectif d\'épargne',
+            self::NoConsumerCredit => 'Sans crédit conso',
+            self::Goal => 'Objectif',
             self::Budget => 'Budget saisi',
             self::Security => 'Compte protégé',
-            self::SavingsRate => 'Taux d\'épargne tenu',
+            self::SavingsRate => 'Taux d\'épargne',
         };
     }
 
@@ -91,6 +91,16 @@ enum Challenge: string
         };
     }
 
+    /** The same in two or three words, under the medal: %count%. */
+    public function leftLabel(): string
+    {
+        return match ($this) {
+            self::FirstSteps => 'encore %count% étape|encore %count% étapes',
+            self::Goal => 'encore %count% %',
+            self::Security => 'encore %count% passkey|encore %count% passkeys',
+            default => 'encore %count% mois|encore %count% mois',
+        };
+    }
 
     /** What to do first when the data needed is missing; null if the challenge can always be measured. */
     public function unavailableLabel(): ?string

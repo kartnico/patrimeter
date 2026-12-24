@@ -103,7 +103,7 @@ final class Game
      * What the dashboard shows once after the monthly entry: the game measured now, and the stars earned since the last
      * announcement, claimed (records reached on earlier visits included). Null when the challenges are off.
      *
-     * @return array{game: GameView, stars: list<array{challenge: Challenge, stars: int, max: int}>}|null
+     * @return array{game: GameView, stars: list<ChallengeCard>}|null
      */
     public function moment(UserId $owner): ?array
     {
@@ -112,15 +112,8 @@ final class Game
         }
         $view = $this->view($owner);
         $pending = $this->repository->claimAnnouncements($owner);
-        $stars = [];
-        foreach ($view->results as $result) {
-            $earned = $pending[$result->challenge->value] ?? null;
-            if ($earned !== null) {
-                $stars[] = ['challenge' => $result->challenge, 'stars' => $earned, 'max' => $result->maxStars()];
-            }
-        }
 
-        return ['game' => $view, 'stars' => $stars];
+        return ['game' => $view, 'stars' => array_values(array_filter($view->cards(), static fn(ChallengeCard $card): bool => isset($pending[$card->challenge()->value])))];
     }
 
     /**

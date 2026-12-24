@@ -133,7 +133,7 @@ final class ApiTest extends ApiTestCase
         $this->logIn();
         $this->submit('/saisie', ['mois' => '2026-11', 'amounts' => [$account => '1000']], '/saisie');
         $crawler = $this->client->followRedirect();
-        self::assertStringContainsString('Mois saisis de suite : 1 sur 3', $crawler->filter('.moment-stars')->text());
+        self::assertStringContainsString('Mois de suite 1 étoile sur 3', $crawler->filter('.moment-medals')->text(normalizeWhitespace: true));
     }
 
     public function testAccountLifecycleWithAWriteToken(): void

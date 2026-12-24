@@ -34,10 +34,4 @@ enum GoalStatus: string
             self::TooEarly => 'Trop tôt pour juger',
         };
     }
-
-    /** Situation that calls for more savings. */
-    public function isAlert(): bool
-    {
-        return $this === self::Watch || $this === self::Late;
-    }
 }

@@ -34,7 +34,7 @@ final class DemoExtension extends AbstractExtension
             // Guided tour (DemoTour) of the signed-in demonstration account; null for any other account.
             new TwigFunction('demo_tour', $this->tour(...)),
             // True if the signed-in account may use this route: always, except a demonstration account (DemoGuard).
-            new TwigFunction('demo_allows', fn(string $route): bool => $this->currentUser->authenticated()?->isDemo() !== true || in_array($route, DemoGuard::ALLOWED_ROUTES, true)),
+            new TwigFunction('demo_allows', fn(string $route): bool => DemoGuard::allows($this->currentUser->authenticated(), $route)),
         ];
     }
 

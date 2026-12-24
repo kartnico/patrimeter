@@ -1,36 +1,39 @@
-{#- A challenge in the list of its floor (ChallengeCard): its stars (the best ever reached, out of the most it gives),
-    two separate boxes, where the user stands this month and what is left to do for the next star (or that it is
-    done), and its rule folded; the savings rate challenge also takes
-    the rate the user aims at (savings_rates, savings_rate_target). -#}
-{%- set card_result = card.result -%}
-{%- set card_challenge = card.result.challenge -%}
-<li class="challenge-row{{ card.complete ? ' is-complete' }}">
-    <div class="challenge-row-head">
-        <h3>{{ card_challenge.title|trans }}</h3>
-        {{ include('challenges/_stars.html.twig', {earned: card.stars, total: card_result.maxStars}, with_context = false) }}
-    </div>
-    <div class="challenge-boxes">
-        <div class="challenge-box is-now">
-            <p class="challenge-box-title">{{ 'Où vous en êtes'|trans }}</p>
-            <p>{{ card_result.available ? card_challenge.progressLabel|trans(card_result.messageParameters) : 'Pas encore mesurable'|trans }}</p>
+{#-
+    Details of a challenge, in a window opened from its medal (ChallengeCard): its stars, where the user stands, what is
+    left for the next star with a button to do it, the first steps not taken yet or the savings rate aimed at, and the
+    rule. Variables: game (GameView), card, savings_rates.
+-#}
+{%- set sheet_challenge = card.challenge -%}
+{%- set sheet_id = 'defi-' ~ sheet_challenge.value -%}
+{%- set sheet_route = card.action ? star_route(card.action.value) : null -%}
+<div popover id="{{ sheet_id }}" class="card game-sheet" role="dialog" aria-labelledby="{{ sheet_id }}-title">
+    <div class="game-sheet-head">
+        {{ medal(card) }}
+        <div>
+            <h3 id="{{ sheet_id }}-title">{{ sheet_challenge.title|trans }}</h3>
+            {{ include('challenges/_stars.html.twig', {earned: card.stars, total: card.result.maxStars}, with_context = false) }}
         </div>
-        <div class="challenge-box is-next">
-            <p class="challenge-box-title">{{ 'Ce qu\'il reste à faire'|trans }}</p>
-            {% if card.complete %}
-            <p class="challenge-done">{{ 'Défi réussi : toutes ses étoiles sont acquises.'|trans }}</p>
-            {% elseif not card_result.available %}
-            <p>{{ card_challenge.unavailableLabel|trans }}</p>
-            {% else %}
-            <p><strong>{{ '%label% :'|trans({'%label%': card.nextStarLabel|trans}) }}</strong> {{ card_challenge.missingLabel|trans(card.missingParameters) }}</p>
-            {% if card.remainingSteps is not empty %}
-            <ul class="delta-steps">
-                {% for card_first_step in card.remainingSteps %}<li>{{ card_first_step.label|trans }}</li>{% endfor %}
-            </ul>
-            {% endif %}
-            {% endif %}
-        </div>
+        {{ include('challenges/_close.html.twig', {target: sheet_id}, with_context = false) }}
     </div>
-    {% if card_challenge.value == 'savings_rate' %}
+    {% if card.complete %}
+    <p class="challenge-done">{{ 'Défi réussi : toutes ses étoiles sont acquises.'|trans }}</p>
+    {% elseif not card.result.available %}
+    <p>{{ sheet_challenge.unavailableLabel|trans }}</p>
+    {% else %}
+    <p>{{ sheet_challenge.progressLabel|trans(card.result.messageParameters) }}</p>
+    <p><strong>{{ '%label% :'|trans({'%label%': card.nextStarLabel|trans}) }}</strong> {{ sheet_challenge.missingLabel|trans(card.missingParameters) }}</p>
+    {% endif %}
+    {% if card.remainingSteps is not empty and not card.complete %}
+    <ul>
+        {% for sheet_step in card.remainingSteps %}
+        {%- set sheet_step_route = star_route(sheet_step.value) -%}
+        <li>{% if sheet_step_route %}<a href="{{ path(sheet_step_route) }}">{{ sheet_step.label|trans }}</a>{% else %}{{ sheet_step.label|trans }}{% endif %}</li>
+        {% endfor %}
+    </ul>
+    {% elseif sheet_route %}
+    <p class="actions"><a class="btn btn-primary" href="{{ path(sheet_route) }}">{{ card.action.button|trans }}</a></p>
+    {% endif %}
+    {% if sheet_challenge.value == 'savings_rate' %}
     <form method="post" action="{{ path('app_challenges_settings') }}" class="challenge-setting">
         <input type="hidden" name="_csrf" value="{{ csrf_token('patrimeter') }}">
         <input type="hidden" name="action" value="savings_rate">
@@ -39,14 +42,17 @@
         <select id="savings-rate" name="taux">
             <option value="">{{ 'Aucun'|trans }}</option>
             {% for rate in savings_rates %}
-            <option value="{{ rate }}"{% if rate == savings_rate_target %} selected{% endif %}>{{ rate }} %</option>
+            <option value="{{ rate }}"{% if rate == game.facts.savingsRateTarget %} selected{% endif %}>{{ rate }} %</option>
             {% endfor %}
         </select>
         <button type="submit" class="btn btn-small">{{ 'Enregistrer'|trans }}</button>
     </form>
+    {% elseif sheet_challenge.value == 'first_steps' and game.firstStepsHidden and not card.complete %}
+    <form method="post" action="{{ path('app_challenges_settings') }}" class="actions">
+        <input type="hidden" name="_csrf" value="{{ csrf_token('patrimeter') }}">
+        <input type="hidden" name="_return" value="{{ path('app_challenges') }}">
+        <button type="submit" name="action" value="show_first_steps" class="btn btn-small">{{ 'Afficher la carte « Premiers pas » de la page Patrimoine'|trans }}</button>
+    </form>
     {% endif %}
-    <details>
-        <summary>{{ 'Règle du défi'|trans }}</summary>
-        <p class="muted small">{{ card_challenge.description|trans }}</p>
-    </details>
-</li>
+    <p class="muted small">{{ sheet_challenge.description|trans }}</p>
+</div>

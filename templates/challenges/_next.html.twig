@@ -1,0 +1,31 @@
+{#-
+    The star to aim at now (NextStar), in one sentence with its button; once they are all earned, congratulations. Nothing
+    if this account cannot earn the last ones. Variables: game (GameView), next (NextStar or null).
+-#}
+{% if next or game.totalStars == game.maxStars %}
+<section class="next-star" aria-labelledby="next-star-title">
+    {{ star_ring(game.totalStars, next ? next.gain : 0, game.maxStars) }}
+    {% if next %}
+    {%- set next_route = next.action ? star_route(next.action.value) : null -%}
+    <div>
+        <p class="next-star-over">{{ 'Votre prochaine étoile'|trans }}</p>
+        <h2 id="next-star-title">{{ next.sentence|trans(next.card.missingParameters|merge({'%of_month%': game.facts.month|month_of})) }}</h2>
+        <p>
+            {%- if next.gain > 0 -%}
+            {{ 'Une étoile de plus : %total% sur %max%.|%count% étoiles de plus : %total% sur %max%.'|trans({'%count%': next.gain, '%total%': game.totalStars + next.gain, '%max%': game.maxStars}) }}
+            {%- elseif next.card.result.available -%}
+            {{ next.card.challenge.progressLabel|trans(next.card.result.messageParameters) }}.
+            {%- if next.card.comesWithTime and next.action is null %} {{ 'Rendez-vous en %month%.'|trans({'%month%': game.facts.month.next|month_label}) }}{% endif %}
+            {%- endif -%}
+        </p>
+    </div>
+    {% if next_route %}<a class="btn btn-primary" href="{{ path(next_route) }}">{{ next.action.button|trans }}</a>
+    {% elseif next.action %}<button type="button" class="btn btn-primary" popovertarget="defi-{{ next.card.challenge.value }}">{{ next.action.button|trans }}</button>{% endif %}
+    {% else %}
+    <div>
+        <h2 id="next-star-title">{{ 'Toutes les étoiles sont à vous : bravo !'|trans }}</h2>
+        <p>{{ 'Elles restent acquises. La pyramide, elle, se recalcule chaque mois.'|trans }}</p>
+    </div>
+    {% endif %}
+</section>
+{% endif %}

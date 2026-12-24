@@ -44,6 +44,22 @@ final class BudgetBook
         return $found;
     }
 
+    /** Budget in force for the month, worked out; null before the first month saved. */
+    public function overviewAt(Month $month): ?BudgetOverview
+    {
+        $budget = $this->budgetAt($month);
+
+        return $budget === null ? null : new BudgetOverview($this->household, $budget, $this->categories, $this->lines);
+    }
+
+    /** Spending (needs and wants) of the budget in force for the month; null without a budget, or if it plans none. */
+    public function expensesAt(Month $month): ?int
+    {
+        $expenses = $this->overviewAt($month)?->expenses() ?? 0;
+
+        return $expenses > 0 ? $expenses : null;
+    }
+
     /**
      * Months in a row, back from $month, whose budget in force plans savings of at least $percent % of the incomes; a
      * month without a budget, or without incomes, ends the run.
@@ -53,8 +69,7 @@ final class BudgetBook
         $first = $this->firstMonth();
         $count = 0;
         for ($candidate = $month; $first !== null && $candidate->compare($first) >= 0; $candidate = $candidate->previous()) {
-            $budget = $this->budgetAt($candidate);
-            $rate = $budget === null ? null : (new BudgetOverview($this->household, $budget, $this->categories, $this->lines))->savingsRate();
+            $rate = $this->overviewAt($candidate)?->savingsRate();
             if ($rate === null || $rate < $percent) {
                 break;
             }

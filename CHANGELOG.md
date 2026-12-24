@@ -4,6 +4,36 @@ Toutes les évolutions notables de Patrimeter sont consignées ici. Format :
 [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ; numérotation :
 [versionnage sémantique](https://semver.org/lang/fr/).
 
+## [4.5.0] - 2026-12-24
+
+Les défis et les objectifs se lisent d'un coup d'œil, avec les couleurs du flux du budget : vert pour ce qui est acquis,
+bleu pour ce qui vient, orange pour ce qui manque, gris pour ce qui dépasse ou reste à commencer.
+
+### Ajouté
+
+- **Défis, votre prochaine étoile** : en haut de la page, un anneau montre le chemin parcouru et une phrase dit quoi
+  faire pour gagner la suivante, avec le bouton pour y aller.
+- **Nouvelles étoiles fêtées** : après la saisie du mois, leurs médailles s'allument sur la page **Patrimoine**.
+
+### Modifié
+
+- **Objectifs** : chaque objectif a son flux, comme le budget : ce qui est déjà épargné, compte par compte, ce que votre
+  rythme ajoutera d'ici la date et ce qui manquera. Une phrase dit quoi faire. La courbe et les chiffres restent, repliés
+  en dessous.
+- **Défis** : une médaille par défi remplace les encadrés ; touchez-la pour voir où vous en êtes et ce qu'il reste à
+  faire. La pyramide ne garde que le nom de ses étages, cochés quand ils tiennent, et votre série de mois s'affiche en
+  grand. Les réglages sont dans **Mon profil**.
+- **Flux du budget, sur téléphone** : il tient dans la largeur de l'écran, au lieu de défiler. Toucher une famille montre
+  ses catégories.
+- **Exemples de configuration et commandes** : une ligne trop longue passe à la ligne, au lieu de défiler.
+- **Page Objectifs plus légère** : vos données y sont lues une seule fois, quel que soit le nombre d'objectifs, et la
+  bibliothèque des courbes (75 Ko) ne vient qu'à l'ouverture d'un détail.
+
+### Corrigé
+
+- **Défis** : les mois d'avant votre première saisie ne passent plus pour des oublis.
+- **Accessibilité** : les tableaux larges de la simulation et du budget se parcourent aussi au clavier.
+
 ## [4.4.1] - 2026-12-24
 
 ### Modifié
@@ -2287,6 +2317,7 @@ Première version : PHP natif, SQLite, mono-utilisateur.
 - Authentification par mot de passe unique (Argon2id), limitation des tentatives, sessions
   durcies, jeton CSRF, en-têtes de sécurité dont une CSP stricte.
 
+[4.5.0]: https://github.com/kartnico/patrimeter/compare/v4.4.1...v4.5.0
 [4.4.1]: https://github.com/kartnico/patrimeter/compare/v4.4.0...v4.4.1
 [4.4.0]: https://github.com/kartnico/patrimeter/compare/v4.3.0...v4.4.0
 [4.3.0]: https://github.com/kartnico/patrimeter/compare/v4.2.2...v4.3.0

@@ -97,7 +97,6 @@
 </section>
 {% elseif first_steps is not null %}
 {#- First steps of the challenges: five steps to see the whole wealth, one star each (until they are done once). -#}
-{%- set first_steps_routes = {household: 'app_budget_household', accounts: 'app_welcome_express', month_entered: 'app_entry', property: 'app_property_new', goal: 'app_goal_new'} -%}
 <section class="card first-steps" aria-labelledby="first-steps-title">
     <div class="first-steps-head">
         <h2 id="first-steps-title">{{ 'Premiers pas'|trans }}</h2>
@@ -111,12 +110,12 @@
     {% endif %}
     <ul class="first-steps-list">
         {% for item in first_steps %}
-        {%- set step_route = first_steps_routes[item.step.value] -%}
+        {%- set step_route = star_route(item.step.value) -%}
         <li class="{{ item.done ? 'is-done' }}">
             <span class="step-mark" aria-hidden="true">{{ item.done ? '✓' }}</span>
             <span>{{ item.step.label|trans }}
                 {%- if item.done %}<span class="visually-hidden"> ({{ 'fait'|trans }})</span>
-                {%- elseif demo_allows(step_route) %} · <a href="{{ path(step_route) }}">{{ 'Y aller'|trans }}<span class="visually-hidden"> : {{ item.step.label|trans }}</span></a>{% endif -%}
+                {%- elseif step_route %} · <a href="{{ path(step_route) }}">{{ 'Y aller'|trans }}<span class="visually-hidden"> : {{ item.step.label|trans }}</span></a>{% endif -%}
             </span>
         </li>
         {% endfor %}
@@ -234,7 +233,7 @@
 {% endif %}
 
 {#- A level of the pyramid, hovered or clicked, highlights its lines in the other boxes, and the other way round
-    (app.js initHighlight, data-part). -#}
+    (app.js initHighlights, data-part). -#}
 <div class="dashboard-grid" data-highlight>
     <section class="card pyramid-card" aria-label="{{ 'Pyramide du patrimoine'|trans }}">
         {{ pyramid(snapshot) }}

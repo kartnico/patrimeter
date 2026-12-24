@@ -59,7 +59,8 @@ le formulaire avec les montants d'un autre mois.
 - **Synthèse** : votre taux d'épargne, les revenus, les dépenses, l'épargne et ce qui reste **disponible** (ou le
   **dépassement**).
 - **Flux du budget** : un graphique qui suit l'argent, des revenus de chacun jusqu'aux catégories. Les filtres
-  **Membre du foyer** et **Type** mettent en avant une personne ou une famille de dépenses.
+  **Membre du foyer** et **Type** mettent en avant une personne ou une famille de dépenses. Sur un téléphone, le
+  graphique s'arrête aux familles : touchez-en une pour voir ses catégories.
 - **Règle 50/30/20** : la part des revenus de chaque famille, face à sa cible.
 - **Compte commun** : le versement de chaque adulte. Sans compte commun, **Dépenses communes** donne la part de chacun.
 - **Ce qui reste à chacun** : ses revenus, moins son versement au compte commun, moins ses dépenses et son épargne

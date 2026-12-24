@@ -71,8 +71,8 @@
         <li><button type="button" class="chart-key" data-part="uncovered" aria-pressed="false"><span class="sim-key is-uncovered" aria-hidden="true"></span>{{ 'Mois non couvert (repère sous l\'axe)'|trans }}</button></li>
     </ul>
     <details class="sim-table">
-        <summary>{{ 'Voir les chiffres mois par mois'|trans }}</summary>
-        <div class="table-scroll">
+        <summary id="simulation-figures-title">{{ 'Voir les chiffres mois par mois'|trans }}</summary>
+        <div class="table-scroll" tabindex="0" role="region" aria-labelledby="simulation-figures-title">
             <table class="table">
                 <caption class="visually-hidden">{{ 'Revenus, dépenses et réserves restantes à la fin de chaque mois'|trans }}</caption>
                 <thead>

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Patrimeter\Domain\Goal;
 
+use Patrimeter\Domain\Account;
 use Patrimeter\Domain\Level;
 use Patrimeter\Domain\Month;
 use Patrimeter\Domain\NetWorthSnapshot;
@@ -56,6 +57,21 @@ final class SavingsGoal
         return $this->withdrawalRate !== null;
     }
 
+    /** True if the amount of the target follows the spending of the budget: months of spending, or independence. */
+    public function followsBudget(): bool
+    {
+        return $this->spendingMonths !== null || $this->isIndependence();
+    }
+
+    /** Target that follows the budget, for a month of spending; null without months of spending nor withdrawal rate. */
+    public static function targetFor(?int $spendingMonths, ?int $withdrawalRate, int $expenses): ?int
+    {
+        return match (true) {
+            $spendingMonths !== null => $spendingMonths * $expenses,
+            $withdrawalRate !== null => intdiv($expenses * 12 * 10_000 + intdiv($withdrawalRate, 2), $withdrawalRate),
+            default => null,
+        };
+    }
 
     public static function isValidName(string $name): bool
     {
@@ -73,6 +89,41 @@ final class SavingsGoal
             GoalScope::Level => $this->level === null ? 0 : $snapshot->level($this->level)->net(),
             GoalScope::Accounts => $snapshot->accountsNet($this->accountIds),
         };
+    }
+
+    /** True if the account belongs to the goal's perimeter. */
+    public function measures(Account $account): bool
+    {
+        return match ($this->scope) {
+            GoalScope::NetWorth => true,
+            GoalScope::NetWorthWithoutResidence => $account->level !== Level::Residence,
+            GoalScope::Level => $account->level === $this->level,
+            GoalScope::Accounts => in_array($account->id, $this->accountIds, true),
+        };
+    }
+
+    /**
+     * What makes up the value of the perimeter in a month, from the largest amount to the smallest: the levels of the
+     * pyramid for a goal on the net worth, otherwise the accounts, a loan counting negatively. Empty ones left out.
+     *
+     * @return list<GoalPart>
+     */
+    public function partsIn(NetWorthSnapshot $snapshot): array
+    {
+        $byLevel = $this->scope === GoalScope::NetWorth || $this->scope === GoalScope::NetWorthWithoutResidence;
+        $parts = [];
+        foreach ($snapshot->levels as $code => $level) {
+            foreach ($level->lines as ['account' => $account, 'value' => $value]) {
+                if ($this->measures($account)) {
+                    $key = $byLevel ? $code : $account->id;
+                    $parts[$key] = new GoalPart($byLevel ? $level->level : $account, ($parts[$key]->cents ?? 0) + $account->signed($value->cents));
+                }
+            }
+        }
+        $parts = array_filter($parts, static fn(GoalPart $part): bool => $part->cents !== 0);
+        usort($parts, static fn(GoalPart $a, GoalPart $b): int => $b->cents <=> $a->cents);
+
+        return $parts;
     }
 
     /** Same goal under another identifier (creation: the row is reserved first). */
