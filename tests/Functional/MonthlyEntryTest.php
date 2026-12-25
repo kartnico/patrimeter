@@ -117,7 +117,7 @@ final class MonthlyEntryTest extends FunctionalTestCase
         // Hidden until app.js shows it; one per account with a balance in October (entered or carried over).
         $button = $crawler->filter("#amount-{$this->current}")->closest('td')?->filter('button[data-entry-same]');
         self::assertNotNull($button);
-        self::assertSame('= oct. 2026 : solde inchangé', $button->text(), 'the visible text starts the accessible name (WCAG 2.5.3)');
+        self::assertSame('= oct. 2026, solde inchangé', $button->text(), 'the visible text starts the accessible name (WCAG 2.5.3)');
         self::assertNull($button->attr('aria-label'));
         // The account is named by its label, not by the button's: "Livret A" stays the label of a single field.
         self::assertSame("amount-{$this->current}-name", $button->attr('aria-describedby'));

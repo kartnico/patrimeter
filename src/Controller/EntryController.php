@@ -210,12 +210,11 @@ final class EntryController extends AbstractController
         // Levels whose balances are all entered this month (none copied, none rejected): folded in the form.
         $pending = [];
         $net = 0;
-        $carriedCount = 0;
         $enteredCount = 0;
         foreach ($accounts as $account) {
             $value = $valuation->valueAt($account->id, $month);
-            if ($value !== null) {
-                $value->carried ? ++$carriedCount : ++$enteredCount;
+            if ($value !== null && !$value->carried) {
+                ++$enteredCount;
             }
             $copied = $copyFrom !== null ? $valuation->valueAt($account->id, $copyFrom) : null;
             if ($copied !== null) {
@@ -255,7 +254,6 @@ final class EntryController extends AbstractController
             'month' => $month,
             'groups' => $groups,
             'entered_count' => $enteredCount,
-            'carried_count' => $carriedCount,
             'account_count' => count($accounts),
             'has_any_account' => $allAccounts !== [],
             'has_errors' => $errors !== [],

@@ -6,7 +6,7 @@
     <label for="category-group">{{ 'Famille (règle 50/30/20)'|trans }}</label>
     <select id="category-group" name="group"{% if errors.group is defined %} aria-invalid="true" aria-describedby="err-group"{% endif %}>
         {% for budget_group in budget_groups() %}
-        <option value="{{ budget_group.value }}"{{ budget_group.value == group ? ' selected' }}>{{ budget_group.label|trans }} ({{ budget_group.target }}&nbsp;%)</option>
+        <option value="{{ budget_group.value }}"{{ budget_group.value == group ? ' selected' }}>{{ budget_group.label|trans }} ({{ budget_group.target|percent(0) }})</option>
         {% endfor %}
     </select>
     {% if errors.group is defined %}<p class="field-error" id="err-group">{{ errors.group|trans }}</p>{% endif %}

@@ -46,7 +46,7 @@ final class IncomeLossSimulatorTest extends TestCase
         self::assertSame(27, $result->firstUncoveredMonth);
         self::assertSame(36 * 2_600_00 - 68_500_00, $result->uncovered);
         self::assertSame(Outlook::Critical, $result->outlook);
-        self::assertSame(1_600_00, $result->budgetCut);
+        self::assertSame(1_600_00, $result->levers[0]->amount, 'the savings paused');
     }
 
     public function testTheLeversGoFromTheMostAvailableToTheMainResidenceLast(): void
@@ -286,7 +286,7 @@ final class IncomeLossSimulatorTest extends TestCase
         $result = IncomeLossSimulator::simulate(self::household(), $scenario);
 
         self::assertSame(3_100_00 + 550_00 + 1_600_00, $result->months[0]->spending);
-        self::assertSame(550_00, $result->budgetCut);
+        self::assertSame(550_00, $result->levers[0]->amount, 'the wants cut');
         self::assertSame(1_600_00, $result->levers[0]->possible, 'the savings could still be paused');
     }
 

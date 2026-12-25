@@ -114,12 +114,12 @@ final class DataKeys
         ], $this->calendar->timestamp(), $credentialId);
     }
 
-    /** Opens the vault for the session with the PRF output; false otherwise (password to ask for). */
-    public function openWithPasskey(Request $request, UserId $user, string $credentialId, #[\SensitiveParameter] string $prfOutput): bool
+    /** Opens the vault for the session with the PRF output; otherwise it stays locked: the password will be asked for. */
+    public function openWithPasskey(Request $request, UserId $user, string $credentialId, #[\SensitiveParameter] string $prfOutput): void
     {
         $envelope = $this->envelopes->find($user, self::PASSKEY, $credentialId);
         if ($envelope === null) {
-            return false;
+            return;
         }
         try {
             $key = Aead::open(
@@ -128,11 +128,9 @@ final class DataKeys
                 self::context($user, self::PASSKEY . ':' . $credentialId),
             );
         } catch (DecryptionFailed) {
-            return false;
+            return;
         }
         $this->vault->startSession($request, $user, $key);
-
-        return true;
     }
 
     public function deletePasskeyEnvelope(UserId $user, string $credentialId): void

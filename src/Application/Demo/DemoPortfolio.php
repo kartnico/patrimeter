@@ -65,6 +65,11 @@ final class DemoPortfolio
     /** Items tied to the child: [suggested category (rank), French name, English name, amount]. */
     private const array CHILD_LINES = [[1, 'Cantine', 'School meals', 4_800], [2, 'Activités', 'Activities', 3_600]];
 
+    /** Savings goals: French name, English name. */
+    private const array PRECAUTION_GOAL = ['Épargne de précaution', 'Emergency fund'];
+    private const array PROPERTY_GOAL = ['Apport immobilier', 'Property down payment'];
+    private const array INDEPENDENCE_GOAL = ['Indépendance financière', 'Financial independence'];
+
     /** Savings items tied to an account: rank of the item => account key. */
     private const array SAVINGS_LINES = [11 => 'ldds', 18 => 'livret_a', 25 => 'pea'];
 
@@ -82,6 +87,20 @@ final class DemoPortfolio
         private readonly Connection $connection,
         private readonly SavingsGoalRepository $goals,
     ) {}
+
+    /**
+     * Names of the example data, in French then in English (the first names of the household do not change).
+     *
+     * @return array{accounts: list<array{string, string}>, budget: list<array{string, string}>, goals: list<array{string, string}>}
+     */
+    public static function names(): array
+    {
+        return [
+            'accounts' => array_map(static fn(array $account): array => [$account[1], $account[2]], array_values(self::ACCOUNTS)),
+            'budget' => array_map(static fn(array $line): array => [$line[1], $line[2]], self::CHILD_LINES),
+            'goals' => [self::PRECAUTION_GOAL, self::PROPERTY_GOAL, self::INDEPENDENCE_GOAL],
+        ];
+    }
 
     /**
      * Writes the example data of this user (vault unlocked), with $years years of monthly statements up to the month
@@ -117,17 +136,18 @@ final class DemoPortfolio
         $calculator = new NetWorthCalculator($this->accounts->all($owner), $this->statements->valuation($owner), new OwnershipShares($this->shares->all($owner)));
         $start = $current->addMonths(-GoalProgress::PACE_MONTHS);
         $goals = [
-            [$english ? 'Emergency fund' : 'Épargne de précaution', GoalScope::Level, Level::Precaution, [], 400_000, 12],
-            [$english ? 'Property down payment' : 'Apport immobilier', GoalScope::Accounts, null, [$ids['euro_fund'], $ids['pea']], 150_000, 24],
+            [self::PRECAUTION_GOAL, GoalScope::Level, Level::Precaution, [], 400_000, 12],
+            [self::PROPERTY_GOAL, GoalScope::Accounts, null, [$ids['euro_fund'], $ids['pea']], 150_000, 24],
         ];
-        foreach ($goals as [$name, $scope, $level, $accounts, $increase, $months]) {
+        foreach ($goals as [[$french, $englishName], $scope, $level, $accounts, $increase, $months]) {
+            $name = $english ? $englishName : $french;
             $draft = new SavingsGoal(0, $name, 0, $current, $scope, $level, $accounts, $start, 0);
             $now = $draft->valueIn($calculator->snapshot($current));
             $this->goals->create($owner, new SavingsGoal(0, $name, $now + $increase, $current->addMonths($months), $scope, $level, $accounts, $start, $draft->valueIn($calculator->snapshot($start))));
         }
         // Financial independence in 20 years, with an assumed real return of 2 %: the target follows the demo's budget
         // (the amount stored here only applies to a month without budget).
-        $independence = new SavingsGoal(0, $english ? 'Financial independence' : 'Indépendance financière', 0, $current->addMonths(240), GoalScope::NetWorthWithoutResidence, null, [], $start, 0);
+        $independence = new SavingsGoal(0, self::INDEPENDENCE_GOAL[$english ? 1 : 0], 0, $current->addMonths(240), GoalScope::NetWorthWithoutResidence, null, [], $start, 0);
         $this->goals->create($owner, new SavingsGoal(0, $independence->name, 100_000_000, $independence->targetMonth, $independence->scope, null, [], $start, $independence->valueIn($calculator->snapshot($start)), null, SavingsGoal::DEFAULT_WITHDRAWAL_RATE, 200));
     }
 

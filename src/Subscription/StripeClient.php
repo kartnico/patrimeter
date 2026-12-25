@@ -31,7 +31,7 @@ final class StripeClient
     public function request(string $method, string $path, array $parameters = []): Fields
     {
         try {
-            $response = $this->http->request($method, self::API . $path, [
+            $response = $this->http->request($method, self::address($path), [
                 'auth_bearer' => $this->mode->stripeKey(),
                 'headers' => ['Stripe-Version' => self::VERSION],
                 $method === 'POST' ? 'body' : 'query' => $parameters,
@@ -45,9 +45,22 @@ final class StripeClient
             throw new StripeFailure('Stripe did not answer: ' . $error->getMessage(), previous: $error);
         }
         if ($status !== 200) {
-            throw new StripeFailure($answer->object('error')?->text('message') ?? "HTTP $status", $status);
+            $error = $answer->object('error');
+            throw new StripeFailure($error?->text('message') ?? "HTTP $status", $status, $error?->text('code'));
         }
 
         return $answer;
+    }
+
+    /**
+     * Address of a resource. The host never changes, and what is read in the database or in an answer cannot lead elsewhere.
+     *
+     * @psalm-taint-escape ssrf
+     *
+     * @throws StripeFailure
+     */
+    private static function address(string $path): string
+    {
+        return preg_match('~\A[a-z_]+(?:/[A-Za-z0-9_]+)*\z~', $path) === 1 ? self::API . $path : throw new StripeFailure('Unexpected identifier.');
     }
 }

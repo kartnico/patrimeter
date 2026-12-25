@@ -35,7 +35,7 @@ final class EncryptionShieldTest extends FunctionalTestCase
         $this->client->followRedirect();
         $shield = $this->client->request('GET', '/')->filter('.shield-menu');
 
-        self::assertSame(['Compte de démonstration', 'Le chiffrement', 'Sur le serveur'], self::facts($shield));
+        self::assertSame(['Compte de démonstration', 'Votre clé', 'Le chiffrement', 'Sur le serveur', 'Clés perdues'], self::facts($shield));
     }
 
     public function testNoShieldBeforeSigningIn(): void

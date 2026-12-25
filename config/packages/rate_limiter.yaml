@@ -99,6 +99,13 @@ framework:
             limit: 60
             rate: { interval: '5 seconds', amount: 1 }
             cache_pool: cache.security
+        # Pages of a user that ask Stripe something (Patrimeter\Subscription\SubscriptionController): 20 in a row, then one
+        # every 10 seconds, so that nobody uses up what Stripe allows the whole instance.
+        stripe:
+            policy: token_bucket
+            limit: 20
+            rate: { interval: '10 seconds', amount: 1 }
+            cache_pool: cache.security
         # Calls to each user's Carbure instance (Patrimeter\Application\Carbure\CarbureBudget): 30 in a row, then
         # one every 10 seconds; no address can be probed in bursts from the server.
         carbure:

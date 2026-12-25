@@ -45,7 +45,7 @@ final readonly class GoalFlowSvg
         $parts = $this->parts($overview->parts);
         $nodes = $this->nodes($outlook, $goal, $parts, true);
         $label = $this->translator->trans('Objectif %name%', ['%name%' => $goal->name]) . '. '
-            . implode(' ; ', array_map(fn(FlowNode $node): string => $this->translator->trans('%name% : %amount%', ['%name%' => $node->name, '%amount%' => $node->detail]), $nodes)) . '.';
+            . implode($this->translator->trans(' ; '), array_map(fn(FlowNode $node): string => $this->translator->trans('%name% : %amount%', ['%name%' => $node->name, '%amount%' => $node->detail]), $nodes)) . '.';
         // Without accounts to draw, what is saved starts the flow.
         $wide = $parts === [] ? [self::WIDE[0], self::WIDE[2]] : self::WIDE;
 

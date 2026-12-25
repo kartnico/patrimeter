@@ -219,7 +219,7 @@
         {% for line in share_lines %}
             <tr>
                 <th scope="row">{{ line.month|month_short }}</th>
-                <td class="num">{{ share_percent(line.share) }}{{ app.request.locale == 'en' ? '' : '&nbsp;' }}%</td>
+                <td class="num">{{ share_percent_label(line.share) }}</td>
                 <td class="ledger-action">
                     <form method="post" action="{{ path('app_share_delete', {id: account.id, month: line.month.toString}) }}"
                           data-confirm="{{ 'Supprimer la part %of_month% ?'|trans({'%of_month%': line.month|month_of}) }}">

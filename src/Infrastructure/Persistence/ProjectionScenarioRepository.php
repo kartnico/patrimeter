@@ -134,7 +134,6 @@ final class ProjectionScenarioRepository
     {
         /** @var array<string, mixed> $payload a JSON object (a list has no named field: refused by Row) */
         $returns = [];
-        /** @var array<array-key, mixed> $given */
         $given = is_array($payload['returns_bps'] ?? null) ? $payload['returns_bps'] : [];
         foreach (ProjectionAssumptions::levels() as $level) {
             $return = $given[$level->value] ?? 0;

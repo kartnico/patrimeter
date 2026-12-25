@@ -4,34 +4,81 @@ declare(strict_types=1);
 
 namespace Patrimeter\Subscription;
 
+use Patrimeter\Application\Calendar;
+use Patrimeter\Application\Settings\InstanceSettings;
+use Patrimeter\Application\Supervision\HealthReport;
+use Patrimeter\Infrastructure\Supervision\Heartbeats;
 use Patrimeter\Security\Admin\AdminJournal;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 
 use function Symfony\Component\Translation\t;
 
-/** Subscription mode, in the administration: check of the Stripe key (the settings are saved with the others). */
+/** Subscription mode, in the administration: whether it runs, and its settings on a page of their own. */
 final class AdminSubscriptionController extends AbstractController
 {
-    /** What the mode asks Stripe for, each needing its own permission of a restricted key. */
-    private const array RESOURCES = ['checkout/sessions', 'subscriptions', 'billing_portal/configurations'];
+    public function __construct(
+        private readonly SubscriptionMode $mode,
+        private readonly Subscriptions $subscriptions,
+        private readonly InstanceSettings $settings,
+        private readonly StripeCheck $check,
+    ) {}
 
-    #[Route('/admin/reglages/abonnement/essai', name: 'app_admin_subscription_test', methods: ['POST'])]
-    public function test(StripeClient $stripe, SubscriptionMode $mode, AdminJournal $journal): Response
+    #[Route('/admin/reglages/abonnement', name: 'app_admin_subscription', methods: ['GET'])]
+    public function index(Heartbeats $heartbeats, Calendar $calendar): Response
     {
-        try {
-            foreach (self::RESOURCES as $resource) {
-                $stripe->request('GET', $resource, ['limit' => 1]);
+        $values = [];
+        foreach (InstanceSettings::DEFINITIONS as $name => $definition) {
+            if ($definition['group'] === SubscriptionMode::SETTINGS && $definition['type'] !== 'secret') {
+                $values[$name] = $this->settings->configuredValue($name) ?? '';
             }
-            $journal->record(AdminJournal::STRIPE_TESTED);
-            $this->addFlash('success', $mode->isTest()
-                ? t('Stripe répond, en mode test : aucun paiement ne sera réel.')
-                : t('Stripe répond, en mode production : les paiements seront réels.'));
-        } catch (StripeFailure $failure) {
-            $this->addFlash('error', t('Stripe refuse la demande. Réponse : %reason%', ['%reason%' => $failure->getMessage()]));
         }
 
-        return $this->redirectToRoute('app_admin_settings', ['_fragment' => 'settings-subscription'], Response::HTTP_SEE_OTHER);
+        return $this->render('subscription/admin.html.twig', [
+            'admin_section' => 'settings',
+            'mode' => $this->mode,
+            'values' => $values,
+            // The Stripe key is never shown again; one that comes from the environment is changed there.
+            'key_removable' => $this->settings->override('STRIPE_SECRET_KEY') !== null,
+            'counts' => $this->mode->isActive() ? array_count_values(array_map(static fn(SubscriptionStatus $status): string => $status->value, $this->subscriptions->statuses())) : [],
+            'late' => $this->mode->isActive() && $calendar->now()->getTimestamp() - ($heartbeats->last(Heartbeats::SUBSCRIPTIONS) ?? 0) > HealthReport::MAINTENANCE_MAX_AGE,
+        ]);
+    }
+
+    #[Route('/admin/reglages/abonnement', name: 'app_admin_subscription_save', methods: ['POST'])]
+    public function save(Request $request, AdminJournal $journal): Response
+    {
+        $before = $this->mode->isActive();
+        $result = $this->settings->saveGroup(SubscriptionMode::SETTINGS, $request->request->all('settings'), $journal);
+        foreach ($result['errors'] as $error) {
+            $this->addFlash('error', $error);
+        }
+        if ($result['changed']) {
+            $this->addFlash('success', t('Réglages enregistrés : ils s\'appliquent dès la page suivante.'));
+            $this->say(...$this->subscriptions->modeChanged($before));
+            if ($this->mode->isActive()) {
+                $this->say($this->check->run($request->getLocale()));
+            }
+        }
+
+        return $this->redirectToRoute('app_admin_subscription', status: Response::HTTP_SEE_OTHER);
+    }
+
+    #[Route('/admin/reglages/abonnement/essai', name: 'app_admin_subscription_test', methods: ['POST'])]
+    public function test(Request $request): Response
+    {
+        $this->say($this->check->run($request->getLocale()));
+
+        return $this->redirectToRoute('app_admin_subscription', status: Response::HTTP_SEE_OTHER);
+    }
+
+    /** @param array{type: string, message: \Symfony\Contracts\Translation\TranslatableInterface} ...$messages */
+    private function say(array ...$messages): void
+    {
+        foreach ($messages as $message) {
+            $this->addFlash($message['type'], $message['message']);
+        }
     }
 }

@@ -40,7 +40,8 @@ the [server's update](../exploitation/mise-a-jour.md).
 
 **How do I switch to French?**
 Click the language button (globe and **EN**), next to the theme button, then **Français**; same way to come
-back to **English**. The choice is remembered on the device.
+back to **English**. The choice is remembered on the device. The names that Patrimeter suggested (budget categories,
+first accounts) change language too; those you wrote stay yours.
 
 **Why does the "Monthly update" menu have a red dot?**
 No balance of the current month is entered yet: the dot reminds you, and disappears as soon as you enter it. An

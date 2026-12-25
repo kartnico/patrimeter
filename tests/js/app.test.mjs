@@ -729,3 +729,18 @@ describe('month and year fields shown as the month picker', () => {
         expect(toggle.textContent).toContain('Choisir');
     });
 });
+
+describe('icônes du coin de la fenêtre', () => {
+    test('s’effacent dès que la page défile, et reviennent en haut', () => {
+        start('<main></main>');
+        const scrollTo = (top) => {
+            Object.defineProperty(window, 'scrollY', { value: top, configurable: true });
+            window.dispatchEvent(new Event('scroll'));
+        };
+        expect(document.body.classList.contains('is-scrolled')).toBe(false);
+        scrollTo(40);
+        expect(document.body.classList.contains('is-scrolled')).toBe(true);
+        scrollTo(0);
+        expect(document.body.classList.contains('is-scrolled')).toBe(false);
+    });
+});

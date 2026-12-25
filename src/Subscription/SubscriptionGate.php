@@ -67,7 +67,7 @@ final class SubscriptionGate implements EventSubscriberInterface
             return;
         }
         if ($access === Access::ReadOnly) {
-            Flash::add($request, 'error', t('Votre abonnement est terminé : vos données restent consultables, mais vous ne pouvez plus les modifier.'));
+            Flash::add($request, 'error', t('Sans abonnement, vos données restent consultables, mais ne se modifient plus.'));
         }
         $event->setResponse(new RedirectResponse($this->urls->generate('app_subscription'), Response::HTTP_SEE_OTHER));
     }

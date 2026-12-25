@@ -1,0 +1,122 @@
+{#-
+    Subscription mode, in the administration: whether it runs and for how many users, then its settings, one step each, in
+    the order they are needed. Variables: mode (SubscriptionMode), values (settings, the Stripe key aside), key_removable,
+    counts (accounts by state), late (subscriptions not read again from Stripe for hours).
+-#}
+{% extends 'admin/_layout.html.twig' %}
+
+{% block title %}{{ 'Abonnement'|trans }}{% endblock %}
+
+{% block scripts %}<script src="{{ asset('js/admin.js') }}" defer></script>{% endblock %}
+
+{% block body %}
+{%- set mode_state = mode.state -%}
+{%- set mode_key = mode.activationKey -%}
+{%- set mode_docs = documentation_url('exploitation/abonnement/') -%}
+<div class="page-head">
+    <h1>{{ 'Abonnement'|trans }}</h1>
+    <p class="page-head-links"><a class="btn btn-small" href="{{ path('app_admin_settings') }}">{{ 'Tous les réglages'|trans }}</a></p>
+</div>
+<p class="page-intro">{{ 'Faites payer l\'accès à cette instance : vos utilisateurs s\'abonnent sur votre compte Stripe.'|trans }}
+    {% if mode_docs is not null %}<a href="{{ mode_docs }}" rel="help">{{ 'Mode d\'emploi'|trans }}</a>{% endif %}</p>
+
+<section class="card" aria-labelledby="mode-state">
+    <h2 id="mode-state">{{ 'Où en êtes-vous ?'|trans }}</h2>
+    <p>{{ include('subscription/_state.html.twig', {state: mode_state}, with_context = false) }}
+        {% if mode_state == 'incomplete' %}{{ 'L\'accès reste gratuit.'|trans }} <strong>{{ mode.problem|trans }}</strong>
+        {% else %}{{ {
+            off: 'L\'accès est gratuit. Remplissez les étapes, puis mettez l\'abonnement en service.'|trans,
+            test: 'Aucun paiement n\'est réel. Pour essayer, créez un compte et payez avec la carte 4242 4242 4242 4242, une date future et un code quelconque.'|trans,
+            live: 'Les nouveaux utilisateurs s\'abonnent avant d\'entrer.'|trans,
+        }[mode_state] }}{% endif %}</p>
+    {% if counts is not empty %}
+    <ul class="mode-counts">
+        {% if counts.active is defined %}<li>{{ '%count% abonné|%count% abonnés'|trans({'%count%': counts.active}) }}</li>{% endif %}
+        {% if counts.trialing is defined %}<li>{{ '%count% essai gratuit|%count% essais gratuits'|trans({'%count%': counts.trialing}) }}</li>{% endif %}
+        {% if counts.past_due is defined %}<li>{{ '%count% paiement en retard|%count% paiements en retard'|trans({'%count%': counts.past_due}) }}</li>{% endif %}
+        {% if counts.free is defined %}<li>{{ '%count% accès offert|%count% accès offerts'|trans({'%count%': counts.free}) }}</li>{% endif %}
+        {% if counts.ended is defined %}<li>{{ '%count% abonnement terminé|%count% abonnements terminés'|trans({'%count%': counts.ended}) }}</li>{% endif %}
+    </ul>
+    <p><a href="{{ path('app_admin_users') }}">{{ 'Voir les utilisateurs'|trans }}</a></p>
+    {% endif %}
+    {% if late %}
+    <p class="flash flash-error">{{ icon('alert') }}{{ 'Les abonnements ne sont pas relus chez Stripe depuis plus de deux heures. Vérifiez que les tâches planifiées tournent, puis la clé Stripe.'|trans }}</p>
+    {% endif %}
+    {% if mode.stripeKey != '' %}
+    <form method="post" action="{{ path('app_admin_subscription_test') }}">
+        <input type="hidden" name="_csrf" value="{{ csrf_token('patrimeter') }}">
+        <p class="actions"><button type="submit" class="btn">{{ 'Vérifier Stripe'|trans }}</button></p>
+        <p class="hint">{{ 'Ouvre puis referme une page de paiement, sans rien prélever, et contrôle le portail où vos utilisateurs résilient.'|trans }}</p>
+    </form>
+    {% endif %}
+</section>
+
+<form method="post" action="{{ path('app_admin_subscription_save') }}" class="card settings-group form" aria-label="{{ 'Réglages de l\'abonnement'|trans }}">
+    <input type="hidden" name="_csrf" value="{{ csrf_token('patrimeter') }}">
+    <ol class="mode-steps">
+        <li class="mode-step{{ mode.isStripeKeyValid ? ' is-done' }}">
+            <h2>{{ 'Votre compte Stripe'|trans }}</h2>
+            <div class="field">
+                <label for="setting-STRIPE_SECRET_KEY">{{ 'Clé secrète de votre compte Stripe'|trans }}</label>
+                <input type="password" id="setting-STRIPE_SECRET_KEY" name="settings[STRIPE_SECRET_KEY]" autocomplete="new-password" maxlength="500" spellcheck="false" placeholder="{{ mode.stripeKey != '' ? 'Enregistrée'|trans : 'rk_…' }}" aria-describedby="mode-stripe-hint">
+                <p class="hint" id="mode-stripe-hint">
+                    {%- if mode.isStripeKeyValid -%}
+                    {{ mode.isTest ? 'Clé de test enregistrée : laissez vide pour la garder.'|trans : 'Clé de production enregistrée : laissez vide pour la garder.'|trans }}
+                    {%- else -%}
+                    {{ 'Dans Stripe : Développeurs, Clés API, Créer une clé secrète. Avec une clé de test, tout s\'essaie sans payer.'|trans }}
+                    {%- endif %}</p>
+            </div>
+            {% if key_removable %}<button type="submit" form="remove-stripe-key" class="btn btn-small">{{ 'Retirer la clé'|trans }}</button>{% endif %}
+        </li>
+        <li class="mode-step{{ mode.prices is not empty ? ' is-done' }}">
+            <h2>{{ 'Vos prix'|trans }}</h2>
+            <div class="mode-prices">
+                {% for name, label in {SUBSCRIPTION_PRICE_MONTH: 'Prix par mois, en euros'|trans, SUBSCRIPTION_PRICE_YEAR: 'Prix par an, en euros'|trans, SUBSCRIPTION_TRIAL_DAYS: 'Jours d\'essai gratuit'|trans} %}
+                <div class="field">
+                    <label for="setting-{{ name }}">{{ label }}</label>
+                    <input type="text" id="setting-{{ name }}" name="settings[{{ name }}]" value="{{ values[name] }}" inputmode="{{ name == 'SUBSCRIPTION_TRIAL_DAYS' ? 'numeric' : 'decimal' }}" maxlength="12" autocomplete="off" aria-describedby="mode-prices-hint">
+                </div>
+                {% endfor %}
+            </div>
+            <p class="hint" id="mode-prices-hint">{{ 'Laissez vide ce que vous ne proposez pas. Un nouveau prix vaut pour les prochains abonnés : les autres gardent le leur.'|trans }}</p>
+        </li>
+        <li class="mode-step{{ mode.termsUrl is not null ? ' is-done' }}">
+            <h2>{{ 'Vos conditions de vente'|trans }}</h2>
+            <div class="field">
+                <label for="setting-SUBSCRIPTION_TERMS_URL">{{ 'Adresse de vos conditions de vente'|trans }}</label>
+                <input type="url" id="setting-SUBSCRIPTION_TERMS_URL" name="settings[SUBSCRIPTION_TERMS_URL]" value="{{ values.SUBSCRIPTION_TERMS_URL }}" maxlength="500" spellcheck="false" placeholder="https://…" aria-describedby="mode-terms-hint">
+                <p class="hint" id="mode-terms-hint">{{ 'Vos utilisateurs les acceptent avant de payer. Facultatif pour un essai.'|trans }}</p>
+            </div>
+        </li>
+        <li class="mode-step{{ mode_key is not null and mode_key.covers(mode.host) ? ' is-done' }}">
+            <h2>{{ 'Votre clé d\'activation'|trans }}</h2>
+            <div class="field">
+                <label for="setting-SUBSCRIPTION_KEY">{{ 'Clé d\'activation du mode abonnement'|trans }}</label>
+                <input type="text" id="setting-SUBSCRIPTION_KEY" name="settings[SUBSCRIPTION_KEY]" value="{{ values.SUBSCRIPTION_KEY }}" maxlength="500" spellcheck="false" autocapitalize="none" autocomplete="off" placeholder="PMT1.…" aria-describedby="mode-key-hint">
+                <p class="hint" id="mode-key-hint">
+                    {%- if mode_key is not null -%}
+                    {{ 'Clé d\'activation n° %serial%, valable à vie pour %domain%.'|trans({'%serial%': mode_key.serial, '%domain%': mode_key.domain}) }}
+                    {%- else -%}
+                    {{ 'Pour de vrais paiements seulement. Elle s\'achète une fois et vaut à vie pour %host%.'|trans({'%host%': mode.host}) }}
+                    <a href="{{ constant('Patrimeter\\Subscription\\SubscriptionMode::KEY_SHOP')[app.request.locale == 'en' ? 'en' : 'fr'] }}">{{ 'Obtenir une clé d\'activation'|trans }}</a>
+                    {%- endif %}</p>
+            </div>
+        </li>
+        <li class="mode-step{{ mode.isActive ? ' is-done' }}">
+            <h2>{{ 'Mise en service'|trans }}</h2>
+            <input type="hidden" name="settings[SUBSCRIPTION_ENABLED]" value="0">
+            <label class="mode-switch"><input type="checkbox" class="switch" role="switch" id="setting-SUBSCRIPTION_ENABLED" name="settings[SUBSCRIPTION_ENABLED]" value="1"{% if mode.isRequested %} checked{% endif %} aria-describedby="mode-enabled-hint"> {{ 'Faire payer l\'accès à cette instance'|trans }}</label>
+            <p class="hint" id="mode-enabled-hint">{{ 'Au premier démarrage, les comptes déjà créés gardent un accès offert. La démonstration reste gratuite.'|trans }}</p>
+        </li>
+    </ol>
+    <div class="actions">
+        <button type="submit" class="btn btn-primary">{{ 'Enregistrer'|trans }}</button>
+        <span class="settings-pending">{{ icon('warning') }}{{ 'Modification à enregistrer'|trans }}</span>
+    </div>
+</form>
+{% if key_removable %}
+<form method="post" action="{{ path('app_admin_setting_restore', {name: 'STRIPE_SECRET_KEY'}) }}" id="remove-stripe-key" hidden>
+    <input type="hidden" name="_csrf" value="{{ csrf_token('patrimeter') }}">
+</form>
+{% endif %}
+{% endblock %}

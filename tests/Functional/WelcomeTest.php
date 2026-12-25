@@ -52,7 +52,7 @@ final class WelcomeTest extends FunctionalTestCase
         $this->client->request('POST', '/langue', ['_csrf' => $this->csrfToken('/'), 'locale' => 'en', '_return' => '/']);
         $this->client->request('GET', '/');
 
-        self::assertSelectorTextContains('.welcome-more', 'Every setting: level, nature, opening date');
+        self::assertSelectorTextContains('.welcome-more', 'Every setting: level, asset or liability, opening date');
         self::assertSelectorTextNotContains('.welcome-more', ' :');
     }
 

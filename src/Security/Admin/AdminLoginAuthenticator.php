@@ -21,7 +21,6 @@ use Symfony\Component\PasswordHasher\Hasher\PasswordHasherFactoryInterface;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 use Symfony\Component\Security\Core\Exception\AuthenticationException;
-use Symfony\Component\Security\Core\Exception\CustomUserMessageAuthenticationException;
 use Symfony\Component\Security\Core\Exception\InvalidCsrfTokenException;
 use Symfony\Component\Security\Core\Exception\UserNotFoundException;
 use Symfony\Component\Security\Core\User\UserInterface;
@@ -124,7 +123,7 @@ final class AdminLoginAuthenticator extends AbstractAuthenticator implements Aut
             throw new InvalidCsrfTokenException();
         }
         $login = $this->pendingLogin($request->getSession())
-            ?? throw new CustomUserMessageAuthenticationException('Session de connexion expirée.');
+            ?? throw new AuthenticationException('Session de connexion expirée.');
         $wait = $this->throttle->passwordRetryAfter(PasswordLoginAuthenticator::clientIp($request), 'admin-code:' . $login);
         if ($wait > 0) {
             throw new LoginThrottledException($wait);
@@ -138,7 +137,7 @@ final class AdminLoginAuthenticator extends AbstractAuthenticator implements Aut
                 $admin = $this->provider->loadUserByIdentifier($identifier);
                 if ($pending === null || !$pending->isEqualTo($admin)) {
                     $session->remove(self::PENDING_ACCOUNT_KEY);
-                    throw new CustomUserMessageAuthenticationException('Session de connexion expirée.');
+                    throw new AuthenticationException('Session de connexion expirée.');
                 }
 
                 return $admin;

@@ -13,6 +13,7 @@ use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Event\RequestEvent;
+use Symfony\Component\HttpKernel\Event\ResponseEvent;
 use Symfony\Component\HttpKernel\KernelEvents;
 use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
@@ -24,9 +25,10 @@ use function Symfony\Component\Translation\t;
 
 /**
  * Restrictions of the demonstration accounts (DemoAccounts), before any controller:
- * - only the wealth, monthly entry, accounts, properties, goals, budget and export screens are reachable: never the security
- *   settings, the authentication methods, the API and its tokens, the import, the family account, Carbure or anything
- *   that sends an email; any other address leads back to the dashboard;
+ * - the wealth, monthly entry, accounts, properties, goals, indicators, budget, scenarios and export screens can be used.
+ *   The other pages of a signed-in user (profile, security, AI agents, Carbure, family) are shown as they are, but nothing
+ *   can be done there: never a security setting, an authentication method, a token of the API, an import, a request to
+ *   another server nor anything that sends an email. Any other address leads back to the dashboard;
  * - writes are limited per account (rate and size of the request) and stop at the quota of stored rows, deleting
  *   remaining possible;
  * - at the end of its lifetime, or if the mode has been disabled, the account is deleted and its session closed;
@@ -39,6 +41,8 @@ final class DemoGuard implements EventSubscriberInterface
         'app_login', 'app_logout', 'app_theme', 'app_locale', 'app_demo_start', 'app_demo_tour',
         'app_dashboard', 'app_report',
         'app_entry', 'app_entry_save',
+        'app_welcome_express', 'app_welcome_level', 'app_welcome_scope', 'app_welcome_pyramid', 'app_welcome_accounts',
+        'app_welcome_questions', 'app_welcome_questions_save',
         'app_accounts', 'app_account_new', 'app_account_create', 'app_account_edit', 'app_account_update',
         'app_account_archive', 'app_account_unarchive', 'app_account_delete', 'app_statement_save', 'app_statement_delete',
         'app_properties', 'app_property_new', 'app_property_create', 'app_share_save', 'app_share_delete', 'app_account_link',
@@ -49,14 +53,24 @@ final class DemoGuard implements EventSubscriberInterface
         'app_budget_category_move', 'app_budget_line_move',
         'app_data', 'app_data_export',
         'app_goals', 'app_goal_entry', 'app_goal_new', 'app_goal_create', 'app_goal_edit', 'app_goal_update', 'app_goal_delete',
+        'app_indicators', 'app_indicator_create', 'app_indicator_edit', 'app_indicator_update', 'app_indicator_delete',
         'app_challenges', 'app_challenges_style', 'app_challenges_settings',
         'app_simulation', 'app_simulation_scenarios', 'app_simulation_compute', 'app_simulation_results',
         'app_simulation_scenario_new', 'app_simulation_scenario_create', 'app_simulation_scenario_edit',
         'app_simulation_scenario_update', 'app_simulation_scenario_delete',
-        // Long term: reading and the sliders only (saving sets of assumptions is not part of the demonstration).
         'app_simulation_scenario_kind', 'app_projection', 'app_projection_new', 'app_projection_edit', 'app_projection_compute',
-        'app_projection_results', 'app_credit', 'app_credit_compute',
+        'app_projection_results', 'app_projection_create', 'app_projection_update', 'app_projection_delete',
+        'app_credit', 'app_credit_compute', 'app_credit_create', 'app_credit_update', 'app_credit_delete',
     ];
+
+    /** Pages shown to a demonstration account as to any user, so that the menus are the same; their forms are refused. */
+    public const array SHOWN_ROUTES = [
+        'app_security', 'app_security_signin', 'app_security_agents', 'app_security_api_reference',
+        'app_security_api_description', 'app_security_api_description_en', 'app_budget_carbure', 'app_family', 'app_data_csv_model',
+    ];
+
+    /** Requests of a script (webauthn.js), which then sends the form itself to know why it is refused. */
+    private const array SCRIPT_ROUTES = ['app_passkey_options', 'app_security_password_passkey_options'];
 
     /**
      * Writes that store nothing more: allowed even when the quota is reached, and not counted. The simulation is
@@ -64,8 +78,9 @@ final class DemoGuard implements EventSubscriberInterface
      */
     private const array FREE_ROUTES = [
         'app_logout', 'app_theme', 'app_locale', 'app_data_export', 'app_demo_tour',
-        'app_account_archive', 'app_account_delete', 'app_statement_delete', 'app_share_delete',
+        'app_account_archive', 'app_account_delete', 'app_statement_delete', 'app_share_delete', 'app_indicator_delete',
         'app_budget_month_delete', 'app_budget_category_delete', 'app_budget_line_delete', 'app_goal_delete', 'app_simulation_scenario_delete',
+        'app_projection_delete', 'app_credit_delete',
         'app_budget_category_move', 'app_budget_line_move', 'app_simulation_compute', 'app_simulation_results',
         'app_projection_compute', 'app_projection_results', 'app_credit_compute',
     ];
@@ -75,6 +90,9 @@ final class DemoGuard implements EventSubscriberInterface
 
     /** After the firewall (8) and the CSRF check (7), like AccountGateSubscriber. */
     private const int PRIORITY = 6;
+
+    /** Last page shown, in the session: where a refused form leads back, as the browser never says it (Referrer-Policy). */
+    private const string LAST_PAGE = '_patrimeter_demo_page';
 
     public function __construct(
         private readonly CurrentUser $currentUser,
@@ -96,6 +114,8 @@ final class DemoGuard implements EventSubscriberInterface
     {
         return [
             KernelEvents::REQUEST => ['onKernelRequest', self::PRIORITY],
+            // After Symfony's own listener (0), which gives the response its type.
+            KernelEvents::RESPONSE => ['onKernelResponse', -10],
             LogoutEvent::class => 'onLogout',
         ];
     }
@@ -126,8 +146,16 @@ final class DemoGuard implements EventSubscriberInterface
         if ($route === '' || str_starts_with($route, '_')) {
             return;
         }
+        if ($request->isMethodSafe() && in_array($route, self::SHOWN_ROUTES, true)) {
+            return;
+        }
+        if (in_array($route, self::SCRIPT_ROUTES, true)) {
+            $event->setResponse(new Response(status: Response::HTTP_FORBIDDEN));
+
+            return;
+        }
         if (!self::allows($user, $route)) {
-            $this->refuse($event, t('Cette fonction n\'est pas disponible dans la démonstration.'), $this->urls->generate('app_dashboard'));
+            $this->refuse($event, t('Cette fonction n\'est pas disponible dans la démonstration.'));
 
             return;
         }
@@ -136,7 +164,18 @@ final class DemoGuard implements EventSubscriberInterface
         }
         $refusal = $this->writeRefusal($request, $user);
         if ($refusal !== null) {
-            $this->refuse($event, $refusal, InternalPath::fromUrl($request->headers->get('Referer')));
+            $this->refuse($event, $refusal);
+        }
+    }
+
+    public function onKernelResponse(ResponseEvent $event): void
+    {
+        $request = $event->getRequest();
+        $response = $event->getResponse();
+        if ($event->isMainRequest() && $request->isMethod('GET') && $response->isOk()
+            && str_starts_with($response->headers->get('Content-Type') ?? '', 'text/html')
+            && $this->currentUser->authenticated()?->isDemo() === true) {
+            $request->getSession()->set(self::LAST_PAGE, $request->getRequestUri());
         }
     }
 
@@ -166,9 +205,13 @@ final class DemoGuard implements EventSubscriberInterface
         return null;
     }
 
-    private function refuse(RequestEvent $event, TranslatableInterface $message, string $target): void
+    /** Back to the page of the form, which stays as it was; from an address typed or a link, to the dashboard. */
+    private function refuse(RequestEvent $event, TranslatableInterface $message): void
     {
-        Flash::add($event->getRequest(), 'error', $message);
-        $event->setResponse(new RedirectResponse($target, Response::HTTP_SEE_OTHER));
+        $request = $event->getRequest();
+        Flash::add($request, 'error', $message);
+        /** @var mixed $page */
+        $page = $request->isMethodSafe() ? null : $request->getSession()->get(self::LAST_PAGE);
+        $event->setResponse(new RedirectResponse(is_string($page) ? InternalPath::sanitize($page) : $this->urls->generate('app_dashboard'), Response::HTTP_SEE_OTHER));
     }
 }

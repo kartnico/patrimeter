@@ -239,8 +239,8 @@ final class BudgetTest extends FunctionalTestCase
         $crawler = $this->client->request('GET', '/budget/saisie');
 
         self::assertSame(['Revenus du mois', 'Budget commun, payé par le compte commun', 'Budget propre à Flo', 'Budget propre à Nico'], $crawler->filter('form.budget-form > h2.budget-scope')->each(static fn($title): string => $title->text()));
-        self::assertCount(0, $crawler->filter('section.budget-incomes h2'));
-        self::assertSame('budget-incomes-title', $crawler->filter('section.budget-incomes')->attr('aria-labelledby'));
+        self::assertCount(0, $crawler->filter('.budget-incomes h2'));
+        self::assertSame('budget-incomes-title', $crawler->filter('.budget-incomes')->attr('aria-labelledby'));
     }
 
     public function testTheBudgetOfAnotherMonthIsCopiedIntoTheFormWithoutSavingAnything(): void

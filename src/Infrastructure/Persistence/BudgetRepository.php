@@ -32,6 +32,7 @@ final class BudgetRepository
     public function __construct(
         private readonly Connection $connection,
         private readonly Vault $vault,
+        private readonly ReadMemory $memory,
     ) {}
 
     /** Whole budget of the user, with every month saved; null without a household. */
@@ -44,7 +45,7 @@ final class BudgetRepository
 
     public function household(UserId $owner): ?Household
     {
-        $row = $this->connection->fetchAssociative('SELECT ciphertext FROM budget_households WHERE user_id = ?', [$owner->value]);
+        $row = $this->memory->get($owner, 'budget_households', fn(): array|false => $this->connection->fetchAssociative('SELECT ciphertext FROM budget_households WHERE user_id = ?', [$owner->value]));
         if ($row === false) {
             return null;
         }
@@ -87,10 +88,10 @@ final class BudgetRepository
     /** @return list<BudgetCategory> in the order chosen by the user (order of creation by default) */
     public function categories(UserId $owner): array
     {
-        return array_map(
+        return $this->memory->get($owner, 'budget_categories', fn(): array => array_map(
             fn(array $row): BudgetCategory => $this->category($owner, $row),
             $this->connection->fetchAllAssociative('SELECT id, ciphertext FROM budget_categories WHERE user_id = ? ORDER BY position, id', [$owner->value]),
-        );
+        ));
     }
 
     public function findCategory(UserId $owner, int $id): ?BudgetCategory
@@ -155,10 +156,10 @@ final class BudgetRepository
     /** @return list<BudgetLine> in the order chosen by the user (order of creation by default) */
     public function lines(UserId $owner): array
     {
-        return array_map(
+        return $this->memory->get($owner, 'budget_lines', fn(): array => array_map(
             fn(array $row): BudgetLine => $this->line($owner, $row),
             $this->connection->fetchAllAssociative('SELECT id, category_id, ciphertext FROM budget_lines WHERE user_id = ? ORDER BY position, id', [$owner->value]),
-        );
+        ));
     }
 
     public function findLine(UserId $owner, int $id): ?BudgetLine
@@ -198,12 +199,14 @@ final class BudgetRepository
     /** Amounts in force for the month: those of the month if they exist, otherwise the last ones saved before it. */
     public function budgetAt(UserId $owner, Month $month): ?MonthlyBudget
     {
-        $row = $this->connection->fetchAssociative(
-            'SELECT month, ciphertext FROM budget_months WHERE user_id = ? AND month <= ? ORDER BY month DESC LIMIT 1',
-            [$owner->value, $month->toString()],
-        );
+        return $this->memory->get($owner, 'budget_months.' . $month->toString(), function () use ($owner, $month): ?MonthlyBudget {
+            $row = $this->connection->fetchAssociative(
+                'SELECT month, ciphertext FROM budget_months WHERE user_id = ? AND month <= ? ORDER BY month DESC LIMIT 1',
+                [$owner->value, $month->toString()],
+            );
 
-        return $row === false ? null : $this->monthlyBudget($owner, $row);
+            return $row === false ? null : $this->monthlyBudget($owner, $row);
+        });
     }
 
     /** @return list<MonthlyBudget> all the months saved, from the oldest to the most recent */

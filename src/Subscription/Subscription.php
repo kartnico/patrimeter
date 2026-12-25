@@ -17,5 +17,25 @@ final readonly class Subscription
         public ?string $periodEnd = null,
         /** False once the user has asked to stop at the end of the period. */
         public bool $renews = true,
+        /** Last change or reading at Stripe (UTC timestamp); null without a row. */
+        public ?string $checkedAt = null,
+        /** What each period costs, in cents: known right after a reading at Stripe, never kept here. */
+        public ?int $price = null,
+        public ?Period $period = null,
     ) {}
+
+    public function withStatus(SubscriptionStatus $status): self
+    {
+        return new self($status, $this->customer, $this->subscription, $this->checkout, $this->periodEnd, $this->renews, $this->checkedAt);
+    }
+
+    public function withCheckout(?string $checkout): self
+    {
+        return new self($this->status, $this->customer, $this->subscription, $checkout, $this->periodEnd, $this->renews, $this->checkedAt);
+    }
+
+    public function withCheckedAt(string $checkedAt): self
+    {
+        return new self($this->status, $this->customer, $this->subscription, $this->checkout, $this->periodEnd, $this->renews, $checkedAt, $this->price, $this->period);
+    }
 }

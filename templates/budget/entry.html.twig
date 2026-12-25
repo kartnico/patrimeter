@@ -61,7 +61,7 @@
 
     {#- Title outside the box, like the shared and personal budgets below. -#}
     <h2 class="budget-scope" id="budget-incomes-title">{{ 'Revenus du mois'|trans }}</h2>
-    <section class="sheet budget-incomes" aria-labelledby="budget-incomes-title">
+    <div class="sheet budget-incomes" role="group" aria-labelledby="budget-incomes-title">
         <table class="ledger budget-table">
             <tbody>
             {% for adult_id in household.adultIds %}
@@ -114,7 +114,7 @@
             {{ bf.error(errors, 'first_share') }}
         </fieldset>
         {% endif %}
-    </section>
+    </div>
 
     {% for scope in [null]|merge(household.adultIds) %}
     {%- set scope_categories = overview.categoriesOf(scope) -%}

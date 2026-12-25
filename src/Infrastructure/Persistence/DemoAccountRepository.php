@@ -14,7 +14,7 @@ use Patrimeter\Domain\UserId;
 final class DemoAccountRepository
 {
     /** Tables of the user's data counted by the demonstration quota. */
-    private const array DATA_TABLES = ['accounts', 'statements', 'ownership_shares', 'budget_categories', 'budget_lines', 'budget_months', 'savings_goals', 'simulation_scenarios', 'projection_scenarios'];
+    private const array DATA_TABLES = ['accounts', 'statements', 'ownership_shares', 'budget_categories', 'budget_lines', 'budget_months', 'savings_goals', 'custom_indicators', 'simulation_scenarios', 'projection_scenarios', 'credit_scenarios'];
 
     public function __construct(private readonly Connection $connection) {}
 
@@ -64,7 +64,7 @@ final class DemoAccountRepository
         );
     }
 
-    /** Number of rows of data stored by the user: accounts, statements, shares, budget, goals. */
+    /** Number of rows of data stored by the user. */
     public function storedRows(UserId $user): int
     {
         $counts = array_map(static fn(string $table): string => "(SELECT COUNT(*) FROM $table WHERE user_id = :user)", self::DATA_TABLES);

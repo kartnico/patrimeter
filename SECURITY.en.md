@@ -57,7 +57,7 @@ Authentication flows: [docs/auth-flows.md](docs/auth-flows.md) (in French). Back
 | Account enumeration | Same answer and same cost (one Argon2id hash) for an unknown address or a wrong password; registration of an existing address: same page, informative email to its holder; unconfirmed address only reported with the right password | `PasswordLoginAuthenticator`, `Registration` |
 | Registration in someone else's name | Confirmation link (24 h, single use) **and** the registration password required; a new registration of an unconfirmed address invalidates the old links; limits per IP (10 per hour), all addresses together (30 per hour) and per account (3 emails per hour) | `Registration`, `RegistrationController`, `AuthThrottle` |
 | Bulk account creation, password attempts in bursts | Registrations capped per IP and in all; sign-in failures limited per IP, per account and in all; in nginx, 30 sign-in form submissions per minute and per address (429) | `AuthThrottle`, `docs/nginx/patrimeter-limits.conf` |
-| Demo account misused (storage, sending emails, lasting access) | `DEMO_MODE`: temporary account without password or real address, data key only in the session; limited to the wealth, the budget and the export (no security settings, no API, no import, no email); 2,000 rows, forms of 32 KiB, limited writes; 50 accounts at a time, 5 creations per IP and per hour, 60 in all; deleted at sign-out or after 2 hours | `DemoAccounts`, `DemoGuard` |
+| Demo account misused (storage, sending emails, lasting access) | `DEMO_MODE`: temporary account without password or real address, data key only in the session; limited to the wealth, the budget and the export: the other pages are shown, their actions refused (no security setting, no API token, no import, no email); 2,000 rows, forms of 32 KiB, limited writes; 50 accounts at a time, 5 creations per IP and per hour, 60 in all; deleted at sign-out or after 2 hours | `DemoAccounts`, `DemoGuard` |
 | Email reminder misused | Monthly reminder chosen by the user, without amount or status (the server reads nothing outside the session), once a month at most, never for a demo account; single-use unsubscribe link, only its fingerprint kept, a page then a button (a link scanner unsubscribes nobody) | `EntryReminders`, `ReminderController` |
 | Requests to unknown addresses (probes, exploits) | nginx only passes the addresses of the application to PHP (tested allowlist) and only accepts PUT, DELETE and OPTIONS for the API and MCP; anything else gets 404 or 403 without running code | `docs/nginx/patrimeter-app.conf`, `NginxAllowlistTest` |
 | Poisoned links (Host header) | Links in emails built from `DEFAULT_URI`, never from the request | `PublicUrl` |
@@ -106,7 +106,8 @@ Only the type, the success, the IP address, the browser and the date are recorde
   hash). Server without outbound access or service unreachable: it is skipped, and only the entropy is checked.
 - **Subscription mode** ([documentation](docs/abonnement.en.md)), off by default: the user's email address goes to Stripe,
   where they pay; neither their net worth nor their card goes from one to the other. The Stripe key is encrypted in the
-  database: give it as few permissions as possible.
+  database and never shown again: give it as few permissions as possible. The requests to Stripe are limited for each
+  user.
 - **Without HTTPS**, the password, the code and the session cookie travel in clear on the network. Behind a reverse
   proxy, the last hop to the server remains HTTP: keep it to a trusted network, and restrict it to the proxy's
   address (`allow` in the virtual host).

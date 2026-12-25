@@ -190,7 +190,7 @@
                     {% if row.previous %}
                     {#- "Unchanged": takes the previous month's balance and confirms it (shown by app.js). -#}
                     {#- Accessible name: the visible text first (WCAG 2.5.3), then what it means; the account by its label. -#}
-                    <button type="button" class="entry-same" data-entry-same hidden aria-describedby="{{ field_id }}-name">= {{ previous|month_short }}<span class="visually-hidden"> : {{ 'solde inchangé'|trans }}</span></button>
+                    <button type="button" class="entry-same" data-entry-same hidden aria-describedby="{{ field_id }}-name">= {{ previous|month_short }}<span class="visually-hidden">, {{ 'solde inchangé'|trans }}</span></button>
                     {% endif %}
                     {% if row.error is not null %}
                     <p class="field-error" id="{{ field_id }}-err">{{ row.error|trans }}</p>

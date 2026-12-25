@@ -8,6 +8,7 @@ use Patrimeter\Domain\UserId;
 use Patrimeter\Security\LoginThrottledException;
 use Patrimeter\Security\User;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Translation\Translator;
 
 final class UserTest extends TestCase
 {
@@ -62,7 +63,7 @@ final class UserTest extends TestCase
         $copy = unserialize(serialize(new LoginThrottledException(120)));
 
         self::assertInstanceOf(LoginThrottledException::class, $copy);
-        self::assertSame('Trop de tentatives. Réessayez dans 2 minutes.', $copy->getMessageKey());
+        self::assertSame('Trop de tentatives. Réessayez dans 2 minutes.', (new Translator('fr'))->trans($copy->getMessageKey(), $copy->getMessageData()));
     }
 
     private static function user(?string $secret, string $hash = 'empreinte', string $stamp = 'tampon', string $id = '01900000-0000-7000-8000-000000000001'): User

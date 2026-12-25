@@ -1,0 +1,6 @@
+{#- On the settings page: where the subscription mode stands, and the way to its own page. Variable: mode (SubscriptionMode). -#}
+<section class="card settings-group" aria-labelledby="settings-subscription">
+    <h2 id="settings-subscription">{{ 'Abonnement'|trans }}</h2>
+    <p>{{ include('subscription/_state.html.twig', {state: mode.state}, with_context = false) }} {{ 'Faites payer l\'accès à cette instance : vos utilisateurs s\'abonnent sur votre compte Stripe.'|trans }}</p>
+    <p class="actions"><a class="btn" href="{{ path('app_admin_subscription') }}">{{ 'Régler l\'abonnement'|trans }}</a></p>
+</section>

@@ -109,7 +109,7 @@ Two ways to set Patrimeter, which combine:
 | | Environment file | Administration interface |
 |---|---|---|
 | Where | `.env.local` (Linux) or `patrimeter.env` (Docker) | `/admin`, **Settings** page ([Administration](administration.en.md)) |
-| Which settings | all | sending emails (`SMTP_*`, `MAIL_FROM`, `ADMIN_EMAIL`), registration and demonstration (`REGISTRATION_ENABLED`, `REGISTRATION_ALLOWED_DOMAINS`, `DEMO_MODE`), API and MCP (`API_ENABLED`, `MCP_ENABLED`, `MCP_ALLOWED_ORIGINS`), display (`GAMIFICATION`, `DOCUMENTATION_URL`, `DOCUMENTATION_ON_LOGIN`, `SHOW_VERSION`, `ADMIN_SHORTCUT`), subscription (`STRIPE_SECRET_KEY`, `SUBSCRIPTION_*`) |
+| Which settings | all | sending emails (`SMTP_*`, `MAIL_FROM`, `ADMIN_EMAIL`), registration and demonstration (`REGISTRATION_ENABLED`, `REGISTRATION_ALLOWED_DOMAINS`, `DEMO_MODE`), API and MCP (`API_ENABLED`, `MCP_ENABLED`, `MCP_ALLOWED_ORIGINS`), display (`GAMIFICATION`, `DOCUMENTATION_URL`, `DOCUMENTATION_ON_LOGIN`, `SHOW_VERSION`, `ADMIN_SHORTCUT`); subscription (`STRIPE_SECRET_KEY`, `SUBSCRIPTION_*`), [on its own page](abonnement.en.md) |
 | Taken into account | when the service or the container restarts | from the next page |
 | Priority | default value | **wins** over the file |
 

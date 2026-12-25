@@ -38,7 +38,7 @@
                     <th scope="row"><code>{{ name }}</code></th>
                     <td>{{ setting.masked ? 'Masquée'|trans : (setting.value is same as('') ? '—' : setting.value) }}</td>
                     <td>{% if setting.modified %}<span class="badge badge-modified">{{ 'Modifiée'|trans }}</span>{% else %}{{ 'Système'|trans }}{% endif %}</td>
-                    <td>{% if setting.editable %}<a href="{{ path('app_admin_settings', {_fragment: 'setting-' ~ name}) }}">{{ 'Modifier'|trans }}<span class="visually-hidden"> : {{ name }}</span></a>
+                    <td>{% if setting.editable %}<a href="{{ path(setting.group == 'subscription' ? 'app_admin_subscription' : 'app_admin_settings', {_fragment: 'setting-' ~ name}) }}">{{ 'Modifier'|trans }}<span class="visually-hidden">, {{ name }}</span></a>
                         {% elseif name == 'DEFAULT_URI' and documentation_url() %}<a href="{{ documentation_url('exploitation/installation/') }}">{{ 'Guide d\'installation'|trans }}</a>{% else %}—{% endif %}</td>
                 </tr>
             {% endfor %}

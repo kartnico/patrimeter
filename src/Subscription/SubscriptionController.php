@@ -9,6 +9,7 @@ use Psr\Log\LoggerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
 use Symfony\Component\Routing\Attribute\Route;
 
 use function Symfony\Component\Translation\t;
@@ -20,6 +21,7 @@ final class SubscriptionController extends AbstractController
         private readonly SubscriptionMode $mode,
         private readonly Subscriptions $subscriptions,
         private readonly CurrentUser $currentUser,
+        private readonly RateLimiterFactoryInterface $stripeLimiter,
         private readonly LoggerInterface $logger,
     ) {}
 
@@ -27,22 +29,31 @@ final class SubscriptionController extends AbstractController
     #[Route('/securite/abonnement', name: 'app_subscription', methods: ['GET'])]
     public function show(): Response
     {
-        $this->denyUnlessActive();
         $user = $this->currentUser->user();
-        try {
-            $subscription = $this->subscriptions->refresh($user->id);
-        } catch (StripeFailure $failure) {
-            $this->report($failure);
-            $subscription = $this->subscriptions->of($user->id);
+        $subscription = $this->subscriptions->shownTo($user) ?? throw $this->createNotFoundException();
+        if ($this->mayAskStripe()) {
+            try {
+                $subscription = $this->subscriptions->refresh($user->id);
+            } catch (StripeFailure $failure) {
+                $this->report($failure);
+            }
+            if ($this->subscriptions->shownTo($user) === null) {
+                // The mode is off, and this last subscription has just been stopped.
+                $this->addFlash('success', t('Votre abonnement est résilié : vous n\'avez plus rien à payer, et l\'accès est gratuit.'));
+
+                return $this->redirectToRoute('app_security', status: Response::HTTP_SEE_OTHER);
+            }
         }
 
-        return $this->render('subscription/show.html.twig', ['subscription' => $subscription, 'mode' => $this->mode]);
+        return $this->render('subscription/show.html.twig', ['subscription' => $subscription, 'access' => $this->subscriptions->access($user->id), 'mode' => $this->mode]);
     }
 
     #[Route('/securite/abonnement/payer', name: 'app_subscription_pay', methods: ['POST'])]
     public function pay(Request $request): Response
     {
-        $this->denyUnlessActive();
+        if (!$this->mode->isActive()) {
+            throw $this->createNotFoundException();
+        }
         $period = Period::tryFrom($request->request->getString('period'));
         if ($period === null || $this->mode->price($period) === null || ($this->mode->termsUrl() !== null && $request->request->getString('terms') !== '1')) {
             $this->addFlash('error', t('Choisissez une formule et acceptez les conditions de vente.'));
@@ -56,9 +67,13 @@ final class SubscriptionController extends AbstractController
     #[Route('/securite/abonnement/gerer', name: 'app_subscription_manage', methods: ['POST'])]
     public function manage(Request $request): Response
     {
-        $this->denyUnlessActive();
+        $user = $this->currentUser->user();
+        if ($this->subscriptions->shownTo($user) === null) {
+            throw $this->createNotFoundException();
+        }
+        $page = PortalPage::tryFrom($request->request->getString('page')) ?? PortalPage::Home;
 
-        return $this->leave(fn(): ?string => $this->subscriptions->manage($this->currentUser->id(), $request->getLocale()));
+        return $this->leave(fn(): ?string => $this->subscriptions->manage($user->id, $page, $request->getLocale()));
     }
 
     /**
@@ -74,11 +89,15 @@ final class SubscriptionController extends AbstractController
     /** @param \Closure(): ?string $address page of Stripe to go to, null if there is none (any more) */
     private function leave(\Closure $address): Response
     {
-        try {
-            $url = $address();
-        } catch (StripeFailure $failure) {
-            $this->report($failure);
-            $url = null;
+        $url = null;
+        if ($this->mayAskStripe()) {
+            try {
+                $url = $address();
+            } catch (StripeFailure $failure) {
+                $this->report($failure);
+            }
+        } else {
+            $this->addFlash('error', t('Trop de demandes. Réessayez dans une minute.'));
         }
 
         // Through a page, not a redirection: Chromium applies the CSP form-action to what follows a form.
@@ -87,16 +106,15 @@ final class SubscriptionController extends AbstractController
             : $this->render('oauth/leave.html.twig', ['url' => $url, 'title' => t('Abonnement'), 'provider' => 'Stripe']);
     }
 
+    /** Nobody can use up what Stripe allows the whole instance. */
+    private function mayAskStripe(): bool
+    {
+        return $this->stripeLimiter->create($this->currentUser->id()->value)->consume()->isAccepted();
+    }
+
     private function report(StripeFailure $failure): void
     {
         $this->logger->error('Stripe: {reason}', ['reason' => $failure->getMessage()]);
         $this->addFlash('error', t('Le service de paiement ne répond pas. Réessayez dans quelques minutes ; si cela dure, prévenez l\'administrateur.'));
-    }
-
-    private function denyUnlessActive(): void
-    {
-        if (!$this->mode->isActive()) {
-            throw $this->createNotFoundException();
-        }
     }
 }

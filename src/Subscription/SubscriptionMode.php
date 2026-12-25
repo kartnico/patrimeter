@@ -12,13 +12,16 @@ use Symfony\Contracts\Translation\TranslatableInterface;
 use function Symfony\Component\Translation\t;
 
 /**
- * Subscription mode of the instance (/admin/reglages, group "Abonnement"): users pay the administrator, on Stripe, to
+ * Subscription mode of the instance (/admin/reglages/abonnement): users pay the administrator, on Stripe, to
  * use it. Off by default. It runs once switched on with a Stripe key, a price and, as soon as the Stripe key is a live
  * one, an activation key for the address of the instance (ActivationKey); with a Stripe test key, the whole mode can be
  * tried for free.
  */
 final class SubscriptionMode
 {
+    /** Group of its settings (InstanceSettings). */
+    public const string SETTINGS = 'subscription';
+
     /** Where an activation key is sold, by language of the interface. */
     public const array KEY_SHOP = ['fr' => 'https://patrimeter.fr/activation.html', 'en' => 'https://patrimeter.fr/en/activation.html'];
 
@@ -43,13 +46,23 @@ final class SubscriptionMode
         return filter_var($this->settings->value('SUBSCRIPTION_ENABLED'), FILTER_VALIDATE_BOOL);
     }
 
+    /** For the administrator: "off", "incomplete" (on, but something is missing), "test" or "live". */
+    public function state(): string
+    {
+        return match (true) {
+            !$this->isRequested() => 'off',
+            $this->problem() !== null => 'incomplete',
+            default => $this->isTest() ? 'test' : 'live',
+        };
+    }
+
     /** What the administrator still has to set for the mode to run, or null. */
     public function problem(): ?TranslatableInterface
     {
         $key = $this->activationKey();
 
         return match (true) {
-            preg_match(self::STRIPE_KEY, $this->stripeKey()) !== 1 => t('Saisissez la clé secrète de votre compte Stripe : elle commence par rk_ ou sk_.'),
+            !$this->isStripeKeyValid() => t('Saisissez la clé secrète de votre compte Stripe : elle commence par rk_ ou sk_.'),
             $this->prices() === [] => t('Fixez un prix par mois, par an, ou les deux.'),
             $this->isTest() => null,
             $this->value('SUBSCRIPTION_KEY') === '' => t('Saisissez votre clé d\'activation : une clé Stripe de production en demande une.'),
@@ -57,6 +70,11 @@ final class SubscriptionMode
             !$key->covers($this->host()) => t('Cette clé d\'activation est celle de %domain%, pas de %host% (DEFAULT_URI).', ['%domain%' => $key->domain, '%host%' => $this->host()]),
             default => null,
         };
+    }
+
+    public function isStripeKeyValid(): bool
+    {
+        return preg_match(self::STRIPE_KEY, $this->stripeKey()) === 1;
     }
 
     /** Stripe test key: nothing is really paid. */
@@ -106,6 +124,20 @@ final class SubscriptionMode
         }
 
         return $prices;
+    }
+
+    /**
+     * What a year on sale comes to by month, in cents, and how much less that is than the monthly price, in percent; null if
+     * it is not less, or if only one of them is on sale.
+     *
+     * @return array{month: int, percent: int}|null
+     */
+    public function yearlySaving(): ?array
+    {
+        $year = $this->price(Period::Year) ?? 0;
+        $months = 12 * ($this->price(Period::Month) ?? 0);
+
+        return $year === 0 || $months <= $year ? null : ['month' => intdiv($year + 6, 12), 'percent' => intdiv(100 * ($months - $year), $months)];
     }
 
     public function trialDays(): int

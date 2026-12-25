@@ -7,6 +7,7 @@ namespace Patrimeter\Tests\Support;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\Clock\MockClock;
+use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
@@ -116,6 +117,33 @@ abstract class FunctionalTestCase extends WebTestCase
     protected function submit(string $path, array $fields = [], string $tokenPage = '/'): void
     {
         $this->client->request('POST', $path, ['_csrf' => $this->csrfToken($tokenPage)] + $fields);
+    }
+
+    /**
+     * Robot that opens the home page, then every page that a link leads to, one page per kind of address (whatever the
+     * numbers in it). The links of a page that is not displayed (redirection, error) are not followed.
+     *
+     * @return \Generator<string, Crawler> each page, by its address
+     */
+    protected function followEveryLink(): \Generator
+    {
+        $kind = static fn(string $path): string => (string) preg_replace('/\d+/', 'N', $path);
+        $queue = ['/'];
+        $known = [$kind('/') => true];
+        while ($queue !== []) {
+            $path = array_shift($queue);
+            $page = $this->client->request('GET', $path);
+            yield $path => $page;
+            if (!$this->client->getResponse()->isSuccessful()) {
+                continue;
+            }
+            foreach ($page->filter('a[href^="/"]')->each(static fn(Crawler $link): string => explode('#', (string) $link->attr('href'))[0]) as $target) {
+                if (!isset($known[$kind($target)])) {
+                    $known[$kind($target)] = true;
+                    $queue[] = $target;
+                }
+            }
+        }
     }
 
     /**

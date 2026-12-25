@@ -4,11 +4,13 @@
 
 If your instance offers the demonstration, the sign-in page shows **Try the demo**. A temporary account opens at
 once, filled with fictitious data (three years of net worth, a household budget). It is deleted after 2 hours, or as
-soon as you sign out. Do not enter any real data in it. Account security, import, the family account and Carbure are
-not available there.
+soon as you sign out. Do not enter any real data in it.
 
-A **guided tour** presents the application step by step. **Stop the tour** closes it; the banner at the top starts it
-again.
+You see the same menus and the same pages as a real user. Only the security actions, the import, the family account,
+Carbure and the AI agents have no effect: a message tells you so.
+
+A **guided tour** presents the application step by step. **Stop the tour** closes it; the **My account** menu starts it
+again, and reminds you when everything will be erased.
 
 ## Creating your account
 

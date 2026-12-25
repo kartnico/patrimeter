@@ -4,14 +4,15 @@ declare(strict_types=1);
 
 namespace Patrimeter\Tests\Architecture;
 
+use Patrimeter\Tests\Support\PageLanguage;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Bilingual documentation: each page exists in French, which is the reference, and in English, and the translation
  * follows the French page. Same sections (heading levels), same code blocks and same screenshots; the blocks run by
- * the CI (<!-- ci:… -->, "deployment" job) carry the same commands, only their comments change. The technical
- * development pages only exist in French (list of documentation/prepare.sh).
+ * the CI (<!-- ci:… -->, "deployment" job) carry the same commands, only their comments change. Neither keeps a passage
+ * in the other language. The technical development pages only exist in French (list of documentation/prepare.sh).
  */
 final class DocumentationTranslationTest extends TestCase
 {
@@ -78,6 +79,17 @@ final class DocumentationTranslationTest extends TestCase
         self::assertSame($original['code'], $translation['code'], "$english : mêmes blocs de code que $french");
         self::assertSame($original['images'], $translation['images'], "$english : mêmes captures d'écran que $french");
         self::assertSame($original['ci'], $translation['ci'], "$english : mêmes commandes exécutées par la CI que $french (seuls les commentaires se traduisent)");
+    }
+
+    /** Code, addresses and quotations aside, a line with several words of the other language was not translated. */
+    #[DataProvider('translations')]
+    public function testEachPageIsWrittenInItsLanguage(string $french, string $english): void
+    {
+        foreach (['fr' => $french, 'en' => $english] as $language => $file) {
+            $text = (string) preg_replace(['/^( *)(`{3,}).*?^\1\2/ms', '/<!--.*?-->/s', '/`[^`]*`/', '/«[^»]*»|“[^”]*”|"[^"\n]*"/u', '~\]\([^)]*\)|https?://\S+~'], '…', self::read($file));
+            $foreign = array_filter(explode("\n", $text), static fn(string $line): bool => PageLanguage::countForeign($line, $language) > 1);
+            self::assertSame([], array_values($foreign), $file);
+        }
     }
 
     #[DataProvider('translations')]

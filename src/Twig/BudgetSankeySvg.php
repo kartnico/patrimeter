@@ -196,14 +196,14 @@ final class BudgetSankeySvg
     private function description(BudgetOverview $overview): string
     {
         $locale = $this->translator->getLocale();
+        $part = fn(string $name, string $amount): string => $this->translator->trans('%name% : %amount%', ['%name%' => $this->translator->trans($name), '%amount%' => $amount]);
         $parts = [];
         foreach (BudgetGroup::cases() as $group) {
             $cents = $overview->groupTotal($group);
-            $parts[] = $this->translator->trans($group->label()) . ' : ' . Money::formatRounded($cents, $locale)
-                . ' (' . Money::formatPercent($overview->shareOfIncome($cents), 1, $locale) . ')';
+            $parts[] = $part($group->label(), Money::formatRounded($cents, $locale) . ' (' . Money::formatPercent($overview->shareOfIncome($cents), 1, $locale) . ')');
         }
-        $parts[] = $this->translator->trans('Disponible') . ' : ' . Money::formatRounded($overview->available(), $locale);
+        $parts[] = $part('Disponible', Money::formatRounded($overview->available(), $locale));
 
-        return $this->translator->trans('Revenus du foyer : %amount%.', ['%amount%' => Money::formatRounded($overview->income, $locale)]) . ' ' . implode(' ; ', $parts) . '.';
+        return $this->translator->trans('Revenus du foyer : %amount%.', ['%amount%' => Money::formatRounded($overview->income, $locale)]) . ' ' . implode($this->translator->trans(' ; '), $parts) . '.';
     }
 }

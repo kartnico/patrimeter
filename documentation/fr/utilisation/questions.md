@@ -38,7 +38,8 @@ la [mise à jour du serveur](../exploitation/mise-a-jour.md).
 
 **Comment passer en anglais ?**
 Cliquez sur le bouton de langue (globe et **FR**), à côté de celui du thème, puis sur **English** ; même chemin
-pour revenir au **Français**. Le choix est retenu sur l'appareil.
+pour revenir au **Français**. Le choix est retenu sur l'appareil. Les noms que Patrimeter a proposés (catégories du
+budget, premiers comptes) changent aussi de langue ; ceux que vous avez écrits restent les vôtres.
 
 **Pourquoi le menu « Saisie du mois » porte-t-il un point rouge ?**
 Aucun solde du mois en cours n'est encore saisi : le point vous le rappelle, et disparaît dès la saisie. Un rappel par

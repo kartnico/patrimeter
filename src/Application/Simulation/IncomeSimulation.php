@@ -174,10 +174,9 @@ final class IncomeSimulation
         return $this->scenarios->count($owner) >= SimulationScenarioRepository::MAX_SCENARIOS;
     }
 
-    /** @return int identifier of the scenario saved */
-    public function create(UserId $owner, IncomeLossScenario $scenario): int
+    public function create(UserId $owner, IncomeLossScenario $scenario): void
     {
-        return $this->scenarios->create($owner, $scenario);
+        $this->scenarios->create($owner, $scenario);
     }
 
     public function update(UserId $owner, IncomeLossScenario $scenario): void

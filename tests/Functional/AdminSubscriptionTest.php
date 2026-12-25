@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace Patrimeter\Tests\Functional;
 
 use Patrimeter\Application\Settings\InstanceSettings;
+use Patrimeter\Domain\UserId;
+use Patrimeter\Infrastructure\Persistence\DemoAccountRepository;
+use Patrimeter\Infrastructure\Persistence\SubscriptionRepository;
 use Patrimeter\Infrastructure\Persistence\UserRepository;
 use Patrimeter\Security\Admin\AdminJournal;
 use Patrimeter\Subscription\Access;
@@ -16,6 +19,7 @@ use Patrimeter\Tests\Support\FakeStripe;
 use Patrimeter\Tests\Support\FunctionalTestCase;
 use Patrimeter\Tests\Support\TestAdmin;
 use Patrimeter\Tests\Support\TestUsers;
+use Symfony\Component\Uid\Uuid;
 
 /**
  * Subscription mode seen by the administrator: its settings, the activation key a live Stripe key asks for, and the access they
@@ -23,7 +27,7 @@ use Patrimeter\Tests\Support\TestUsers;
  */
 final class AdminSubscriptionTest extends FunctionalTestCase
 {
-    private const string PAGE = '/admin/reglages';
+    private const string PAGE = '/admin/reglages/abonnement';
 
     /** @var non-empty-string */
     private string $secret = 'A';
@@ -38,8 +42,10 @@ final class AdminSubscriptionTest extends FunctionalTestCase
 
     public function testTheModeSaysWhatItLacksThenStarts(): void
     {
+        $this->client->request('GET', self::PAGE);
+        self::assertStringContainsString('Éteint L\'accès est gratuit.', $this->state());
         $this->save(['SUBSCRIPTION_ENABLED' => '1']);
-        self::assertStringContainsString('l\'accès reste gratuit. Saisissez la clé secrète de votre compte Stripe', $this->state());
+        self::assertStringContainsString('L\'accès reste gratuit. Saisissez la clé secrète de votre compte Stripe', $this->state());
         $this->save(['SUBSCRIPTION_ENABLED' => '1', 'STRIPE_SECRET_KEY' => 'not a key']);
         self::assertStringContainsString('elle commence par rk_ ou sk_', $this->state());
         $this->save(['SUBSCRIPTION_ENABLED' => '1', 'STRIPE_SECRET_KEY' => FakeStripe::TEST_KEY]);
@@ -48,23 +54,73 @@ final class AdminSubscriptionTest extends FunctionalTestCase
 
         $this->save(['SUBSCRIPTION_ENABLED' => '1', 'SUBSCRIPTION_PRICE_MONTH' => '2,50']);
         self::assertStringContainsString('Le compte déjà créé garde un accès offert', $this->flashes());
-        self::assertStringContainsString('en test : aucun paiement n\'est réel', $this->state());
+        self::assertStringContainsString('Stripe répond, en mode test', $this->flashes(), 'checked at once');
+        self::assertStringContainsString('En test Aucun paiement n\'est réel', $this->state());
+        self::assertStringContainsString('1 accès offert', $this->state());
+        self::assertStringNotContainsString('ne sont pas relus', $this->state());
         self::assertSame(['month' => 250], self::service(SubscriptionMode::class)->prices());
         self::assertSame(SubscriptionStatus::Free, self::service(Subscriptions::class)->of(self::owner())->status, 'nobody loses the access they had');
         self::assertStringNotContainsString(FakeStripe::TEST_KEY, $this->body(), 'a secret is never shown again');
     }
 
-    /** Stopped, the mode warns that Stripe goes on; started again, it offers nothing to those who had not paid yet. */
+    /** A demonstration in progress is no account to offer anything to. */
+    public function testTheDemonstrationsAreNotOfferedAnything(): void
+    {
+        self::service(DemoAccountRepository::class)->create(UserId::fromString(Uuid::v7()->toRfc4122()), 'demo-1@demo.invalid', '2026-11-15T10:30:00Z', '2026-11-15T12:30:00Z');
+        $this->charge();
+        self::assertStringContainsString('Le compte déjà créé garde un accès offert', $this->flashes());
+        self::assertSame([self::owner()->value], array_keys(self::service(Subscriptions::class)->statuses()));
+    }
+
+    /** Stopped, the mode warns if Stripe goes on charging; started again, it offers nothing to those who had not paid yet. */
     public function testStoppingAndStartingAgain(): void
     {
         $this->charge();
         $this->save(['SUBSCRIPTION_ENABLED' => '0']);
-        self::assertStringContainsString('Stripe continue de prélever les abonnés', $this->flashes());
+        self::assertStringContainsString('Mode abonnement arrêté : l\'accès est gratuit.', $this->flashes());
         $newcomer = TestUsers::create(static::getContainer(), TestUsers::OTHER_EMAIL);
         $this->charge();
         self::assertStringNotContainsString('accès offert', $this->flashes());
         self::assertSame(Access::None, self::service(Subscriptions::class)->access($newcomer));
         self::assertSame(Access::Full, self::service(Subscriptions::class)->access(self::owner()));
+    }
+
+    /** Whatever stops the mode, the subscriptions that Stripe goes on charging are not forgotten. */
+    public function testRemovingTheStripeKeyWarnsOfTheSubscriptionsStillCharged(): void
+    {
+        $this->charge();
+        self::service(SubscriptionRepository::class)->save(self::owner(), new Subscription(SubscriptionStatus::Active, 'cus_1', 'sub_1'), '2026-11-15T11:00:00Z');
+        $page = $this->client->request('GET', self::PAGE);
+        $this->client->submit($page->selectButton('Retirer la clé')->form());
+        self::assertResponseRedirects(self::PAGE);
+        $this->client->followRedirect();
+        self::assertStringContainsString('Stripe continue de prélever un abonné', $this->flashes());
+        self::assertStringContainsString('Saisissez la clé secrète', $this->state());
+    }
+
+    /** Nothing read from Stripe for hours (scheduled tasks stopped, key revoked): the administrator is told. */
+    public function testTheAdministratorIsToldWhenTheSubscriptionsAreNoLongerRead(): void
+    {
+        $this->charge();
+        self::clock()->sleep(3 * 3600);
+        $this->adminLogIn($this->secret);
+        $this->client->request('GET', self::PAGE);
+        self::assertStringContainsString('Les abonnements ne sont pas relus chez Stripe depuis plus de deux heures', $this->state());
+        self::service(Subscriptions::class)->refreshDue();
+        $this->client->request('GET', self::PAGE);
+        self::assertStringNotContainsString('ne sont pas relus', $this->state());
+    }
+
+    /** The settings of the mode are saved on its own page only: there, what starts or stops is said. */
+    public function testTheGeneralSettingsLeadToThePageOfTheMode(): void
+    {
+        $this->client->request('GET', '/admin/reglages');
+        self::assertSelectorExists('section[aria-labelledby="settings-subscription"] a[href="' . self::PAGE . '"]');
+        self::assertSelectorNotExists('[name="settings[SUBSCRIPTION_ENABLED]"]');
+        $this->submit('/admin/reglages', ['group' => 'subscription', 'settings' => ['SUBSCRIPTION_ENABLED' => '1']], '/admin/reglages');
+        self::assertResponseStatusCodeSame(404);
+        $this->client->request('GET', '/admin');
+        self::assertSelectorExists('.admin-config a[href="' . self::PAGE . '#setting-SUBSCRIPTION_PRICE_MONTH"]');
     }
 
     public function testPricesAndTrialAreChecked(): void
@@ -90,24 +146,30 @@ final class AdminSubscriptionTest extends FunctionalTestCase
         self::assertFalse(self::service(SubscriptionMode::class)->isActive());
 
         $this->save(['SUBSCRIPTION_ENABLED' => '1', 'SUBSCRIPTION_KEY' => FakeStripe::activationKey('localhost')]);
-        self::assertStringContainsString('les nouveaux utilisateurs paient leur accès', $this->state());
-        self::assertStringContainsString('Clé d\'activation n° 0123456789, valable à vie pour localhost', $this->state());
+        self::assertStringContainsString('En service Les nouveaux utilisateurs s\'abonnent avant d\'entrer', $this->state());
+        self::assertSelectorTextContains('#mode-key-hint', 'Clé d\'activation n° 0123456789, valable à vie pour localhost');
         self::assertTrue(self::service(SubscriptionMode::class)->isActive());
         self::assertFalse(self::service(SubscriptionMode::class)->isTest());
     }
 
-    public function testTheStripeKeyIsChecked(): void
+    /** Everything the users will need: a payment page, closed at once, their subscription, the portal where they cancel. */
+    public function testStripeIsCheckedForReal(): void
     {
-        $this->save(['STRIPE_SECRET_KEY' => 'rk_test_unknown_key']);
-        $this->client->submit($this->client->getCrawler()->selectButton('Vérifier la clé Stripe')->form());
-        $this->client->followRedirect();
-        self::assertStringContainsString('Réponse : Invalid API Key provided', $this->flashes());
+        $stripe = self::service(FakeStripe::class);
+        $this->save(['STRIPE_SECRET_KEY' => 'rk_test_unknown_key', 'SUBSCRIPTION_PRICE_MONTH' => '3']);
+        self::assertStringContainsString('Réponse : Invalid API Key provided', $this->check());
 
         $this->save(['STRIPE_SECRET_KEY' => FakeStripe::TEST_KEY]);
-        $this->client->submit($this->client->getCrawler()->selectButton('Vérifier la clé Stripe')->form());
-        $this->client->followRedirect();
-        self::assertStringContainsString('Stripe répond, en mode test', $this->flashes());
+        $stripe->calls();
+        self::assertStringContainsString('Stripe répond, en mode test', $this->check());
+        self::assertSame(['POST checkout/sessions', 'POST checkout/sessions/cs_test_1/expire', 'GET subscriptions', 'GET billing_portal/configurations'], $stripe->calls());
+        self::assertSame('expired', $stripe->checkouts['cs_test_1']['status']);
         self::assertSame('Connexion à Stripe vérifiée', self::service(AdminJournal::class)->latest()[0]['label']);
+
+        $stripe->portalCancels = false;
+        self::assertStringContainsString('ne permet pas de résilier', $this->check());
+        $stripe->portalSaved = false;
+        self::assertStringContainsString('Il reste une étape chez Stripe', $this->check());
     }
 
     public function testTheAdministratorOffersTheAccessOrTakesItBack(): void
@@ -135,7 +197,7 @@ final class AdminSubscriptionTest extends FunctionalTestCase
         $stripe = self::service(FakeStripe::class);
         $stripe->checkouts['cs_test_1'] = ['id' => 'cs_test_1', 'status' => 'open', 'subscription' => null];
         $subscription = $stripe->pay();
-        self::service(\Patrimeter\Infrastructure\Persistence\SubscriptionRepository::class)->save($user, new Subscription(SubscriptionStatus::Active, 'cus_1', $subscription), '2026-11-15T11:00:00Z');
+        self::service(SubscriptionRepository::class)->save($user, new Subscription(SubscriptionStatus::Active, 'cus_1', $subscription), '2026-11-15T11:00:00Z');
         $this->unlock();
 
         $this->submit("/admin/utilisateurs/$user->value/acces-offert", ['offered' => '1'], '/admin/utilisateurs');
@@ -166,17 +228,26 @@ final class AdminSubscriptionTest extends FunctionalTestCase
         $this->submit('/admin/utilisateurs/deverrouiller', ['code' => TestUsers::totpCode(static::getContainer(), 0, $this->secret)], '/admin/utilisateurs');
     }
 
+    /** What the button "Vérifier Stripe" answers. */
+    private function check(): string
+    {
+        $this->client->submit($this->client->request('GET', self::PAGE)->selectButton('Vérifier Stripe')->form());
+        $this->client->followRedirect();
+
+        return $this->flashes();
+    }
+
     /** @param array<string, string> $settings */
     private function save(array $settings): void
     {
-        $this->submit(self::PAGE, ['group' => 'subscription', 'settings' => $settings], self::PAGE);
+        $this->submit(self::PAGE, ['settings' => $settings], self::PAGE);
         self::service(InstanceSettings::class)->reset();
         $this->client->followRedirect();
     }
 
-    /** What the page says under the settings of the mode. */
+    /** Where the mode stands, at the top of its page. */
     private function state(): string
     {
-        return $this->client->getCrawler()->filter('section[aria-labelledby="settings-subscription"]')->text();
+        return $this->client->getCrawler()->filter('section[aria-labelledby="mode-state"]')->text();
     }
 }

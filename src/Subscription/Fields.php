@@ -15,6 +15,24 @@ final readonly class Fields
         return is_string($this->values[$name] ?? null) ? $this->values[$name] : null;
     }
 
+    /** @throws StripeFailure if the answer lacks it */
+    public function required(string $name): string
+    {
+        return $this->text($name) ?? throw new StripeFailure("Unexpected answer: no $name.");
+    }
+
+    /**
+     * Page of Stripe to send the user to.
+     *
+     * @throws StripeFailure
+     */
+    public function address(): string
+    {
+        $url = $this->required('url');
+
+        return str_starts_with($url, 'https://') ? $url : throw new StripeFailure('Unexpected answer: address without HTTPS.');
+    }
+
     public function number(string $name): ?int
     {
         return is_int($this->values[$name] ?? null) ? $this->values[$name] : null;

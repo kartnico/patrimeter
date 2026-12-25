@@ -4,6 +4,44 @@ Toutes les évolutions notables de Patrimeter sont consignées ici. Format :
 [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ; numérotation :
 [versionnage sémantique](https://semver.org/lang/fr/).
 
+## [4.6.0] - 2026-12-25
+
+L'abonnement se règle en cinq étapes et résiste aux imprévus, la démonstration montre exactement l'application, et les
+pages les plus chargées s'affichent deux fois plus vite.
+
+### Ajouté
+
+- **Abonnement, côté administrateur** : une page à part, en cinq étapes numérotées, remplace le tableau de variables. Elle
+  dit ce qui manque et compte les abonnés. **Vérifier Stripe** fait un véritable essai : page de paiement, abonnements et
+  portail client.
+- **Abonnement, côté utilisateur** : les formules côte à côte, avec ce que la formule annuelle fait économiser ; puis le
+  prix payé et trois boutons : carte, factures et résiliation.
+- **Démonstration** : les indicateurs, les hypothèses de long terme et les scénarios de crédit s'y enregistrent aussi.
+
+### Modifié
+
+- **Démonstration** : plus de bandeau en haut des pages. Les menus et les pages sont ceux d'un utilisateur ; la visite
+  guidée, puis le menu **Mon compte**, disent que les données sont fictives et quand elles seront effacées. Une action
+  indisponible le dit sur place.
+- **Vitesse** : une page ne lit et ne déchiffre vos données qu'une fois. Avec 41 comptes et 20 ans d'historique, la page
+  **Patrimoine** passe de 83 à 31 millisecondes.
+- **Faire payer l'accès** : la documentation dit quoi régler chez Stripe, dont la suite d'un paiement refusé.
+
+### Corrigé
+
+- **Démonstration en français avec des exemples en anglais**, ou l'inverse : le budget, les objectifs et les comptes
+  d'exemple suivent désormais la langue choisie. Les catégories et les comptes que Patrimeter a nommés pour vous aussi ;
+  vos propres mots ne changent jamais.
+- **Interface en anglais** : dix messages restaient en français (import refusé, bien immobilier, trop de codes essayés),
+  comme la ponctuation ou les pourcentages de quelques pages.
+- **Clé Stripe changée**, par erreur ou pour un essai : les abonnés ne sont plus oubliés.
+- **Mode abonnement arrêté** : un abonné encore prélevé garde la page pour résilier.
+- **Données saisies pendant un accès gratuit** : elles restent toujours consultables et exportables.
+- **Se réabonner** met fin à l'ancien abonnement resté impayé, et marche aussi pour un client supprimé chez Stripe.
+- **Relecture des abonnements** : l'un d'eux en erreur n'empêche plus de relire les autres, et l'accès s'arrête à la fin
+  de la période payée même si les tâches planifiées ne tournent pas.
+- **Grand écran** : les deux icônes du coin ne cachent plus les boutons quand la page défile.
+
 ## [4.5.0] - 2026-12-24
 
 Les défis et les objectifs se lisent d'un coup d'œil, avec les couleurs du flux du budget : vert pour ce qui est acquis,
@@ -2317,6 +2355,7 @@ Première version : PHP natif, SQLite, mono-utilisateur.
 - Authentification par mot de passe unique (Argon2id), limitation des tentatives, sessions
   durcies, jeton CSRF, en-têtes de sécurité dont une CSP stricte.
 
+[4.6.0]: https://github.com/kartnico/patrimeter/compare/v4.5.0...v4.6.0
 [4.5.0]: https://github.com/kartnico/patrimeter/compare/v4.4.1...v4.5.0
 [4.4.1]: https://github.com/kartnico/patrimeter/compare/v4.4.0...v4.4.1
 [4.4.0]: https://github.com/kartnico/patrimeter/compare/v4.3.0...v4.4.0

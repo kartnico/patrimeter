@@ -45,9 +45,7 @@ final class Icons
         'question' => 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17h.01',
         'pyramid' => 'M12 3 22 20H2zM6.5 13h11M9.3 8h5.4',
         'lines' => 'M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01',
-        'upload' => 'M12 16V4M7 9l5-5 5 5M5 20h14',
         'install' => 'M7 2.5h10a1.5 1.5 0 0 1 1.5 1.5v16a1.5 1.5 0 0 1-1.5 1.5H7A1.5 1.5 0 0 1 5.5 20V4A1.5 1.5 0 0 1 7 2.5zM12 6.5v7M9 10.5l3 3 3-3M11 18h2',
-        'plus' => 'M12 5v14M5 12h14',
         'close' => 'M6 6l12 12M18 6 6 18',
         // Steps of the installation, drawn like the buttons of the browsers: share and add on an iPhone, a window that
         // goes to the taskbar on a computer.

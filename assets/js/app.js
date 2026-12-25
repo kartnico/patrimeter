@@ -235,6 +235,7 @@
         document.querySelectorAll('[data-month-picker]').forEach(initMonthPicker);
         document.querySelectorAll('[data-theme-toggle]').forEach(initThemeToggle);
         document.querySelectorAll('[data-locale-menu], [data-dropdown]').forEach(initDropdown);
+        initCorner();
         initHighlights();
         document.querySelectorAll('select[data-household-count]').forEach(initHouseholdCount);
         document.querySelectorAll('[data-month-field]').forEach(initMonthField);
@@ -720,6 +721,16 @@
     }
 
     /**
+     * Large screen: the icons in the corner (installation, encryption) go with the top of the page, instead of covering
+     * what passes under them (app.css, .is-scrolled).
+     */
+    function initCorner() {
+        const follow = () => document.body.classList.toggle('is-scrolled', window.scrollY > 8);
+        window.addEventListener('scroll', follow, { passive: true });
+        follow();
+    }
+
+    /**
      * Light / dark switch without reloading. Without JavaScript, the form goes through the server
      * (ThemeController), which writes the same cookie. The theme shown is that of the data-theme
      * attribute, otherwise the system's.
@@ -797,6 +808,7 @@
                     cell.textContent = SHORT[i];
                     if (month > max) {
                         cell.classList.add('is-disabled');
+                        cell.setAttribute('role', 'link');
                         cell.setAttribute('aria-disabled', 'true');
                     } else {
                         cell.href = `${base}?mois=${month}`;

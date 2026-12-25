@@ -37,6 +37,12 @@ ou aux pages d'installation, lire leur détail :
   (`1 234,56 €`, `€1,234.56`). Tout texte affiché passe par le traducteur (`|trans`, `t()`, `Http\Sentences`) ; clé =
   texte français ; traductions complètes dans `translations/*.en.yaml`, domaines `messages`, `validators`, `levels` et
   `account_types` (`TranslationCompletenessTest`).
+- **Jamais deux langues sur une page**, même quand on change de langue en cours de route. Un nom que Patrimeter écrit
+  lui-même dans les données (catégorie suggérée, premier compte, exemple de la démonstration) s'ajoute à `GivenNames`, qui
+  lui fait suivre la langue choisie ; les mots de l'utilisateur ne changent jamais. Ponctuation, guillemets, montants et
+  pourcentages passent par le traducteur et les filtres (`money`, `percent`), jamais par le gabarit. Passage dans une autre
+  langue : attribut `lang` ; identifiant : `translate="no"`. Les robots `PageLanguageTest` et `PageSnapshotTest` relisent
+  chaque page dans les deux langues : on corrige la page, jamais le robot.
 - **Secrets** uniquement dans l'environnement (`.env.local`), jamais dans le dépôt ni dans les journaux. **Jamais de
   secret dans git** : ni dans un fichier suivi (même supprimé ensuite, il reste dans l'historique), ni dans un message
   de commit, d'étiquette ou de merge request, ni dans une URL que git garde (`git clone`, `git remote add` et
@@ -59,8 +65,9 @@ ou aux pages d'installation, lire leur détail :
   des dépôts ; chaque requête SQL de ces dépôts cite `user_id`. Compte lu :
   `denyAccessUnlessGranted(OwnedResourceVoter::OWNER)`.
 - **Nouvelle route** : la classer dans `tests/Support/RouteCatalog.php`, sinon les robots d'accès et de cloisonnement
-  échouent ; l'ajouter à `DemoGuard::ALLOWED_ROUTES` si la démonstration s'en sert (jamais sécurité, API, import,
-  e-mail ni administration).
+  échouent ; l'ajouter à `DemoGuard::ALLOWED_ROUTES` si la démonstration s'en sert (jamais une action de sécurité, d'API,
+  d'import, d'e-mail ni d'administration), ou à `SHOWN_ROUTES` si elle ne fait que montrer la page : mêmes menus et
+  mêmes pages que pour un utilisateur.
 - **Données patrimoniales** chiffrées dans les dépôts (`Aead`, clé de `Vault`, contexte lié à la ligne et au
   propriétaire) : rien en clair en base. Secrets d'authentification (TOTP, codes de secours) par `AuthSecrets`,
   jamais en clair en base ni en session ; liens des e-mails par `PublicUrl` (`DEFAULT_URI`).
@@ -96,9 +103,10 @@ ou aux pages d'installation, lire leur détail :
 
 ## Travailler
 
-- Une branche et une merge request par sujet, branche supprimée à la fusion ; `main` est protégée. Chaque version :
-  CHANGELOG daté en français et en anglais, étiquette annotée `vX.Y.Z` sur `main` (seules étiquettes admises),
-  Release GitLab ([publier une version](docs/developpement.md#5-publier-une-version)).
+- Une branche et une merge request par sujet, branche supprimée à la fusion ; `main` est protégée. **Chaque version** :
+  les deux langues contrôlées, démonstration comprise ; CHANGELOG daté en français et en anglais ; étiquette annotée
+  `vX.Y.Z` sur `main` (seules étiquettes admises) ; Release GitLab
+  ([publier une version](docs/developpement.md#5-publier-une-version)).
 - **Pipeline complet** (`FULL_PIPELINE=1`) sur la branche avant de fusionner un changement de déploiement, de nginx, de
   sécurité, de l'image ou des parcours de bout en bout ; un seul pipeline à la fois sur le runner. Nouveau job, image
   CI, Renovate : [§ 9.4](docs/developpement.md#94-ci).

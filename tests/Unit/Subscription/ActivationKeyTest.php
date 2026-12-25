@@ -22,7 +22,7 @@ final class ActivationKeyTest extends TestCase
         self::assertSame(self::EXAMPLE, FakeStripe::activationKey('patrimoine.example.org'));
         $key = ActivationKey::read(' ' . self::EXAMPLE . "\n", self::PUBLIC_KEY);
         self::assertNotNull($key);
-        self::assertSame(['patrimoine.example.org', '0123456789', '2026-12-23'], [$key->domain, $key->serial, $key->issued]);
+        self::assertSame(['patrimoine.example.org', '0123456789'], [$key->domain, $key->serial]);
         self::assertTrue($key->covers('Patrimoine.example.org'));
         self::assertFalse($key->covers('example.org'));
         self::assertFalse($key->covers('autre.patrimoine.example.org'));

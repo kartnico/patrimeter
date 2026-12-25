@@ -130,6 +130,6 @@ final class SimulationSvg
             $parts[] = $this->translator->trans('mois non couverts à partir du mois %number%', ['%number%' => $result->firstUncoveredMonth]);
         }
 
-        return implode(' ; ', $parts) . '.';
+        return implode($this->translator->trans(' ; '), $parts) . '.';
     }
 }

@@ -23,23 +23,26 @@ final class StatementRepository
     public function __construct(
         private readonly Connection $connection,
         private readonly Vault $vault,
+        private readonly ReadMemory $memory,
     ) {}
 
     /** @return array<int, array<string, int>> account => (YYYY-MM => cents), ascending months */
     public function all(UserId $owner): array
     {
-        $result = [];
-        $rows = $this->connection->fetchAllAssociative(
-            'SELECT account_id, month, ciphertext FROM statements WHERE user_id = ? ORDER BY account_id, month',
-            [$owner->value],
-        );
-        foreach ($rows as $row) {
-            $accountId = Row::int($row, 'account_id');
-            $month = Row::string($row, 'month');
-            $result[$accountId][$month] = $this->amount($owner, $accountId, $month, Row::string($row, 'ciphertext'));
-        }
+        return $this->memory->get($owner, 'statements', function () use ($owner): array {
+            $result = [];
+            $rows = $this->connection->fetchAllAssociative(
+                'SELECT account_id, month, ciphertext FROM statements WHERE user_id = ? ORDER BY account_id, month',
+                [$owner->value],
+            );
+            foreach ($rows as $row) {
+                $accountId = Row::int($row, 'account_id');
+                $month = Row::string($row, 'month');
+                $result[$accountId][$month] = $this->amount($owner, $accountId, $month, Row::string($row, 'ciphertext'));
+            }
 
-        return $result;
+            return $result;
+        });
     }
 
     public function hasBefore(UserId $owner, int $accountId, Month $month): bool

@@ -6,11 +6,14 @@ namespace Patrimeter\Subscription;
 
 use Patrimeter\Application\Calendar;
 use Patrimeter\Domain\UserId;
-use Patrimeter\Http\PublicUrl;
 use Patrimeter\Infrastructure\Persistence\SubscriptionRepository;
+use Patrimeter\Infrastructure\Supervision\Heartbeats;
 use Patrimeter\Security\User;
 use Psr\Log\LoggerInterface;
 use Symfony\Contracts\Service\ResetInterface;
+use Symfony\Contracts\Translation\TranslatableInterface;
+
+use function Symfony\Component\Translation\t;
 
 /**
  * Subscriptions of the users of an instance that charges for its access (SubscriptionMode). The user pays on a page of
@@ -25,6 +28,8 @@ final class Subscriptions implements ResetInterface
     private const int DAY = 23 * self::HOUR;
     /** Subscriptions read again by one run of the scheduled task. */
     private const int BATCH = 200;
+    /** Failures in a row after which a run gives up: Stripe itself, rather than one subscription. */
+    private const int GIVE_UP = 3;
 
     /** @var array<string, Subscription> subscriptions read during the request, by user */
     private array $known = [];
@@ -33,20 +38,42 @@ final class Subscriptions implements ResetInterface
         private readonly SubscriptionRepository $repository,
         private readonly SubscriptionMode $mode,
         private readonly StripeClient $stripe,
-        private readonly PublicUrl $urls,
+        private readonly PaymentPage $payment,
+        private readonly CustomerPortal $portal,
         private readonly Calendar $calendar,
+        private readonly Heartbeats $heartbeats,
         private readonly LoggerInterface $logger,
     ) {}
 
     /** What the user may do: everything on an instance that does not charge for its access. */
     public function access(UserId $user): Access
     {
-        return $this->mode->isActive() ? $this->of($user)->status->access() : Access::Full;
+        if (!$this->mode->isActive()) {
+            return Access::Full;
+        }
+        $access = $this->upToDate($user)->status->access();
+
+        // Data entered while the access was free (offered, or before the mode) is never out of reach.
+        return $access === Access::None && $this->repository->hasData($user) ? Access::ReadOnly : $access;
     }
 
     public function of(UserId $user): Subscription
     {
         return $this->known[$user->value] ??= $this->repository->find($user) ?? new Subscription();
+    }
+
+    /**
+     * The subscription a user sees: none on an instance that does not charge for its access, unless Stripe goes on charging
+     * them since the mode was switched off (they must be able to stop).
+     */
+    public function shownTo(User $user): ?Subscription
+    {
+        if ($user->isDemo() || $this->mode->stripeKey() === '') {
+            return null;
+        }
+        $current = $this->of($user->id);
+
+        return $this->mode->isActive() || ($current->status->isBilled() && $current->renews) ? $current : null;
     }
 
     /** @return array<string, SubscriptionStatus> by user; those who never subscribed are missing */
@@ -63,37 +90,30 @@ final class Subscriptions implements ResetInterface
      */
     public function pay(User $user, Period $period, string $locale): ?string
     {
-        $price = $this->mode->price($period) ?? throw new \InvalidArgumentException('Period not on sale.');
+        // The page opened before is closed first: if it has just been paid, the reading that follows knows it.
+        $this->closeCheckout($this->of($user->id));
         $current = $this->refresh($user->id);
         if ($current->status->access() === Access::Full) {
             return null;
         }
-        $this->closeCheckout($current);
+        // Never two subscriptions: what may be left of the last one, unpaid or paused, ends first.
+        $this->end($current);
         // A trial is for a first subscription only.
-        $trial = $current->subscription === null ? $this->mode->trialDays() : 0;
-        $back = $this->urls->generate('app_subscription_return');
-        $session = $this->stripe->request('POST', 'checkout/sessions', array_filter([
-            'mode' => 'subscription',
-            'line_items' => [[
-                'quantity' => 1,
-                'price_data' => [
-                    'currency' => 'eur',
-                    'unit_amount' => $price,
-                    'recurring' => ['interval' => $period->value],
-                    'product_data' => ['name' => 'Patrimeter'],
-                ],
-            ]],
-            'subscription_data' => $trial > 0 ? ['trial_period_days' => $trial] : null,
-            'client_reference_id' => $user->id->value,
-            'customer' => $current->customer,
-            'customer_email' => $current->customer === null && $user->hasEmailAddress() ? $user->email : null,
-            'locale' => $locale === 'en' ? 'en' : 'fr',
-            'success_url' => $back,
-            'cancel_url' => $back,
-        ], static fn(mixed $value): bool => $value !== null));
-        $this->save($user->id, new Subscription($current->status, $current->customer, $current->subscription, self::required($session, 'id'), $current->periodEnd, $current->renews));
+        $trialDays = $current->subscription === null ? $this->mode->trialDays() : 0;
+        $buyer = ['client_reference_id' => $user->id->value];
+        $newcomer = $buyer + ($user->hasEmailAddress() ? ['customer_email' => (string) $user->email] : []);
+        try {
+            $page = $this->payment->open($period, $locale, $current->customer === null ? $newcomer : $buyer + ['customer' => $current->customer], $trialDays);
+        } catch (StripeFailure $failure) {
+            if ($current->customer === null || !$failure->isMissing()) {
+                throw $failure;
+            }
+            // Customer deleted at Stripe, or of another account: a new one.
+            $page = $this->payment->open($period, $locale, $newcomer, $trialDays);
+        }
+        $this->save($user->id, $current->withCheckout($page['id']));
 
-        return self::address($session);
+        return $page['address'];
     }
 
     /**
@@ -101,15 +121,11 @@ final class Subscriptions implements ResetInterface
      *
      * @throws StripeFailure
      */
-    public function manage(UserId $user, string $locale): ?string
+    public function manage(UserId $user, PortalPage $page, string $locale): ?string
     {
-        $customer = $this->of($user)->customer;
+        $current = $this->of($user);
 
-        return $customer === null ? null : self::address($this->stripe->request('POST', 'billing_portal/sessions', [
-            'customer' => $customer,
-            'locale' => $locale === 'en' ? 'en' : 'fr',
-            'return_url' => $this->urls->generate('app_subscription_return'),
-        ]));
+        return $current->customer === null || $current->subscription === null ? null : $this->portal->address($current->customer, $current->subscription, $page, $locale);
     }
 
     /**
@@ -121,13 +137,13 @@ final class Subscriptions implements ResetInterface
     {
         $current = $this->of($user);
         if ($current->checkout !== null) {
-            $session = $this->read('checkout/sessions/' . $current->checkout, ['expand' => ['subscription']]);
-            $paid = $session?->text('status') === 'complete' ? $session->object('subscription') : null;
+            $page = $this->read('checkout/sessions/' . $current->checkout, ['expand' => ['subscription']]);
+            $paid = $page?->text('status') === 'complete' ? $page->object('subscription') : null;
             if ($paid !== null) {
-                return $this->save($user, self::fromStripe($paid, $current));
+                return $this->update($user, $current, self::fromStripe($paid, $current));
             }
-            if ($session?->text('status') !== 'open') {
-                $current = $this->save($user, new Subscription($current->status, $current->customer, $current->subscription, null, $current->periodEnd, $current->renews));
+            if ($page?->text('status') !== 'open') {
+                $current = $this->update($user, $current, $current->withCheckout(null));
             }
         }
         // Access offered: only a payment made since then changes it (page left open, above).
@@ -136,9 +152,9 @@ final class Subscriptions implements ResetInterface
         }
         $subscription = $this->read('subscriptions/' . $current->subscription);
 
-        // Unknown to Stripe: the administrator changed account, or left the test mode.
-        return $this->save($user, $subscription === null
-            ? new Subscription(SubscriptionStatus::Ended, checkout: $current->checkout, periodEnd: $current->periodEnd, renews: false)
+        // Unknown to Stripe: another key was entered (test mode, other account). Over, but known again if the key comes back.
+        return $this->update($user, $current, $subscription === null
+            ? $current->withStatus(SubscriptionStatus::Ended)
             : self::fromStripe($subscription, $current, $current->checkout));
     }
 
@@ -149,14 +165,21 @@ final class Subscriptions implements ResetInterface
             return 0;
         }
         $done = 0;
+        $failures = 0;
         foreach ($this->repository->due($this->calendar->timestamp(), $this->calendar->timestamp(-self::HOUR), $this->calendar->timestamp(-self::DAY), self::BATCH) as $user) {
             try {
                 $this->refresh($user);
                 ++$done;
+                $failures = 0;
             } catch (StripeFailure $failure) {
-                $this->logger->warning('Subscriptions not read again from Stripe: {reason}', ['reason' => $failure->getMessage()]);
-                break;
+                $this->logger->warning('Subscription not read again from Stripe: {reason}', ['reason' => $failure->getMessage()]);
+                if (++$failures === self::GIVE_UP) {
+                    break;
+                }
             }
+        }
+        if ($failures === 0) {
+            $this->heartbeats->beat(Heartbeats::SUBSCRIPTIONS);
         }
 
         return $done;
@@ -179,18 +202,9 @@ final class Subscriptions implements ResetInterface
 
             return;
         }
-        // A payment page left open may have been paid without coming back here.
-        $current = $current->checkout === null ? $current : $this->refresh($user);
         $this->closeCheckout($current);
-        if ($current->subscription !== null && $current->status->isBilled()) {
-            try {
-                $this->stripe->request('DELETE', 'subscriptions/' . $current->subscription);
-            } catch (StripeFailure $failure) {
-                if (!$failure->isMissing()) {
-                    throw $failure;
-                }
-            }
-        }
+        // A payment page left open may have been paid without coming back here.
+        $this->end($current->checkout === null ? $current : $this->refresh($user));
     }
 
     /** Access offered by the administrator to this user, or taken back; false if they pay for it. */
@@ -201,20 +215,37 @@ final class Subscriptions implements ResetInterface
             return false;
         }
         $without = $current->subscription === null ? SubscriptionStatus::None : SubscriptionStatus::Ended;
-        $this->save($user, new Subscription($offered ? SubscriptionStatus::Free : $without, $current->customer, $current->subscription, $current->checkout, $current->periodEnd, $current->renews));
+        $this->save($user, $current->withStatus($offered ? SubscriptionStatus::Free : $without));
 
         return true;
     }
 
     /**
-     * The mode has just started: nobody loses an access they had. The first time only: started again later, it gives
-     * nothing to those who had not paid yet. How many accounts are concerned.
+     * To call after a change of the settings of the mode. The first time it starts, the accounts that exist keep an access,
+     * offered; started again later, it gives nothing to those who had not paid yet. When it stops, Stripe goes on charging.
+     *
+     * @param bool $before whether the mode was active before the change
+     *
+     * @return list<array{type: string, message: TranslatableInterface}> what to tell the administrator
      */
-    public function offerToExisting(): int
+    public function modeChanged(bool $before): array
     {
         $this->known = [];
+        $active = $this->mode->isActive();
+        if ($active === $before) {
+            return [];
+        }
+        $statuses = $this->repository->statuses();
+        if (!$active) {
+            $billed = count(array_filter($statuses, static fn(SubscriptionStatus $status): bool => $status->isBilled()));
 
-        return $this->repository->statuses() === [] ? $this->repository->offerToExisting($this->calendar->timestamp()) : 0;
+            return [$billed === 0
+                ? ['type' => 'info', 'message' => t('Mode abonnement arrêté : l\'accès est gratuit.')]
+                : ['type' => 'error', 'message' => t('Mode abonnement arrêté : l\'accès est gratuit, mais Stripe continue de prélever un abonné. Arrêtez son abonnement chez Stripe.|Mode abonnement arrêté : l\'accès est gratuit, mais Stripe continue de prélever %count% abonnés. Arrêtez leurs abonnements chez Stripe.', ['%count%' => $billed])]];
+        }
+        $offered = $statuses === [] ? $this->repository->offerToExisting($this->calendar->timestamp()) : 0;
+
+        return $offered === 0 ? [] : [['type' => 'info', 'message' => t('Le compte déjà créé garde un accès offert.|Les %count% comptes déjà créés gardent un accès offert.', ['%count%' => $offered])]];
     }
 
     #[\Override]
@@ -223,17 +254,54 @@ final class Subscriptions implements ResetInterface
         $this->known = [];
     }
 
-    /** A payment page left open could still be paid: closed before another one opens, or before the account goes. */
+    /**
+     * Past the end of its period, a subscription that the scheduled tasks have not read again is read when its user comes
+     * back, once an hour at most: an access never outlives what is paid.
+     */
+    private function upToDate(UserId $user): Subscription
+    {
+        $current = $this->of($user);
+        if (!$current->status->isBilled() || $current->periodEnd === null
+            || $current->periodEnd > $this->calendar->timestamp(-2 * self::HOUR) || $current->checkedAt > $this->calendar->timestamp(-self::HOUR)) {
+            return $current;
+        }
+        // Noted before asking: one page waits for Stripe, not the others, nor the next ones if it does not answer.
+        $now = $this->calendar->timestamp();
+        $first = $this->repository->replace($user, $current, $current, $now);
+        unset($this->known[$user->value]);
+        if ($first) {
+            try {
+                return $this->refresh($user);
+            } catch (StripeFailure $failure) {
+                $this->logger->warning('Subscription not read again from Stripe: {reason}', ['reason' => $failure->getMessage()]);
+            }
+        }
+
+        return $this->of($user);
+    }
+
+    /** @throws StripeFailure */
     private function closeCheckout(Subscription $subscription): void
     {
-        if ($subscription->checkout === null) {
+        if ($subscription->checkout !== null) {
+            $this->payment->close($subscription->checkout);
+        }
+    }
+
+    /**
+     * Ends a subscription at Stripe, at once, whatever its state; nothing to do if it is over there too.
+     *
+     * @throws StripeFailure if it is still charged
+     */
+    private function end(Subscription $subscription): void
+    {
+        if ($subscription->subscription === null) {
             return;
         }
         try {
-            $this->stripe->request('POST', "checkout/sessions/$subscription->checkout/expire");
+            $this->stripe->request('DELETE', 'subscriptions/' . $subscription->subscription);
         } catch (StripeFailure $failure) {
-            // Already paid, expired or unknown: nothing left to close. Without an answer, better not go on.
-            if ($failure->getCode() === 0) {
+            if ($subscription->status->isBilled() && !$failure->isMissing()) {
                 throw $failure;
             }
         }
@@ -243,6 +311,8 @@ final class Subscriptions implements ResetInterface
      * @param array<string, mixed> $parameters
      *
      * @return Fields|null null if Stripe does not know it
+     *
+     * @throws StripeFailure
      */
     private function read(string $path, array $parameters = []): ?Fields
     {
@@ -253,39 +323,42 @@ final class Subscriptions implements ResetInterface
         }
     }
 
-    private function save(UserId $user, Subscription $subscription): Subscription
+    private function save(UserId $user, Subscription $subscription): void
     {
-        $this->repository->save($user, $subscription, $this->calendar->timestamp());
+        $now = $this->calendar->timestamp();
+        $this->repository->save($user, $subscription, $now);
+        $this->known[$user->value] = $subscription->withCheckedAt($now);
+    }
 
-        return $this->known[$user->value] = $subscription;
+    /** Keeps what Stripe has just said, unless the row has changed in the meantime (page opened, access offered): that wins. */
+    private function update(UserId $user, Subscription $current, Subscription $new): Subscription
+    {
+        $now = $this->calendar->timestamp();
+        if ($this->repository->replace($user, $current, $new, $now)) {
+            return $this->known[$user->value] = $new->withCheckedAt($now);
+        }
+        unset($this->known[$user->value]);
+
+        return $this->of($user);
     }
 
     /** @param string|null $checkout payment page still open, for a subscription that will follow this one */
     private static function fromStripe(Fields $data, Subscription $current, ?string $checkout = null): Subscription
     {
-        $status = SubscriptionStatus::fromStripe(self::required($data, 'status')) ?? $current->status;
-        $end = $data->number('ended_at') ?? $data->object('items')?->object('data')?->object(0)?->number('current_period_end');
+        $status = SubscriptionStatus::fromStripe($data->required('status')) ?? $current->status;
+        $item = $data->object('items')?->object('data')?->object(0);
+        $end = $data->number('ended_at') ?? $item?->number('current_period_end');
+        $price = $item?->object('price');
 
         return new Subscription(
             $status,
-            self::required($data, 'customer'),
-            self::required($data, 'id'),
+            $data->required('customer'),
+            $data->required('id'),
             $checkout,
             $end === null ? $current->periodEnd : gmdate('Y-m-d\TH:i:s\Z', $end),
             !$data->isTrue('cancel_at_period_end') && $data->number('cancel_at') === null && $status !== SubscriptionStatus::Ended,
+            price: $price?->number('unit_amount'),
+            period: Period::tryFrom($price?->object('recurring')?->text('interval') ?? ''),
         );
-    }
-
-    /** Page of Stripe to send the user to. */
-    private static function address(Fields $data): string
-    {
-        $url = self::required($data, 'url');
-
-        return str_starts_with($url, 'https://') ? $url : throw new StripeFailure('Unexpected answer: address without HTTPS.');
-    }
-
-    private static function required(Fields $data, string $name): string
-    {
-        return $data->text($name) ?? throw new StripeFailure("Unexpected answer: no $name.");
     }
 }

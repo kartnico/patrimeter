@@ -29,6 +29,7 @@ final class AdminSettingsController extends AbstractController
         private readonly InstanceSettings $settings,
         private readonly AdminJournal $journal,
         private readonly SubscriptionMode $subscriptionMode,
+        private readonly Subscriptions $subscriptions,
     ) {}
 
     #[Route('/admin/reglages', name: 'app_admin_settings', methods: ['GET'])]
@@ -73,26 +74,19 @@ final class AdminSettingsController extends AbstractController
     }
 
     #[Route('/admin/reglages', name: 'app_admin_settings_save', methods: ['POST'])]
-    public function save(Request $request, Subscriptions $subscriptions): Response
+    public function save(Request $request): Response
     {
         $group = $request->request->getString('group');
-        $charged = $this->subscriptionMode->isActive();
-        $typed = $request->request->all('settings');
-        $result = $this->settings->saveGroup($group, $typed, $this->journal);
+        if ($group === SubscriptionMode::SETTINGS) {
+            // On its own page (AdminSubscriptionController).
+            throw $this->createNotFoundException();
+        }
+        $result = $this->settings->saveGroup($group, $request->request->all('settings'), $this->journal);
         foreach ($result['errors'] as $error) {
             $this->addFlash('error', $error);
         }
         if ($result['changed']) {
             $this->addFlash('success', t('Réglages enregistrés : ils s\'appliquent dès la page suivante.'));
-        }
-        if (!$charged && $this->subscriptionMode->isActive()) {
-            $this->addFlash('success', t('Mode abonnement activé.'));
-            $offered = $subscriptions->offerToExisting();
-            if ($offered > 0) {
-                $this->addFlash('info', t('Le compte déjà créé garde un accès offert.|Les %count% comptes déjà créés gardent un accès offert.', ['%count%' => $offered]));
-            }
-        } elseif ($charged && !$this->subscriptionMode->isActive()) {
-            $this->addFlash('error', t('Mode abonnement arrêté : l\'accès est gratuit, mais Stripe continue de prélever les abonnés. Arrêtez leurs abonnements chez Stripe.'));
         }
 
         return $this->redirectToRoute('app_admin_settings', status: Response::HTTP_SEE_OTHER);
@@ -101,8 +95,10 @@ final class AdminSettingsController extends AbstractController
     #[Route('/admin/reglages/retablir', name: 'app_admin_settings_restore_all', methods: ['POST'])]
     public function restoreAll(): Response
     {
+        $charged = $this->subscriptionMode->isActive();
         $this->settings->restoreAll($this->journal);
         $this->addFlash('success', t('Tous les réglages utilisent les valeurs du système.'));
+        $this->sayModeChange($charged);
 
         return $this->redirectToRoute('app_admin_settings', status: Response::HTTP_SEE_OTHER);
     }
@@ -113,11 +109,13 @@ final class AdminSettingsController extends AbstractController
         if (!isset(InstanceSettings::DEFINITIONS[$name])) {
             throw $this->createNotFoundException();
         }
+        $charged = $this->subscriptionMode->isActive();
         $this->settings->restore($name);
         $this->journal->record(AdminJournal::SETTING_RESET, $name);
         $this->addFlash('success', t('« %setting% » reprend la valeur de l\'environnement.', ['%setting%' => t(InstanceSettings::DEFINITIONS[$name]['label'])]));
+        $this->sayModeChange($charged);
 
-        return $this->redirectToRoute('app_admin_settings', status: Response::HTTP_SEE_OTHER);
+        return $this->redirectToRoute(InstanceSettings::DEFINITIONS[$name]['group'] === SubscriptionMode::SETTINGS ? 'app_admin_subscription' : 'app_admin_settings', status: Response::HTTP_SEE_OTHER);
     }
 
     #[Route('/admin/reglages/e-mail-de-test', name: 'app_admin_settings_test_email', methods: ['POST'])]
@@ -142,6 +140,14 @@ final class AdminSettingsController extends AbstractController
         }
 
         return $this->redirectToRoute('app_admin_settings', status: Response::HTTP_SEE_OTHER);
+    }
+
+    /** A restored value may start or stop the subscription mode. */
+    private function sayModeChange(bool $charged): void
+    {
+        foreach ($this->subscriptions->modeChanged($charged) as $message) {
+            $this->addFlash($message['type'], $message['message']);
+        }
     }
 
     private static function isOn(?string $value): bool

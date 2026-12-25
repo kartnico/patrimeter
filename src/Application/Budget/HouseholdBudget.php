@@ -230,38 +230,34 @@ final class HouseholdBudget
         ];
     }
 
-    /** Moves a category one place up (-1) or down (+1) among those of the same budget; false if it cannot. */
-    public function moveCategory(UserId $owner, int $id, int $offset): bool
+    /** Moves a category one place up (-1) or down (+1) among those of the same budget, if it can. */
+    public function moveCategory(UserId $owner, int $id, int $offset): void
     {
         $categories = $this->budgets->categories($owner);
         $moving = array_values(array_filter($categories, static fn(BudgetCategory $c): bool => $c->id === $id))[0] ?? null;
         if ($moving === null) {
-            return false;
+            return;
         }
         $siblings = array_values(array_filter($categories, static fn(BudgetCategory $c): bool => $c->adult === $moving->adult));
         $order = Reorder::move(self::ids($categories), self::ids($siblings), $id, $offset);
         if ($order !== null) {
             $this->budgets->reorderCategories($owner, $order);
         }
-
-        return $order !== null;
     }
 
-    /** Moves an item one place up (-1) or down (+1) within its category; false if it cannot. */
-    public function moveLine(UserId $owner, int $id, int $offset): bool
+    /** Moves an item one place up (-1) or down (+1) within its category, if it can. */
+    public function moveLine(UserId $owner, int $id, int $offset): void
     {
         $lines = $this->budgets->lines($owner);
         $moving = array_values(array_filter($lines, static fn(BudgetLine $l): bool => $l->id === $id))[0] ?? null;
         if ($moving === null) {
-            return false;
+            return;
         }
         $siblings = array_values(array_filter($lines, static fn(BudgetLine $l): bool => $l->categoryId === $moving->categoryId));
         $order = Reorder::move(self::ids($lines), self::ids($siblings), $id, $offset);
         if ($order !== null) {
             $this->budgets->reorderLines($owner, $order);
         }
-
-        return $order !== null;
     }
 
     /**
@@ -313,6 +309,17 @@ final class HouseholdBudget
             [t('Loisirs personnels'), BudgetGroup::Wants, [t('Sorties'), t('Sport')]],
             [t('Épargne personnelle'), BudgetGroup::Savings, [t('Livret A'), t('PEA')]],
         ];
+    }
+
+    /** @return list<TranslatableMessage> names of all the suggested categories and items */
+    public static function suggestedNames(): array
+    {
+        $names = [];
+        foreach ([...self::sharedDefaults(), ...self::personalDefaults()] as [$category, , $items]) {
+            array_push($names, $category, ...$items);
+        }
+
+        return $names;
     }
 
     /** @param list<array{TranslatableMessage, BudgetGroup, list<TranslatableMessage>}> $defaults */

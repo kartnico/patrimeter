@@ -132,6 +132,11 @@ final class SavingsGoal
         return new self($id, $this->name, $this->targetCents, $this->targetMonth, $this->scope, $this->level, $this->accountIds, $this->startMonth, $this->startCents, $this->spendingMonths, $this->withdrawalRate, $this->assumedReturn);
     }
 
+    public function withName(string $name): self
+    {
+        return new self($this->id, $name, $this->targetCents, $this->targetMonth, $this->scope, $this->level, $this->accountIds, $this->startMonth, $this->startCents, $this->spendingMonths, $this->withdrawalRate, $this->assumedReturn);
+    }
+
     /** Same goal with another target amount (target in months of spending, for a given month). */
     public function withTarget(int $cents): self
     {

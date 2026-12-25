@@ -49,7 +49,6 @@ final class IncomeLossSimulator
             $drawdown->worstGap > 0 ? self::levers($situation, $scenario, $drawdown->worstGap, $budgetCut, $drawdown->uncovered > $otherEquity) : [],
             self::plan($situation, $scenario, $drawdown, $spending - $otherIncomes, $budgetCut, $otherEquity),
             self::jointAccount($situation, $scenario),
-            $budgetCut,
             $drawdown->precautionEmpty,
             $drawdown->fondsEurosEmpty,
             $drawdown->firstSale,

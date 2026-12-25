@@ -1048,7 +1048,7 @@ components:
           description: "Amount to reach; for a goal in months of spending, that of the month."
         target_month: { $ref: "#/components/schemas/Month" }
         spending_months: { type: [integer, "null"], format: int32, minimum: 1, maximum: 36, description: "Target in months of budget spending, or `null` for an amount." }
-        withdrawal_rate_bps: { type: [integer, "null"], format: int32, minimum: 300, maximum: 500, description: "Financial independence: withdrawal rate in basis points (400 = 4 %, target = spending × 12 ÷ rate), or `null`." }
+        withdrawal_rate_bps: { type: [integer, "null"], format: int32, minimum: 300, maximum: 500, description: "Financial independence: withdrawal rate in basis points (400 = 4%, target = spending × 12 ÷ rate), or `null`." }
         assumed_return_bps: { type: [integer, "null"], format: int32, minimum: -500, maximum: 1000, description: "Real return assumed a year, in basis points (after inflation, the user's assumption), or `null`." }
         scope: { type: string, enum: [net, net_excl_residence, level, accounts], description: "`net`: net worth; `net_excl_residence`: net worth without the main residence; `level`: one level (`level`); `accounts`: accounts (`account_ids`)." }
         level:
@@ -1300,7 +1300,7 @@ components:
               child: { $ref: "#/components/schemas/Id" }
               amount_cents: { type: integer, format: int64, minimum: 0, maximum: 9999999999 }
         split_rule: { type: string, enum: [income, fixed], description: "Split of the joint account, for a couple." }
-        first_adult_share_millionths: { type: integer, format: int32, minimum: 0, maximum: 1000000, description: "Fixed share of the first adult, in millionths (72.5 % = 725000)." }
+        first_adult_share_millionths: { type: integer, format: int32, minimum: 0, maximum: 1000000, description: "Fixed share of the first adult, in millionths (72.5% = 725000)." }
 
     ShareInput:
       type: object

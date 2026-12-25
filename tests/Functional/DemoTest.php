@@ -12,6 +12,7 @@ use Patrimeter\Infrastructure\Persistence\DemoAccountRepository;
 use Patrimeter\Security\DemoGuard;
 use Patrimeter\Tests\Support\FunctionalTestCase;
 use Patrimeter\Tests\Support\RouteCatalog;
+use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\RouterInterface;
 use Symfony\Component\Uid\Uuid;
@@ -42,8 +43,9 @@ final class DemoTest extends FunctionalTestCase
         $crawler = $this->client->followRedirect();
         self::assertResponseIsSuccessful('straight to the dashboard: neither TOTP nor recovery key');
         self::assertStringContainsString('Résidence principale', $this->body());
-        // Clock frozen at 12:00 (Paris): two hours of lifetime.
-        self::assertStringContainsString('effacées à 14:00', $crawler->filter('.demo-banner')->text());
+        // Clock frozen at 12:00 (Paris): two hours of lifetime. Said when the tour starts, then in the account menu.
+        self::assertStringContainsString('tout est effacé à 14:00', $crawler->filter('.tour-card')->text());
+        self::assertStringContainsString('effacées à 14:00', $crawler->filter('.account-menu .demo-note')->text());
 
         $demo = $this->demoUser();
         self::assertSame($usersBefore + 1, self::queryInt('SELECT COUNT(*) FROM users'));
@@ -83,17 +85,77 @@ final class DemoTest extends FunctionalTestCase
             foreach ($route->getMethods() as $method) {
                 $parameters = $method === 'POST' ? ['_csrf' => $this->csrfToken()] : [];
                 $this->client->request($method, RouteCatalog::path($route), $parameters + ['email' => 'demo@example.test', 'password' => 'x', 'name' => 'Intrus', 'mois' => '2026-11']);
-                self::assertResponseRedirects('/', Response::HTTP_SEE_OTHER, "$method {$route->getPath()} ($name)");
+                $case = "$method {$route->getPath()} ($name)";
+                match (true) {
+                    in_array($name, DemoGuard::SHOWN_ROUTES, true) => self::assertResponseIsSuccessful($case),
+                    // Asked for by a script (webauthn.js), which then sends the form.
+                    in_array($name, ['app_passkey_options', 'app_security_password_passkey_options'], true) => self::assertResponseStatusCodeSame(Response::HTTP_FORBIDDEN, $case),
+                    // To the last page shown, here the one where the token was read: the dashboard.
+                    default => self::assertResponseRedirects('/', Response::HTTP_SEE_OTHER, $case),
+                };
                 ++$checked;
             }
         }
 
         self::assertGreaterThanOrEqual(40, $checked);
         self::assertSame($before, $this->databaseState(), 'nothing refused has changed the database');
-        $this->client->request('GET', '/securite');
+    }
+
+    /** The same menus as any user, on every page; what the demonstration does not do is said on the page of the form. */
+    public function testTheDemoHasTheMenusAndThePagesOfAnyUser(): void
+    {
+        $menus = function (): array {
+            $home = $this->client->request('GET', '/');
+            // Except the mark of a month still to enter: a question of data, not of display.
+            $links = static fn(Crawler $menu): array => $menu->filter('a')->each(static fn(Crawler $link): string => $link->attr('href') . ' ' . str_replace(' (mois à saisir)', '', $link->text()));
+
+            return [$links($home->filter('nav.nav')), $links($home->filter('.account-items')), $links($this->client->request('GET', '/securite')->filter('nav.account-tabs'))];
+        };
+        $this->logIn();
+        $expected = $menus();
+        self::assertContains('/securite Mon profil', $expected[1]);
+        $this->submit('/deconnexion');
+        $this->startDemo();
+        self::assertSame($expected, $menus());
+        self::assertSelectorNotExists('main > [role="note"]', 'nothing above the page');
+
+        $this->submit('/securite/rappel', ['day' => '5'], '/securite');
+        self::assertResponseRedirects('/securite', Response::HTTP_SEE_OTHER);
         $this->client->followRedirect();
         self::assertStringContainsString('Cette fonction n\'est pas disponible dans la démonstration.', $this->flashes());
-        self::assertResponseIsSuccessful('still signed in');
+    }
+
+    /** Every link shown to a demonstration opens its page: none leads to a refusal. */
+    public function testEveryLinkShownInTheDemoOpens(): void
+    {
+        $this->startDemo();
+        $opened = [];
+        foreach ($this->followEveryLink() as $path => $page) {
+            if ($path === '/admin') {
+                self::assertResponseRedirects('/admin/connexion', message: 'the administration has its own account');
+                continue;
+            }
+            self::assertResponseIsSuccessful($path);
+            $opened[] = $path;
+        }
+        self::assertGreaterThan(50, count($opened));
+        self::assertContains('/securite/connexion', $opened);
+    }
+
+    /** Emptied, the demonstration starts like a new account: its first pages can be used too. */
+    public function testAnEmptiedDemoStartsAgainLikeANewAccount(): void
+    {
+        $this->startDemo();
+        $demo = $this->demoUser();
+        self::connection()->executeStatement('DELETE FROM accounts WHERE user_id = ?', [$demo->value]);
+        $home = $this->client->request('GET', '/');
+        $this->client->click($home->filter('a[href="/bienvenue/express"]')->link());
+        self::assertResponseIsSuccessful();
+        $form = $this->client->getCrawler()->filter('form[action="/bienvenue/comptes"]');
+        $amount = (string) $form->filter('input[name$="[amount]"]')->first()->attr('name');
+        $this->client->submit($form->form([$amount => '1000']));
+        self::assertResponseRedirects('/');
+        self::assertSame(1, self::queryInt('SELECT COUNT(*) FROM accounts WHERE user_id = ?', [$demo->value]));
     }
 
     public function testADemoAccountCanChangeItsDataUpToItsQuota(): void
@@ -110,7 +172,7 @@ final class DemoTest extends FunctionalTestCase
             "WITH RECURSIVE n(i) AS (SELECT 0 UNION ALL SELECT i + 1 FROM n WHERE i < CAST(? AS INTEGER)) INSERT INTO budget_months (user_id, month, ciphertext) SELECT ?, printf('%04d-01', 1000 + i), 'x' FROM n",
             [$rows, $demo->value],
         );
-        $this->client->request('POST', '/comptes/nouveau', ['_csrf' => $token, 'name' => 'Un de trop', 'type_id' => '3', 'opened_on' => '2026-01-01'], server: ['HTTP_REFERER' => 'http://localhost/comptes']);
+        $this->client->request('POST', '/comptes/nouveau', ['_csrf' => $token, 'name' => 'Un de trop', 'type_id' => '3', 'opened_on' => '2026-01-01']);
         self::assertResponseRedirects('/comptes', Response::HTTP_SEE_OTHER);
         $this->client->followRedirect();
         self::assertStringContainsString('La démonstration est limitée à', $this->flashes());
@@ -121,16 +183,7 @@ final class DemoTest extends FunctionalTestCase
     {
         $this->startDemo();
         $demo = $this->demoUser();
-        $crawler = $this->client->followRedirect();
-        $menu = $crawler->filter('.account-items');
-        self::assertCount(1, $menu->filter('a[href="/comptes"]'), 'accounts in the menu');
-        self::assertCount(1, $menu->filter('a[href="/biens"]'));
-        self::assertCount(1, $menu->filter('a[href="/budget/foyer"]'), 'shortcut to the household and categories');
-        self::assertCount(1, $crawler->filter('nav.nav a[href="/objectifs"]'), 'goals in the main navigation');
-        self::assertCount(0, $menu->filter('a[href="/securite"]'), 'not the profile, refused to a demo');
-
-        $tabs = $this->client->request('GET', '/comptes')->filter('nav.account-tabs a');
-        self::assertSame(['/comptes', '/biens', '/budget/foyer'], $tabs->each(static fn($tab): ?string => $tab->attr('href')));
+        $this->client->request('GET', '/comptes');
         self::assertSelectorExists('a[href="/comptes/nouveau"]');
 
         $type = (string) self::queryInt("SELECT id FROM account_types WHERE code = 'lmnp'");
@@ -164,7 +217,7 @@ final class DemoTest extends FunctionalTestCase
         // 5 seconds and earns new writes (pipeline 887). They are allowed, then the next write is refused.
         $earned = intdiv((int) hrtime(true) - $start, 5_000_000_000) + 1;
         for ($i = 0; $i <= $earned; ++$i) {
-            $this->client->request('POST', '/saisie', ['_csrf' => $token, 'mois' => '2026-11'], server: ['HTTP_REFERER' => 'http://localhost/saisie']);
+            $this->client->request('POST', '/saisie', ['_csrf' => $token, 'mois' => '2026-11']);
             if ('/saisie' === $this->client->getResponse()->headers->get('Location')) {
                 break;
             }
@@ -216,22 +269,25 @@ final class DemoTest extends FunctionalTestCase
         self::assertResponseRedirects('/', Response::HTTP_SEE_OTHER);
         $this->client->followRedirect();
         self::assertSelectorNotExists('.tour-card');
-        self::assertSelectorTextContains('.demo-banner button', 'Lancer la visite guidée');
+        self::assertSelectorTextContains('.account-menu .demo-tour button', 'Lancer la visite guidée');
     }
 
     public function testTheGuidedTourCanBeStoppedResumedAndStartedAgain(): void
     {
         $this->startDemo();
         $this->client->followRedirect();
-        $this->client->submit($this->client->getCrawler()->selectButton('Suivant')->form());
-        $this->client->followRedirect();
-        self::assertSelectorTextContains('.tour-card', 'La pyramide');
+        self::assertSelectorNotExists('.demo-tour', 'nothing to resume: the card is on this page');
+        foreach (['Votre patrimoine net', 'La pyramide'] as $title) {
+            $this->client->submit($this->client->getCrawler()->selectButton('Suivant')->form());
+            $this->client->followRedirect();
+            self::assertSelectorTextContains('.tour-card', $title);
+        }
 
-        // Another page: the card stays on its step's page, the banner offers to resume.
+        // Another page: the card stays on its step's page, the account menu offers to resume.
         $this->client->request('GET', '/budget');
         self::assertSelectorNotExists('.tour-card');
-        self::assertSelectorTextContains('.demo-banner button', 'Reprendre la visite guidée (étape 2 sur 16)');
-        $this->client->submit($this->client->getCrawler()->selectButton('Reprendre la visite guidée (étape 2 sur 16)')->form());
+        self::assertSelectorTextContains('.demo-tour button', 'Reprendre la visite guidée (étape 3 sur 17)');
+        $this->client->submit($this->client->getCrawler()->selectButton('Reprendre la visite guidée (étape 3 sur 17)')->form());
         self::assertResponseRedirects('/', Response::HTTP_SEE_OTHER);
         $this->client->followRedirect();
         self::assertSelectorTextContains('.tour-card', 'La pyramide');
@@ -241,7 +297,7 @@ final class DemoTest extends FunctionalTestCase
         self::assertSelectorNotExists('.tour-card');
         $this->client->submit($this->client->getCrawler()->selectButton('Lancer la visite guidée')->form());
         $this->client->followRedirect();
-        self::assertSelectorTextContains('.tour-card', 'étape 1 sur 16');
+        self::assertSelectorTextContains('.tour-card', 'étape 1 sur 17');
     }
 
     public function testOnlyADemoAccountHasAGuidedTour(): void
@@ -262,18 +318,19 @@ final class DemoTest extends FunctionalTestCase
         $steps = json_decode($crawler->filter('.tour-card script[type="application/json"][data-tour-steps]')->text(null, false), true, flags: JSON_THROW_ON_ERROR);
         self::assertIsArray($steps);
         self::assertCount(count(DemoTour::steps()), $steps);
-        self::assertSame(['path' => '/', 'target' => '.pyramid-card', 'label' => 'Visite guidée · étape 2 sur 16', 'title' => 'La pyramide'], array_slice((array) $steps[1], 0, 4));
-        self::assertSame('/budget', ((array) $steps[7])['path'] ?? null);
+        self::assertSame(['path' => '/', 'target' => '.pyramid-card', 'label' => 'Visite guidée · étape 3 sur 17', 'title' => 'La pyramide'], array_slice((array) $steps[2], 0, 4));
+        self::assertStringContainsString('effacé à 14:00', (string) json_encode($steps[0], JSON_UNESCAPED_UNICODE));
+        self::assertSame('/budget', ((array) $steps[8])['path'] ?? null);
         self::assertSame('1', $crawler->filter('.tour-card')->attr('data-tour-step'));
 
         // app.js tells the server of the step shown ("go"): the page loaded again later shows it.
-        $this->submit('/demo/visite', ['action' => 'go', 'step' => '2'], '/');
+        $this->submit('/demo/visite', ['action' => 'go', 'step' => '3'], '/');
         self::assertResponseRedirects('/', Response::HTTP_SEE_OTHER);
         $this->client->request('GET', '/');
         self::assertSelectorTextContains('.tour-card', 'Le détail par niveau');
-        self::assertSelectorExists('.tour-card[data-tour-step="3"][data-tour-target=".levels-card"]');
+        self::assertSelectorExists('.tour-card[data-tour-step="4"][data-tour-target=".levels-card"]');
 
-        foreach (['16', '-1', 'deux', ''] as $step) {
+        foreach (['17', '-1', 'deux', ''] as $step) {
             $this->submit('/demo/visite', ['action' => 'go', 'step' => $step], '/');
             self::assertResponseStatusCodeSame(Response::HTTP_BAD_REQUEST, "step \"$step\"");
         }
@@ -370,7 +427,7 @@ final class DemoTest extends FunctionalTestCase
         $this->client->request('GET', '/securite');
 
         self::assertResponseIsSuccessful();
-        self::assertSelectorNotExists('.demo-banner');
+        self::assertSelectorNotExists('.demo-note, .demo-mark, .demo-tour');
     }
 
     public function testTheDemoShowsStarsAlreadyEarned(): void
@@ -382,9 +439,9 @@ final class DemoTest extends FunctionalTestCase
         self::assertSelectorExists('nav.nav a[href="/defis"]');
         self::assertMatchesRegularExpression('/[1-9]\d* étoiles?/', $crawler->filter('.star-total')->text(), 'three years of example data earn stars');
         self::assertCount(1, $crawler->filter('.habit-floor.is-building'), 'and leave a floor to build');
-        // Nothing the demonstration refuses: neither a passkey to register, nor the settings of the profile.
+        // The next star is never one that the demonstration refuses: a passkey to register.
         self::assertCount(1, $crawler->filter('.next-star'));
-        self::assertCount(0, $crawler->filter('main a[href^="/securite"]'));
+        self::assertCount(0, $crawler->filter('main a[href="/securite/connexion"]'));
     }
 
     public function testAnExpiredSignInPageLeadsBackToItInsteadOfAnError(): void

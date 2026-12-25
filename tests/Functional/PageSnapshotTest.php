@@ -28,19 +28,28 @@ use Patrimeter\Subscription\SubscriptionStatus;
 use Patrimeter\Tests\Support\FakeCarbure;
 use Patrimeter\Tests\Support\FakeStripe;
 use Patrimeter\Tests\Support\FunctionalTestCase;
+use Patrimeter\Tests\Support\PageLanguage;
+use Patrimeter\Tests\Support\TestAdmin;
 use Patrimeter\Tests\Support\TestUsers;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\Mime\Email;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
  * Renders the main pages (signed in, anonymous and error) as in production, checks that their headings never skip a
- * level (an error of the W3C validator) and, if the HTML_SNAPSHOT_DIR variable is set, saves them for the W3C
- * validator ("w3c" CI job).
+ * level (an error of the W3C validator), that each one is entirely in its language, French then English, and, if the
+ * HTML_SNAPSHOT_DIR variable is set, saves them for the W3C validator ("w3c" CI job).
  */
 final class PageSnapshotTest extends FunctionalTestCase
 {
+    /** Names typed by these tests: the same in both languages. */
+    private const array NAMES = [
+        'Prêt immobilier', 'Maison', 'Appartement', 'Livret d\'Alex', 'Léa', 'Logement', 'Loyer', 'Loisirs', 'Épargne', 'Apport', 'Précaution',
+        'Arrêt', 'Client de test',
+    ];
+
     #[\Override]
     protected static function clientOptions(): array
     {
@@ -140,6 +149,38 @@ final class PageSnapshotTest extends FunctionalTestCase
         $this->client->request('GET', '/');
         self::assertSelectorExists('.flash-error a[href="/securite/abonnement"]');
         $this->saveSnapshot('tableau-de-bord-abonnement-termine');
+    }
+
+    /** Administration: first start, sign-in, then each page, the actions on the users locked and unlocked. */
+    public function testAdministrationPagesRender(): void
+    {
+        $this->client->request('GET', '/installation');
+        self::assertResponseIsSuccessful();
+        $this->saveSnapshot('installation');
+        $secret = TestAdmin::create(static::getContainer());
+        $this->client->request('GET', '/admin/connexion');
+        $this->saveSnapshot('admin-connexion');
+        TestUsers::create(static::getContainer(), TestUsers::OTHER_EMAIL);
+        $this->adminLogIn($secret);
+        foreach (['' => 'etat', '/utilisateurs' => 'utilisateurs', '/reglages' => 'reglages', '/reglages/abonnement' => 'abonnement', '/journal' => 'journal'] as $path => $name) {
+            $this->client->request('GET', "/admin$path");
+            self::assertResponseIsSuccessful();
+            $this->saveSnapshot("admin-$name");
+        }
+        self::clock()->sleep(30);
+        $this->submit('/admin/utilisateurs/deverrouiller', ['code' => TestUsers::totpCode(static::getContainer(), 0, $secret)], '/admin/utilisateurs');
+        $this->client->followRedirect();
+        self::assertSelectorExists('.admin-actions-list');
+        $this->saveSnapshot('admin-utilisateurs-deverrouilles');
+
+        // Mode running, with subscribers in each state.
+        foreach (['SUBSCRIPTION_ENABLED' => '1', 'STRIPE_SECRET_KEY' => FakeStripe::TEST_KEY, 'SUBSCRIPTION_PRICE_MONTH' => '3'] as $name => $value) {
+            self::service(InstanceSettings::class)->save($name, $value);
+        }
+        self::service(SubscriptionRepository::class)->save(self::owner(), new Subscription(SubscriptionStatus::PastDue, 'cus_1', 'sub_1'), '2026-11-15T11:00:00Z');
+        $this->client->request('GET', '/admin/reglages/abonnement');
+        self::assertSelectorExists('.mode-counts');
+        $this->saveSnapshot('admin-abonnement-en-service');
     }
 
     #[DataProvider('pages')]
@@ -251,7 +292,7 @@ final class PageSnapshotTest extends FunctionalTestCase
         $this->saveSnapshot('simulation-scenario');
     }
 
-    /** Demonstration account: banner and card of the guided tour, then the banner offering to resume it. */
+    /** Demonstration account: card of the guided tour, then the account menu offering to resume it, and the pages only shown. */
     public function testDemoPagesRender(): void
     {
         $this->submit('/demo', [], '/connexion');
@@ -259,8 +300,13 @@ final class PageSnapshotTest extends FunctionalTestCase
         self::assertSelectorExists('.tour-card');
         $this->saveSnapshot('demo-visite');
         $this->client->request('GET', '/budget');
-        self::assertSelectorExists('.demo-banner form');
+        self::assertSelectorExists('.account-items .demo-tour');
         $this->saveSnapshot('demo-budget');
+        foreach (['/securite' => 'profil', '/securite/connexion' => 'connexion', '/securite/agents-ia' => 'agents', '/budget/carbure' => 'carbure', '/famille' => 'famille'] as $path => $name) {
+            $this->client->request('GET', $path);
+            self::assertResponseIsSuccessful($path);
+            $this->saveSnapshot("demo-$name");
+        }
     }
 
     /** Carbure: empty settings, refused, then linked; budget with the planned and actual amounts. */
@@ -511,6 +557,7 @@ final class PageSnapshotTest extends FunctionalTestCase
     private function saveSnapshot(string $name): void
     {
         $this->assertHeadingsDoNotSkipLevels($name);
+        $this->assertInOneLanguage($name);
         $directory = getenv('HTML_SNAPSHOT_DIR');
         if (!is_string($directory) || $directory === '') {
             return;
@@ -519,6 +566,30 @@ final class PageSnapshotTest extends FunctionalTestCase
             throw new \RuntimeException("Impossible de créer $directory");
         }
         file_put_contents("$directory/$name.html", $this->body());
+    }
+
+    /** The page received, in French, then the same one once English is chosen in the menu: nothing in the other language. */
+    private function assertInOneLanguage(string $name): void
+    {
+        $language = new PageLanguage(static::getContainer()->get(TranslatorInterface::class)->getCatalogue('en'));
+        self::assertSame([], $language->foreignTexts($this->body(), self::NAMES), "$name, en français");
+        $request = $this->client->getInternalRequest();
+        $token = $this->client->getCrawler()->filter('form.locale-form input[name="_csrf"]');
+        // The answer to a form is only asked for again when it was refused: nothing was saved.
+        if (count($token) === 0 || ($request->getMethod() !== 'GET' && $this->client->getResponse()->getStatusCode() !== 422)) {
+            return;
+        }
+        // Another window of the same browser: the test goes on with the page it has received.
+        $window = clone $this->client;
+        $choose = static function (string $locale) use ($window, $token): void {
+            $window->request('POST', '/langue', ['_csrf' => $token->attr('value'), 'locale' => $locale, '_return' => '/']);
+        };
+        $choose('en');
+        $window->request($request->getMethod(), $request->getUri(), $request->getParameters());
+        $page = (string) $window->getResponse()->getContent();
+        self::assertStringContainsString('<html lang="en"', $page, $name);
+        self::assertSame([], $language->foreignTexts($page, self::NAMES), "$name, en anglais");
+        $choose('fr');
     }
 
     /** A heading follows the previous one at most one level deeper, as the W3C validator requires ("h4 follows h2"). */

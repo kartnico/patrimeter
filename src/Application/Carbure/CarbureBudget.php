@@ -96,7 +96,7 @@ final class CarbureBudget
      *
      * @param array<mixed> $raw
      */
-    public function saveMapping(UserId $owner, CarbureLink $link, array $raw): CarbureLink
+    public function saveMapping(UserId $owner, CarbureLink $link, array $raw): void
     {
         $budget = array_map(static fn(BudgetCategory $category): int => $category->id, $this->budgets->categories($owner));
         $mapping = [];
@@ -106,10 +106,7 @@ final class CarbureBudget
                 $mapping[$id] = $target;
             }
         }
-        $link = $link->with($link->categories, $mapping);
-        $this->links->save($owner, $link);
-
-        return $link;
+        $this->links->save($owner, $link->with($link->categories, $mapping));
     }
 
     public function disconnect(UserId $owner): void

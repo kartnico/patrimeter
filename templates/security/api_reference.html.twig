@@ -10,7 +10,7 @@
 {#- Type of a field: a named schema leads to its description, lower on the page. -#}
 {%- macro type(parts) -%}
     {%- for part in parts -%}
-        {%- if part.schema %}<a href="#schema-{{ part.schema|lower }}">{{ part.text }}</a>{% else %}{{ part.text }}{% endif -%}
+        {%- if part.schema %}<a href="#schema-{{ part.schema|lower }}" translate="no">{{ part.text }}</a>{% else %}<span translate="no">{{ part.text }}</span>{% endif -%}
     {%- endfor -%}
 {%- endmacro -%}
 
@@ -47,7 +47,7 @@
     <p>{{ api.text(scheme.description) }}</p>
     {% if scheme.scopes %}
     <ul>
-        {% for scope in scheme.scopes %}<li><code>{{ scope.scope }}</code> : {{ scope.description }}</li>{% endfor %}
+        {% for scope in scheme.scopes %}<li><code>{{ scope.scope }}</code> · {{ scope.description }}</li>{% endfor %}
     </ul>
     {% endif %}
     {% endfor %}
@@ -59,10 +59,10 @@
     {% if section.description %}<p>{{ api.text(section.description) }}</p>{% endif %}
     {% for operation in section.operations %}
     <article class="api-operation" id="{{ operation.id }}">
-        <h3><span class="api-method">{{ operation.method }}</span> <code>{{ operation.path }}</code></h3>
+        <h3><span class="api-method" translate="no">{{ operation.method }}</span> <code>{{ operation.path }}</code></h3>
         <p><strong>{{ operation.summary }}</strong></p>
         {% for paragraph in operation.description %}<p>{{ api.text(paragraph) }}</p>{% endfor %}
-        {% if operation.scopes %}<p>{{ 'Portée'|trans }} : <code>{{ operation.scopes|join(' ') }}</code></p>{% endif %}
+        {% if operation.scopes %}<p>{{ 'Portée :'|trans }} <code>{{ operation.scopes|join(' ') }}</code></p>{% endif %}
         {% if operation.parameters %}
         <div class="table-scroll" tabindex="0" role="region" aria-labelledby="{{ operation.id }}-parameters">
             <table class="table">
@@ -82,7 +82,7 @@
         </div>
         {% endif %}
         {% if operation.body %}
-        <p>{{ 'Corps (JSON)'|trans }} : {{ api.type(operation.body) }}</p>
+        <p>{{ 'Corps (JSON) :'|trans }} {{ api.type(operation.body) }}</p>
         {% if operation.body_example %}<div class="code-block"><pre><code>{{ operation.body_example }}</code></pre></div>{% endif %}
         {% endif %}
         <div class="table-scroll" tabindex="0" role="region" aria-labelledby="{{ operation.id }}-responses">
@@ -97,7 +97,7 @@
             </table>
         </div>
         {% for example in operation.examples %}
-        <p>{{ 'Exemple de réponse (%status%)'|trans({'%status%': example.status}) }} :</p>
+        <p>{{ 'Exemple de réponse (%status%) :'|trans({'%status%': example.status}) }}</p>
         <div class="code-block"><pre><code>{{ example.json }}</code></pre></div>
         {% endfor %}
     </article>
@@ -109,12 +109,12 @@
     <h2>{{ 'Schémas'|trans }}</h2>
     {% for schema in reference.schemas %}
     <article class="api-schema" id="schema-{{ schema.name|lower }}">
-        <h3>{{ schema.name }}</h3>
+        <h3 translate="no">{{ schema.name }}</h3>
         {% if schema.description %}<p>{{ api.text(schema.description) }}</p>{% endif %}
         {% if schema.fields %}
         <div class="table-scroll" tabindex="0" role="region" aria-labelledby="schema-{{ schema.name|lower }}-fields">
             <table class="table">
-                <caption class="visually-hidden" id="schema-{{ schema.name|lower }}-fields">{{ 'Champs de %schema%'|trans({'%schema%': schema.name}) }}</caption>
+                <caption class="visually-hidden" id="schema-{{ schema.name|lower }}-fields">{{ 'Champs :'|trans }} <span translate="no">{{ schema.name }}</span></caption>
                 <thead><tr><th scope="col">{{ 'Champ'|trans }}</th><th scope="col">{{ 'Type'|trans }}</th><th scope="col">{{ 'Obligatoire'|trans }}</th><th scope="col">{{ 'Description'|trans }}</th></tr></thead>
                 <tbody>
                 {% for field in schema.fields %}
@@ -133,9 +133,9 @@
             </table>
         </div>
         {% else %}
-        <p>{{ 'Type'|trans }} : {{ api.type(schema.type) }}</p>
+        <p>{{ 'Type :'|trans }} {{ api.type(schema.type) }}</p>
         {% endif %}
-        {% if schema.pattern %}<p>{{ 'Motif'|trans }} : <code>{{ schema.pattern }}</code></p>{% endif %}
+        {% if schema.pattern %}<p>{{ 'Motif :'|trans }} <code>{{ schema.pattern }}</code></p>{% endif %}
     </article>
     {% endfor %}
 </section>

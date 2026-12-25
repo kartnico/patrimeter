@@ -53,15 +53,12 @@ final class ClientMetadataDocuments
             return null;
         }
 
-        /** @var array{client_name: string, redirect_uris: list<string>}|null $document */
-        $document = $this->cache->get('client_metadata_' . hash('sha256', $clientId), function (ItemInterface $item) use ($clientId): ?array {
+        return $this->cache->get('client_metadata_' . hash('sha256', $clientId), function (ItemInterface $item) use ($clientId): ?array {
             $document = $this->download($clientId);
             $item->expiresAfter($document === null ? self::FAILURE_TTL : self::TTL);
 
             return $document;
         });
-
-        return $document;
     }
 
     /** @return array{client_name: string, redirect_uris: list<string>}|null */

@@ -76,7 +76,7 @@ final class RouteCatalog
         'app_admin_users', 'app_admin_users_unlock', 'app_admin_users_lock', 'app_admin_user_create', 'app_admin_user_activation', 'app_admin_user_password_link', 'app_admin_user_suspend', 'app_admin_user_reactivate',
         'app_admin_user_totp_reset', 'app_admin_user_delete', 'app_admin_users_bulk',
         'app_admin_settings', 'app_admin_settings_save', 'app_admin_setting_restore', 'app_admin_settings_restore_all', 'app_admin_settings_test_email',
-        'app_admin_subscription_test', 'app_admin_user_access',
+        'app_admin_subscription', 'app_admin_subscription_save', 'app_admin_subscription_test', 'app_admin_user_access',
     ];
 
     /** Wealth data: gone through by the isolation robot (IsolationTest). */

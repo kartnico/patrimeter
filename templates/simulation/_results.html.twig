@@ -166,9 +166,9 @@
                 {%- elseif sim_kind == 'fonds_euros' %}{{ 'Fonds euros'|trans({}, 'levels') }}
                 {%- elseif sim_kind == 'actions' %}{{ 'Actions'|trans({}, 'levels') }}
                 {%- elseif sim_kind == 'exotique' %}{{ 'Placements exotiques'|trans }}
-                {%- elseif sim_kind == 'real_estate_shares' %}« {{ sim_lever.name }} » <span class="muted">{{ 'immobilier papier'|trans }}</span>
-                {%- elseif sim_kind == 'property' %}« {{ sim_lever.name }} » <span class="muted">{{ 'hors résidence principale'|trans }}</span>
-                {%- else %}« {{ sim_lever.name }} » <span class="muted">{{ 'résidence principale'|trans }}</span>{% endif -%}
+                {%- elseif sim_kind == 'real_estate_shares' %}{{ '« %name% »'|trans({'%name%': sim_lever.name}) }} <span class="muted">{{ 'immobilier papier'|trans }}</span>
+                {%- elseif sim_kind == 'property' %}{{ '« %name% »'|trans({'%name%': sim_lever.name}) }} <span class="muted">{{ 'hors résidence principale'|trans }}</span>
+                {%- else %}{{ '« %name% »'|trans({'%name%': sim_lever.name}) }} <span class="muted">{{ 'résidence principale'|trans }}</span>{% endif -%}
                 </strong>
                 <span class="sim-badge">
                 {%- if sim_kind == 'budget' %}{{ sim_lever.amount > 0 ? '−%amount% par mois'|trans({'%amount%': sim_lever.amount|money_rounded}) : 'à décider'|trans }}

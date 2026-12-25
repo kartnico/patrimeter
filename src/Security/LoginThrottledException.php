@@ -5,12 +5,9 @@ declare(strict_types=1);
 namespace Patrimeter\Security;
 
 use Symfony\Component\Security\Core\Exception\AuthenticationException;
-use Symfony\Component\Translation\IdentityTranslator;
+use Symfony\Contracts\Translation\TranslatableInterface;
 
-/**
- * Attempt refused without checking: delay or lockout in progress. The message (in French) can be
- * kept in the session until the next form is shown.
- */
+/** Attempt refused without checking: delay or lockout in progress. Can be kept in the session until the next form is shown. */
 final class LoginThrottledException extends AuthenticationException
 {
     public function __construct(public readonly int $retryAfter)
@@ -18,11 +15,18 @@ final class LoginThrottledException extends AuthenticationException
         parent::__construct('Trop de tentatives.');
     }
 
+    /** Translated, with its data, by the page of the second factor (two_factor.html.twig). */
     #[\Override]
     public function getMessageKey(): string
     {
-        // French text (the message of security exceptions is a string); the pages translate their own.
-        return 'Trop de tentatives. ' . RetryDelay::sentence($this->retryAfter)->trans(new IdentityTranslator(), 'fr');
+        return 'Trop de tentatives. %delay%';
+    }
+
+    /** @return array{'%delay%': TranslatableInterface} */
+    #[\Override]
+    public function getMessageData(): array
+    {
+        return ['%delay%' => RetryDelay::sentence($this->retryAfter)];
     }
 
     #[\Override]

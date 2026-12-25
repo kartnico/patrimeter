@@ -23,8 +23,6 @@ final class SimulationResult
         public readonly array $levers,
         public readonly array $plan,
         public readonly ?JointAccountImpact $jointAccount,
-        /** Monthly spending saved by the scenario's reactions (savings paused, wants cut). */
-        public readonly int $budgetCut,
         /** First month that leaves the emergency savings at zero; null if never. */
         public readonly ?int $precautionEmptyMonth,
         /** First month that leaves the euro funds at zero; null if never. */

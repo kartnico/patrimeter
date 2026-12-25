@@ -22,15 +22,16 @@ final class SubscriptionExtension extends AbstractExtension
     {
         return [
             new TwigFunction('subscription_mode', fn(): ?SubscriptionMode => $this->mode->isActive() ? $this->mode : null),
-            new TwigFunction('user_subscription', $this->current(...)),
+            // Subscription of the signed-in user (Subscriptions::shownTo), and what they may do: "full", "read_only", "none".
+            new TwigFunction('user_subscription', fn(): ?Subscription => ($user = $this->currentUser->authenticated()) === null ? null : $this->subscriptions->shownTo($user)),
+            new TwigFunction('user_access', $this->access(...)),
         ];
     }
 
-    /** Subscription of the signed-in user, or null: mode off, nobody signed in, demonstration. */
-    private function current(): ?Subscription
+    private function access(): string
     {
         $user = $this->currentUser->authenticated();
 
-        return $user === null || $user->isDemo() || !$this->mode->isActive() ? null : $this->subscriptions->of($user->id);
+        return ($user === null || $user->isDemo() ? Access::Full : $this->subscriptions->access($user->id))->value;
     }
 }

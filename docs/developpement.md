@@ -97,9 +97,12 @@ curl --request POST --header "PRIVATE-TOKEN: <jeton>" \
    sous-section **Installation** si la mise à jour demande une action (nginx, variable, paquet). `VERSION` passe à
    `X.Y.Z` (`VersionTest` vérifie la concordance). Retirer de `ROADMAP.md` ce qui est livré. La
    documentation d'installation et de mise à jour ne cite aucun numéro de version : rien à y changer.
-2. **MR, fusion, pipeline complet de `main` vert.** Un échec se corrige par une nouvelle MR ; k6 seul en échec de
+2. **Contrôle des deux langues**, à chaque version. Les tests de langue ([§ 9.1](#91-tests)) sont verts ; puis, à l'œil,
+   ouvrir la démonstration en anglais, la passer en français, et l'inverse : patrimoine, budget, objectifs, défis,
+   simulation, et chaque écran que la version change. Un texte de l'autre langue bloque la publication.
+3. **MR, fusion, pipeline complet de `main` vert.** Un échec se corrige par une nouvelle MR ; k6 seul en échec de
    peu (seuils dépassés sans erreur) : relancer le job une fois, le runner est souvent chargé.
-3. **Étiquette annotée** sur le commit de fusion de `main` :
+4. **Étiquette annotée** sur le commit de fusion de `main` :
 
    ```sh
    git switch main && git pull --ff-only
@@ -107,20 +110,20 @@ curl --request POST --header "PRIVATE-TOKEN: <jeton>" \
    git push origin vX.Y.Z
    ```
 
-4. **Pipeline de l'étiquette** (réduit par les règles de la CI, lancé par le push : rien à annuler à la main) : il
+5. **Pipeline de l'étiquette** (réduit par les règles de la CI, lancé par le push : rien à annuler à la main) : il
    construit l'archive (job `release`) et l'image ;
    `container-publish` la publie sous `vX.Y.Z-AAAAMMJJ-p<ID>`, `vX.Y.Z` et `latest` une fois le smoke test et la
    barrière de sécurité passés ([étiquettes de l'image](ci.md#etiquettes-de-limage)) ; `github-publish` publie le code,
    le site et la Release GitHub, avec ses fichiers. Un job en échec pour une cause passagère (réseau) se relance
    (*Retry*) : la publication reprend là où elle s'était arrêtée.
-5. **Release GitLab** : *Deploy > Releases > New release*, étiquette `vX.Y.Z`, titre `Patrimeter X.Y.Z`, notes =
+6. **Release GitLab** : *Deploy > Releases > New release*, étiquette `vX.Y.Z`, titre `Patrimeter X.Y.Z`, notes =
    la section du CHANGELOG en français puis celle de `CHANGELOG.en.md`, et quatre fichiers en liens directs :
    l'archive `patrimeter-vX.Y.Z.tar.gz` et son empreinte `.sha256` (fichiers du job `release`), que cite l'installation
    sur Linux, puis `compose.yaml` et `patrimeter.env.example` (fichiers de `docker/` à l'étiquette).
-6. **Garder l'archive** : ouvrir le job `release` du pipeline de l'étiquette, bouton *Keep* (sinon elle expire au
+7. **Garder l'archive** : ouvrir le job `release` du pipeline de l'étiquette, bouton *Keep* (sinon elle expire au
    bout de 90 jours).
 
-Les mêmes étapes 5 et 6 par l'API :
+Les mêmes étapes 6 et 7 par l'API :
 
 ```sh
 curl --request POST --header "PRIVATE-TOKEN: <jeton>" --header "Content-Type: application/json" \
@@ -203,6 +206,10 @@ Le détail des règles que [AGENTS.md](https://gitlab.example.org/kartzone/patri
   `AccessControlTest` (accès selon la catégorie), `IsolationTest` (un intrus essaie chaque route de `OWNED_DATA` sur
   les données d'un autre), `ApiIsolationTest` (même chose avec le jeton d'un intrus) et `AdminAccessTest` (routes
   `ADMIN`). Une route non classée les fait échouer.
+- Langues : `PageLanguageTest` parcourt toute la démonstration, ouverte dans une langue puis affichée dans l'autre ;
+  `PageSnapshotTest` relit chaque page en français puis en anglais ; `DocumentationTranslationTest`, la documentation.
+  Ils cherchent (`Support\PageLanguage`) tout texte de l'autre langue, sa ponctuation et ses montants. Un nom saisi par
+  un test s'ajoute aux noms de ce test, un nom propre français à `PageLanguage::PROPER_NOUNS`.
 - Captures de la documentation d'utilisation : `tests/e2e/captures/captures.spec.mjs`, prises dans chaque langue sur
   les données de `tests/e2e/seed.php` (comptes aux noms anglais pour l'anglais), refaites à chaque pipeline de `main`.
 - Après un changement de gabarit, vider `var/cache/test` avant de relancer les tests hors mode debug. Le cache de
@@ -225,7 +232,8 @@ Le compte d'administration est distinct des utilisateurs et n'a pas de patrimoin
 - **Mode abonnement** (`src/Subscription/`, [documentation](abonnement.md)) : rien ne change tant que
   `SubscriptionMode::isActive()` est faux. Une nouvelle page suit la règle de `SubscriptionGate` sans rien ajouter ; une
   tâche qui écrit à un utilisateur ou travaille pour lui vérifie `Subscriptions::access()`. Les tests parlent à
-  `Support\FakeStripe`.
+  `Support\FakeStripe`. Un nouvel appel ou un nouveau champ se vérifie dans la
+  [description OpenAPI de Stripe](https://github.com/stripe/openapi), à la version de l'API fixée par `StripeClient`.
 - **Clé d'activation** : Ed25519, vérifiée sans réseau avec la clé publique de `config/services.yaml`. Le format est partagé
   avec le site, qui vend les clés : `ActivationKeyTest` en garde un exemple, à ne pas changer. La clé qui signe reste hors
   du dépôt ; `php tools/activation-key.php <fichier> <domaine>` crée une clé à la main.

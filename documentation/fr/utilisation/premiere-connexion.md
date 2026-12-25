@@ -4,11 +4,13 @@
 
 Si votre instance propose la démonstration, la page de connexion affiche **Essayer la démo**. Un compte temporaire
 s'ouvre aussitôt, rempli de données fictives (trois ans de patrimoine, le budget d'un foyer). Il est supprimé au bout de
-2 heures, ou dès que vous vous déconnectez. N'y saisissez aucune donnée réelle. La sécurité du compte, l'import, le
-compte famille et Carbure n'y sont pas disponibles.
+2 heures, ou dès que vous vous déconnectez. N'y saisissez aucune donnée réelle.
 
-Une **visite guidée** présente l'application étape par étape. **Arrêter la visite** la ferme ; le bandeau du haut la
-relance.
+Vous voyez les mêmes menus et les mêmes pages qu'un vrai utilisateur. Seules restent sans effet les actions de sécurité,
+l'import, le compte famille, Carbure et les agents IA : un message vous le dit.
+
+Une **visite guidée** présente l'application étape par étape. **Arrêter la visite** la ferme ; le menu **Mon compte** la
+relance, et rappelle l'heure à laquelle tout sera effacé.
 
 ## Créer son compte
 

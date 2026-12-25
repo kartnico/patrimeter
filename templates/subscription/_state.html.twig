@@ -1,0 +1,2 @@
+{#- Whether the subscription mode runs, in two words. Variable: state (SubscriptionMode::state). -#}
+<span class="badge {{ {off: 'badge-pending', incomplete: 'badge-warning', test: 'badge-active', live: 'badge-entered'}[state] }}">{{ {off: 'Éteint'|trans, incomplete: 'À terminer'|trans, test: 'En test'|trans, live: 'En service'|trans}[state] }}</span>

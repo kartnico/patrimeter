@@ -149,7 +149,6 @@
     <p class="actions"><a class="btn" href="{{ path('app_data') }}">{{ 'Exporter ou importer'|trans }}</a></p>
 </section>
 
-{% if demo_allows('app_data_reset') %}
 <div class="card danger-zone">
     <details><summary>{{ 'Réinitialiser mes données patrimoniales'|trans }}</summary>
         <p>{{ 'Efface vos comptes, soldes, biens, budgets, objectifs, indicateurs, défis, scénarios, rappels, le lien Carbure et les imports famille. Votre compte et vos moyens de connexion sont conservés. Exportez d\'abord ce que vous voulez garder.'|trans }}</p>
@@ -162,7 +161,6 @@
         </form>
     </details>
 </div>
-{% endif %}
 
 {#- Deletion of the account: identity confirmed less than 5 minutes ago, box to tick, then a last dialog (app.js). -#}
 <section class="card danger-zone" aria-labelledby="delete-account-title">
@@ -419,7 +417,7 @@
         {% if not api_available.api %}{{ 'Sur ce serveur, seul le service MCP est activé.'|trans }}{% elseif not api_available.mcp %}{{ 'Sur ce serveur, seule l\'API REST est activée.'|trans }}{% endif %}</p>
     {% for grant in api_grants %}
     <div class="api-grant">
-        <p><strong>{{ grant.name }}</strong> : {{ grant.scope matches '/write/' ? 'lecture et écriture'|trans : 'lecture'|trans }}{% if grant.personal %}, {{ 'jeton personnel'|trans }}{% endif %}
+        <p><strong>{{ grant.name }}</strong> · {{ grant.scope matches '/write/' ? 'lecture et écriture'|trans : 'lecture'|trans }}{% if grant.personal %}, {{ 'jeton personnel'|trans }}{% endif %}
             <br><span class="hint">{{ 'Accordé le %date%'|trans({'%date%': grant.created_at|slice(0, 10)|date_fr}) }}{% if grant.last_used_at %}, {{ 'utilisé le %date%'|trans({'%date%': grant.last_used_at|slice(0, 10)|date_fr}) }}{% endif %}{% if grant.expires_at %}, {{ 'expire le %date%'|trans({'%date%': grant.expires_at|slice(0, 10)|date_fr}) }}{% endif %}</span></p>
         <form method="post" action="{{ path('app_access_token_revoke', {id: grant.id}) }}">
             <input type="hidden" name="_csrf" value="{{ csrf_token('patrimeter') }}">

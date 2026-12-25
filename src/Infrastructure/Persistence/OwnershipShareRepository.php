@@ -16,19 +16,22 @@ final class OwnershipShareRepository
     public function __construct(
         private readonly Connection $connection,
         private readonly Vault $vault,
+        private readonly ReadMemory $memory,
     ) {}
 
     /** @return array<int, array<string, int>> account => (month of effect => millionths), ascending months */
     public function all(UserId $owner): array
     {
-        $result = [];
-        foreach ($this->connection->fetchAllAssociative('SELECT account_id, effective_month, ciphertext FROM ownership_shares WHERE user_id = ? ORDER BY account_id, effective_month', [$owner->value]) as $row) {
-            $accountId = Row::int($row, 'account_id');
-            $month = Row::string($row, 'effective_month');
-            $result[$accountId][$month] = Row::int(['share' => Aead::open($this->vault->key($owner), Row::string($row, 'ciphertext'), self::context($owner, $accountId, $month))], 'share');
-        }
+        return $this->memory->get($owner, 'ownership_shares', function () use ($owner): array {
+            $result = [];
+            foreach ($this->connection->fetchAllAssociative('SELECT account_id, effective_month, ciphertext FROM ownership_shares WHERE user_id = ? ORDER BY account_id, effective_month', [$owner->value]) as $row) {
+                $accountId = Row::int($row, 'account_id');
+                $month = Row::string($row, 'effective_month');
+                $result[$accountId][$month] = Row::int(['share' => Aead::open($this->vault->key($owner), Row::string($row, 'ciphertext'), self::context($owner, $accountId, $month))], 'share');
+            }
 
-        return $result;
+            return $result;
+        });
     }
 
     public function save(UserId $owner, int $accountId, Month $month, int $share): void

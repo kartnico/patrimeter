@@ -1,3 +1,4 @@
+import { createAdmin } from '../support/admin.mjs';
 import { expect, installsFromItsMenus, logIn, seededUser, test } from '../support/helpers.mjs';
 
 // Screenshots of the user documentation, in each language, generated again on every main pipeline: they always show
@@ -186,3 +187,27 @@ for (const language of languages) {
         await context.close();
     });
 }
+
+// The administrator is created once: both languages in the same session.
+test("captures de l'administration", async ({ browser, baseURL }) => {
+    const context = await browser.newContext({
+        baseURL,
+        locale: 'fr-FR',
+        viewport: { width: 1280, height: 860 },
+        colorScheme: 'light',
+        reducedMotion: 'reduce',
+    });
+    const page = await context.newPage();
+    await createAdmin(page);
+    await page.goto('/admin/reglages/abonnement');
+    for (const language of languages) {
+        await page.locator('.locale-menu > summary').click();
+        await page.locator(`.locale-form button[value="${language.code}"]`).click();
+        await expect(page.locator('html')).toHaveAttribute('lang', language.code);
+        await page.screenshot({
+            path: `${language.directory}/administration-abonnement-ordinateur.png`,
+            fullPage: true,
+        });
+    }
+    await context.close();
+});

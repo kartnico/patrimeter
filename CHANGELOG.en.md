@@ -4,6 +4,44 @@ All notable changes to Patrimeter are recorded here (English translation of `CHA
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); numbering:
 [semantic versioning](https://semver.org/).
 
+## [4.6.0] - 2026-12-25
+
+The subscription is set up in five steps and copes with the unexpected, the demonstration shows the application exactly,
+and the heaviest pages show up twice as fast.
+
+### Added
+
+- **Subscription, for the administrator**: a page of its own, in five numbered steps, replaces the table of variables. It
+  says what is missing and counts the subscribers. **Check Stripe** makes a real attempt: payment page, subscriptions and
+  customer portal.
+- **Subscription, for the user**: the plans side by side, with what the yearly one saves; then the price paid and three
+  buttons: card, invoices and cancellation.
+- **Demonstration**: the indicators, the long-term assumptions and the credit scenarios can be saved there too.
+
+### Changed
+
+- **Demonstration**: no banner at the top of the pages any more. The menus and the pages are those of a user; the guided
+  tour, then the **My account** menu, say that the data is made up and when it will be erased. An action that is not
+  available says so on the spot.
+- **Speed**: a page reads and decrypts your data only once. With 41 accounts and 20 years of history, the **Net worth**
+  page goes from 83 to 31 milliseconds.
+- **Charging for access**: the documentation says what to set at Stripe, including what follows a declined payment.
+
+### Fixed
+
+- **Demonstration in French with examples in English**, or the other way round: the example budget, goals and accounts now
+  follow the language chosen. So do the categories and the accounts that Patrimeter named for you; your own words never
+  change.
+- **Interface in English**: ten messages stayed in French (refused import, property, too many codes tried), and so did the
+  punctuation or the percentages of a few pages.
+- **Stripe key changed**, by mistake or for a trial: the subscribers are no longer forgotten.
+- **Subscription mode switched off**: a subscriber who is still charged keeps the page to cancel.
+- **Data entered while access was free**: it can always be read and exported.
+- **Subscribing again** ends the former subscription left unpaid, and works for a customer deleted at Stripe too.
+- **Reading the subscriptions**: one of them in error no longer prevents reading the others, and access ends with the
+  period paid even if the scheduled tasks are not running.
+- **Large screen**: the two icons in the corner no longer hide the buttons when the page scrolls.
+
 ## [4.5.0] - 2026-12-24
 
 The challenges and the goals now read at a glance, in the colours of the budget flow: green for what is earned, blue for
@@ -2241,6 +2279,7 @@ First version: native PHP, SQLite, single user.
 - Authentication with a single password (Argon2id), limited attempts, hardened sessions, CSRF token, security
   headers including a strict CSP.
 
+[4.6.0]: https://github.com/kartnico/patrimeter/compare/v4.5.0...v4.6.0
 [4.5.0]: https://github.com/kartnico/patrimeter/compare/v4.4.1...v4.5.0
 [4.4.1]: https://github.com/kartnico/patrimeter/compare/v4.4.0...v4.4.1
 [4.4.0]: https://github.com/kartnico/patrimeter/compare/v4.3.0...v4.4.0

@@ -37,18 +37,21 @@ final class AccountRepository
         private readonly Vault $vault,
         private readonly AccountTypeRepository $types,
         private readonly EventDispatcherInterface $events,
+        private readonly ReadMemory $memory,
     ) {}
 
     /** @return list<Account> all the owner's accounts, sorted by level, nature then name */
     public function all(UserId $owner): array
     {
-        $accounts = array_map(
-            fn(array $row): Account => $this->hydrate($owner, $row),
-            $this->connection->fetchAllAssociative('SELECT id, ciphertext FROM accounts WHERE user_id = ?', [$owner->value]),
-        );
-        usort($accounts, self::compare(...));
+        return $this->memory->get($owner, 'accounts', function () use ($owner): array {
+            $accounts = array_map(
+                fn(array $row): Account => $this->hydrate($owner, $row),
+                $this->connection->fetchAllAssociative('SELECT id, ciphertext FROM accounts WHERE user_id = ?', [$owner->value]),
+            );
+            usort($accounts, self::compare(...));
 
-        return $accounts;
+            return $accounts;
+        });
     }
 
     public function hasAny(UserId $owner): bool
@@ -144,6 +147,14 @@ final class AccountRepository
                 'UPDATE accounts SET ciphertext = ? WHERE id = ? AND user_id = ?',
                 [Aead::seal($newKey, $plain, self::context($owner, $id)), $id, $owner->value],
             );
+        }
+    }
+
+    public function rename(UserId $owner, int $id, string $name): void
+    {
+        $account = $this->find($owner, $id);
+        if ($account !== null) {
+            $this->store($owner, $id, ['name' => $name] + self::payload($account));
         }
     }
 

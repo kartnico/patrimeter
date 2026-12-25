@@ -1,6 +1,7 @@
 {#-
-    Subscription of the user (SubscriptionController): what is paid and until when, or the plans on sale. Without any
-    subscription yet, the page stands alone, without the menus. Variables: subscription, mode (SubscriptionMode).
+    Subscription of the user (SubscriptionController): the plans on sale, or what is paid, until when, and what can be done.
+    Without any access yet, the page stands alone, without the menus. Variables: subscription, access (Access), mode
+    (SubscriptionMode).
 -#}
 {% extends 'base.html.twig' %}
 
@@ -8,42 +9,28 @@
 
 {% block body %}
 {%- set state = subscription.status.value -%}
-{% if state == 'none' %}
+{% if access.value == 'none' %}
 <div class="page-head"><h1>{{ 'Abonnement'|trans }}</h1></div>
 {% else %}
 {{ include('_account_tabs.html.twig') }}
 {% endif %}
-{% if mode.isTest %}
-<p class="flash">{{ icon('info') }}{{ 'Mode test : aucun paiement n\'est réel. Payez avec la carte 4242 4242 4242 4242, une date future et un code quelconque.'|trans }}</p>
-{% endif %}
 <section class="card subscription" aria-labelledby="subscription-title">
     {%- set until = subscription.periodEnd is null ? null : subscription.periodEnd|slice(0, 10)|date_fr -%}
     {% if state in ['none', 'ended'] %}
-    <h2 id="subscription-title">{{ state == 'none' ? 'Choisissez votre formule'|trans : 'Votre abonnement est terminé'|trans }}</h2>
-    <p>{{ state == 'none'
+    <h2 id="subscription-title">{{ state == 'ended' ? 'Votre abonnement est terminé'|trans : 'Choisissez votre formule'|trans }}</h2>
+    <p>{{ access.value == 'none'
         ? 'L\'accès à Patrimeter sur %host% est payant.'|trans({'%host%': mode.host})
-        : 'Vos données restent consultables et exportables. Pour les modifier de nouveau, reprenez un abonnement.'|trans }}</p>
-    <form method="post" action="{{ path('app_subscription_pay') }}" class="form">
-        <input type="hidden" name="_csrf" value="{{ csrf_token('patrimeter') }}">
-        <fieldset class="field">
-            <legend>{{ 'Formule'|trans }}</legend>
-            {% for period, price in mode.prices %}
-            <label class="choice"><input type="radio" name="period" value="{{ period }}"{% if loop.first %} checked{% endif %}> {{ include('subscription/_price.html.twig', {period: period, price: price}, with_context = false) }}</label>
-            {% endfor %}
-        </fieldset>
-        {% if mode.trialDays > 0 and subscription.subscription is null %}
-        <p>{{ 'Le premier jour est gratuit.|Les %count% premiers jours sont gratuits : si vous arrêtez avant leur fin, vous ne payez rien.'|trans({'%count%': mode.trialDays}) }}</p>
-        {% endif %}
-        {% if mode.termsUrl is not null %}
-        <label class="checkbox"><input type="checkbox" name="terms" value="1" required> <span>{{ 'J\'accepte les conditions de vente.'|trans }} <a href="{{ mode.termsUrl }}">{{ 'Les lire'|trans }}</a></span></label>
-        {% endif %}
-        <p class="actions"><button type="submit" class="btn btn-primary">{{ 'Continuer vers le paiement'|trans }}</button></p>
-        <p class="hint">{{ 'Le paiement se fait sur le site de Stripe. Patrimeter ne voit pas votre carte, et Stripe ne reçoit que votre adresse e-mail : jamais vos données patrimoniales.'|trans }}</p>
-    </form>
+        : 'Vos données restent consultables et exportables. Pour les modifier, abonnez-vous.'|trans }}</p>
+    {{ include('subscription/_plans.html.twig', {mode: mode, trial: subscription.subscription is null}, with_context = false) }}
     {% else %}
-    <h2 id="subscription-title">{{ {free: 'Accès offert', trialing: 'Essai gratuit', active: 'Abonnement actif', past_due: 'Paiement en retard'}[state]|trans }}</h2>
+    <h2 id="subscription-title">{{ {free: 'Accès offert'|trans, trialing: 'Essai gratuit'|trans, active: 'Abonnement actif'|trans, past_due: 'Paiement refusé'|trans}[state] }}</h2>
+    {% if subscription.price is not null and subscription.period is not null and state != 'free' %}
+    <p class="plan-price">{{ include('subscription/_price.html.twig', {period: subscription.period.value, price: subscription.price}, with_context = false) }}</p>
+    {% endif %}
     <p>{% if state == 'free' -%}
         {{ 'L\'administrateur vous offre l\'accès : vous n\'avez rien à payer.'|trans }}
+    {%- elseif not mode.isActive -%}
+        {{ 'L\'accès est devenu gratuit, mais votre abonnement court toujours : résiliez-le pour ne plus rien payer.'|trans }}
     {%- elseif state == 'past_due' -%}
         {{ 'Votre dernier paiement a échoué. Mettez votre carte à jour pour garder votre accès.'|trans }}
     {%- elseif not subscription.renews -%}
@@ -55,12 +42,25 @@
     {% if subscription.customer is not null and state != 'free' %}
     <form method="post" action="{{ path('app_subscription_manage') }}">
         <input type="hidden" name="_csrf" value="{{ csrf_token('patrimeter') }}">
-        <p class="actions"><button type="submit" class="btn{{ state in ['trialing', 'active', 'past_due'] ? ' btn-primary' }}">{{ state == 'ended' ? 'Voir mes factures'|trans : 'Gérer mon abonnement'|trans }}</button></p>
-        <p class="hint">{{ 'Carte, factures et résiliation se gèrent sur le site de Stripe.'|trans }}</p>
+        <div class="actions">
+            {% if state != 'ended' and not subscription.renews %}
+            <button type="submit" name="page" value="" class="btn btn-primary">{{ 'Reprendre mon abonnement'|trans }}</button>
+            {% elseif state != 'ended' and mode.isActive %}
+            <button type="submit" name="page" value="payment_method_update" class="btn{{ state == 'past_due' ? ' btn-primary' }}">{{ icon('card') }}{{ 'Changer de carte'|trans }}</button>
+            {% endif %}
+            <button type="submit" name="page" value="" class="btn">{{ icon('documentation') }}{{ 'Voir mes factures'|trans }}</button>
+            {% if state != 'ended' and subscription.renews %}
+            <button type="submit" name="page" value="subscription_cancel" class="btn{{ mode.isActive ? '' : ' btn-primary' }}">{{ icon('close') }}{{ 'Résilier'|trans }}</button>
+            {% endif %}
+        </div>
+        <p class="hint">{{ 'Ces pages s\'ouvrent sur le site de Stripe.'|trans }}</p>
     </form>
     {% endif %}
+    {% if mode.isTest %}
+    <p class="hint">{{ state in ['none', 'ended'] ? 'Mode test, rien n\'est débité : payez avec la carte 4242 4242 4242 4242, une date future et un code quelconque.'|trans : 'Mode test : rien n\'est débité.'|trans }}</p>
+    {% endif %}
 </section>
-{% if state == 'none' %}
+{% if access.value == 'none' %}
 <p class="login-alt"><a href="{{ path('app_security') }}">{{ 'Gérer ou supprimer mon compte'|trans }}</a></p>
 {% endif %}
 {% endblock %}

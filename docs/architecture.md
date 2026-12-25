@@ -56,7 +56,8 @@ flowchart LR
 - **`src/Infrastructure/Persistence/`** : seul endroit où l'on écrit du SQL (règle PHPStan
   `NoSqlOutsidePersistenceRule`), toujours en requêtes préparées. `Row` convertit les valeurs
   SQLite en types PHP stricts. Les dépôts de données patrimoniales exigent le propriétaire à
-  chaque appel.
+  chaque appel. Ce qu'une page lit et déchiffre plusieurs fois (comptes, soldes, budget) l'est une seule fois par
+  requête (`ReadMemory`) ; toute écriture vide cette mémoire (`ForgetOnWrite`).
 - **`src/Infrastructure/Mail/`** : envoi des e-mails (`AccountMailer`) et construction du
   transport SMTP. **`src/Infrastructure/Supervision/`** : témoins des tâches de fond (`var/supervision/`).
 - **`src/Security/`** : utilisateurs (`User`, `UserProvider`), connexion par e-mail et mot de
@@ -87,9 +88,10 @@ flowchart LR
 - **`src/Controller/`** : contrôleurs minces, un par écran ; ils lisent la requête, appellent le
   domaine et les dépôts, et rendent un gabarit.
 - **`src/Subscription/`** : mode abonnement ([documentation](abonnement.md)), éteint par défaut : réglages et clé d'activation
-  (`SubscriptionMode`, `ActivationKey`), appels à Stripe (`StripeClient`), état de chacun (`Subscriptions`) et accès qui
-  en découle (`SubscriptionGate`, après `AccountGateSubscriber`). Pas de webhook : l'état est relu chez Stripe sur la page
-  de l'abonnement et par une tâche planifiée.
+  (`SubscriptionMode`, `ActivationKey`), appels à Stripe (`StripeClient`) et ses deux pages (`PaymentPage`,
+  `CustomerPortal`), état de chacun (`Subscriptions`) et accès qui en découle (`SubscriptionGate`, après
+  `AccountGateSubscriber`). Pas de webhook : l'état est relu chez Stripe sur la page de l'abonnement, par une tâche
+  planifiée et, si elle ne tourne pas, au premier retour de l'utilisateur après la fin de la période payée.
 - **`src/Twig/`** : dessins SVG faits sur le serveur, sans bibliothèque ni style en ligne : pyramide (`PyramidSvg`),
   flux du budget et d'un objectif (`BudgetSankeySvg`, `GoalFlowSvg`, sur le dessin commun `Flow\FlowDiagram`), jauge de
   l'épargne de précaution (`PrecautionGaugeSvg`), projection à long terme (`ProjectionSvg`), réserves et bandes des
@@ -119,9 +121,10 @@ flowchart LR
    avec un message (même adresse en GET, ou page nommée par `_csrf_return` sur la route), sinon une erreur 400.
 6. `AccountGateSubscriber` impose les étapes manquantes : configurer le TOTP, déverrouiller les
    données, noter la clé de récupération. Pour un compte de démonstration (`DEMO_MODE`), `DemoGuard` le remplace :
-   seules les pages du patrimoine, de la saisie, des comptes, des biens, du budget et de l'export répondent, les
-   écritures sont limitées, et le compte expiré est supprimé. Sa visite guidée (`Http\DemoTour`) garde l'étape en
-   cours dans la session et s'affiche dans `base.html.twig` sur la page de cette étape.
+   seules les actions du patrimoine, de la saisie, des comptes, des biens, du budget et de l'export passent, les autres
+   pages se voient sans rien pouvoir y faire, les écritures sont limitées, et le compte expiré est supprimé. Sa visite
+   guidée (`Http\DemoTour`) garde l'étape en cours dans la session et s'affiche dans `base.html.twig` sur la page de
+   cette étape.
 7. Le contrôleur obtient le propriétaire auprès de `CurrentUser` (qui refuse toute
    authentification incomplète) et le passe aux dépôts ; `SecurityHeadersSubscriber` ajoute la
    CSP et les autres en-têtes à la réponse.
@@ -167,7 +170,7 @@ déplacée vers un autre compte ne se déchiffre pas ([encryption.md](encryption
 - Le bouton de l'en-tête est un formulaire (`POST /theme`, `ThemeController`, accessible sans
   connexion, adresse de retour limitée aux chemins internes par `InternalPath`). `app.js`
   l'intercepte pour basculer sans rechargement et prévient le graphique de se redessiner.
-- Encadrés (messages `.flash`, repères `.advice`, bandeau de démonstration, avertissements) : couleurs des admonitions
+- Encadrés (messages `.flash`, repères `.advice`, avertissements) : couleurs des admonitions
   de Material for MkDocs (`--adm-note`, `--adm-success`, `--adm-warning`, `--adm-danger`) pour le filet et l'icône,
   leur teinte à 10 % rendue opaque (`-soft`) sous le titre ; le texte garde `--text`. Les textes et graphiques
   d'avertissement hors encadré prennent `--warning` (l'orange assombri pour un contraste de 4,5:1) ; les soldes reportés,
@@ -210,6 +213,9 @@ déplacée vers un autre compte ne se déchiffre pas ([encryption.md](encryption
   français. Le bouton à côté du thème affiche la langue en cours et ouvre un menu (`<details>`, utilisable sans
   JavaScript ; `app.js` le ferme au clic à côté ou avec Échap) dont chaque langue est un bouton de formulaire
   (`POST /langue`, `LocaleController`, accessible sans connexion).
+- Noms que Patrimeter écrit lui-même dans les données (budget suggéré, premiers comptes, exemples de la démonstration) :
+  enregistrés dans la langue du jour, ils suivent celle que l'on choisit ensuite (`GivenNames`, appelé par
+  `LocaleController`). Les noms saisis par l'utilisateur ne changent jamais.
 - Textes construits en PHP : `t()` (TranslatableMessage), et `Http\Sentences` pour une suite de phrases (« Trop de
   tentatives. » puis le délai) ; ils se traduisent à l'affichage, messages flash compris. Formats des montants, des
   pourcentages, des dates et des mois selon la langue (`Money`, `Month`, filtres de `AppExtension`).

@@ -61,7 +61,7 @@ utilisateurs.
 |---|---|
 | **État** | version de Patrimeter et, vérifiée par le navigateur, la dernière version publiée ([§ 3.1](#31-version-a-jour)) ; type d'installation (archive ou conteneur), PHP, taille de la base, espace libre, nombre d'utilisateurs ; configuration actuelle : variable, valeur configurée, origine (Système ou Modifiée) et lien lorsque le réglage est modifiable, la ligne sous la souris mise en avant ; mot de passe SMTP masqué |
 | **Utilisateurs** | tableau des comptes, une ligne chacun, en lecture seule ; actions déverrouillées pendant 10 minutes par un code de l'application d'authentification, puis un menu Actions dans la dernière colonne ; état de l'abonnement si [l'accès est payant](abonnement.md) |
-| **Réglages** | réglages fonctionnels de l'instance, qui remplacent ceux du fichier d'environnement ([Réglages](reglages.md#5-dans-ladministration)) : à côté de chaque champ, la valeur de l'environnement et, si elle est remplacée, « Rétablir » ; interrupteurs pour activer ou désactiver ; e-mail de test vers l'adresse de votre choix |
+| **Réglages** | réglages fonctionnels de l'instance, qui remplacent ceux du fichier d'environnement ([Réglages](reglages.md#5-dans-ladministration)) : à côté de chaque champ, la valeur de l'environnement et, si elle est remplacée, « Rétablir » ; interrupteurs pour activer ou désactiver ; e-mail de test vers l'adresse de votre choix ; le bouton **Régler l'abonnement** ouvre la page qui permet de [faire payer l'accès](abonnement.md) |
 | **Journal** | les 200 dernières actions du compte d'administration, avec leur date, leur objet et l'adresse IP d'où elles ont été faites |
 
 Dans **Réglages**, enregistrez chaque rubrique séparément. Le détail des réglages est dans

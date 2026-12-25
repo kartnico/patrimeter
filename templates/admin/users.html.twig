@@ -122,7 +122,7 @@
                 <td class="admin-user-actions"><span class="account-column-label" aria-hidden="true">{{ account_columns[6] }}</span>
                     {% if unlocked and not admin_user.demo %}
                     <button type="button" class="btn btn-small admin-actions-toggle" popovertarget="actions-{{ loop.index }}">
-                        {{ 'Actions'|trans }}<span class="visually-hidden"> : {{ admin_user_name }}</span><span aria-hidden="true">▾</span>
+                        {{ 'Actions'|trans }}<span class="visually-hidden">, {{ admin_user_name }}</span><span aria-hidden="true">▾</span>
                     </button>
                     <ul id="actions-{{ loop.index }}" popover class="admin-actions-list">
                         {% if not admin_user.has_password %}

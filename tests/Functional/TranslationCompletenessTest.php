@@ -6,6 +6,7 @@ namespace Patrimeter\Tests\Functional;
 
 use Doctrine\DBAL\Connection;
 use Patrimeter\Application\Game\ChallengeCard;
+use Patrimeter\Application\PortfolioService;
 use Patrimeter\Domain\Budget\BudgetGroup;
 use Patrimeter\Domain\Game\Challenge;
 use Patrimeter\Domain\Game\ChallengeResult;
@@ -22,10 +23,12 @@ use Patrimeter\Domain\WealthDistribution;
 use Patrimeter\Domain\WorldWealthDistribution;
 use Patrimeter\Http\HistoryChart;
 use Patrimeter\Security\AuthJournal;
+use Patrimeter\Tests\Support\PageLanguage;
 use Symfony\Bundle\FrameworkBundle\Console\Application;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\Console\Tester\CommandTester;
 use Symfony\Component\Translation\MessageCatalogueInterface;
+use Symfony\Component\Yaml\Yaml;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
@@ -75,7 +78,7 @@ final class TranslationCompletenessTest extends KernelTestCase
     }
 
     /**
-     * The messages of ValidationFailed are translated on display: one built with a name or a number (concatenation,
+     * The messages of ValidationFailed are translated on display: one built with a name or a number (concatenation, sprintf,
      * "$variable") would miss its translation; what varies goes in its parameters. Each message written in the code
      * has its English translation.
      */
@@ -89,7 +92,7 @@ final class TranslationCompletenessTest extends KernelTestCase
             $content = (string) file_get_contents($file->getPathname());
             preg_match_all('/new ValidationFailed\(\[(.*?)\]/s', $content, $calls);
             foreach ($calls[1] as $errors) {
-                self::assertDoesNotMatchRegularExpression('/=>\s*(?:"[^"]*\$|\'(?:[^\'\\\\]|\\\\.)*\'\s*\.)/', $errors, $file->getPathname());
+                self::assertDoesNotMatchRegularExpression('/=>\s*(?:sprintf\(|"[^"]*\$|\'(?:[^\'\\\\]|\\\\.)*\'\s*\.)/', $errors, $file->getPathname());
                 preg_match_all('/=>\s*\'((?:[^\'\\\\]|\\\\.)*)\'/', $errors, $messages);
                 foreach ($messages[1] as $message) {
                     $message = str_replace("\\'", "'", $message);
@@ -99,6 +102,57 @@ final class TranslationCompletenessTest extends KernelTestCase
             }
         }
         self::assertGreaterThan(30, $checked);
+    }
+
+    /**
+     * A sentence written in the code, whatever the way it reaches a page, has its English translation. Left out: what only
+     * the administrator of the server reads (commands, logs, alerts, internal errors), the API and the MCP, which speak
+     * French, and two examples given in both languages (model of the CSV file, demonstration).
+     */
+    public function testEverySentenceOfTheCodeHasItsTranslation(): void
+    {
+        $catalogue = $this->catalogue();
+        $untranslated = [];
+        foreach (new \RegexIterator(new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator(\dirname(__DIR__, 2) . '/src', \FilesystemIterator::SKIP_DOTS)), '~/src/(?!Command/|Application/Mcp/|Controller/Api/|Security/Api/|Infrastructure/(?:Mail/AlertMailHandler|Supervision/)|Http/InsecureCookieWatch|Controller/SupervisionController).*\.php$~') as $file) {
+            self::assertInstanceOf(\SplFileInfo::class, $file);
+            $tokens = array_values(array_filter(\PhpToken::tokenize((string) file_get_contents($file->getPathname())), static fn(\PhpToken $token): bool => !$token->isIgnorable()));
+            foreach ($tokens as $index => $token) {
+                $text = $token->is(T_CONSTANT_ENCAPSED_STRING) ? stripcslashes(substr($token->text, 1, -1)) : '';
+                // Two words at least, neither SQL nor SVG.
+                if (preg_match('/\pL[^\pL]*\s[^\pL]*\pL/u', trim($text)) !== 1 || preg_match('/\A\s*(?:<|[A-Z]{4,} )| = \?/', $text) === 1 || PageLanguage::countForeign($text, 'en') === 0 || self::isDefined($catalogue, $text)) {
+                    continue;
+                }
+                $before = implode('', array_map(static fn(\PhpToken $token): string => $token->text, array_slice($tokens, max(0, $index - 6), min(6, $index))));
+                // Never displayed: an error of the program, a log, the description of a command.
+                if (preg_match('/(?:(?<!CustomUserMessageAuthentication)Exception|DecryptionFailed|NotFound|parent::__construct)\((?:sprintf\()?$|logger->\w+\($|description:$/', $before) !== 1) {
+                    $untranslated[] = $file->getFilename() . ': ' . $text;
+                }
+            }
+        }
+        $untranslated = array_diff($untranslated, ['PortfolioService.php: ' . PortfolioService::PROJECTION_NOTICE]);
+        // The order of the files depends on the disk.
+        sort($untranslated);
+        self::assertSame(['CsvImport.php: Crédit appartement', 'DemoPortfolio.php: Crédit résidence'], $untranslated);
+    }
+
+    /** What nothing displays any more leaves the translations too. */
+    public function testEveryTranslationIsUsed(): void
+    {
+        $code = '';
+        foreach (['src', 'templates', 'migrations'] as $directory) {
+            foreach (new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator(\dirname(__DIR__, 2) . "/$directory", \FilesystemIterator::SKIP_DOTS)) as $file) {
+                self::assertInstanceOf(\SplFileInfo::class, $file);
+                $code .= file_get_contents($file->getPathname());
+            }
+        }
+        foreach (['messages', 'validators', 'levels', 'account_types'] as $domain) {
+            // The files of Patrimeter: the catalogue also holds the messages of Symfony.
+            $texts = Yaml::parseFile(\dirname(__DIR__, 2) . "/translations/$domain.en.yaml");
+            self::assertIsArray($texts);
+            $unused = array_filter(array_map(strval(...), array_keys($texts)), static fn(string $text): bool => !str_contains($code, "'" . addcslashes($text, "'\\") . "'")
+                && !str_contains($code, '"' . addcslashes($text, '"\\') . '"') && !str_contains($code, "'" . str_replace("'", "''", $text) . "'"));
+            self::assertSame([], array_values($unused), $domain);
+        }
     }
 
     public function testRuntimeLabelsHaveAnEnglishTranslation(): void
@@ -143,6 +197,17 @@ final class TranslationCompletenessTest extends KernelTestCase
                 self::assertSame(substr_count($french, '|'), substr_count($english, '|'), "Pluriel de « $french »");
             }
         }
+    }
+
+    private static function isDefined(MessageCatalogueInterface $catalogue, string $text): bool
+    {
+        foreach (['messages', 'validators', 'levels', 'account_types'] as $domain) {
+            if ($catalogue->defines($text, $domain)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private function catalogue(): MessageCatalogueInterface

@@ -9,6 +9,7 @@ use Patrimeter\Domain\AmountRange;
 use Patrimeter\Domain\Game\SaverStyle;
 use Patrimeter\Domain\Money;
 use Patrimeter\Domain\UserId;
+use Symfony\Component\Translation\TranslatableMessage;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
@@ -90,6 +91,12 @@ final class BeginnerQuestions
         }
 
         return $questions;
+    }
+
+    /** @return list<TranslatableMessage> names of the accounts created, one per question */
+    public static function accountNames(): array
+    {
+        return array_map(static fn(array $question): TranslatableMessage => new TranslatableMessage($question[2]), array_values(self::QUESTIONS));
     }
 
     /**

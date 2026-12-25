@@ -84,7 +84,6 @@ final class AppExtension extends AbstractExtension
             // Account ready: signed in, second factor passed and TOTP set up (full navigation).
             // Second factor pending: offer the security key only if the account has one.
             new TwigFunction('has_security_key', fn(): bool => ($user = $this->currentUser->pendingSecondFactor()) !== null && $this->credentials->all($user->id) !== []),
-            new TwigFunction('share_percent', fn(int $share): string => OwnershipShares::formatPercent($share, $this->locale())),
             // Share with its sign, as written in the language: « 50 % », "50%".
             new TwigFunction('share_percent_label', fn(int $share): string => OwnershipShares::formatPercent($share, $this->locale()) . ($this->locale() === 'en' ? '' : "\u{00A0}") . '%'),
             new TwigFunction('account_ready', fn(): bool => $this->currentUser->authenticated()?->isReady() ?? false),

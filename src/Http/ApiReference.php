@@ -16,7 +16,7 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  * `code` and **bold**: nothing else is read.
  *
  * @phpstan-type Text list<array{text: string, code: bool, strong: bool}>
- * @phpstan-type Words array{or: string, null: string, list: string, to: string, object: string}
+ * @phpstan-type Words array{or: string, null: string, list: string, to: string, separator: string}
  * @phpstan-type Type list<array{text: string, schema: ?string}>
  * @phpstan-type Operation array{id: string, method: string, path: string, summary: string, description: list<Text>,
  *     scopes: list<string>, parameters: list<array{name: string, in: string, type: Type, description: Text}>,
@@ -251,9 +251,7 @@ final class ApiReference
         if (isset($schema['minimum']) || isset($schema['maximum'])) {
             $details[] = self::text($schema['minimum'] ?? '…') . ' ' . $words['to'] . ' ' . self::text($schema['maximum'] ?? '…');
         }
-        $name = $kind === '' ? $words['object'] : $kind;
-
-        return [['text' => $name . ($details === [] ? '' : ' (' . implode(' ; ', $details) . ')'), 'schema' => null]];
+        return [['text' => ($kind === '' ? 'object' : $kind) . ($details === [] ? '' : ' (' . implode($words['separator'], $details) . ')'), 'schema' => null]];
     }
 
     /**
@@ -268,7 +266,7 @@ final class ApiReference
             'null' => $this->translator->trans('nul', locale: $locale),
             'list' => $this->translator->trans('liste de', locale: $locale),
             'to' => $this->translator->trans('à', locale: $locale),
-            'object' => $this->translator->trans('objet', locale: $locale),
+            'separator' => $this->translator->trans(' ; ', locale: $locale),
         ];
     }
 

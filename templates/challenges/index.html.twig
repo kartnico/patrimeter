@@ -50,6 +50,6 @@
 
 <div class="game-foot">
     <p>{{ 'Repères indicatifs, à adapter à votre situation : ce n\'est pas un conseil en investissement.'|trans }}</p>
-    {% if demo_allows('app_security') %}<p><a href="{{ path('app_security', {_fragment: 'game-title'}) }}">{{ 'Régler ou désactiver les défis'|trans }}</a></p>{% endif %}
+    <p><a href="{{ path('app_security', {_fragment: 'game-title'}) }}">{{ 'Régler ou désactiver les défis'|trans }}</a></p>
 </div>
 {% endblock %}

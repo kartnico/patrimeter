@@ -237,12 +237,9 @@ final class UserRepository
         return $this->connection->executeStatement('UPDATE users SET password_hash = ? WHERE id = ? AND password_hash IS NULL', [$passwordHash, $id->value]) === 1;
     }
 
-    public function renewSessionStamp(UserId $id): string
+    public function renewSessionStamp(UserId $id): void
     {
-        $stamp = self::newStamp();
-        $this->connection->executeStatement('UPDATE users SET session_stamp = ? WHERE id = ?', [$stamp, $id->value]);
-
-        return $stamp;
+        $this->connection->executeStatement('UPDATE users SET session_stamp = ? WHERE id = ?', [self::newStamp(), $id->value]);
     }
 
     private static function newStamp(): string

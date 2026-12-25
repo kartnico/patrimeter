@@ -59,8 +59,10 @@ final class PyramidSvg
         $desc = [];
         foreach (Level::ordered() as $level) {
             $share = Money::formatPercent($snapshot->share($level), 1, $locale);
-            $desc[] = $this->translator->trans($level->label(), [], 'levels') . ' : '
-                . ($amounts ? Money::formatRounded($snapshot->level($level)->net(), $locale) . ' (' . $share . ')' : $share);
+            $desc[] = $this->translator->trans('%name% : %amount%', [
+                '%name%' => $this->translator->trans($level->label(), [], 'levels'),
+                '%amount%' => $amounts ? Money::formatRounded($snapshot->level($level)->net(), $locale) . ' (' . $share . ')' : $share,
+            ]);
         }
 
         return sprintf(
@@ -69,7 +71,7 @@ final class PyramidSvg
             self::WIDTH,
             self::HEIGHT,
             self::escape($title),
-            self::escape(implode(' ; ', $desc)),
+            self::escape(implode($this->translator->trans(' ; '), $desc)),
             implode('', $parts),
         );
     }
@@ -153,7 +155,7 @@ final class PyramidSvg
         return sprintf(
             '<g class="%s"><title>%s</title><polygon points="%s"/>%s</g>',
             self::escape($classes),
-            self::escape($this->translator->trans($level->label(), [], 'levels') . ' : ' . ($amounts ? Money::format($net, false, $locale) : $amount)),
+            self::escape($this->translator->trans('%name% : %amount%', ['%name%' => $this->translator->trans($level->label(), [], 'levels'), '%amount%' => $amounts ? Money::format($net, false, $locale) : $amount])),
             $points,
             $text,
         );

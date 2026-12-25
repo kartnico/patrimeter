@@ -7,13 +7,12 @@ namespace Patrimeter\Twig;
 use Patrimeter\Application\Demo\DemoAccounts;
 use Patrimeter\Http\DemoTour;
 use Patrimeter\Security\CurrentUser;
-use Patrimeter\Security\DemoGuard;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Translation\TranslatableMessage;
 use Twig\Extension\AbstractExtension;
 use Twig\TwigFunction;
 
-/** Demonstration mode in the templates: offer of the sign-in page, banner and guided tour of a demonstration account. */
+/** Demonstration mode in the templates: offer of the sign-in page, end and guided tour of a demonstration account. */
 final class DemoExtension extends AbstractExtension
 {
     public function __construct(
@@ -33,8 +32,6 @@ final class DemoExtension extends AbstractExtension
             new TwigFunction('demo_end_time', fn(): ?string => ($user = $this->currentUser->authenticated()) === null ? null : $this->demo->endTime($user)),
             // Guided tour (DemoTour) of the signed-in demonstration account; null for any other account.
             new TwigFunction('demo_tour', $this->tour(...)),
-            // True if the signed-in account may use this route: always, except a demonstration account (DemoGuard).
-            new TwigFunction('demo_allows', fn(string $route): bool => DemoGuard::allows($this->currentUser->authenticated(), $route)),
         ];
     }
 
@@ -45,7 +42,9 @@ final class DemoExtension extends AbstractExtension
     private function tour(): ?array
     {
         $request = $this->requests->getMainRequest();
+        $user = $this->currentUser->authenticated();
+        $end = $user === null ? null : $this->demo->endTime($user);
 
-        return $request === null || $this->currentUser->authenticated()?->isDemo() !== true ? null : $this->tour->view($request);
+        return $request === null || $end === null ? null : $this->tour->view($request, $end);
     }
 }

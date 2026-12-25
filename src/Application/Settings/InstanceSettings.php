@@ -144,11 +144,11 @@ final class InstanceSettings implements ResetInterface
 
     /**
      * Effective configuration shown to the administrator; never pass a secret value to the template.
-     * @return array<string, array{value: string, masked: bool, modified: bool, editable: bool}>
+     * @return array<string, array{value: string, masked: bool, modified: bool, editable: bool, group: string}>
      */
     public function overview(string $defaultUri): array
     {
-        $rows = ['DEFAULT_URI' => ['value' => $defaultUri, 'masked' => false, 'modified' => false, 'editable' => false]];
+        $rows = ['DEFAULT_URI' => ['value' => $defaultUri, 'masked' => false, 'modified' => false, 'editable' => false, 'group' => '']];
         foreach (self::DEFINITIONS as $name => $definition) {
             $override = $this->override($name);
             $value = $this->configuredValue($name) ?? '';
@@ -162,6 +162,7 @@ final class InstanceSettings implements ResetInterface
                 'masked' => $secret && $value !== '',
                 'modified' => $override !== null,
                 'editable' => !self::isMailField($name) || $this->smtpEnabled(),
+                'group' => $definition['group'],
             ];
         }
 

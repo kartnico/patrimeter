@@ -36,7 +36,7 @@ final class DemoController extends AbstractController
 
             return $this->redirectToRoute('app_login', status: Response::HTTP_SEE_OTHER);
         }
-        // Banner of every page (base.html.twig): fictitious data, end of the account; the guided tour starts at once.
+        // The guided tour starts at once: its first step says that the data is made up, and when it will be erased.
         $security->login($user, PasswordLoginAuthenticator::class, 'main');
 
         return $this->redirect($tour->start($request), Response::HTTP_SEE_OTHER);

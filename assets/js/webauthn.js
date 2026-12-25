@@ -26,7 +26,7 @@
             credentials: 'same-origin',
         });
         if (!response.ok) {
-            throw new Error('options');
+            throw Object.assign(new Error('options'), { refused: response.status === 403 });
         }
         return response.json();
     };
@@ -120,7 +120,10 @@
                 await (form.dataset.webauthn === 'register' ? register(form) : authenticate(form));
                 form.submit();
             } catch (error) {
-                if (message) {
+                if (error.refused) {
+                    // Refused to this account (demonstration): the answer to the form says why.
+                    form.submit();
+                } else if (message) {
                     message.hidden = false;
                 }
             }

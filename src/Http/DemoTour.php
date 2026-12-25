@@ -17,7 +17,7 @@ use function Symfony\Component\Translation\t;
  * scenarios (hard knock and long term), challenges and report pages. Rendered by the server (a card on the step's page,
  * buttons in forms): it works without JavaScript. With it, app.js highlights the element the step talks about and moves
  * to a step of the same page without loading it again (action "go", from the list of the steps). The current step is
- * kept in the session; stopping removes it, the banner of the demonstration starts the tour again or resumes it.
+ * kept in the session; stopping removes it, the account menu starts the tour again or resumes it.
  */
 final class DemoTour
 {
@@ -31,11 +31,14 @@ final class DemoTour
     /**
      * Steps: page (route), element to highlight (CSS selector, null: none), title and text.
      *
+     * @param string $end time when the demonstration ends ("HH:MM"), said by the first step
+     *
      * @return list<array{route: string, target: ?string, title: TranslatableMessage, text: TranslatableMessage}>
      */
-    public static function steps(): array
+    public static function steps(string $end = ''): array
     {
         return [
+            ['route' => 'app_dashboard', 'target' => null, 'title' => t('Bienvenue dans la démonstration'), 'text' => t('Voici Patrimeter comme le voit un utilisateur, avec des données fictives. N\'y saisissez aucune donnée réelle : tout est effacé à %time%, ou à la déconnexion.', ['%time%' => $end])],
             ['route' => 'app_dashboard', 'target' => '.summary:not(.history-summary)', 'title' => t('Votre patrimoine net'), 'text' => t('Tout ce que le foyer possède, moins ce qu\'il doit encore, et son évolution sur un mois et sur un an. Les flèches changent de mois.')],
             ['route' => 'app_dashboard', 'target' => '.pyramid-card', 'title' => t('La pyramide'), 'text' => t('Chaque étage est un niveau de placement, du plus sûr au plus risqué : la résidence principale à la base, l\'exotique au sommet. On élargit la base avant de monter.')],
             ['route' => 'app_dashboard', 'target' => '.levels-card', 'title' => t('Le détail par niveau'), 'text' => t('Chaque niveau se déplie sur ses comptes. Un solde « reporté » est le dernier connu, en attendant la saisie du mois.')],
@@ -51,7 +54,7 @@ final class DemoTour
             ['route' => 'app_projection', 'target' => '.sim-scenarios', 'title' => t('Les scénarios : long terme'), 'text' => t('Votre patrimoine hors résidence principale dans 10 à 40 ans, selon vos hypothèses, et l\'année où il couvrirait vos dépenses. Repères indicatifs, à adapter à votre situation : ce n\'est pas un conseil en investissement.')],
             ['route' => 'app_challenges', 'target' => '.habit-pyramid', 'title' => t('Les défis'), 'text' => t('Une pyramide de bonnes habitudes : saisir chaque mois, se constituer une épargne de précaution, suivre un budget. Les étoiles gagnées restent acquises. Les défis se désactivent dans Mon compte.')],
             ['route' => 'app_report', 'target' => '.report-card', 'title' => t('Le rapport à partager'), 'text' => t('Votre patrimoine du mois sur une carte, avec ou sans montants, à garder ou à partager.')],
-            ['route' => 'app_dashboard', 'target' => null, 'title' => t('À vous de jouer'), 'text' => t('Essayez librement : tout sera effacé à la fin de la démonstration. La visite se relance depuis le bandeau du haut.')],
+            ['route' => 'app_dashboard', 'target' => null, 'title' => t('À vous de jouer'), 'text' => t('Essayez librement : tout sera effacé à la fin de la démonstration. La visite se relance depuis le menu Mon compte.')],
         ];
     }
 
@@ -84,7 +87,7 @@ final class DemoTour
         return $this->go($request, $this->current($request) ?? 0);
     }
 
-    /** Stops the tour (the banner can start it again); returns the address of the page of the step left. */
+    /** Stops the tour (the account menu can start it again); returns the address of the page of the step left. */
     public function stop(Request $request): string
     {
         $step = $this->current($request) ?? 0;
@@ -105,12 +108,14 @@ final class DemoTour
     /**
      * State of the tour for the templates.
      *
+     * @param string $end time when the demonstration ends ("HH:MM")
+     *
      * @return array{active: bool, number: int, total: int, here: bool, first: bool, last: bool, target: ?string,
      *     title: TranslatableMessage, text: TranslatableMessage, steps_json: string}
      */
-    public function view(Request $request): array
+    public function view(Request $request, string $end): array
     {
-        $steps = self::steps();
+        $steps = self::steps($end);
         $current = $this->current($request);
         $step = $steps[$current ?? 0];
 
@@ -124,14 +129,17 @@ final class DemoTour
             'target' => $step['target'],
             'title' => $step['title'],
             'text' => $step['text'],
-            'steps_json' => $current !== null ? $this->stepsJson() : '[]',
+            'steps_json' => $current !== null ? $this->stepsJson($steps) : '[]',
         ];
     }
 
-    /** Every step for app.js: page path, element, and its words in the language of the page. */
-    private function stepsJson(): string
+    /**
+     * Every step for app.js: page path, element, and its words in the language of the page.
+     *
+     * @param list<array{route: string, target: ?string, title: TranslatableMessage, text: TranslatableMessage}> $steps
+     */
+    private function stepsJson(array $steps): string
     {
-        $steps = self::steps();
         $total = count($steps);
         $list = [];
         foreach ($steps as $index => $step) {

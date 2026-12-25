@@ -1,0 +1,18 @@
+{#-
+    At the top of the account menu of a demonstration account: what it is, when it ends, and its guided tour, started again
+    when stopped or resumed from another page than its step's. Variables: end (time), tour (DemoTour::view).
+-#}
+<div class="demo-note" role="note" aria-labelledby="demo-note-title">
+    <p id="demo-note-title"><strong>{{ 'Démonstration'|trans }}</strong></p>
+    <p>{{ 'Données fictives, effacées à %time% ou à la déconnexion. N\'y saisissez aucune donnée réelle.'|trans({'%time%': end}) }}</p>
+</div>
+{% if tour is not null and not tour.here %}
+<form method="post" action="{{ path('app_demo_tour') }}" class="demo-tour">
+    <input type="hidden" name="_csrf" value="{{ csrf_token('patrimeter') }}">
+    <button type="submit" name="action" value="{{ tour.active ? 'resume' : 'start' }}">
+        {{ icon('goal') }}{{ tour.active
+            ? 'Reprendre la visite guidée (étape %number% sur %total%)'|trans({'%number%': tour.number, '%total%': tour.total})
+            : 'Lancer la visite guidée'|trans }}
+    </button>
+</form>
+{% endif %}

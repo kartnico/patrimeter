@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace Patrimeter\Tests\Functional;
 
+use Patrimeter\Domain\LoanMode;
 use Patrimeter\Domain\Month;
 use Patrimeter\Http\LocalePreference;
+use Patrimeter\Infrastructure\Persistence\AccountRepository;
+use Patrimeter\Infrastructure\Persistence\AccountTypeRepository;
 use Patrimeter\Infrastructure\Persistence\StatementRepository;
 use Patrimeter\Tests\Support\FunctionalTestCase;
 use Symfony\Component\BrowserKit\Cookie;
@@ -91,6 +94,34 @@ final class LocaleTest extends FunctionalTestCase
         self::assertSelectorTextContains('.profile', 'Password, then authenticator app');
         self::assertSelectorTextContains('nav.nav', 'Net worth');
         self::assertSelectorTextContains('nav.account-tabs', 'Real estate');
+    }
+
+    /** The refusal waits in the session for the page of the code: said in the language of that page. */
+    public function testTooManyCodesAreRefusedInTheLanguageOfThePage(): void
+    {
+        $this->client->setServerParameter('HTTP_ACCEPT_LANGUAGE', 'en');
+        $this->submitPassword();
+        for ($attempt = 1; $attempt <= 6; ++$attempt) {
+            $this->submitCode('000000');
+        }
+        $this->client->followRedirect();
+        self::assertMatchesRegularExpression('/^Too many attempts\. Try again in \d+ (?:minutes|seconds?)\.$/', trim($this->client->getCrawler()->filter('.flash-error')->text()));
+    }
+
+    /** Reasons given by the entry of an account, whose words come from the rules of the application. */
+    public function testRefusalsOfAnAccountAreTranslated(): void
+    {
+        $this->logIn();
+        $house = self::createAccount('Maison', 'residence_principale');
+        $loan = self::createAccount('Prêt', 'credit_immo_rp');
+        self::service(AccountRepository::class)->linkLoan(self::owner(), $loan, $house, LoanMode::Prorata);
+        $this->client->getCookieJar()->set(new Cookie(LocalePreference::COOKIE, 'en'));
+        $types = array_column(self::service(AccountTypeRepository::class)->all(), 'id', 'code');
+        foreach ([$loan => ['livret_a', 'precaution', 'asset', 'This loan is attached to a property'], $house => ['livret_a', 'precaution', 'asset', 'This property has a share or loans attached']] as $id => [$type, $level, $nature, $reason]) {
+            $this->submit("/comptes/$id", ['name' => 'X', 'type_id' => (string) $types[$type], 'level_code' => $level, 'nature' => $nature, 'opened_on' => '2025-01-01'], "/comptes/$id");
+            self::assertResponseStatusCodeSame(Response::HTTP_UNPROCESSABLE_ENTITY);
+            self::assertStringContainsString($reason, $this->body());
+        }
     }
 
     public function testEmailIsWrittenInTheLanguageOfTheRequest(): void

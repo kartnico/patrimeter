@@ -153,7 +153,7 @@
                     </svg>
                     {% endif %}
                 </td>
-                <td class="num">{{ group.target }}&nbsp;%</td>
+                <td class="num">{{ group.target|percent(0) }}</td>
             </tr>
         {% endfor %}
             <tr class="is-available">

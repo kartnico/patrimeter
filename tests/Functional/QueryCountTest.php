@@ -40,6 +40,15 @@ final class QueryCountTest extends FunctionalTestCase
         self::assertSame($few, $many, "$page : le nombre de requêtes augmente avec le nombre de comptes");
     }
 
+    /** The wealth page needs the accounts, the balances and the budget in several places: read, and decrypted, once. */
+    public function testTheWealthPageReadsNothingTwice(): void
+    {
+        $this->logIn();
+        self::createBudget(self::owner(), 'Camille', 'Logement', 'Loyer', 100_000, '2026-11');
+        $this->addAccounts(2);
+        self::assertLessThanOrEqual(22, $this->queriesOf('/'));
+    }
+
     public function testQueryCountOfTheGoalsPageDoesNotDependOnTheNumberOfGoals(): void
     {
         $this->logIn();

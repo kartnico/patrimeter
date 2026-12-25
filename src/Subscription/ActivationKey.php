@@ -16,7 +16,6 @@ final readonly class ActivationKey
     private function __construct(
         public string $domain,
         public string $serial,
-        public string $issued,
     ) {}
 
     /** @param string $publicKey public half of the signing key, in base64 */
@@ -36,9 +35,9 @@ final readonly class ActivationKey
             return null;
         }
         $fields = new Fields($data);
-        [$domain, $serial, $issued] = [$fields->text('domain'), $fields->text('serial'), $fields->text('issued')];
+        [$domain, $serial] = [$fields->text('domain'), $fields->text('serial')];
 
-        return $domain === null || $serial === null || $issued === null ? null : new self($domain, $serial, $issued);
+        return $domain === null || $serial === null ? null : new self($domain, $serial);
     }
 
     public function covers(string $host): bool

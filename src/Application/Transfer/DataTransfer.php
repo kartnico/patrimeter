@@ -221,7 +221,7 @@ final class DataTransfer
                 try {
                     $this->credits->create($owner, CreditScenarioRepository::fromPayload(0, is_array($credits[$index]) ? $credits[$index] : []));
                 } catch (\InvalidArgumentException|\UnexpectedValueException) {
-                    throw new ValidationFailed(['file' => sprintf('Scénario de crédit %d : illisible ou invalide.', $index + 1)]);
+                    throw new ValidationFailed(['file' => 'Scénario de crédit %number% : illisible ou invalide.'], ['file' => ['%number%' => (string) ($index + 1)]]);
                 }
             }
 
@@ -310,7 +310,7 @@ final class DataTransfer
             || ($spending !== null && (!is_int($spending) || $spending < 1 || $spending > SavingsGoal::SPENDING_MONTHS_MAX))
             || ($rate !== null && !in_array($rate, SavingsGoal::WITHDRAWAL_RATES, true)) || ($rate !== null && $spending !== null)
             || ($return !== null && (!is_int($return) || $return < SavingsGoal::RETURN_MIN || $return > SavingsGoal::RETURN_MAX))) {
-            throw new ValidationFailed(['file' => sprintf('Objectif %d : nom, montant, mois ou périmètre invalides.', $index + 1)]);
+            throw new ValidationFailed(['file' => 'Objectif %number% : nom, montant, mois ou périmètre invalides.'], ['file' => ['%number%' => (string) ($index + 1)]]);
         }
 
         return new SavingsGoal(0, $name, $target, $targetMonth, $scope, $scope === GoalScope::Level ? $level : null, $scope === GoalScope::Accounts ? $accounts : [], $startMonth, $start, is_int($spending) ? $spending : null, is_int($rate) ? $rate : null, is_int($return) ? $return : null);
@@ -348,7 +348,7 @@ final class DataTransfer
         try {
             return ProjectionScenarioRepository::fromPayload(0, is_array($projection) ? $projection : []);
         } catch (\InvalidArgumentException|\UnexpectedValueException) {
-            throw new ValidationFailed(['file' => sprintf('Hypothèses à long terme %d : illisibles ou invalides.', $index + 1)]);
+            throw new ValidationFailed(['file' => 'Hypothèses à long terme %number% : illisibles ou invalides.'], ['file' => ['%number%' => (string) ($index + 1)]]);
         }
     }
 
@@ -365,7 +365,7 @@ final class DataTransfer
             $read = null;
         }
         if ($read === null || $read->name === '') {
-            throw new ValidationFailed(['file' => sprintf('Scénario %d : réglages illisibles ou invalides.', $index + 1)]);
+            throw new ValidationFailed(['file' => 'Scénario %number% : réglages illisibles ou invalides.'], ['file' => ['%number%' => (string) ($index + 1)]]);
         }
 
         return $read;
@@ -385,7 +385,7 @@ final class DataTransfer
         $levels = self::levels($record['levels'] ?? null);
         $accounts = self::goalAccounts($record['account_refs'] ?? null, $ids, $index);
         if (!CustomIndicator::isValidName($name) || $levels === null || ($levels === [] && $accounts === [])) {
-            throw new ValidationFailed(['file' => sprintf('Indicateur %d : nom, niveaux ou comptes invalides.', $index + 1)]);
+            throw new ValidationFailed(['file' => 'Indicateur %number% : nom, niveaux ou comptes invalides.'], ['file' => ['%number%' => (string) ($index + 1)]]);
         }
 
         return new CustomIndicator(null, $name, $levels, $accounts, ($record['share_of_net_worth'] ?? false) === true);
@@ -428,7 +428,7 @@ final class DataTransfer
         }
         $accounts = [];
         foreach (array_keys($refs) as $key) {
-            $accounts[] = $ids[FileReference::key($refs[$key])] ?? throw new ValidationFailed(['file' => sprintf('Objectif %d : compte inconnu du fichier.', $index + 1)]);
+            $accounts[] = $ids[FileReference::key($refs[$key])] ?? throw new ValidationFailed(['file' => 'Objectif %number% : compte inconnu du fichier.'], ['file' => ['%number%' => (string) ($index + 1)]]);
         }
 
         return $accounts;

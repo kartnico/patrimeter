@@ -16,6 +16,8 @@ final class Heartbeats
 {
     public const string BACKUP = 'sauvegarde';
     public const string MAINTENANCE = 'maintenance';
+    /** Subscriptions read again from Stripe, on an instance that charges for its access. */
+    public const string SUBSCRIPTIONS = 'abonnements';
     /** A __Host- cookie was sent on a plain HTTP request (proxy not trusted): the sign-in fails. */
     public const string INSECURE_COOKIE = 'cookie-sans-https';
 

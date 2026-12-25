@@ -32,6 +32,7 @@ final class GameRepository
     public function __construct(
         private readonly Connection $connection,
         private readonly Vault $vault,
+        private readonly ReadMemory $memory,
     ) {}
 
     /** Challenges shown (the default); in clear. */
@@ -144,10 +145,10 @@ final class GameRepository
     /** @return array{enabled: bool, first_steps_hidden: bool, streak_stars: int, ciphertext: ?string} */
     private function row(UserId $owner): array
     {
-        $row = $this->connection->fetchAssociative(
+        $row = $this->memory->get($owner, 'game_settings', fn(): array|false => $this->connection->fetchAssociative(
             'SELECT enabled, first_steps_hidden, streak_stars, ciphertext FROM game_settings WHERE user_id = ?',
             [$owner->value],
-        );
+        ));
 
         return $row === false ? ['enabled' => true, 'first_steps_hidden' => false, 'streak_stars' => 0, 'ciphertext' => null] : [
             'enabled' => Row::int($row, 'enabled') === 1,

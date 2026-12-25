@@ -1,0 +1,30 @@
+{#-
+    The plans on sale, side by side, then the way to the payment page. Variables: mode (SubscriptionMode), trial (whether
+    the user may still have one: first subscription only).
+-#}
+{%- set plans_trial = trial ? mode.trialDays : 0 -%}
+{%- set plans_saving = mode.yearlySaving -%}
+<form method="post" action="{{ path('app_subscription_pay') }}">
+    <input type="hidden" name="_csrf" value="{{ csrf_token('patrimeter') }}">
+    <fieldset class="plans">
+        <legend class="visually-hidden">{{ 'Formule'|trans }}</legend>
+        {% for period, price in mode.prices %}
+        <label class="plan">
+            <input type="radio" name="period" value="{{ period }}"{% if loop.first %} checked{% endif %}>
+            <span class="plan-name">{{ period == 'month' ? 'Par mois'|trans : 'Par an'|trans }}</span>
+            <strong class="plan-price">{{ price|money }}</strong>
+            {% if period == 'year' and plans_saving is not null %}
+            <span class="plan-note">{{ 'soit %price% par mois'|trans({'%price%': plans_saving.month|money}) }} <span class="badge badge-entered">−{{ plans_saving.percent|percent(0) }}</span></span>
+            {% endif %}
+        </label>
+        {% endfor %}
+    </fieldset>
+    {% if plans_trial > 0 %}
+    <p class="plans-trial">{{ icon('calendar-check') }}{{ 'Le premier jour est gratuit.|Les %count% premiers jours sont gratuits : si vous arrêtez avant leur fin, vous ne payez rien.'|trans({'%count%': plans_trial}) }}</p>
+    {% endif %}
+    {% if mode.termsUrl is not null %}
+    <label class="plans-terms"><input type="checkbox" name="terms" value="1" required> <span>{{ 'J\'accepte les conditions de vente.'|trans }} <a href="{{ mode.termsUrl }}">{{ 'Les lire'|trans }}</a></span></label>
+    {% endif %}
+    <button type="submit" class="btn btn-primary btn-block">{{ plans_trial > 0 ? 'Commencer l\'essai gratuit'|trans : 'Continuer vers le paiement'|trans }}</button>
+    <p class="hint">{{ 'Le paiement se fait sur le site de Stripe. Patrimeter ne voit pas votre carte, et Stripe ne reçoit que votre adresse e-mail : jamais vos données patrimoniales.'|trans }}</p>
+</form>

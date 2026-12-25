@@ -42,7 +42,7 @@
         <select id="savings-rate" name="taux">
             <option value="">{{ 'Aucun'|trans }}</option>
             {% for rate in savings_rates %}
-            <option value="{{ rate }}"{% if rate == game.facts.savingsRateTarget %} selected{% endif %}>{{ rate }} %</option>
+            <option value="{{ rate }}"{% if rate == game.facts.savingsRateTarget %} selected{% endif %}>{{ rate|percent(0) }}</option>
             {% endfor %}
         </select>
         <button type="submit" class="btn btn-small">{{ 'Enregistrer'|trans }}</button>

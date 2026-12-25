@@ -20,8 +20,11 @@
 {%- set current_section = nav_section(current_path) -%}
 {%- set theme = theme_preference(app.request) -%}
 {#- On an instance that charges for its access, no menu until the user subscribes. -#}
-{%- set layout_subscription = user_subscription() -%}
-{%- set ready = account_ready() and (layout_subscription is null or layout_subscription.status.value != 'none') -%}
+{%- set layout_access = user_access() -%}
+{#- Demonstration account: the same display as any user; only its account menu says what it is, and leads to the tour. -#}
+{%- set layout_demo_end = demo_end_time() -%}
+{%- set layout_tour = demo_tour() -%}
+{%- set ready = account_ready() and layout_access != 'none' -%}
 <!doctype html>
 <html lang="{{ app.request.locale }}"{% if theme %} data-theme="{{ theme }}"{% endif %}>
 <head>
@@ -129,21 +132,12 @@
         <summary class="account-toggle"{% if current_section == 'account' %} data-current{% endif %}>
             {{ icon('user') }}
             <span class="account-label">{{ 'Mon compte'|trans }}</span>
+            {% if layout_demo_end is not null %}<span class="demo-mark">{{ 'Démo'|trans }}</span>{% endif %}
             <span class="caret" aria-hidden="true">▾</span>
         </summary>
         <div class="account-items">
-            {% if ready and not demo_allows('app_security') %}
-            {#- Demonstration account: its accounts, properties, household and categories instead of the profile. -#}
-            <a href="{{ path('app_accounts') }}"{% if current_path == '/comptes' %} aria-current="page"{% endif %}>
-                {{ icon('accounts') }}{{ 'Comptes'|trans }}
-            </a>
-            <a href="{{ path('app_properties') }}"{% if current_path == '/biens' %} aria-current="page"{% endif %}>
-                {{ icon('property') }}{{ 'Biens immobiliers'|trans }}
-            </a>
-            <a href="{{ path('app_budget_household') }}"{% if current_path == '/budget/foyer' %} aria-current="page"{% endif %}>
-                {{ icon('budget') }}{{ 'Foyer fiscal et catégories'|trans }}
-            </a>
-            {% elseif ready %}
+            {% if layout_demo_end is not null %}{{ include('_demo_note.html.twig', {end: layout_demo_end, tour: layout_tour}, with_context = false) }}{% endif %}
+            {% if ready %}
             <a href="{{ path('app_security') }}"{% if current_path == '/securite' %} aria-current="page"{% endif %}>
                 {{ icon('user') }}{{ 'Mon profil'|trans }}
             </a>
@@ -174,28 +168,8 @@
 </header>
 {% endblock %}
 <main class="main" id="contenu">
-{%- set layout_demo_end = demo_end_time() -%}
-{%- set layout_tour = demo_tour() -%}
-{% if layout_demo_end is not null %}
-<div class="demo-banner" role="note" aria-labelledby="demo-banner-title">
-    <p class="adm-title" id="demo-banner-title">{{ icon('warning') }}{{ 'Démonstration'|trans }}</p>
-    <div class="demo-banner-body">
-    <p>{{ 'Données fictives, effacées à %time% ou à la déconnexion. N\'y saisissez aucune donnée réelle.'|trans({'%time%': layout_demo_end}) }}</p>
-    {#- Guided tour: started again when stopped, resumed from another page than its step's. -#}
-    {% if layout_tour is not null and not layout_tour.here %}
-    <form method="post" action="{{ path('app_demo_tour') }}">
-        <input type="hidden" name="_csrf" value="{{ csrf_token('patrimeter') }}">
-        {% if layout_tour.active %}
-        <button type="submit" name="action" value="resume" class="btn btn-small">{{ 'Reprendre la visite guidée (étape %number% sur %total%)'|trans({'%number%': layout_tour.number, '%total%': layout_tour.total}) }}</button>
-        {% else %}
-        <button type="submit" name="action" value="start" class="btn btn-small">{{ 'Lancer la visite guidée'|trans }}</button>
-        {% endif %}
-    </form>
-    {% endif %}
-    </div>
-</div>
-{% endif %}
-{% if layout_subscription is not null and app.current_route != 'app_subscription' %}{{ include('subscription/_notice.html.twig', {subscription: layout_subscription}, with_context = false) }}{% endif %}
+{%- set layout_subscription = subscription_mode() is null ? null : user_subscription() -%}
+{% if layout_subscription is not null and app.current_route != 'app_subscription' %}{{ include('subscription/_notice.html.twig', {subscription: layout_subscription, access: layout_access}, with_context = false) }}{% endif %}
 {% for type, messages in app.flashes %}
 {% for message in messages %}
     <p class="flash flash-{{ type }}" role="{{ type == 'error' ? 'alert' : 'status' }}">{{ icon(type == 'error' ? 'alert' : (type == 'success' ? 'good' : 'info')) }}{{ message|trans }}</p>

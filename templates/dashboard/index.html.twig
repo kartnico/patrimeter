@@ -115,7 +115,7 @@
             <span class="step-mark" aria-hidden="true">{{ item.done ? '✓' }}</span>
             <span>{{ item.step.label|trans }}
                 {%- if item.done %}<span class="visually-hidden"> ({{ 'fait'|trans }})</span>
-                {%- elseif step_route %} · <a href="{{ path(step_route) }}">{{ 'Y aller'|trans }}<span class="visually-hidden"> : {{ item.step.label|trans }}</span></a>{% endif -%}
+                {%- elseif step_route %} · <a href="{{ path(step_route) }}">{{ 'Y aller'|trans }}<span class="visually-hidden">, {{ item.step.label|trans }}</span></a>{% endif -%}
             </span>
         </li>
         {% endfor %}
