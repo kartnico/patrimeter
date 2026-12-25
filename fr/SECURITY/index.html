@@ -1889,7 +1889,7 @@ Parcours d'authentification : <a href="../exploitation/auth-flows/">docs/auth-fl
 </tr>
 <tr>
 <td>Compte de démonstration détourné (stockage, envoi d'e-mails, accès durable)</td>
-<td><code>DEMO_MODE</code> : compte temporaire sans mot de passe ni adresse réelle, clé de données seulement en session ; limité au patrimoine, au budget et à l'export (ni réglages de sécurité, ni API, ni import, ni e-mail) ; 2 000 lignes, formulaires de 32 Kio, écritures limitées ; 50 comptes à la fois, 5 créations par IP et par heure, 60 au total ; supprimé à la déconnexion ou au bout de 2 heures</td>
+<td><code>DEMO_MODE</code> : compte temporaire sans mot de passe ni adresse réelle, clé de données seulement en session ; limité au patrimoine, au budget et à l'export : les autres pages se voient, leurs actions sont refusées (ni réglage de sécurité, ni jeton d'API, ni import, ni e-mail) ; 2 000 lignes, formulaires de 32 Kio, écritures limitées ; 50 comptes à la fois, 5 créations par IP et par heure, 60 au total ; supprimé à la déconnexion ou au bout de 2 heures</td>
 <td><code>DemoAccounts</code>, <code>DemoGuard</code></td>
 </tr>
 <tr>
@@ -2015,7 +2015,8 @@ type, la réussite, l'adresse IP, le navigateur et la date sont enregistrés, ja
   l'entropie est contrôlée.</li>
 <li><strong>Mode abonnement</strong> (<a href="../exploitation/abonnement/">documentation</a>), désactivé par défaut : l'adresse e-mail de l'utilisateur
   part chez Stripe, où il paie ; ni son patrimoine ni sa carte ne passent de l'un à l'autre. La clé Stripe est chiffrée
-  dans la base : donnez-lui le moins de droits possible.</li>
+  dans la base et ne se réaffiche jamais : donnez-lui le moins de droits possible. Les demandes à Stripe sont limitées
+  pour chaque utilisateur.</li>
 <li><strong>Sans HTTPS</strong>, le mot de passe, le code et le cookie de session circulent en clair sur le
   réseau. Derrière un proxy inverse, le dernier tronçon jusqu'au serveur reste en HTTP : à réserver
   à un réseau de confiance, et à limiter à l'adresse du proxy (<code>allow</code> du vhost).</li>

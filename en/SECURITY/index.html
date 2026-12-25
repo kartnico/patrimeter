@@ -1887,7 +1887,7 @@ Authentication flows: <a href="https://docs.patrimeter.fr/fr/exploitation/auth-f
 </tr>
 <tr>
 <td>Demo account misused (storage, sending emails, lasting access)</td>
-<td><code>DEMO_MODE</code>: temporary account without password or real address, data key only in the session; limited to the wealth, the budget and the export (no security settings, no API, no import, no email); 2,000 rows, forms of 32 KiB, limited writes; 50 accounts at a time, 5 creations per IP and per hour, 60 in all; deleted at sign-out or after 2 hours</td>
+<td><code>DEMO_MODE</code>: temporary account without password or real address, data key only in the session; limited to the wealth, the budget and the export: the other pages are shown, their actions refused (no security setting, no API token, no import, no email); 2,000 rows, forms of 32 KiB, limited writes; 50 accounts at a time, 5 creations per IP and per hour, 60 in all; deleted at sign-out or after 2 hours</td>
 <td><code>DemoAccounts</code>, <code>DemoGuard</code></td>
 </tr>
 <tr>
@@ -2009,7 +2009,8 @@ Only the type, the success, the IP address, the browser and the date are recorde
   hash). Server without outbound access or service unreachable: it is skipped, and only the entropy is checked.</li>
 <li><strong>Subscription mode</strong> (<a href="../exploitation/abonnement/">documentation</a>), off by default: the user's email address goes to Stripe,
   where they pay; neither their net worth nor their card goes from one to the other. The Stripe key is encrypted in the
-  database: give it as few permissions as possible.</li>
+  database and never shown again: give it as few permissions as possible. The requests to Stripe are limited for each
+  user.</li>
 <li><strong>Without HTTPS</strong>, the password, the code and the session cookie travel in clear on the network. Behind a reverse
   proxy, the last hop to the server remains HTTP: keep it to a trusted network, and restrict it to the proxy's
   address (<code>allow</code> in the virtual host).</li>
