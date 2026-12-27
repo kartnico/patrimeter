@@ -1,0 +1,36 @@
+/* The look of patrimeter.fr on top of Zensical's own theme: its colours, through the variables Zensical provides, and its
+   titles. Nothing else is overridden, so that a new version of Zensical has nothing to break here. */
+[data-md-color-scheme="default"] {
+    --md-default-bg-color: #fbfaf5;
+    --md-default-bg-color--light: #fbfaf5e6;
+    --md-default-fg-color: #142e2a;
+    --md-default-fg-color--light: #495e57;
+    --md-primary-fg-color: #205c43;
+    --md-accent-fg-color: #246347;
+    --md-accent-fg-color--transparent: #24634718;
+    --md-code-bg-color: #eff3e9;
+    --md-typeset-table-color: #ced9cd;
+    --color-foreground: 20 46 42;
+    --color-background: 251 250 245;
+    --color-background-subtle: 239 243 233;
+    --color-backdrop: 251 250 245;
+}
+[data-md-color-scheme="slate"] {
+    --md-hue: 152;
+    --md-default-bg-color: #14221c;
+    --md-default-bg-color--light: #14221ce6;
+    --md-default-fg-color: #f1f3e8;
+    --md-default-fg-color--light: #c3cfc5;
+    --md-primary-fg-color: #a8dfb8;
+    --md-accent-fg-color: #a8dfb8;
+    --md-accent-fg-color--transparent: #a8dfb81f;
+    --md-code-bg-color: #1d2e25;
+    --md-typeset-table-color: #46594c;
+    --color-foreground: 241 243 232;
+    --color-background: 20 34 28;
+    --color-background-subtle: 29 46 37;
+    --color-backdrop: 20 34 28;
+}
+.md-typeset :is(h1, h2, h3), .md-header__topic {
+    font-family: Georgia, serif; font-weight: 700; letter-spacing: -.02em;
+}

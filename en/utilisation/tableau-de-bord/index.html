@@ -61,6 +61,8 @@
       
     
     
+      <link rel="stylesheet" href="../../assets/theme.css">
+    
     <script>__md_scope=new URL("../..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
     
       
@@ -99,8 +101,7 @@
   <nav class="md-header__inner md-grid" aria-label="Header">
     <a href="../.." title="Patrimeter" class="md-header__button md-logo" aria-label="Patrimeter" data-md-component="logo">
       
-  
-  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-book-open" viewBox="0 0 24 24"><path d="M12 5v16M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg>
+  <img src="../../assets/favicon.svg" alt="Patrimeter">
 
     </a>
     <label class="md-header__button md-icon" for="__drawer">
@@ -141,7 +142,7 @@
     
     
     
-    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="teal" data-md-color-accent="indigo"  aria-label="Dark theme"  type="radio" name="__palette" id="__palette_1">
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Dark theme"  type="radio" name="__palette" id="__palette_1">
     
       <label class="md-header__button md-icon" title="Dark theme" for="__palette_2" hidden>
         <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
@@ -151,7 +152,7 @@
     
     
     
-    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="teal" data-md-color-accent="indigo"  aria-label="System theme"  type="radio" name="__palette" id="__palette_2">
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="System theme"  type="radio" name="__palette" id="__palette_2">
     
       <label class="md-header__button md-icon" title="System theme" for="__palette_0" hidden>
         <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-moon" viewBox="0 0 24 24"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg>
@@ -367,8 +368,7 @@
   <label class="md-nav__title" for="__drawer">
     <a href="../.." title="Patrimeter" class="md-nav__button md-logo" aria-label="Patrimeter" data-md-component="logo">
       
-  
-  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-book-open" viewBox="0 0 24 24"><path d="M12 5v16M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg>
+  <img src="../../assets/favicon.svg" alt="Patrimeter">
 
     </a>
     Patrimeter
@@ -1893,8 +1893,8 @@ changed over 1 month and over 1 year, the pyramid, what you own and what you owe
 <li>The report shows the levels of the pyramid, never the names of your accounts or your banks.</li>
 <li><strong>Hide amounts</strong> keeps only the <strong>percentages</strong>.</li>
 <li><strong>Show my stars</strong> adds the floor reached in your habit pyramid and your stars (<a href="../defis/">challenges</a>).</li>
-<li><strong>Share the picture…</strong> opens your phone's share sheet, <strong>Save the picture</strong> downloads it. On a computer, the
-  <strong>Post on</strong> button opens Mastodon, X, Facebook, WhatsApp or Instagram.</li>
+<li><strong>Share the picture</strong> opens the share sheet of your device: WhatsApp, Signal, email… Where there is none, as on some
+  computers, the same button saves it.</li>
 <li>Patrimeter posts nothing: only the picture you share leaves your device. With the amounts, it makes them public.</li>
 </ul>
 <p><img alt="Report without amounts, in percentages" src="../../captures/rapport-pourcentages-mobile.png" /></p>

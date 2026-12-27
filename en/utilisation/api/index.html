@@ -61,6 +61,8 @@
       
     
     
+      <link rel="stylesheet" href="../../assets/theme.css">
+    
     <script>__md_scope=new URL("../..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
     
       
@@ -99,8 +101,7 @@
   <nav class="md-header__inner md-grid" aria-label="Header">
     <a href="../.." title="Patrimeter" class="md-header__button md-logo" aria-label="Patrimeter" data-md-component="logo">
       
-  
-  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-book-open" viewBox="0 0 24 24"><path d="M12 5v16M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg>
+  <img src="../../assets/favicon.svg" alt="Patrimeter">
 
     </a>
     <label class="md-header__button md-icon" for="__drawer">
@@ -141,7 +142,7 @@
     
     
     
-    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="teal" data-md-color-accent="indigo"  aria-label="Dark theme"  type="radio" name="__palette" id="__palette_1">
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Dark theme"  type="radio" name="__palette" id="__palette_1">
     
       <label class="md-header__button md-icon" title="Dark theme" for="__palette_2" hidden>
         <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
@@ -151,7 +152,7 @@
     
     
     
-    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="teal" data-md-color-accent="indigo"  aria-label="System theme"  type="radio" name="__palette" id="__palette_2">
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="System theme"  type="radio" name="__palette" id="__palette_2">
     
       <label class="md-header__button md-icon" title="System theme" for="__palette_0" hidden>
         <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-moon" viewBox="0 0 24 24"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg>
@@ -367,8 +368,7 @@
   <label class="md-nav__title" for="__drawer">
     <a href="../.." title="Patrimeter" class="md-nav__button md-logo" aria-label="Patrimeter" data-md-component="logo">
       
-  
-  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-book-open" viewBox="0 0 24 24"><path d="M12 5v16M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg>
+  <img src="../../assets/favicon.svg" alt="Patrimeter">
 
     </a>
     Patrimeter
@@ -979,10 +979,32 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#claude" class="md-nav__link">
+  <a href="#chatgpt" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Claude
+        ChatGPT
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#vibe-mistral" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Vibe (Mistral)
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#lumo-proton" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Lumo (Proton)
       </span>
     </span>
   </a>
@@ -994,6 +1016,28 @@
     <span class="md-ellipsis">
       <span class="md-typeset">
         Codex (OpenAI)
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#other-agents" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Other agents
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#claude-code" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Claude Code
       </span>
     </span>
   </a>
@@ -1640,10 +1684,32 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#claude" class="md-nav__link">
+  <a href="#chatgpt" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Claude
+        ChatGPT
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#vibe-mistral" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Vibe (Mistral)
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#lumo-proton" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Lumo (Proton)
       </span>
     </span>
   </a>
@@ -1655,6 +1721,28 @@
     <span class="md-ellipsis">
       <span class="md-typeset">
         Codex (OpenAI)
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#other-agents" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Other agents
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#claude-code" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Claude Code
       </span>
     </span>
   </a>
@@ -1774,52 +1862,96 @@ these tools sends your data to its provider: your consent covers this too.</p>
 <p>The API and the MCP service are <strong>disabled by default</strong>: the instance administrator enables them
 (<a href="../../exploitation/api/">API and MCP</a>). Otherwise, the "AI agents" tab does not appear.</p>
 <h2 id="connecting-an-ai-agent-to-the-mcp-service">Connecting an AI agent to the MCP service<a class="headerlink" href="#connecting-an-ai-agent-to-the-mcp-service" title="Permanent link">&para;</a></h2>
-<p>The "AI agents" tab gives the examples below with the address of your instance, to copy in one click. Here, replace
-<code>https://patrimeter.example.org/mcp</code> with that address.</p>
+<p>In My account, "AI agents" tab, choose your agent, then give your approval in Patrimeter. The access is listed at the
+bottom of the tab, and you revoke it whenever you like.</p>
+<p><img alt="My account, AI agents tab" src="../../captures/securite-agents-ia-ordinateur.png" /></p>
+<ul>
+<li><strong>Claude</strong>, <strong>VS Code</strong> (GitHub Copilot) and <strong>Cursor</strong> open with the address of your instance already filled in: all
+  that is left is to confirm. For Claude, a single addition serves on the website, on the desktop, on the phone and in
+  Claude Code.</li>
+<li><strong>ChatGPT</strong>, <strong>Vibe</strong> (Mistral, formerly Le Chat), <strong>Lumo</strong> (Proton) and <strong>Codex</strong> (OpenAI) have no such link: a
+  window copies what is needed and says what to do. The same steps are below.</li>
+</ul>
+<p>Claude, ChatGPT and Vibe connect from the Internet: your instance must be reachable from there over HTTPS. If its
+address does not allow it, the tab does not offer them. The others, and Claude Code, connect from the computer where
+they are installed.</p>
+<p>Below, replace <code>https://patrimeter.example.org/mcp</code> with the address of the MCP service of your instance, which the tab
+gives you to copy.</p>
+<h3 id="chatgpt">ChatGPT<a class="headerlink" href="#chatgpt" title="Permanent link">&para;</a></h3>
+<ol>
+<li>Copy the address of the MCP service and open the <a href="https://chatgpt.com/plugins">ChatGPT plugins</a>.</li>
+<li>Select <strong>+</strong>, then <strong>Add custom MCP server</strong>.</li>
+<li>Name it Patrimeter, paste the address, accept the warning, then select <strong>Create as a plugin</strong>.</li>
+<li>Install the plugin and give your approval in Patrimeter.</li>
+</ol>
+<p>Then type <code>@</code> in a conversation to call it. If you cannot see this option, your ChatGPT plan does not allow it
+(<a href="https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt">OpenAI help</a>).</p>
+<h3 id="vibe-mistral">Vibe (Mistral)<a class="headerlink" href="#vibe-mistral" title="Permanent link">&para;</a></h3>
+<ol>
+<li>Copy the address of the MCP service and open the <a href="https://chat.mistral.ai/connections">Vibe connectors</a>.</li>
+<li>Select <strong>+ Add Connector</strong>, then the <strong>Custom MCP Connector</strong> tab.</li>
+<li>Name it <code>patrimeter</code>, without a space, paste the address, then select <strong>Connect</strong>.</li>
+<li>Give your approval in Patrimeter.</li>
+</ol>
+<p>In an organization, only an administrator can add a connector
+(<a href="https://docs.mistral.ai/vibe/work/web/connectors/mcp-connectors">Mistral documentation</a>).</p>
+<p>With Vibe Code, in a terminal, one command is enough; the browser opens for your approval:</p>
+<div class="language-sh highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>vibe<span class="w"> </span>mcp<span class="w"> </span>add<span class="w"> </span>patrimeter<span class="w"> </span>--url<span class="w"> </span>https://patrimeter.example.org/mcp
+</span></code></pre></div>
+<h3 id="lumo-proton">Lumo (Proton)<a class="headerlink" href="#lumo-proton" title="Permanent link">&para;</a></h3>
+<p>Connectors only exist in <a href="https://proton.me/lumo/download">Lumo Desktop</a>, for macOS, Windows and Linux.</p>
+<ol>
+<li>Copy the address of the MCP service.</li>
+<li>In Lumo Desktop, open <strong>Customize › Connectors › Manage connectors</strong>, then select <strong>Add MCP server</strong>.</li>
+<li>Choose the <strong>Remote (HTTP)</strong> transport, paste the address, and enter <code>patrimeter</code> as the ID and the display name.</li>
+<li>Give your approval in Patrimeter.</li>
+</ol>
+<p>By default, Lumo runs each action without asking you. If you allow it to change your data, set those actions to "Ask
+human", in the Functions tab of the connector (<a href="https://proton.me/support/lumo-connectors">Proton help</a>).</p>
+<h3 id="codex-openai">Codex (OpenAI)<a class="headerlink" href="#codex-openai" title="Permanent link">&para;</a></h3>
+<p>In a terminal; the browser opens for your approval:</p>
+<div class="language-sh highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>codex<span class="w"> </span>mcp<span class="w"> </span>add<span class="w"> </span>patrimeter<span class="w"> </span>--url<span class="w"> </span>https://patrimeter.example.org/mcp
+</span></code></pre></div>
+<p>This setting also serves the ChatGPT desktop app and the Codex extension of your editor
+(<a href="https://learn.chatgpt.com/docs/extend/mcp">OpenAI documentation</a>). With a personal token, add
+<code>--bearer-token-env-var PATRIMETER_TOKEN</code> to the command.</p>
+<h3 id="other-agents">Other agents<a class="headerlink" href="#other-agents" title="Permanent link">&para;</a></h3>
+<p>Any MCP client that supports OAuth 2.1 or a bearer token works. The "AI agents" tab gives the examples below with the
+address of your instance, to copy in one click.</p>
 <p>The simplest is <strong>approval in the browser</strong> (OAuth): there is no token to copy, the agent opens Patrimeter's
 authorization page. Otherwise, create a <strong>personal token</strong> and keep it in the <code>PATRIMETER_TOKEN</code> environment variable,
 never in a shared file or in a Git repository: whoever holds it reads your data.</p>
-<p>Any MCP client that supports OAuth 2.1 or a bearer token works.</p>
-<p><img alt="My account, AI agents tab" src="../../captures/securite-agents-ia-ordinateur.png" /></p>
-<h3 id="claude">Claude<a class="headerlink" href="#claude" title="Permanent link">&para;</a></h3>
-<p>Claude Code, with approval in the browser, then the <code>/mcp</code> command in Claude Code:</p>
-<div class="language-sh highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>claude<span class="w"> </span>mcp<span class="w"> </span>add<span class="w"> </span>--transport<span class="w"> </span>http<span class="w"> </span>--scope<span class="w"> </span>user<span class="w"> </span>patrimeter<span class="w"> </span>https://patrimeter.example.org/mcp
+<h3 id="claude-code">Claude Code<a class="headerlink" href="#claude-code" title="Permanent link">&para;</a></h3>
+<p>With approval in the browser, then the <code>/mcp</code> command in Claude Code:</p>
+<div class="language-sh highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>claude<span class="w"> </span>mcp<span class="w"> </span>add<span class="w"> </span>--transport<span class="w"> </span>http<span class="w"> </span>--scope<span class="w"> </span>user<span class="w"> </span>patrimeter<span class="w"> </span>https://patrimeter.example.org/mcp
 </span></code></pre></div>
 <p>With a personal token (it is then saved in the Claude Code configuration):</p>
-<div class="language-sh highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>claude<span class="w"> </span>mcp<span class="w"> </span>add<span class="w"> </span>--transport<span class="w"> </span>http<span class="w"> </span>--scope<span class="w"> </span>user<span class="w"> </span>patrimeter<span class="w"> </span>https://patrimeter.example.org/mcp<span class="w"> </span>--header<span class="w"> </span><span class="s2">"Authorization: Bearer </span><span class="nv">$PATRIMETER_TOKEN</span><span class="s2">"</span>
+<div class="language-sh highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>claude<span class="w"> </span>mcp<span class="w"> </span>add<span class="w"> </span>--transport<span class="w"> </span>http<span class="w"> </span>--scope<span class="w"> </span>user<span class="w"> </span>patrimeter<span class="w"> </span>https://patrimeter.example.org/mcp<span class="w"> </span>--header<span class="w"> </span><span class="s2">"Authorization: Bearer </span><span class="nv">$PATRIMETER_TOKEN</span><span class="s2">"</span>
 </span></code></pre></div>
-<p>Claude apps (web and desktop): add a custom connector with the address of the MCP service. The connection then comes
-from Anthropic's servers: the instance must be reachable from the Internet.</p>
-<h3 id="codex-openai">Codex (OpenAI)<a class="headerlink" href="#codex-openai" title="Permanent link">&para;</a></h3>
-<p>In <code>~/.codex/config.toml</code>, then the <code>codex mcp login patrimeter</code> command:</p>
-<div class="language-toml highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="k">[mcp_servers.patrimeter]</span>
-</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="n">url</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"https://patrimeter.example.org/mcp"</span>
-</span></code></pre></div>
-<p>With a personal token, add the line <code>bearer_token_env_var = "PATRIMETER_TOKEN"</code>.</p>
 <h3 id="github-copilot">GitHub Copilot<a class="headerlink" href="#github-copilot" title="Permanent link">&para;</a></h3>
 <p>Visual Studio Code, in <code>.vscode/mcp.json</code>: on first use, VS Code opens the authorization page.</p>
-<div class="language-json highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="p">{</span>
-</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="w">  </span><span class="nt">"servers"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">    </span><span class="nt">"patrimeter"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-</span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">      </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"http"</span><span class="p">,</span>
-</span><span id="__span-3-5"><a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="w">      </span><span class="nt">"url"</span><span class="p">:</span><span class="w"> </span><span class="s2">"https://patrimeter.example.org/mcp"</span>
-</span><span id="__span-3-6"><a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="w">    </span><span class="p">}</span>
-</span><span id="__span-3-7"><a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="w">  </span><span class="p">}</span>
-</span><span id="__span-3-8"><a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="p">}</span>
+<div class="language-json highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="p">{</span>
+</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="w">  </span><span class="nt">"servers"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="w">    </span><span class="nt">"patrimeter"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-4-4"><a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="w">      </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"http"</span><span class="p">,</span>
+</span><span id="__span-4-5"><a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="w">      </span><span class="nt">"url"</span><span class="p">:</span><span class="w"> </span><span class="s2">"https://patrimeter.example.org/mcp"</span>
+</span><span id="__span-4-6"><a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="w">    </span><span class="p">}</span>
+</span><span id="__span-4-7"><a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="w">  </span><span class="p">}</span>
+</span><span id="__span-4-8"><a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="p">}</span>
 </span></code></pre></div>
 <p>Copilot CLI, with a personal token:</p>
-<div class="language-sh highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>copilot<span class="w"> </span>mcp<span class="w"> </span>add<span class="w"> </span>--transport<span class="w"> </span>http<span class="w"> </span>--header<span class="w"> </span><span class="s2">"Authorization: Bearer </span><span class="nv">$PATRIMETER_TOKEN</span><span class="s2">"</span><span class="w"> </span>patrimeter<span class="w"> </span>https://patrimeter.example.org/mcp
+<div class="language-sh highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>copilot<span class="w"> </span>mcp<span class="w"> </span>add<span class="w"> </span>--transport<span class="w"> </span>http<span class="w"> </span>--header<span class="w"> </span><span class="s2">"Authorization: Bearer </span><span class="nv">$PATRIMETER_TOKEN</span><span class="s2">"</span><span class="w"> </span>patrimeter<span class="w"> </span>https://patrimeter.example.org/mcp
 </span></code></pre></div>
 <h3 id="hermes-agent-nous-research">Hermes Agent (Nous Research)<a class="headerlink" href="#hermes-agent-nous-research" title="Permanent link">&para;</a></h3>
 <p>In <code>~/.hermes/config.yaml</code>; Hermes opens the authorization page on the first connection:</p>
-<div class="language-yaml highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="nt">mcp_servers</span><span class="p">:</span>
-</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="w">  </span><span class="nt">patrimeter</span><span class="p">:</span>
-</span><span id="__span-5-3"><a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="w">    </span><span class="nt">url</span><span class="p">:</span><span class="w"> </span><span class="s">"https://patrimeter.example.org/mcp"</span>
-</span><span id="__span-5-4"><a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="w">    </span><span class="nt">auth</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">oauth</span>
+<div class="language-yaml highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="nt">mcp_servers</span><span class="p">:</span>
+</span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="w">  </span><span class="nt">patrimeter</span><span class="p">:</span>
+</span><span id="__span-6-3"><a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="w">    </span><span class="nt">url</span><span class="p">:</span><span class="w"> </span><span class="s">"https://patrimeter.example.org/mcp"</span>
+</span><span id="__span-6-4"><a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="w">    </span><span class="nt">auth</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">oauth</span>
 </span></code></pre></div>
 <p>With a personal token, stored in <code>~/.hermes/.env</code>, replace <code>auth: oauth</code> with:</p>
-<div class="language-yaml highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="w">    </span><span class="nt">headers</span><span class="p">:</span>
-</span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="w">      </span><span class="nt">Authorization</span><span class="p">:</span><span class="w"> </span><span class="s">"Bearer</span><span class="nv"> </span><span class="s">${PATRIMETER_TOKEN}"</span>
+<div class="language-yaml highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="w">    </span><span class="nt">headers</span><span class="p">:</span>
+</span><span id="__span-7-2"><a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="w">      </span><span class="nt">Authorization</span><span class="p">:</span><span class="w"> </span><span class="s">"Bearer</span><span class="nv"> </span><span class="s">${PATRIMETER_TOKEN}"</span>
 </span></code></pre></div>
 <p>Complete reference (addresses, MCP tools, examples): <a href="../../exploitation/api/">API and MCP</a>. Each API operation,
 its parameters and its responses: <a href="../../exploitation/api-reference/">API reference</a>, generated from the OpenAPI
