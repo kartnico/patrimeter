@@ -4,8 +4,8 @@
 -#}
 {%- set floor_measure = floor == game.pyramid.current ? game.pyramid.measure : null -%}
 {%- set floor_id = 'etage-' ~ floor.value -%}
-<div popover id="{{ floor_id }}" class="card game-sheet is-{{ state.value }}" role="dialog" aria-labelledby="{{ floor_id }}-title" data-floor="{{ floor.value }}">
-    <div class="game-sheet-head">
+<div popover id="{{ floor_id }}" class="card dialog is-{{ state.value }}" role="dialog" aria-labelledby="{{ floor_id }}-title" data-floor="{{ floor.value }}">
+    <div class="dialog-head">
         <span class="floor-badge" aria-hidden="true">{{ floor.number }}</span>
         <div>
             <h3 id="{{ floor_id }}-title">{{ floor.label|trans }}</h3>
@@ -16,7 +16,7 @@
                 upcoming: 'Étage %number% sur 5, à venir',
             }[state.value]|trans({'%number%': floor.number}) }}</p>
         </div>
-        {{ include('challenges/_close.html.twig', {target: floor_id}, with_context = false) }}
+        {{ include('_dialog_close.html.twig', {target: floor_id}, with_context = false) }}
     </div>
     <p>{{ floor.requirement|trans }}</p>
     {% if floor_measure %}

@@ -1,0 +1,6 @@
+{#- A block of code with its copy button in the top right corner (app.js), shown only when the browser lets the page write to the
+    clipboard. Variables: id, code, label (what the button copies), copied (announced afterwards; default: a configuration). -#}
+<div class="code-block">
+    <pre><code id="{{ id }}">{{ code }}</code></pre>
+    <button type="button" class="code-copy" data-copy="{{ id }}" data-copied="{{ 'Copié'|trans }}" data-copied-message="{{ copied ?? 'Configuration copiée dans le presse-papiers.'|trans }}" aria-label="{{ label }}" title="{{ 'Copier'|trans }}" hidden>{{ icon('copy', 'code-copy-idle') }}{{ icon('check', 'code-copy-done') }}</button>
+</div>

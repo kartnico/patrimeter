@@ -90,7 +90,7 @@ curl -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' -X PU
 | `GET /api/v1/history?from=&to=` | Net worth month by month |
 | `GET /api/v1/properties?month=` | Properties: value, share, loans, net value |
 | `GET /api/v1/goals?month=` | Savings goals: value reached, effort needed, pace, status, projected month |
-| `GET /api/v1/challenges` | Challenges and stars of the month: stars and level, floors of the pyramid of habits, saver style, entry streak, each challenge with its thresholds; with the "not investment advice" notice |
+| `GET /api/v1/challenges` | Challenges and stars of the month: stars and level, floors of the pyramid of habits, entry streak, each challenge with its thresholds; with the "not investment advice" notice |
 | `GET /api/v1/projection?set=` | Long-term projection of the net worth without the main residence, in today's euros, with a saved set of assumptions (`set`, listed in `sets`) or the starting values (no return): financial independence target and year, variants (low and high assumptions, no saving, one point less, without pensions), each year up to the horizon; with the "not investment advice" notice |
 | `GET /api/v1/budget?month=` | Household budget in force: totals, categories and items with their amount, each one's income, split of the joint account |
 | `PATCH`, `DELETE /api/v1/budget/{month}` | Budget of a month: only the amounts sent change (`lines`, `incomes`, `child_incomes`, `split_rule`, `first_adult_share_millionths`), all or nothing; deleting brings back those of an earlier month |
@@ -118,9 +118,10 @@ consenting. For example with Claude Code:
 claude mcp add --transport http patrimeter https://patrimeter.example.org/mcp
 ```
 
-Examples for Claude, Codex, GitHub Copilot and Hermes Agent, with OAuth or a personal token:
-[connecting an AI agent](https://docs.patrimeter.fr/en/utilisation/api/#connecting-an-ai-agent-to-the-mcp-service); the
-"AI agents" tab of My account gives them with the address of the instance.
+In My account, the "AI agents" tab adds the instance to Claude, VS Code or Cursor in one click, guides the addition to
+ChatGPT, Vibe (Mistral), Lumo (Proton) and Codex, and gives the settings of the other agents, with OAuth or a personal
+token:
+[connecting an AI agent](https://docs.patrimeter.fr/en/utilisation/api/#connecting-an-ai-agent-to-the-mcp-service).
 
 | Tool | Scope | Role |
 |---|---|---|

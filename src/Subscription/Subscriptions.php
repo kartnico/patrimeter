@@ -347,7 +347,11 @@ final class Subscriptions implements ResetInterface
     {
         $status = SubscriptionStatus::fromStripe($data->required('status')) ?? $current->status;
         $item = $data->object('items')?->object('data')?->object(0);
-        $end = $data->number('ended_at') ?? $item?->number('current_period_end');
+        $period = $item?->number('current_period_end');
+        // When it stops, if Stripe has been told so: at the end of the period, or on another day chosen by the administrator.
+        $stop = $data->number('ended_at') ?? ($data->isTrue('cancel_at_period_end') ? $period : $data->number('cancel_at'));
+        $renews = $status !== SubscriptionStatus::Ended && ($stop === null || ($period !== null && $stop > $period));
+        $end = $renews ? $period : $stop ?? $period;
         $price = $item?->object('price');
 
         return new Subscription(
@@ -356,7 +360,7 @@ final class Subscriptions implements ResetInterface
             $data->required('id'),
             $checkout,
             $end === null ? $current->periodEnd : gmdate('Y-m-d\TH:i:s\Z', $end),
-            !$data->isTrue('cancel_at_period_end') && $data->number('cancel_at') === null && $status !== SubscriptionStatus::Ended,
+            $renews,
             price: $price?->number('unit_amount'),
             period: Period::tryFrom($price?->object('recurring')?->text('interval') ?? ''),
         );

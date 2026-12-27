@@ -9,6 +9,7 @@ use Patrimeter\Application\Budget\HouseholdBudget;
 use Patrimeter\Application\Calendar;
 use Patrimeter\Application\Carbure\CarbureActuals;
 use Patrimeter\Application\Carbure\CarbureBudget;
+use Patrimeter\Application\Carbure\CarbureLink;
 use Patrimeter\Application\Carbure\CarbureUnavailable;
 use Patrimeter\Application\Family\FamilyPortfolio;
 use Patrimeter\Application\Form\BudgetAmountsForm;
@@ -62,13 +63,15 @@ final class BudgetController extends AbstractController
         // Family account: budget of the family or of a member, read-only; otherwise this account's.
         $selection = $this->perimeters->resolve($request, $owner);
         $perimeter = $selection['perimeter'];
+        $link = null;
         $carbure = null;
         if ($perimeter->isOwn()) {
             $view = $this->budget->view($owner, $month);
             if ($view->household === null) {
                 return $this->render('budget/setup.html.twig', ['form' => null, 'perimeters' => $selection['choices']]);
             }
-            $carbure = $this->carbureActuals($owner, $view->overview, $month);
+            $link = $this->carbure->link($owner);
+            $carbure = $this->carbureActuals($owner, $link, $view->overview, $month);
             $trends = $this->budget->trends($owner, $month);
         } else {
             $budget = $this->family->budget($owner, $perimeter, $month);
@@ -86,6 +89,8 @@ final class BudgetController extends AbstractController
             'perimeters' => $selection['choices'],
             'read_only' => !$perimeter->isOwn(),
             'carbure' => $carbure,
+            // Until their instance is linked: what it would add to the page.
+            'carbure_offered' => $perimeter->isOwn() && $link === null,
             // Average spending and savings over 3, 6 and 12 months, compared with the period before.
             'trends' => $trends,
         ]);
@@ -97,9 +102,8 @@ final class BudgetController extends AbstractController
      *
      * @return array{comparison: ?array{rows: list<array{category: BudgetCategory, planned: int, actual: int}>, planned: int, actual: int}, actuals: ?CarbureActuals, error: ?string}|null
      */
-    private function carbureActuals(UserId $owner, ?BudgetOverview $overview, Month $month): ?array
+    private function carbureActuals(UserId $owner, ?CarbureLink $link, ?BudgetOverview $overview, Month $month): ?array
     {
-        $link = $this->carbure->link($owner);
         if ($link === null || $overview === null) {
             return null;
         }

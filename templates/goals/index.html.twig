@@ -12,8 +12,9 @@
 </div>
 
 {#-
-    A goal: how far it is, what to do in one sentence, and its flow, whose parts are highlighted under the pointer like
-    those of the budget (app.js, initHighlights). Its figures and its curve stay folded below.
+    A goal: how far it is, on a gauge with the share reached in its middle, what to do in one sentence, and its flow,
+    whose parts are highlighted under the pointer like those of the budget (app.js, initHighlights). Its figures and its
+    curve stay folded below.
 -#}
 {% for goal_overview in overviews %}
 {%- set goal = goal_overview.progress.goal -%}
@@ -25,10 +26,10 @@
             <h2 id="goal-{{ goal.id }}">{{ goal.name }}</h2>
             <p class="goal-status status-{{ goal_overview.progress.status.value }}">{{ goal_overview.progress.status.label|trans }}</p>
         </div>
-        <p class="goal-percent">{{ goal_overview.progress.percent|percent(0) }} <span class="visually-hidden">{{ 'atteint'|trans }}</span></p>
+        <p class="goal-gauge">{{ goal_gauge(goal_overview.progress.percent) }}<strong>{{ goal_overview.progress.percent|percent(0) }}</strong> <span class="visually-hidden">{{ 'atteint'|trans }}</span></p>
+        <p class="goal-advice"><strong>{{ goal_to_do.lead }}</strong> {{ goal_to_do.detail }}
+            {%- if goal_overview.progress.overdue %} <a href="{{ path('app_goal_edit', {id: goal.id}) }}">{{ 'Modifier l\'objectif'|trans }}</a>{% endif %}</p>
     </div>
-    <p class="goal-advice"><strong>{{ goal_to_do.lead }}</strong> {{ goal_to_do.detail }}
-        {%- if goal_overview.progress.overdue %} <a href="{{ path('app_goal_edit', {id: goal.id}) }}">{{ 'Modifier l\'objectif'|trans }}</a>{% endif %}</p>
     {% if goal_drawing is not empty %}<figure class="goal-flow">{{ goal_drawing }}</figure>{% endif %}
     {{ include('goals/_details.html.twig') }}
 </section>

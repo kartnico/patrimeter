@@ -63,6 +63,33 @@ final class AdminSubscriptionTest extends FunctionalTestCase
         self::assertStringNotContainsString(FakeStripe::TEST_KEY, $this->body(), 'a secret is never shown again');
     }
 
+    /**
+     * The payments go to the account of this key: a session of the administration left open, or stolen, cannot change it
+     * without a new code of the authenticator app. The other settings are saved all the same.
+     */
+    public function testANewStripeKeyAsksForACode(): void
+    {
+        $this->charge();
+        foreach (['', '000000'] as $code) {
+            $this->save(['SUBSCRIPTION_ENABLED' => '1', 'STRIPE_SECRET_KEY' => 'rk_test' . '_of_another_account', 'SUBSCRIPTION_PRICE_YEAR' => '20'], $code);
+            self::assertStringContainsString('La clé Stripe n\'a pas été changée', $this->flashes(), $code);
+            self::assertSame(FakeStripe::TEST_KEY, self::service(SubscriptionMode::class)->stripeKey(), $code);
+        }
+        self::assertSame(['month' => 300, 'year' => 2000], self::service(SubscriptionMode::class)->prices());
+
+        // The key already saved, typed again, changes nothing: no code.
+        $this->save(['SUBSCRIPTION_ENABLED' => '1', 'STRIPE_SECRET_KEY' => FakeStripe::TEST_KEY, 'SUBSCRIPTION_PRICE_YEAR' => '30'], '');
+        self::assertStringNotContainsString('n\'a pas été changée', $this->flashes());
+
+        // Attempts are limited, then even the right code waits.
+        for ($attempt = 0; $attempt < 5; ++$attempt) {
+            $this->save(['STRIPE_SECRET_KEY' => FakeStripe::LIVE_KEY], '000000');
+        }
+        self::assertStringContainsString('Réessayez dans', $this->flashes());
+        $this->save(['STRIPE_SECRET_KEY' => FakeStripe::LIVE_KEY]);
+        self::assertSame(FakeStripe::TEST_KEY, self::service(SubscriptionMode::class)->stripeKey());
+    }
+
     /** A demonstration in progress is no account to offer anything to. */
     public function testTheDemonstrationsAreNotOfferedAnything(): void
     {
@@ -162,14 +189,19 @@ final class AdminSubscriptionTest extends FunctionalTestCase
         $this->save(['STRIPE_SECRET_KEY' => FakeStripe::TEST_KEY]);
         $stripe->calls();
         self::assertStringContainsString('Stripe répond, en mode test', $this->check());
-        self::assertSame(['POST checkout/sessions', 'POST checkout/sessions/cs_test_1/expire', 'GET subscriptions', 'GET billing_portal/configurations'], $stripe->calls());
+        self::assertSame(['POST checkout/sessions', 'POST checkout/sessions/cs_test_1/expire', 'GET subscriptions', 'GET billing_portal/configurations', 'POST billing_portal/configurations'], $stripe->calls());
         self::assertSame('expired', $stripe->checkouts['cs_test_1']['status']);
         self::assertSame('Connexion à Stripe vérifiée', self::service(AdminJournal::class)->latest()[0]['label']);
 
-        $stripe->portalCancels = false;
-        self::assertStringContainsString('ne permet pas de résilier', $this->check());
-        $stripe->portalSaved = false;
-        self::assertStringContainsString('Il reste une étape chez Stripe', $this->check());
+        // Its own portal is made at Stripe, once: nothing to set there, and nothing more than what the pages offer.
+        self::assertSame([
+            'payment_method_update' => ['enabled' => 'true'], 'invoice_history' => ['enabled' => 'true'],
+            'subscription_cancel' => ['enabled' => 'true', 'mode' => 'at_period_end'],
+        ], $stripe->portals[1]['features'] ?? null);
+        $this->check();
+        self::assertCount(2, $stripe->portals);
+        $stripe->failing = ['GET billing_portal/configurations'];
+        self::assertStringContainsString('Stripe refuse la demande', $this->check());
     }
 
     public function testTheAdministratorOffersTheAccessOrTakesItBack(): void
@@ -237,10 +269,18 @@ final class AdminSubscriptionTest extends FunctionalTestCase
         return $this->flashes();
     }
 
-    /** @param array<string, string> $settings */
-    private function save(array $settings): void
+    /**
+     * The authenticator app of the administrator gives the code that a new Stripe key asks for, unless another one is given.
+     *
+     * @param array<string, string> $settings
+     */
+    private function save(array $settings, ?string $code = null): void
     {
-        $this->submit(self::PAGE, ['settings' => $settings], self::PAGE);
+        if (isset($settings['STRIPE_SECRET_KEY']) && $code === null) {
+            self::clock()->sleep(30);
+            $code = TestUsers::totpCode(static::getContainer(), 0, $this->secret);
+        }
+        $this->submit(self::PAGE, ['settings' => $settings, 'code' => $code ?? ''], self::PAGE);
         self::service(InstanceSettings::class)->reset();
         $this->client->followRedirect();
     }

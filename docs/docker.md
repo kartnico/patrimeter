@@ -1,13 +1,15 @@
 # Installer avec Docker
 
 Patrimeter tourne dans trois conteneurs décrits par `compose.yaml` : l'application, les tâches planifiées et la
-sauvegarde quotidienne. Les commandes se lancent en **root** (ou avec un utilisateur du groupe `docker`). Sur un NAS
-Synology : [Installer sur un NAS Synology](synology.md).
+sauvegarde quotidienne. Un quatrième s'y ajoute s'il publie lui-même le site en HTTPS. Les commandes se lancent en
+**root** (ou avec un utilisateur du groupe `docker`). Sur un NAS Synology :
+[Installer sur un NAS Synology](synology.md).
 
 ## 1. Prérequis
 
 - Linux avec **Docker** et **Docker Compose** (ou Podman 4.7 et plus récent, avec `podman compose`).
-- Un **proxy inverse HTTPS** devant le conteneur : HTTPS est obligatoire.
+- Un **nom de domaine** pour le site, et de quoi le publier en HTTPS, obligatoire : les ports 80 et 443 du serveur, ou
+  un proxy inverse ([§ 3](#3-publier-en-https)).
 - Facultatif : un serveur SMTP, pour les e-mails (inscriptions, mot de passe oublié, alertes).
 
 ## 2. Installer
@@ -33,28 +35,46 @@ openssl rand -base64 32
 Dans `patrimeter.env`, renseignez aussi :
 
 - `DEFAULT_URI` : l'adresse publique du site, en `https://` ;
-- `TRUSTED_PROXIES` : l'adresse du proxy inverse ;
 - `SMTP_*`, `MAIL_FROM` et `ADMIN_EMAIL`, pour les e-mails.
 
 Gardez une copie de `patrimeter.env` hors du serveur : sans `AUTH_SECRET_KEY`, les utilisateurs doivent reconfigurer
 leur application d'authentification.
 
-## 3. Démarrer
+## 3. Publier en HTTPS
+
+Choisissez **une** des trois façons. Pour en changer plus tard : `docker compose down`, modifiez `.env`, puis
+redémarrez.
+
+### 3.1 Avec un certificat de Let's Encrypt
+
+Patrimeter demande un certificat gratuit, puis le renouvelle tout seul. Le nom du site doit pointer vers le serveur, et
+les ports 80 et 443 être ouverts depuis Internet : Let's Encrypt vérifie le nom par le port 80. En l'activant, vous
+acceptez ses [conditions](https://letsencrypt.org/repository/).
 
 ```sh
 cd /srv/patrimeter-docker
-# Démarrage des trois services
-docker compose up -d
-# État des services : « app » doit être « healthy »
-docker compose ps
+# HTTPS par Let's Encrypt ; le port 8080, en HTTP, reste réservé au serveur lui-même
+printf 'COMPOSE_PROFILES=letsencrypt\nPATRIMETER_PORT=127.0.0.1:8080\n' >> .env
 ```
 
-Seul `app` a une sonde HTTP. `scheduler` et `backup` doivent être en cours d’exécution, sans mention `healthy`.
-Pour vérifier leur activité, consultez `docker compose logs scheduler backup`.
+### 3.2 Avec votre propre certificat
 
-Le conteneur sert le site en HTTP sur le port 8080. Le proxy inverse le publie en HTTPS, par exemple avec nginx sur la
-même machine. Son format de journal `patrimeter`, qui masque les jetons à usage unique des adresses, est défini dans
-`patrimeter-limits.conf` :
+```sh
+cd /srv/patrimeter-docker
+# Dossier du certificat, lisible par root seulement
+install -d -m 0700 certificate
+# HTTPS avec ce certificat ; le port 8080, en HTTP, reste réservé au serveur lui-même
+printf 'COMPOSE_PROFILES=certificate\nPATRIMETER_PORT=127.0.0.1:8080\n' >> .env
+```
+
+Déposez dans ce dossier `certificate.pem`, le certificat suivi de sa chaîne, et `key.pem`, sa clé privée sans mot de
+passe. Quand vous les remplacez, Patrimeter les relit dans la minute, sans redémarrage.
+
+### 3.3 Derrière votre proxy inverse
+
+Le conteneur sert le site en HTTP sur le port 8080, et le proxy inverse le publie en HTTPS. Indiquez son adresse dans
+`patrimeter.env`, à `TRUSTED_PROXIES`. Exemple avec nginx sur la même machine ; son format de journal `patrimeter`, qui
+masque les jetons à usage unique des adresses, est défini dans `patrimeter-limits.conf` :
 
 ```sh
 # Format de journal et limites de Patrimeter, dans le contexte http de nginx
@@ -74,12 +94,25 @@ server {
     location / {
         proxy_pass http://127.0.0.1:8080;
         proxy_set_header Host $host;
-        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-For $remote_addr;
         proxy_set_header X-Forwarded-Proto https;
         proxy_set_header X-Forwarded-Port 443;
     }
 }
 ```
+
+## 4. Démarrer
+
+```sh
+cd /srv/patrimeter-docker
+# Démarrage de tous les services
+docker compose up -d
+# État des services : « app », et « letsencrypt » ou « certificate », doivent être « healthy »
+docker compose ps
+```
+
+`scheduler` et `backup` n'ont pas de sonde : ils doivent être en cours d'exécution, sans mention `healthy`. Le journal
+d'un service dit ce qui lui manque, par exemple `docker compose logs letsencrypt` pour le certificat.
 
 Ouvrez enfin le site : l'**assistant d'installation** vérifie la configuration (HTTPS, adresse du site, envoi des
 e-mails, alertes) et crée le **compte d'administration** avec un **code d'installation** (valable 24 heures), affiché
@@ -93,7 +126,7 @@ Créez ensuite les comptes des utilisateurs dans l'[administration](administrati
 depuis la page de connexion. Pour changer un réglage plus tard (mode démonstration, serveur d'e-mails…) :
 l'administration ou [Réglages](reglages.md).
 
-## 4. Mettre à jour
+## 5. Mettre à jour
 
 Lisez d'abord la rubrique **Installation** du [CHANGELOG](../CHANGELOG.md) pour chaque version plus récente.
 
@@ -131,7 +164,7 @@ docker compose run --rm --no-deps app sh -c \
 docker compose up -d
 ```
 
-## 5. Sauvegarder et restaurer
+## 6. Sauvegarder et restaurer
 
 Le service `backup` sauvegarde la base dans le volume `backups` (30 archives gardées), puis contrôle la dernière
 archive. Si les deux opérations réussissent, la prochaine sauvegarde a lieu 24 heures plus tard par défaut
@@ -180,7 +213,8 @@ services:
       - /mnt/sauvegarde/patrimeter:/offsite
 ```
 
-## 6. Podman
+## 7. Podman
 
 `compose.yaml` fonctionne tel quel avec `podman compose`, y compris sans root : gardez alors le port 8080 (un port
-au-dessus de 1024).
+au-dessus de 1024) derrière un proxy inverse, ou autorisez les ports 80 et 443 avec
+`sysctl net.ipv4.ip_unprivileged_port_start=80`.

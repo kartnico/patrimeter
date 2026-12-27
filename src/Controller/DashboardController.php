@@ -7,7 +7,6 @@ namespace Patrimeter\Controller;
 use Patrimeter\Application\Budget\HouseholdBudget;
 use Patrimeter\Application\Calendar;
 use Patrimeter\Application\Family\FamilyPortfolio;
-use Patrimeter\Application\Game\Game;
 use Patrimeter\Application\Indicators\CustomIndicators;
 use Patrimeter\Application\Projection\LongTermProjection;
 use Patrimeter\Application\PropertyPortfolio;
@@ -33,9 +32,9 @@ use Symfony\Component\Routing\Attribute\Route;
  * Dashboard: pyramid, net total, changes over one month and over one year, position among French households
  * (WealthDistribution) and among the world's adults (WorldWealthDistribution), split of the investments compared
  * with the allocation benchmark (RecommendedAllocation), and recommendations: emergency savings relative to the
- * spending of the month's budget, pyramid rules (PyramidAdvice). Without any account, the welcome choices; then the
- * first-steps card of the challenges until they are done. For the user's own accounts, one person of the household can
- * be chosen (PersonSelection): the pyramid and its figures are then their part of each account (Holder).
+ * spending of the month's budget, pyramid rules (PyramidAdvice). Without any account, the welcome choices; then what is
+ * still missing to see the whole wealth. For the user's own accounts, one person of the household can be chosen
+ * (PersonSelection): the pyramid and its figures are then their part of each account (Holder).
  */
 final class DashboardController extends AbstractController
 {
@@ -51,7 +50,6 @@ final class DashboardController extends AbstractController
         private readonly PerimeterSelection $perimeters,
         private readonly PersonSelection $people,
         private readonly HistoryChart $history,
-        private readonly Game $game,
         private readonly CustomIndicators $indicators,
         private readonly LongTermProjection $longTerm,
     ) {}
@@ -107,13 +105,6 @@ final class DashboardController extends AbstractController
                 $snapshot->comparedTo($calculator->snapshot($month->addMonths(-self::MONTHS_IN_YEAR))),
             ],
             'has_accounts' => $portfolio->accounts !== [],
-            // First-steps card: own wealth, accounts created, challenges on and steps left (Game).
-            'first_steps' => $perimeter->isOwn() && $portfolio->accounts !== [] ? $this->game->firstSteps($owner) : null,
-            // Floors of the pyramid of habits in the net worth card, with a link to them (own net worth, challenges on).
-            'saver_pyramid' => $whole ? $this->game->keptPyramid($owner) : null,
-            // Right after the monthly entry, once: the streak, the pyramid of habits and the stars just earned (own net
-            // worth, challenges on).
-            'game_moment' => $perimeter->isOwn() && $request->getSession()->remove(Game::MOMENT) !== null ? $this->game->moment($owner) : null,
             // The user's custom indicators this month, from the net worth computed above (own wealth only).
             'indicators' => $whole ? $this->indicators->valuesIn($owner, $snapshot, $previous) : [],
             // Guidance while the user has not both a property and another account (an account or a loan).

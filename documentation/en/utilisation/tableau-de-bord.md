@@ -49,8 +49,8 @@ changed over 1 month and over 1 year, the pyramid, what you own and what you owe
 - The report shows the levels of the pyramid, never the names of your accounts or your banks.
 - **Hide amounts** keeps only the **percentages**.
 - **Show my stars** adds the floor reached in your habit pyramid and your stars ([challenges](defis.md)).
-- **Share the picture…** opens your phone's share sheet, **Save the picture** downloads it. On a computer, the
-  **Post on** button opens Mastodon, X, Facebook, WhatsApp or Instagram.
+- **Share the picture** opens the share sheet of your device: WhatsApp, Signal, email… Where there is none, as on some
+  computers, the same button saves it.
 - Patrimeter posts nothing: only the picture you share leaves your device. With the amounts, it makes them public.
 
 ![Report without amounts, in percentages](../captures/rapport-pourcentages-mobile.png)

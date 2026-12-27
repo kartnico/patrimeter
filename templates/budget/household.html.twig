@@ -97,9 +97,7 @@
         <div class="form-row">
             {{ include('budget/_category_fields.html.twig', {household: household, group: category_form ? category_form.group : 'needs', adult: category_form ? category_form.adult : (scope ?? '') ~ '', errors: new_category_errors}) }}
         </div>
-        <div class="actions">
-            <button type="submit" class="btn">{{ 'Créer la catégorie'|trans }}</button>
-        </div>
+        {{ include('_form_actions.html.twig', {submit: 'Créer la catégorie'|trans, cancel: path('app_budget_household', scope is null ? {} : {personne: scope}), primary: false}, with_context = false) }}
     </form>
 </section>
 {% endblock %}

@@ -1,7 +1,6 @@
-/* Patrimeter — report picture: the report card drawn on a canvas (PNG, portrait 4:5), then shared through the phone's
-   share sheet, saved, or posted on a social network. No library and nothing sent by Patrimeter: texts, colours and the
-   pyramid's shapes are read from the page (theme included); the picture never leaves the browser unless the user
-   shares it. */
+/* Patrimeter — report picture: the report card drawn on a canvas (JPEG, portrait 4:5), then handed to the share sheet of the
+   device, or saved where there is none. No library and nothing sent by Patrimeter: texts, colours and the pyramid's shapes
+   are read from the page; the picture never leaves the browser unless the user shares it. */
 (() => {
     'use strict';
 
@@ -10,18 +9,6 @@
     const PADDING = 84;
     const INNER = WIDTH - 2 * PADDING;
 
-    // Web addresses of each network. X, WhatsApp and Mastodon take a text; Facebook and Instagram take none from a
-    // link: their site opens and the saved picture is added to the post there.
-    const NETWORKS = {
-        mastodon: (text, instance) => `https://${instance}/share?text=${encodeURIComponent(text)}`,
-        x: (text) => `https://x.com/intent/post?text=${encodeURIComponent(text)}`,
-        facebook: () => 'https://www.facebook.com/',
-        whatsapp: (text) => `https://wa.me/?text=${encodeURIComponent(text)}`,
-        instagram: () => 'https://www.instagram.com/',
-    };
-    const MASTODON_KEY = 'patrimeter.mastodon-instance';
-    const HOST = /^(?=.{4,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/;
-
     document.addEventListener('DOMContentLoaded', () => {
         const card = document.querySelector('[data-report-card]');
         const panel = document.querySelector('[data-report-share]');
@@ -29,121 +16,56 @@
             return;
         }
         draw(card)
-            .then((blob) => initPanel(panel, new File([blob], panel.dataset.shareFile, { type: 'image/png' })))
+            .then((blob) => initPanel(panel, new File([blob], panel.dataset.shareFile, { type: blob.type })))
             .catch(() => {
                 panel.hidden = false;
-                panel.querySelectorAll('button').forEach((button) => {
-                    button.disabled = true;
-                });
+                panel.querySelector('[data-share]').disabled = true;
                 panel.querySelector('[data-share-status]').textContent = panel.dataset.shareFailed;
             });
     });
 
     function initPanel(panel, file) {
-        const text = panel.dataset.shareText;
+        const button = panel.querySelector('[data-share]');
         const status = panel.querySelector('[data-share-status]');
-        const nativeButton = panel.querySelector('[data-share-native]');
-        const networks = panel.querySelector('[data-share-networks]');
-        const mastodon = panel.querySelector('[data-share-mastodon]');
-        const instance = mastodon.querySelector('input');
         const canShare = Boolean(navigator.canShare && navigator.canShare({ files: [file] }));
-        // On a phone, the share sheet lists the installed apps (Instagram, WhatsApp, Mastodon…) and takes the picture:
-        // one action, instead of network buttons that would all open that same sheet.
-        const phone = canShare && window.matchMedia('(pointer: coarse)').matches;
-
-        const shareNatively = () => {
+        if (!canShare) {
+            button.textContent = panel.dataset.shareSave;
+        }
+        button.addEventListener('click', () => {
             status.textContent = '';
-            navigator.share({ files: [file], text }).catch((error) => {
-                // Closed by the user: nothing to say. Refused by the system or the browser: how to share anyway.
-                if (error?.name !== 'AbortError') {
+            if (!canShare) {
+                save(file);
+                status.textContent = panel.dataset.shareSaved;
+                return;
+            }
+            // The picture alone: with a text beside it, some applications keep the text and lose the picture.
+            navigator.share({ files: [file] }).catch((error) => {
+                // Closed by the user, or already open: nothing to say. Refused by the system or the browser: saved instead.
+                if (error?.name !== 'AbortError' && error?.name !== 'InvalidStateError') {
+                    save(file);
                     status.textContent = panel.dataset.shareRefused;
                 }
             });
-        };
-        const save = () => {
-            const url = URL.createObjectURL(file);
-            const link = document.createElement('a');
-            link.href = url;
-            link.download = file.name;
-            link.hidden = true;
-            document.body.append(link);
-            link.click();
-            link.remove();
-            window.setTimeout(() => URL.revokeObjectURL(url), 30_000);
-        };
-        // On a computer: the picture is saved, then the network opens in a new tab with the text, if it takes one.
-        const publish = (network, host) => {
-            save();
-            window.open(NETWORKS[network](text, host), '_blank', 'noopener,noreferrer');
-            status.textContent = panel.dataset.shareSaved;
-        };
-
-        nativeButton.hidden = !canShare;
-        nativeButton.addEventListener('click', shareNatively);
-        networks.hidden = phone;
-        panel.querySelector('[data-share-download]').addEventListener('click', () => {
-            save();
-            status.textContent = panel.dataset.shareSaved;
-        });
-        // On a computer, each network opens its own site: the picture is saved first, to add to the post there.
-        panel.querySelectorAll('[data-share-network]').forEach((button) => {
-            if (button.dataset.shareNetwork === 'mastodon') {
-                button.setAttribute('aria-expanded', 'false');
-            }
-            button.addEventListener('click', () => {
-                const network = button.dataset.shareNetwork;
-                if (network === 'mastodon') {
-                    mastodon.hidden = !mastodon.hidden;
-                    button.setAttribute('aria-expanded', String(!mastodon.hidden));
-                    if (!mastodon.hidden) {
-                        instance.value = instance.value || readInstance();
-                        instance.focus();
-                    }
-                } else {
-                    publish(network);
-                }
-            });
-        });
-        mastodon.addEventListener('submit', (event) => {
-            event.preventDefault();
-            // "https://mastodon.social/@me" or "@me@mastodon.social" are understood too.
-            const host = instance.value
-                .trim()
-                .toLowerCase()
-                .replace(/^[a-z]+:\/\//, '')
-                .split(/[/?#]/, 1)[0]
-                .replace(/^.*@/, '');
-            if (!HOST.test(host)) {
-                instance.setAttribute('aria-invalid', 'true');
-                status.textContent = panel.dataset.shareInvalid;
-                return;
-            }
-            instance.removeAttribute('aria-invalid');
-            instance.value = host;
-            writeInstance(host);
-            publish('mastodon', host);
         });
         panel.hidden = false;
     }
 
-    // The Mastodon server is remembered in this browser only (a convenience: it may be unavailable).
-    function readInstance() {
-        try {
-            return window.localStorage.getItem(MASTODON_KEY) ?? '';
-        } catch {
-            return '';
-        }
+    function save(file) {
+        const url = URL.createObjectURL(file);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = file.name;
+        link.hidden = true;
+        document.body.append(link);
+        link.click();
+        link.remove();
+        window.setTimeout(() => URL.revokeObjectURL(url), 30_000);
     }
 
-    function writeInstance(host) {
-        try {
-            window.localStorage.setItem(MASTODON_KEY, host);
-        } catch {
-            // Storage refused (private browsing…): the server will be asked again next time.
-        }
-    }
-
-    /** Draws the report card: brand, title, net worth and changes on top, pyramid in the middle, figures at the bottom. */
+    /**
+     * The card as a picture, always in the light colours, readable wherever it is received. A JPEG: messaging applications
+     * turn a PNG into one, and WhatsApp then showed it all black.
+     */
     async function draw(card) {
         if (document.fonts) {
             await document.fonts.ready;
@@ -151,7 +73,27 @@
         const canvas = document.createElement('canvas');
         canvas.width = WIDTH;
         canvas.height = HEIGHT;
-        const ctx = canvas.getContext('2d');
+        // The colours are read from the page, which takes the light theme meanwhile: back to its own before it is shown again.
+        const page = document.documentElement;
+        const theme = page.getAttribute('data-theme');
+        page.setAttribute('data-theme', 'light');
+        try {
+            paint(canvas.getContext('2d', { alpha: false }), card);
+        } finally {
+            if (theme === null) {
+                page.removeAttribute('data-theme');
+            } else {
+                page.setAttribute('data-theme', theme);
+            }
+        }
+
+        return new Promise((resolve, reject) => {
+            canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error('canvas'))), 'image/jpeg', 0.92);
+        });
+    }
+
+    /** Draws the report card: brand, title, net worth and changes on top, pyramid in the middle, figures at the bottom. */
+    function paint(ctx, card) {
         const style = getComputedStyle(card);
         const family = style.fontFamily;
         const font = (weight, size) => `${weight} ${size}px ${family}`;
@@ -345,9 +287,5 @@
             });
         });
         ctx.restore();
-
-        return new Promise((resolve, reject) => {
-            canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error('canvas'))), 'image/png');
-        });
     }
 })();

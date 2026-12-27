@@ -41,7 +41,8 @@
         // browser lets the page write to the clipboard; the text of the element named by data-copy is copied (a list:
         // one item per line), the button says so for two seconds, and the status region announces its
         // data-copied-message (or the region's own message). An icon button (corner of a block of code) keeps its
-        // icons: its tooltip says so, and its is-copied class shows the tick.
+        // icons: its tooltip says so, and its is-copied class shows the tick. A link that also copies (window of an AI
+        // agent) takes its data-copy-label, which says so, then opens its page as usual: the copy starts before.
         const copyStatus = document.querySelector('[data-copy-status]');
         if (navigator.clipboard && window.isSecureContext) {
             document.querySelectorAll('[data-copy]').forEach((button) => {
@@ -50,6 +51,9 @@
                     return;
                 }
                 const iconOnly = button.querySelector('svg') !== null;
+                if (button.dataset.copyLabel) {
+                    button.textContent = button.dataset.copyLabel;
+                }
                 const label = iconOnly ? button.title : button.textContent;
                 const say = (text) => {
                     if (iconOnly) {

@@ -87,7 +87,7 @@ docker compose exec app patrimeter-console app:admin:setup-code
 
 If the wizard reports that Patrimeter does not see HTTPS, add to the reverse proxy rule, **Custom Header** tab, the
 `X-Forwarded-Proto` header with the value `https`. Users and settings are then managed as with Docker
-([Installing with Docker, § 3](docker.en.md#3-starting)).
+([Installing with Docker, § 4](docker.en.md#4-starting)).
 
 ## 5. Updating
 
@@ -101,7 +101,7 @@ docker compose pull
 docker compose up -d
 ```
 
-Tags of the image and going back to the previous version: [Installing with Docker, § 4](docker.en.md#4-updating).
+Tags of the image and going back to the previous version: [Installing with Docker, § 5](docker.en.md#5-updating).
 
 ## 6. Backing up off the NAS
 
@@ -137,7 +137,7 @@ In **Hyper Backup**, then back up the `docker/patrimeter` folder to a destinatio
 online storage), with **client-side encryption**: this folder also holds `patrimeter.env`. A copy is added to
 `offsite` every day: delete the oldest ones from time to time.
 
-To restore an archive, follow [Installing with Docker, § 5](docker.en.md#5-backing-up-and-restoring) from
+To restore an archive, follow [Installing with Docker, § 6](docker.en.md#6-backing-up-and-restoring) from
 `/volume1/docker/patrimeter`. An encrypted copy is first decrypted on the machine of the private key
 ([backup, § 2](backup.en.md#2-copying-off-the-server)); put into `offsite`, it is restored under the name
 `/offsite/patrimeter-YYYYMMDD-HHMMSS.sqlite.gz`.

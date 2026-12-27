@@ -66,42 +66,16 @@
     </footer>
 </article>
 
-{#- Sharing the card as a picture (report.js draws it on a canvas): the phone's share sheet, a download, or a social
-    network. Hidden without JavaScript, where a screenshot remains the way (hint below). Nothing is sent by Patrimeter. -#}
+{#- One button: report.js draws the card as a picture and hands it to the share sheet of the device, or saves it where there is
+    none. Hidden without JavaScript. Nothing is sent by Patrimeter. -#}
 <section class="report-share" aria-labelledby="report-share-title" data-report-share hidden
-         data-share-text="{{ 'Ma pyramide du patrimoine, %month%, établie avec Patrimeter.'|trans({'%month%': month|month_label}) }}"
-         data-share-file="patrimeter-{{ month.toString }}{{ amounts ? '' : '-pourcentages' }}.png"
-         data-share-saved="{{ 'Image enregistrée : ajoutez-la à votre publication.'|trans }}"
-         data-share-failed="{{ 'L\'image n\'a pas pu être créée.'|trans }}"
-         data-share-refused="{{ 'Le partage n\'a pas abouti : enregistrez l\'image, puis ajoutez-la à votre publication.'|trans }}"
-         data-share-invalid="{{ 'Indiquez l\'adresse de votre instance, par exemple mastodon.social.'|trans }}">
-    <h2 id="report-share-title" class="visually-hidden">{{ 'Partager l\'image du rapport'|trans }}</h2>
-    <div class="report-share-main">
-        <button type="button" class="btn btn-primary" data-share-native hidden>{{ 'Partager l\'image…'|trans }}</button>
-        <button type="button" class="btn" data-share-download>{{ 'Enregistrer l\'image'|trans }}</button>
-    </div>
-    {% if amounts %}
-    <p class="report-share-warning small">{{ 'Les montants figurent sur l\'image : publiée sur un réseau social, elle les rend publics.'|trans }}
-        <a href="{{ path('app_report', {mois: month.toString, montants: 0, etoiles: game ? 1 : null}) }}">{{ 'Masquer les montants'|trans }}</a></p>
-    {% endif %}
-    {#- On a computer, each network opens its own site; on a phone, the share sheet above already lists them. -#}
-    <div class="report-share-networks" data-share-networks>
-    <p class="report-share-label small">{{ 'Publier sur'|trans }}</p>
-    <ul class="share-networks">
-        <li><button type="button" class="btn btn-small" data-share-network="mastodon" aria-controls="mastodon-form">Mastodon</button></li>
-        <li><button type="button" class="btn btn-small" data-share-network="x">X (Twitter)</button></li>
-        <li><button type="button" class="btn btn-small" data-share-network="facebook">Facebook</button></li>
-        <li><button type="button" class="btn btn-small" data-share-network="whatsapp">WhatsApp</button></li>
-        <li><button type="button" class="btn btn-small" data-share-network="instagram">Instagram</button></li>
-    </ul>
-    <form class="share-mastodon" id="mastodon-form" data-share-mastodon hidden>
-        <label for="mastodon-instance">{{ 'Votre instance Mastodon'|trans }}</label>
-        <span class="share-mastodon-row">
-            <input type="text" id="mastodon-instance" name="instance" inputmode="url" autocomplete="off" spellcheck="false" placeholder="mastodon.social" required>
-            <button type="submit" class="btn btn-small">{{ 'Publier'|trans }}</button>
-        </span>
-    </form>
-    </div>
+         data-share-file="patrimeter-{{ month.toString }}{{ amounts ? '' : '-pourcentages' }}.jpg"
+         data-share-save="{{ 'Enregistrer l\'image'|trans }}"
+         data-share-saved="{{ 'Image enregistrée : ajoutez-la à votre message.'|trans }}"
+         data-share-refused="{{ 'Le partage n\'a pas abouti : l\'image est enregistrée, ajoutez-la à votre message.'|trans }}"
+         data-share-failed="{{ 'L\'image n\'a pas pu être créée.'|trans }}">
+    <h2 id="report-share-title" class="visually-hidden">{{ 'Partager le rapport'|trans }}</h2>
+    <button type="button" class="btn btn-primary btn-block" data-share>{{ 'Partager l\'image'|trans }}</button>
     <p class="report-share-status small" role="status" data-share-status></p>
 </section>
 
@@ -112,6 +86,7 @@
     {% endif %}
     <a class="btn btn-small" href="{{ path('app_dashboard', {mois: month.toString}) }}">{{ 'Retour au patrimoine'|trans }}</a>
 </nav>
-<p class="report-hint muted small">{{ 'Faites une capture d\'écran de la carte pour l\'envoyer (WhatsApp, Signal, SMS, e-mail…). Elle ne montre que les niveaux de la pyramide, jamais le nom de vos comptes.'|trans }}</p>
+<p class="report-hint muted small">{{ 'L\'image ne montre que les niveaux de la pyramide, jamais le nom de vos comptes.'|trans }}
+    {%- if amounts %} {{ 'Elle montre vos montants : masquez-les avant de la rendre publique.'|trans }}{% endif %}</p>
 {% endif %}
 {% endblock %}

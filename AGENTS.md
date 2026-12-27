@@ -107,6 +107,10 @@ ou aux pages d'installation, lire leur détail :
   les deux langues contrôlées, démonstration comprise ; CHANGELOG daté en français et en anglais ; étiquette annotée
   `vX.Y.Z` sur `main` (seules étiquettes admises) ; Release GitLab
   ([publier une version](docs/developpement.md#5-publier-une-version)).
+- **CHANGELOG et Releases présentés comme ceux de [Carbure](https://github.com/carbure-org/Carbure/releases)** : titre
+  « Patrimeter vX.Y.Z », rubriques à icône toujours dans le même ordre, puis une ligne courte par changement,
+  `type(domaine): phrase`, sans point final. Ni introduction ni détail : ils sont dans la documentation
+  (`ChangelogFormatTest`).
 - **Pipeline complet** (`FULL_PIPELINE=1`) sur la branche avant de fusionner un changement de déploiement, de nginx, de
   sécurité, de l'image ou des parcours de bout en bout ; un seul pipeline à la fois sur le runner. Nouveau job, image
   CI, Renovate : [§ 9.4](docs/developpement.md#94-ci).

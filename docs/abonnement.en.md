@@ -12,7 +12,7 @@ The page that opens follows five steps, ticks those that are done and says what 
 ## 1. What you need
 
 - An instance in `https://`, with registration open and the scheduled tasks running
-  ([Linux](installation.en.md#7-services), [Docker](docker.en.md#3-starting)).
+  ([Linux](installation.en.md#7-services), [Docker](docker.en.md#4-starting)).
 - A Stripe account.
 - For real payments, an **activation key**: bought once on
   [patrimeter.fr](https://patrimeter.fr/en/activation.html), it is valid for the exact address of one instance
@@ -28,19 +28,21 @@ on, in **live mode**.
 
 1. **The key**: in **Developers > API keys**, click **Create a secret key** and choose its permissions: write on
    *Checkout Sessions*, *Customer portal*, *Customers*, *Prices*, *Products* and *Subscriptions*, nothing else.
-2. **The customer portal**: in **Settings > Billing > Customer portal**, allow cancellation, then save, even without
-   changing anything. Your users change their card and cancel there.
-3. **Declined payments**: in **Billing > Revenue recovery > Retries**, choose **Cancel the subscription** after the last
-   retry. Otherwise, a user who no longer pays keeps their access.
-4. **Emails**: in the **Billing** settings, let Stripe tell your customers about a declined payment, the end of a trial
+2. **Declined payments**: by default, Stripe tries them again for two weeks, then cancels the subscription. Keep this
+   setting (**Billing > Revenue recovery > Retries**): otherwise, a user who no longer pays keeps their access.
+3. **Emails**: in the **Billing** settings, let Stripe tell your customers about a declined payment, the end of a trial
    or a renewal. Patrimeter does not send these messages.
+
+Nothing else to set: Patrimeter itself prepares, at Stripe, the portal where your users change their card, read their
+invoices and cancel.
 
 ## 3. Trying it, without paying
 
-1. On the **Subscription** page, paste the test key, set a price per month, per year or both, tick **Charge for access
-   to this instance**, then **Save**.
-2. Patrimeter tries Stripe at once: it opens then closes a payment page, without charging anything, and checks the
-   customer portal. **Check Stripe** runs this test again.
+1. On the **Subscription** page, paste the test key, with a code of your authenticator app: it protects the account that
+   receives the payments. Set a price per month, per year or both, tick **Charge for access to this instance**, then
+   **Save**.
+2. Patrimeter tries Stripe at once: it opens then closes a payment page, without charging anything, and prepares the
+   portal of your users. **Check Stripe** runs this test again.
 3. Create a trial account and pay with the card `4242 4242 4242 4242`, a future date and any code.
 
 No activation key is asked for with a test key.
@@ -64,7 +66,8 @@ The trial subscriptions stop there. The accounts that exist when the mode first 
 | Free access | everything, with nothing to pay |
 
 In **My account**, the **Subscription** tab says what each user pays and the date of the next payment, with three buttons:
-**Change card**, **See my invoices** and **Cancel the subscription**. The API and the AI agents follow the same rule.
+**Change card**, **See my invoices** and **Cancel the subscription**. After a declined payment, **Pay now** leads to the
+late invoice. The API and the AI agents follow the same rule.
 
 ## 6. Day to day
 

@@ -12,7 +12,7 @@ use Symfony\Contracts\HttpClient\Exception\ExceptionInterface;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 
 /**
- * Client of Carbure's MCP server (https://github.com/ltoinel/Carbure): JSON-RPC 2.0 POST "tools/call" on
+ * Client of Carbure's MCP server (https://github.com/carbure-org/Carbure): JSON-RPC 2.0 POST "tools/call" on
  * <instance>/api/mcp, with the user's API token; read-only tools (list_categories, get_budget). Carbure's server has
  * no session: each call stands alone.
  *

@@ -1,7 +1,7 @@
 # Backup and restore
 
 All commands are run as **root**. With Docker, see
-[Installing with Docker, § 5](docker.en.md#5-backing-up-and-restoring) instead.
+[Installing with Docker, § 6](docker.en.md#6-backing-up-and-restoring) instead.
 
 ## What to back up
 

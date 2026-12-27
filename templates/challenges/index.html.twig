@@ -2,8 +2,8 @@
 
 {#-
     Challenges and stars at a glance: the star to aim at now, the pyramid of habits, the streak and its year, then a medal
-    for each challenge. A floor or a medal touched opens its details in a window of the browser (popover attribute, no
-    script). Every value is prepared by GameView and NextStar.
+    for each challenge, from the easiest to win to the hardest. A floor or a medal touched opens its details in a window of
+    the browser (popover attribute, no script). Every value is prepared by GameView and NextStar.
 -#}
 {% block title %}{{ 'Défis'|trans }}{% endblock %}
 
@@ -15,10 +15,12 @@
 
 {{ include('challenges/_next.html.twig', {game: game, next: next_star(game)}, with_context = false) }}
 
+{#- A floor of the pyramid under the pointer is highlighted with its medals, and the other way round (app.js, initHighlights). -#}
+<div data-highlight>
 <div class="game-board">
     <section class="card habit-pyramid" aria-labelledby="pyramid-title">
         <h2 id="pyramid-title">{{ 'Votre pyramide'|trans }}</h2>
-        {{ include('challenges/_pyramid.html.twig', {pyramid: game.pyramid, details: true}, with_context = false) }}
+        {{ include('challenges/_pyramid.html.twig', {pyramid: game.pyramid}, with_context = false) }}
         {% for game_floor in game.pyramid.floors %}
         {{ include('challenges/_floor.html.twig', {game: game, floor: game_floor.floor, state: game_floor.state}, with_context = false) }}
         {% endfor %}
@@ -31,7 +33,7 @@
     <ul class="medals">
         {% for game_card in game.cards %}
         {%- set game_challenge = game_card.challenge -%}
-        <li>
+        <li data-part="{{ game_challenge.floor.value }}">
             <button type="button" class="medal-button" popovertarget="defi-{{ game_challenge.value }}">
                 {{ medal(game_card) }}
                 <strong>{{ game_challenge.title|trans }}</strong>
@@ -47,6 +49,7 @@
         {% endfor %}
     </ul>
 </section>
+</div>
 
 <div class="game-foot">
     <p>{{ 'Repères indicatifs, à adapter à votre situation : ce n\'est pas un conseil en investissement.'|trans }}</p>

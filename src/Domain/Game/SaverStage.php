@@ -35,20 +35,10 @@ enum SaverStage: string
         return (int) array_search($this, self::cases(), true) + 1;
     }
 
-    /**
-     * Challenges that belong to this floor: those that build its habit. Each challenge belongs to exactly one floor.
-     *
-     * @return list<Challenge>
-     */
+    /** @return list<Challenge> those that belong to this floor (Challenge::floor()), from the easiest to win to the hardest */
     public function challenges(): array
     {
-        return match ($this) {
-            self::Discovery => [Challenge::FirstSteps],
-            self::Organized => [Challenge::Streak, Challenge::UpToDate, Challenge::Budget],
-            self::Protected => [Challenge::Precaution, Challenge::Security],
-            self::Serene => [Challenge::NoConsumerCredit],
-            self::Builder => [Challenge::Goal, Challenge::SavingsRate],
-        };
+        return array_values(array_filter(Challenge::cases(), fn(Challenge $challenge): bool => $challenge->floor() === $this));
     }
 
     public function requirement(): string

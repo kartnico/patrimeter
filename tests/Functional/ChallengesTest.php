@@ -18,9 +18,8 @@ use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Challenges and stars: the Défis page (next star, pyramid, streak, medals and their details), the stars announced after
- * the monthly entry and never lost, the saver style, the game turned off and on, the first-steps card. Clock frozen in
- * November 2026.
+ * Challenges and stars: the Défis page (next star, pyramid, streak, medals and their details), the only one that shows them;
+ * the stars kept from the monthly entry on and never lost; the game turned off and on. Clock frozen in November 2026.
  */
 final class ChallengesTest extends FunctionalTestCase
 {
@@ -38,23 +37,11 @@ final class ChallengesTest extends FunctionalTestCase
         $this->logIn();
     }
 
-    public function testStarsAreAnnouncedAfterTheEntryAndNeverLost(): void
+    public function testAStarIsKeptFromTheEntryOnAndNeverLost(): void
     {
         $this->submit('/saisie', ['mois' => '2026-11', 'amounts' => [$this->livret => '5 100']], '/saisie');
         self::assertResponseRedirects('/?mois=2026-11', Response::HTTP_SEE_OTHER);
-        $crawler = $this->client->followRedirect();
-        self::assertStringNotContainsString('étoile', $this->flashes(), 'the stars are announced in the moment, not one message each');
-        // Right after the entry, once: the streak, the pyramid of habits and the stars just earned.
-        self::assertSame('Nouvelles étoiles !', $crawler->filter('#game-moment-title')->text());
-        self::assertStringContainsString('Mois de suite 1 étoile sur 3', $crawler->filter('.moment-medals')->text());
-        $streak = $crawler->filter('.moment-medals li')->reduce(static fn(Crawler $medal): bool => $medal->filter('strong')->text() === 'Mois de suite');
-        self::assertCount(1, $streak->filter('.medal-arc.is-earned'), 'its medal, with the star earned');
-        self::assertSame('3 mois saisis de suite', $crawler->filter('.moment-streak')->text());
-        self::assertCount(5, $crawler->filter('.game-moment .habit-floor'));
-        self::assertCount(0, $crawler->filter('.game-moment button'), 'a picture: its details are on the Défis page');
-        self::assertSame('/defis', $crawler->filter('.game-moment .actions a')->attr('href'));
-        $this->client->request('GET', '/?mois=2026-11');
-        self::assertSelectorNotExists('.game-moment', 'shown once');
+        self::assertSame(1, self::service(GameRepository::class)->stars(self::owner())['streak'], 'kept before the Défis page is opened');
 
         $crawler = $this->client->request('GET', '/defis');
         self::assertResponseIsSuccessful();
@@ -78,35 +65,32 @@ final class ChallengesTest extends FunctionalTestCase
         self::assertSame(1, self::queryInt('SELECT streak_stars FROM game_settings WHERE user_id = ?', [self::owner()->value]), 'in clear for the monthly reminder');
     }
 
-    public function testPendingStarSurvivesReadingChallengesAndSavingWithTheGameOff(): void
+    public function testNothingIsMeasuredWithTheChallengesOff(): void
     {
-        $statements = self::service(StatementRepository::class);
-        $august = Month::fromString('2026-08');
-        $statements->save(self::owner(), $this->livret, $august, 500_000);
-        $this->client->request('GET', '/defis');
-        self::assertResponseIsSuccessful();
-        // The streak no longer qualifies, but the pending award belongs to the owner, not the page.
-        $statements->delete(self::owner(), $this->livret, $august);
         $this->submit('/defis/reglages', ['action' => 'disable'], '/defis');
-        $entry = ['mois' => '2026-10', 'amounts' => [$this->livret => '5 100']];
-        $this->submit('/saisie', $entry, '/saisie');
-        self::assertResponseRedirects('/?mois=2026-10', Response::HTTP_SEE_OTHER);
-        $this->client->followRedirect();
-        self::assertStringContainsString('enregistrée', $this->flashes());
-        self::assertSelectorNotExists('.game-moment', 'challenges off');
-        self::assertSelectorNotExists('.first-steps');
-        self::assertSelectorNotExists('.summary-level');
 
+        $this->submit('/saisie', ['mois' => '2026-11', 'amounts' => [$this->livret => '5 100']], '/saisie');
+
+        self::assertSame(0, self::queryInt('SELECT streak_stars FROM game_settings WHERE user_id = ?', [self::owner()->value]));
         $this->submit('/defis/reglages', ['action' => 'enable'], '/defis');
-        $this->submit('/saisie', $entry, '/saisie');
-        $crawler = $this->client->followRedirect();
-        self::assertStringContainsString('Mois de suite 1 étoile sur 3', $crawler->filter('.moment-medals')->text());
         $this->client->request('GET', '/defis');
-        $this->submit('/saisie', $entry, '/saisie');
-        $crawler = $this->client->followRedirect();
-        self::assertSame('2 mois saisis de suite', $crawler->filter('#game-moment-title')->text());
-        self::assertSelectorNotExists('.moment-medals', 'announced once');
-        self::assertSame(1, self::service(GameRepository::class)->stars(self::owner())['streak']);
+        self::assertSame(1, self::service(GameRepository::class)->stars(self::owner())['streak'], 'the three months still count');
+    }
+
+    /** The Net worth page says nothing of the challenges, neither every day nor right after an entry. */
+    public function testTheNetWorthPageShowsNothingOfTheChallenges(): void
+    {
+        $everyDay = $this->client->request('GET', '/');
+        $this->submit('/saisie', ['mois' => '2026-11', 'amounts' => [$this->livret => '5 100']], '/saisie');
+        $afterAnEntry = $this->client->followRedirect();
+
+        foreach ([$everyDay, $afterAnEntry] as $page) {
+            self::assertSame('Patrimoine Novembre 2026', $page->filter('h1')->text());
+            self::assertDoesNotMatchRegularExpression('/étoile|défi|premiers pas|étage/iu', $page->filter('main')->text());
+            self::assertCount(0, $page->filter('main a[href^="/defis"], main .stars, main .medal'));
+        }
+        // What is missing to see the whole wealth is still said.
+        self::assertSame('Complétez votre patrimoine', $afterAnEntry->filter('#onboarding-title')->text());
     }
 
     public function testTheStarToAimAtNowComesFirst(): void
@@ -154,13 +138,33 @@ final class ChallengesTest extends FunctionalTestCase
         self::assertSame('Prendre le rythme', $organized->filter('h3')->text());
         self::assertSame(['Étage 2 sur 5, en construction', 'Saisir le solde de tous vos comptes pendant trois mois.', 'Mois où tous les comptes sont saisis : 2 sur 3.'], self::paragraphs($organized));
         self::assertSame(['2', '3'], [$organized->filter('progress')->attr('value'), $organized->filter('progress')->attr('max')]);
-        self::assertSame(['Mois de suite', 'Budget saisi', 'Patrimoine à jour'], $organized->filter('.floor-challenges li')->each(static fn(Crawler $line): string => trim(explode('★', str_replace('☆', '★', $line->text()))[0])));
+        self::assertSame(['Budget saisi', 'Patrimoine à jour', 'Mois de suite'], $organized->filter('.floor-challenges li')->each(static fn(Crawler $line): string => trim(explode('★', str_replace('☆', '★', $line->text()))[0])));
         self::assertCount(0, $crawler->filter('#etage-protected progress'), 'the floor to work on only');
         // What to do first when a challenge cannot be measured yet.
         self::assertSame('Renseignez votre foyer et votre budget pour mesurer cette épargne.', self::paragraphs($crawler->filter('#defi-precaution'))[0]);
         self::assertSame('Fixez un objectif d\'épargne pour relever ce défi.', self::paragraphs($crawler->filter('#defi-goal'))[0]);
         self::assertSame(['/budget/foyer', '/saisie/objectifs/nouveau'], [$crawler->filter('#defi-precaution .actions a')->attr('href'), $crawler->filter('#defi-goal .actions a')->attr('href')]);
         self::assertSame(SaverStage::Discovery, self::service(GameRepository::class)->settings(self::owner())['best_floor'], 'the highest floor reached, kept');
+    }
+
+    /** A floor under the pointer is highlighted with the medals of its challenges (app.js, initHighlights). */
+    public function testEachFloorIsTiedToItsMedals(): void
+    {
+        $board = $this->client->request('GET', '/defis')->filter('main [data-highlight]');
+
+        $medals = [];
+        foreach ($board->filter('.medals > li') as $medal) {
+            self::assertInstanceOf(\DOMElement::class, $medal);
+            $medals[$medal->getAttribute('data-part')][] = (new Crawler($medal))->filter('.medal-button strong')->text();
+        }
+        self::assertSame([
+            'discovery' => ['Premiers pas'],
+            'protected' => ['Compte protégé', 'Épargne de précaution'],
+            'organized' => ['Budget saisi', 'Patrimoine à jour', 'Mois de suite'],
+            'serene' => ['Sans crédit conso'],
+            'builder' => ['Taux d\'épargne', 'Objectif'],
+        ], $medals);
+        self::assertSame(['discovery', 'organized', 'protected', 'serene', 'builder'], $board->filter('.habit-floor')->each(static fn(Crawler $floor): string => (string) $floor->attr('data-part')));
     }
 
     public function testTheStreakShowsTheTwelveMonthsOfTheYear(): void
@@ -191,7 +195,7 @@ final class ChallengesTest extends FunctionalTestCase
         self::assertSame(['is-needs', 'is-available'], array_map(static fn(string $challenge): string => explode(' ', (string) self::medal($crawler, $challenge)->filter('svg')->attr('class'))[1], ['first_steps', 'security']));
         // The first steps left lead to their page; the window takes the focus on its closing button.
         self::assertSame(['/budget/foyer', '/saisie', '/biens/nouveau', '/saisie/objectifs/nouveau'], $crawler->filter('#defi-first_steps li a')->each(static fn(Crawler $link): string => (string) $link->attr('href')));
-        self::assertSame(['defi-first_steps', 'hide', ''], [$crawler->filter('#defi-first_steps .game-sheet-close')->attr('popovertarget'), $crawler->filter('#defi-first_steps .game-sheet-close')->attr('popovertargetaction'), $crawler->filter('#defi-first_steps .game-sheet-close')->attr('autofocus')]);
+        self::assertSame(['defi-first_steps', 'hide', ''], [$crawler->filter('#defi-first_steps .dialog-close')->attr('popovertarget'), $crawler->filter('#defi-first_steps .dialog-close')->attr('popovertargetaction'), $crawler->filter('#defi-first_steps .dialog-close')->attr('autofocus')]);
     }
 
     public function testTheNextStarReadsWithTheColonOfTheLanguage(): void
@@ -200,7 +204,7 @@ final class ChallengesTest extends FunctionalTestCase
         $crawler = $this->client->request('GET', '/defis');
 
         // "For the 1st star:" in English, never the French space before the colon.
-        $labels = $crawler->filter('.game-sheet p strong')->each(static fn(Crawler $label): string => $label->text());
+        $labels = $crawler->filter('.dialog p strong')->each(static fn(Crawler $label): string => $label->text());
         self::assertNotSame([], $labels);
         foreach ($labels as $label) {
             self::assertMatchesRegularExpression('/^For the \d+(st|nd|rd|th) star:$/', $label);
@@ -210,7 +214,7 @@ final class ChallengesTest extends FunctionalTestCase
     public function testAFloorThatHeldBeforeIsToRebuild(): void
     {
         // "Alléger ses crédits" was reached on an earlier month: the floors from "Prendre le rythme" up no longer hold.
-        self::service(GameRepository::class)->saveFloors(self::owner(), SaverStage::Serene, SaverStage::Serene);
+        self::service(GameRepository::class)->saveBestFloor(self::owner(), SaverStage::Serene);
 
         $crawler = $this->client->request('GET', '/defis');
 
@@ -218,9 +222,7 @@ final class ChallengesTest extends FunctionalTestCase
         self::assertSame('À reconstruire', $crawler->filter('.habit-floor.is-rebuild .habit-floor-state')->first()->text(), 'seen in words, not by its hatching alone');
         self::assertSame('Étage 2 sur 5, à reconstruire', $crawler->filter('#etage-organized .floor-rank')->text());
         self::assertStringContainsString('Vos étoiles restent acquises', $crawler->filter('#etage-organized .floor-warning')->text());
-        $settings = self::service(GameRepository::class)->settings(self::owner());
-        self::assertSame(SaverStage::Discovery, $settings['floor'], 'the floor standing now');
-        self::assertSame(SaverStage::Serene, $settings['best_floor'], 'the highest floor ever reached is kept');
+        self::assertSame(SaverStage::Serene, self::service(GameRepository::class)->settings(self::owner())['best_floor'], 'the highest floor ever reached is kept');
     }
 
     public function testTheYearOfEntriesGoesBackToTheFirstYearOnly(): void
@@ -239,25 +241,14 @@ final class ChallengesTest extends FunctionalTestCase
         self::assertSame(['Bilan 2025'], $crawler->filter('.streak-years a')->each(static fn(Crawler $link): string => $link->text()));
     }
 
-    public function testTheStyleChangesTheOrderOfTheChallenges(): void
+    public function testTheMedalsGoFromTheEasiestToWinToTheHardest(): void
     {
-        // Chosen in My profile (Défis section), back there afterwards.
-        $crawler = $this->client->request('GET', '/securite');
-        self::assertCount(5, $crawler->filter('#game-title ~ form.style-form input[name="style"]'), 'four styles and none');
-        $this->submit('/defis/style', ['style' => 'project', '_return' => '/securite#game-title'], '/securite');
-        self::assertResponseRedirects('/securite#game-title', Response::HTTP_SEE_OTHER);
-        $crawler = $this->client->followRedirect();
-        self::assertStringContainsString('Style d\'épargnant enregistré : Projet.', $this->flashes());
-        self::assertSame('project', $crawler->filter('input[name="style"][checked]')->attr('value'));
-        // "Premiers pas" first while it is not complete, then the goal first for a project saver.
         $crawler = $this->client->request('GET', '/defis');
-        self::assertSame(['Premiers pas', 'Objectif', 'Taux d\'épargne', 'Budget saisi'], array_slice($crawler->filter('.medal-button strong')->each(static fn(Crawler $title): string => $title->text()), 0, 4));
 
-        $this->submit('/defis/style', ['style' => 'jackpot'], '/defis');
-        $this->client->followRedirect();
-        self::assertStringContainsString('Style inconnu.', $this->flashes());
-        $this->submit('/defis/style', ['style' => ''], '/defis');
-        self::assertNull(self::service(GameRepository::class)->settings(self::owner())['style']);
+        self::assertSame(
+            ['Premiers pas', 'Compte protégé', 'Budget saisi', 'Patrimoine à jour', 'Sans crédit conso', 'Mois de suite', 'Taux d\'épargne', 'Épargne de précaution', 'Objectif'],
+            $crawler->filter('.medal-button strong')->each(static fn(Crawler $title): string => $title->text()),
+        );
     }
 
     public function testTheGameCanBeTurnedOffAndOnAgain(): void
@@ -268,8 +259,6 @@ final class ChallengesTest extends FunctionalTestCase
         self::assertStringContainsString('vos étoiles sont gardées', $this->flashes());
         self::assertSelectorExists('button[value="enable"]');
         self::assertCount(0, $crawler->filter('nav.nav a[href="/defis"]'), 'out of the navigation');
-        $this->client->request('GET', '/');
-        self::assertSelectorNotExists('.first-steps');
         $crawler = $this->client->request('GET', '/securite');
         self::assertCount(1, $crawler->filter('#game-title ~ form button[value="enable"]'), 'turned on again from the profile');
 
@@ -277,28 +266,6 @@ final class ChallengesTest extends FunctionalTestCase
         self::assertResponseRedirects('/', Response::HTTP_SEE_OTHER, 'never another site');
         $this->client->followRedirect();
         self::assertSelectorExists('nav.nav a[href="/defis"]');
-    }
-
-    public function testTheFirstStepsCardCanBeHidden(): void
-    {
-        $crawler = $this->client->request('GET', '/');
-        self::assertSame('1 étoile sur 5', $crawler->filter('.first-steps .stars .visually-hidden')->text(), 'accounts created, November not entered yet');
-        self::assertSame(
-            ['is-done', '', '', '', ''],
-            $crawler->filter('.first-steps-list li')->each(static fn(Crawler $step): string => (string) $step->attr('class')),
-            'the step done at the top, those left to do at the bottom',
-        );
-        self::assertStringContainsString('Créer vos comptes', $crawler->filter('.first-steps-list li')->first()->text());
-        self::assertSelectorExists('.first-steps li:not(.is-done) a[href="/saisie"]', 'the next step');
-        self::assertSelectorExists('.first-steps a[href="/defis"]');
-        self::assertSelectorExists('.first-steps a[href="/securite#game-title"]', 'the saver style, asked while none is chosen');
-
-        $this->submit('/defis/reglages', ['action' => 'hide_first_steps', '_return' => '/'], '/');
-        self::assertResponseRedirects('/', Response::HTTP_SEE_OTHER);
-        $this->client->followRedirect();
-        self::assertSelectorNotExists('.first-steps');
-        $this->client->request('GET', '/defis');
-        self::assertSelectorExists('button[value="show_first_steps"]', 'shown again from the Défis page');
     }
 
     public function testTheSavingsRateChallengeFollowsTheRateTheUserChose(): void
@@ -328,53 +295,6 @@ final class ChallengesTest extends FunctionalTestCase
         $this->client->followRedirect();
         self::assertStringContainsString('Taux d\'épargne visé retiré.', $this->flashes());
         self::assertNull(self::service(GameRepository::class)->settings(self::owner())['savings_rate_target']);
-    }
-
-    public function testTheDashboardMeasuresTheFirstStepsOnly(): void
-    {
-        // August, September, October entered: the streak would earn its first star if the dashboard measured it.
-        self::service(StatementRepository::class)->save(self::owner(), $this->livret, Month::fromString('2026-08'), 500_000);
-
-        $this->client->request('GET', '/');
-        self::assertResponseIsSuccessful();
-        self::assertSelectorExists('.first-steps');
-        $onTheDashboard = self::service(GameRepository::class)->stars(self::owner());
-        self::assertSame(['first_steps' => 1], $onTheDashboard, 'accounts created; the other challenges are left to the Défis page');
-
-        $this->client->request('GET', '/defis');
-        self::assertSame(1, self::service(GameRepository::class)->stars(self::owner())['streak'] ?? 0);
-    }
-
-    public function testTheNetWorthCardShowsTheFloorsWithALinkToTheChallenges(): void
-    {
-        self::service(GameRepository::class)->raise(self::owner(), Challenge::Streak, 3, '2026-11-01');
-        self::service(GameRepository::class)->raise(self::owner(), Challenge::Budget, 2, '2026-11-01');
-
-        // Before any measure of the pyramid (Défis page, monthly entry): the stars alone.
-        $crawler = $this->client->request('GET', '/');
-        self::assertSame('6 étoiles', trim($crawler->filter('.summary .summary-level a')->text()));
-        self::service(GameRepository::class)->saveFloors(self::owner(), SaverStage::Organized, SaverStage::Organized);
-
-        $crawler = $this->client->request('GET', '/');
-
-        $level = $crawler->filter('.summary .summary-level a');
-        self::assertSame('/defis', $level->attr('href'));
-        self::assertStringContainsString('2 étages construits sur 5', $level->text(), 'the floor kept at the last measure');
-        self::assertStringContainsString('6 étoiles', $level->text(), 'five kept, plus the first step of the account created');
-
-        self::service(\Patrimeter\Application\Game\Game::class)->setEnabled(self::owner(), false);
-        $this->client->request('GET', '/');
-        self::assertSelectorNotExists('.summary-level', 'challenges off');
-    }
-
-    public function testTheFirstStepsCardIsGoneOnceTheSixStarsAreKept(): void
-    {
-        self::service(GameRepository::class)->raise(self::owner(), Challenge::FirstSteps, 6, '2026-11-01');
-
-        $this->client->request('GET', '/');
-
-        self::assertResponseIsSuccessful();
-        self::assertSelectorNotExists('.first-steps');
     }
 
     /** Medal of a challenge: the button that opens its details. */

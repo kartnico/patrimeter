@@ -12,7 +12,7 @@ page qui s'ouvre suit cinq étapes, coche celles qui sont faites et dit ce qui m
 ## 1. Ce qu'il faut
 
 - Une instance en `https://`, avec les inscriptions ouvertes et les tâches planifiées en service
-  ([Linux](installation.md#7-services), [Docker](docker.md#3-demarrer)).
+  ([Linux](installation.md#7-services), [Docker](docker.md#4-demarrer)).
 - Un compte Stripe.
 - Pour de vrais paiements, une **clé d'activation** : elle s'achète une fois sur
   [patrimeter.fr](https://patrimeter.fr/activation.html), vaut pour l'adresse exacte d'une instance (`DEFAULT_URI`) et
@@ -28,19 +28,21 @@ tard, en **mode production**.
 1. **La clé** : dans **Développeurs > Clés API**, cliquez sur **Créer une clé secrète** et choisissez ses
    autorisations : écriture sur *Checkout Sessions*, *Customer portal*, *Customers*, *Prices*, *Products* et
    *Subscriptions*, et rien d'autre.
-2. **Le portail client** : dans **Paramètres > Billing > Portail client**, permettez la résiliation, puis enregistrez,
-   même sans rien changer. Vos utilisateurs y changent de carte et y résilient.
-3. **Les paiements refusés** : dans **Billing > Recouvrement de revenus > Relances**, choisissez **Annuler l'abonnement**
-   après la dernière relance. Sinon, un utilisateur qui ne paie plus garde son accès.
-4. **Les e-mails** : dans les paramètres de **Billing**, laissez Stripe prévenir vos clients d'un paiement refusé, d'une
+2. **Les paiements refusés** : par défaut, Stripe les représente pendant deux semaines, puis annule l'abonnement. Gardez
+   ce réglage (**Billing > Recouvrement de revenus > Relances**) : sinon, un utilisateur qui ne paie plus garde son accès.
+3. **Les e-mails** : dans les paramètres de **Billing**, laissez Stripe prévenir vos clients d'un paiement refusé, d'une
    fin d'essai ou d'un renouvellement. Patrimeter n'envoie pas ces messages.
+
+Rien d'autre à régler : Patrimeter prépare lui-même, chez Stripe, le portail où vos utilisateurs changent de carte,
+lisent leurs factures et résilient.
 
 ## 3. Essayer, sans payer
 
-1. Sur la page **Abonnement**, collez la clé de test, fixez un prix par mois, par an ou les deux, cochez **Faire payer
-   l'accès à cette instance**, puis **Enregistrer**.
-2. Patrimeter essaie aussitôt Stripe : il ouvre puis referme une page de paiement, sans rien prélever, et contrôle le
-   portail client. **Vérifier Stripe** recommence cet essai.
+1. Sur la page **Abonnement**, collez la clé de test, avec un code de votre application d'authentification : il protège
+   le compte qui reçoit les paiements. Fixez un prix par mois, par an ou les deux, cochez **Faire payer l'accès à cette
+   instance**, puis **Enregistrer**.
+2. Patrimeter essaie aussitôt Stripe : il ouvre puis referme une page de paiement, sans rien prélever, et prépare le
+   portail de vos utilisateurs. **Vérifier Stripe** recommence cet essai.
 3. Créez un compte d'essai et payez avec la carte `4242 4242 4242 4242`, une date future et un code quelconque.
 
 Aucune clé d'activation n'est demandée avec une clé de test.
@@ -64,7 +66,8 @@ Les abonnements d'essai s'arrêtent là. Les comptes qui existent au premier dé
 | Accès offert | tout, sans rien payer |
 
 Dans **Mon compte**, l'onglet **Abonnement** dit ce que chacun paie et la date du prochain paiement, avec trois
-boutons : **Changer de carte**, **Voir mes factures** et **Résilier**. L'API et les agents IA suivent la même règle.
+boutons : **Changer de carte**, **Voir mes factures** et **Résilier**. Après un paiement refusé, **Payer maintenant** mène
+à la facture en retard. L'API et les agents IA suivent la même règle.
 
 ## 6. Au quotidien
 

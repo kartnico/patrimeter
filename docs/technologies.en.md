@@ -12,6 +12,7 @@ is in
 | [PHP](https://www.php.net/) | language of the application (8.3 to 8.5) | [PHP License](https://www.php.net/license/) |
 | [SQLite](https://sqlite.org/) | database | [public domain](https://sqlite.org/copyright.html) |
 | [nginx](https://nginx.org/) | web server | BSD-2-Clause |
+| [Let's Encrypt](https://letsencrypt.org/), through [uacme](https://github.com/ndilieto/uacme) (container) or [Certbot](https://certbot.eff.org/) (Linux) | free HTTPS certificate, if you choose it | GPL-3.0+ (uacme), Apache-2.0 (Certbot) |
 | [Debian](https://www.debian.org/) | system of the container image and of the CI | [free licenses (DFSG)](https://www.debian.org/social_contract#guidelines) |
 | [Docker](https://www.docker.com/) and [Podman](https://podman.io/) | containers | Apache-2.0 |
 | [tini](https://github.com/krallin/tini) | process 1 of the container | MIT |
@@ -79,4 +80,4 @@ is in
 
 - [Have I Been Pwned](https://haveibeenpwned.com/Passwords): rejecting leaked passwords, through k-anonymity (only the
   first five characters of the password's hash leave).
-- [Carbure](https://github.com/ltoinel/Carbure) (MIT): bank spending tracking, linked to the budget if you wish.
+- [Carbure](https://github.com/carbure-org/Carbure) (MIT): bank spending tracking, linked to the budget if you wish.

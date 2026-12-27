@@ -93,9 +93,21 @@ curl --request POST --header "PRIVATE-TOKEN: <jeton>" \
 
 1. **Branche `chore/version-X.Y.Z`** : dans `CHANGELOG.md` et `CHANGELOG.en.md`, la section de la version,
    `## [X.Y.Z]` (sans date tant qu'elle se prépare), prend la date du jour de publication et son lien de comparaison
-   en bas de page ;
-   sous-section **Installation** si la mise à jour demande une action (nginx, variable, paquet). `VERSION` passe à
-   `X.Y.Z` (`VersionTest` vérifie la concordance). Retirer de `ROADMAP.md` ce qui est livré. La
+   en bas de page. Elle se présente comme les Releases de
+   [Carbure](https://github.com/carbure-org/Carbure/releases) : les rubriques utiles, dans cet ordre, puis une ligne
+   courte par changement, `type(domaine): phrase`, avec le type du commit et sans point final (`ChangelogFormatTest`).
+
+   | Rubrique | En anglais | Contenu |
+   |---|---|---|
+   | ⚠️ Installation | ⚠️ Installation | ce que la mise à jour demande de faire (nginx, variable, paquet) |
+   | 🔒 Sécurité | 🔒 Security | failles corrigées et protections ajoutées |
+   | ✨ Nouveautés | ✨ Features | ce qui apparaît ou change pour l'utilisateur ou l'administrateur |
+   | 🐛 Corrections | 🐛 Fixes | ce qui ne marchait pas |
+   | 📚 Documentation | 📚 Documentation | pages ajoutées ou refaites |
+   | 📦 Dépendances | 📦 Dependencies | bibliothèques et images mises à jour |
+   | Autres changements | Other changes | le reste : CI, outils, code |
+
+   `VERSION` passe à `X.Y.Z` (`VersionTest` vérifie la concordance). Retirer de `ROADMAP.md` ce qui est livré. La
    documentation d'installation et de mise à jour ne cite aucun numéro de version : rien à y changer.
 2. **Contrôle des deux langues**, à chaque version. Les tests de langue ([§ 9.1](#91-tests)) sont verts ; puis, à l'œil,
    ouvrir la démonstration en anglais, la passer en français, et l'inverse : patrimoine, budget, objectifs, défis,
@@ -116,8 +128,8 @@ curl --request POST --header "PRIVATE-TOKEN: <jeton>" \
    barrière de sécurité passés ([étiquettes de l'image](ci.md#etiquettes-de-limage)) ; `github-publish` publie le code,
    le site et la Release GitHub, avec ses fichiers. Un job en échec pour une cause passagère (réseau) se relance
    (*Retry*) : la publication reprend là où elle s'était arrêtée.
-6. **Release GitLab** : *Deploy > Releases > New release*, étiquette `vX.Y.Z`, titre `Patrimeter X.Y.Z`, notes =
-   la section du CHANGELOG en français puis celle de `CHANGELOG.en.md`, et quatre fichiers en liens directs :
+6. **Release GitLab** : *Deploy > Releases > New release*, étiquette `vX.Y.Z`, titre `Patrimeter vX.Y.Z`, les mêmes notes
+   que sur GitHub (`python3 ci/github-release.py --notes vX.Y.Z`), et quatre fichiers en liens directs :
    l'archive `patrimeter-vX.Y.Z.tar.gz` et son empreinte `.sha256` (fichiers du job `release`), que cite l'installation
    sur Linux, puis `compose.yaml` et `patrimeter.env.example` (fichiers de `docker/` à l'étiquette).
 7. **Garder l'archive** : ouvrir le job `release` du pipeline de l'étiquette, bouton *Keep* (sinon elle expire au
@@ -127,7 +139,7 @@ Les mêmes étapes 6 et 7 par l'API :
 
 ```sh
 curl --request POST --header "PRIVATE-TOKEN: <jeton>" --header "Content-Type: application/json" \
-    --data '{"tag_name": "vX.Y.Z", "name": "Patrimeter X.Y.Z", "description": "<notes en Markdown>",
+    --data '{"tag_name": "vX.Y.Z", "name": "Patrimeter vX.Y.Z", "description": "<notes en Markdown>",
              "assets": {"links": [
                {"name": "patrimeter-vX.Y.Z.tar.gz", "link_type": "package",
                 "url": "https://gitlab.example.org/kartzone/patrimeter/-/jobs/artifacts/vX.Y.Z/raw/release/patrimeter-vX.Y.Z.tar.gz?job=release"},
@@ -293,7 +305,8 @@ bin/console    console Symfony
 ci/            scripts de la CI : PHP de Surý, Composer et outils (k6, Nuclei, vacuum, SonarScanner), image CI (php/),
                déploiement réel, archive et image de livraison, audits, publications sur GitHub et Docker Hub
 config/        configuration Symfony (services.yaml et packages/rate_limiter.yaml : paramètres fonctionnels)
-docker/        image de conteneur : Dockerfile, compose.yaml, point d'entrée, nginx, console, modèle de patrimeter.env
+docker/        image de conteneur : Dockerfile, compose.yaml, point d'entrée, nginx, HTTPS sans proxy (https.sh,
+               nginx-https.conf), console, modèle de patrimeter.env
 docs/          documentation d'exploitation et technique : installation, conteneur, mise à jour, sauvegarde, CI…
 documentation/ documentation d'utilisation (Zensical, docs.patrimeter.fr) : pages fr/ et en/, pages de docs/ reprises
 migrations/    migrations Doctrine (SQL explicite)

@@ -110,8 +110,8 @@ final class ChallengeCardTest extends TestCase
         self::assertCount(count(Challenge::cases()), array_unique(array_map(static fn(Challenge $challenge): string => $challenge->value, $challenges)));
 
         $stars = static fn(SaverStage $floor): array => array_map(static fn(ChallengeCard $card): array => [$card->challenge(), $card->stars], $view->floorCards($floor));
-        self::assertSame([[Challenge::Streak, 2], [Challenge::UpToDate, 1], [Challenge::Budget, 0]], $stars(SaverStage::Organized));
-        self::assertSame([[Challenge::Precaution, 0], [Challenge::Security, 1]], $stars(SaverStage::Protected));
+        self::assertSame([[Challenge::Budget, 0], [Challenge::UpToDate, 1], [Challenge::Streak, 2]], $stars(SaverStage::Organized), 'from the easiest to win to the hardest');
+        self::assertSame([[Challenge::Security, 1], [Challenge::Precaution, 0]], $stars(SaverStage::Protected));
         self::assertSame(4, $view->totalStars());
         self::assertSame(SaverLevel::maxStars(), $view->maxStars());
     }
@@ -148,6 +148,6 @@ final class ChallengeCardTest extends TestCase
     {
         $results = array_map(static fn(Challenge $challenge): ChallengeResult => $challenge->evaluate($facts), Challenge::cases());
 
-        return new GameView($facts, $results, $best, null, false, HabitPyramid::of($facts, null));
+        return new GameView($facts, $results, $best, HabitPyramid::of($facts, null));
     }
 }

@@ -10,7 +10,6 @@ use Patrimeter\Domain\Game\FirstStep;
 use Patrimeter\Domain\Game\GameFacts;
 use Patrimeter\Domain\Game\SaverLevel;
 use Patrimeter\Domain\Game\SaverStage;
-use Patrimeter\Domain\Game\SaverStyle;
 use Patrimeter\Domain\Month;
 use PHPUnit\Framework\TestCase;
 
@@ -122,28 +121,5 @@ final class ChallengeTest extends TestCase
         self::assertSame([SaverLevel::count(), null], [$last->number, $last->next]);
         self::assertSame([1, 4], [SaverLevel::of(0)->number, SaverLevel::of(0)->next]);
         self::assertSame(2, SaverLevel::of(4)->number);
-    }
-
-    public function testEveryStyleOrdersEveryChallengeButTheFirstSteps(): void
-    {
-        $expected = array_values(array_filter(Challenge::cases(), static fn(Challenge $challenge): bool => $challenge !== Challenge::FirstSteps));
-        foreach (SaverStyle::cases() as $style) {
-            self::assertSame(self::sorted($expected), self::sorted($style->order()), $style->value);
-        }
-        self::assertSame(self::sorted($expected), self::sorted(SaverStyle::defaultOrder()));
-        self::assertSame(Challenge::Goal, SaverStyle::Project->order()[0]);
-    }
-
-    /**
-     * @param list<Challenge> $challenges
-     *
-     * @return list<string>
-     */
-    private static function sorted(array $challenges): array
-    {
-        $values = array_map(static fn(Challenge $challenge): string => $challenge->value, $challenges);
-        sort($values);
-
-        return $values;
     }
 }

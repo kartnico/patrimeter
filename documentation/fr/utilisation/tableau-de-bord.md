@@ -50,8 +50,8 @@ sur 1 mois et sur 1 an, la pyramide, ce que vous possédez et ce que vous devez.
 - Le rapport montre les niveaux de la pyramide, jamais le nom de vos comptes ni de vos banques.
 - **Masquer les montants** ne garde que les **pourcentages**.
 - **Afficher mes étoiles** ajoute l'étage atteint de votre pyramide d'habitudes et vos étoiles ([défis](defis.md)).
-- **Partager l'image…** ouvre le partage du téléphone, **Enregistrer l'image** la télécharge. Sur ordinateur, le
-  bouton **Publier sur** ouvre Mastodon, X, Facebook, WhatsApp ou Instagram.
+- **Partager l'image** ouvre le partage de votre appareil : WhatsApp, Signal, e-mail… Là où il n'y en a pas, comme sur
+  certains ordinateurs, le même bouton l'enregistre.
 - Patrimeter ne publie rien : seule l'image que vous partagez quitte votre appareil. Avec les montants, elle les
   rend publics.
 

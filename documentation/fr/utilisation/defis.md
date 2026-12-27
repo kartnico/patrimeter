@@ -29,7 +29,7 @@ Vos habitudes forment une pyramide de cinq étages, construite par la base :
 
 La pyramide se recalcule chaque mois. Un étage coché est **construit**. Celui qui se remplit est **en construction** :
 c'est sur lui qu'il faut travailler. Un étage atteint, puis perdu, est **à reconstruire**. Touchez un étage pour voir sa
-condition et ses défis.
+condition et ses défis. Sur un ordinateur, un étage sous la souris se surligne avec ses récompenses.
 
 ## Votre série
 
@@ -40,46 +40,30 @@ pardonné, oublié, à saisir ou à venir. Un clic sur un mois ouvre sa saisie, 
 
 Chaque défi a sa **médaille**, entourée d'autant d'arcs que d'étoiles à gagner : verte quand vous les avez toutes, bleue
 quand le défi avance, grise quand il reste à commencer. Touchez une médaille pour voir où vous en êtes, ce qu'il reste à
-faire et la règle du défi.
+faire et la règle du défi. Les médailles vont de la plus facile à gagner, à gauche, à la plus difficile.
 
 ![Une médaille ouverte, sur un téléphone](../captures/defis-medaille-mobile.png)
 
-| Étage | Défi | Une étoile | Deux étoiles | Trois étoiles |
+| Défi | Une étoile | Deux étoiles | Trois étoiles | Étage |
 |---|---|---|---|---|
-| Faire le point | **Premiers pas** | une étoile par étape faite, cinq en tout (voir plus bas) | | |
-| Prendre le rythme | **Mois de suite** | 3 mois de suite | 6 mois de suite | 12 mois de suite |
-| Prendre le rythme | **Patrimoine à jour** | 1 mois où tous les comptes ont leur solde saisi | 6 mois | 12 mois |
-| Prendre le rythme | **Budget saisi** | 1 mois de budget saisi | 3 mois | 6 mois |
-| Se protéger | **Épargne de précaution** | 1 mois de dépenses de côté | la moitié de votre cible | votre cible |
-| Se protéger | **Compte protégé** | une passkey | une deuxième, en secours | |
-| Alléger ses crédits | **Sans crédit conso** | 1 mois sans crédit à la consommation | 6 mois de suite | 12 mois de suite |
-| Construire | **Objectif** | 25 % de votre objectif le plus avancé | 50 % | 75 % |
-| Construire | **Taux d'épargne** | 1 mois au taux que vous visez | 3 mois de suite | 6 mois de suite |
+| **Premiers pas** | une étoile par étape faite, cinq en tout | | | Faire le point |
+| **Compte protégé** | une passkey | une deuxième, en secours | | Se protéger |
+| **Budget saisi** | 1 mois de budget saisi | 3 mois | 6 mois | Prendre le rythme |
+| **Patrimoine à jour** | 1 mois où tous les comptes ont leur solde saisi | 6 mois | 12 mois | Prendre le rythme |
+| **Sans crédit conso** | 1 mois sans crédit à la consommation | 6 mois de suite | 12 mois de suite | Alléger ses crédits |
+| **Mois de suite** | 3 mois de suite | 6 mois de suite | 12 mois de suite | Prendre le rythme |
+| **Taux d'épargne** | 1 mois au taux que vous visez | 3 mois de suite | 6 mois de suite | Construire |
+| **Épargne de précaution** | 1 mois de dépenses de côté | la moitié de votre cible | votre cible | Se protéger |
+| **Objectif** | 25 % de votre objectif le plus avancé | 50 % | 75 % | Construire |
 
+- Les **premiers pas** : décrire votre foyer, créer vos comptes, saisir les soldes du mois, ajouter votre résidence ou un
+  bien, fixer un premier objectif.
 - Un mois compte comme **saisi** dès qu'un de ses soldes est saisi. Un mois oublié par an est pardonné.
 - L'**épargne de précaution** se mesure en mois de dépenses de votre [budget](budget.md). La cible est celle du foyer :
   3 mois par défaut.
 - Pour le **taux d'épargne**, c'est **vous** qui choisissez le taux visé, de 5 % à 50 %, en touchant sa médaille.
 
 **Une étoile gagnée ne se perd jamais** : seule la pyramide peut redescendre.
-
-## Après la saisie du mois
-
-Après la saisie, la page **Patrimoine** fête une fois vos **nouvelles étoiles** : leurs médailles s'allument, au-dessus
-de votre série et de la pyramide.
-
-## Style d'épargnant
-
-Dans **Mon profil**, section **Défis et étoiles**, vous pouvez choisir un **style** : **Fourmi** (un peu chaque mois),
-**Projet** (un projet daté), **Foyer** (le logement et son crédit d'abord) ou **Horizon** (le long terme). Il change
-seulement l'ordre des défis : ce n'est pas un test de profil de risque.
-
-## Carte « Premiers pas »
-
-Au début, la page **Patrimoine** propose cinq premières étapes : décrire votre foyer, créer vos comptes, saisir les
-soldes du mois, ajouter votre résidence ou un bien, fixer un premier objectif. Chaque étape vaut une étoile, et celles
-qui restent à faire sont en bas de la liste. **Masquer cette carte** la retire ; la médaille **Premiers pas** permet de
-la retrouver.
 
 ## Désactiver les défis
 

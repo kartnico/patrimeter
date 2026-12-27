@@ -1,0 +1,115 @@
+{#-
+    Ways to add this instance to an AI agent (Http\AgentShortcuts): in one click where its publisher documents a link that fills
+    the address in; otherwise a window of the browser copies it, opens the right page and says what to do there, in the words of
+    the publisher's own help (December 2026). Those of the computer are left out on a phone, where nothing would answer (app.css).
+    Variables: shortcuts, mcp_url.
+-#}
+{%- set address = {
+    start: 'Copiez l\'adresse de Patrimeter :'|trans,
+    code: mcp_url,
+    copy: 'Copier l\'adresse de Patrimeter'|trans,
+    copied: 'Adresse copiée dans le presse-papiers.'|trans,
+} -%}
+{%- set windows = {
+    lumo: address|merge({
+        agent: 'Lumo',
+        steps: [
+            'Dans Lumo Desktop, ouvrez <strong>Personnaliser › Connecteurs › Gérer les connecteurs</strong>, puis ajoutez un serveur MCP.'|trans,
+            'Choisissez le transport distant (HTTP), collez l\'adresse et donnez patrimeter pour identifiant et pour nom.'|trans,
+            'Donnez votre accord dans Patrimeter.'|trans,
+        ],
+        hint: 'Les connecteurs n\'existent que dans Lumo Desktop, ni sur le site ni sur le téléphone.'|trans,
+    }),
+    codex: {
+        agent: 'Codex',
+        start: 'Lancez cette commande dans un terminal :'|trans,
+        code: 'codex mcp add patrimeter --url ' ~ mcp_url,
+        copy: 'Copier la commande de Codex'|trans,
+        copied: 'Commande copiée dans le presse-papiers.'|trans,
+        steps: ['Dans le navigateur qui s\'ouvre, donnez votre accord.'|trans],
+        hint: 'Ce réglage sert aussi à l\'application ChatGPT pour ordinateur et à l\'extension Codex de votre éditeur.'|trans,
+    },
+} -%}
+{%- if shortcuts.public %}{% set windows = windows|merge({
+    chatgpt: address|merge({
+        agent: 'ChatGPT',
+        page: shortcuts.chatGpt,
+        steps: [
+            'Cliquez sur <strong>+</strong>, puis sur <strong>Ajouter un serveur MCP personnalisé</strong>.'|trans,
+            'Nommez-le Patrimeter, collez l\'adresse, acceptez l\'avertissement, puis <strong>Créer en tant que plugin</strong>.'|trans,
+            'Installez le plugin et donnez votre accord dans Patrimeter.'|trans,
+        ],
+        hint: 'Ensuite, tapez @ dans une conversation pour l\'appeler. Si l\'ajout n\'apparaît pas, votre formule ChatGPT ne le permet pas.'|trans,
+    }),
+    vibe: address|merge({
+        agent: 'Vibe',
+        page: shortcuts.vibe,
+        steps: [
+            'Ajoutez un connecteur, puis ouvrez l\'onglet des connecteurs MCP personnalisés.'|trans,
+            'Nommez-le patrimeter, collez l\'adresse, puis connectez-le.'|trans,
+            'Donnez votre accord dans Patrimeter.'|trans,
+        ],
+        hint: 'Dans une organisation, seul un administrateur peut ajouter un connecteur.'|trans,
+    }),
+}) %}{% endif -%}
+{#- One agent: a link that adds this instance, or a button that opens the window of that name. -#}
+{%- macro choice(agent, note, link, window) -%}
+{%- set text -%}
+{{ icon('add-box') }}<span><strong>{{ agent }}</strong><br><span class="muted small">{{ note }}</span></span>
+{%- endset -%}
+<li>
+    {% if window %}<button type="button" class="welcome-choice" popovertarget="agent-{{ window }}">{{ text }}</button>
+    {%- else %}<a class="welcome-choice" href="{{ link }}"{% if link starts with 'https:' %} target="_blank" rel="noopener noreferrer"{% endif %}>{{ text }}</a>{% endif %}
+
+</li>
+{%- endmacro -%}
+{% from _self import choice %}
+<section class="card">
+    <h2>{{ 'Connecter un agent IA'|trans }}</h2>
+    <p>{{ 'Un agent IA lit vos données, et ne les modifie que si vous l\'y autorisez. Choisissez le vôtre, puis donnez votre accord dans Patrimeter.'|trans }}</p>
+    <h3>{{ 'En ligne'|trans }}</h3>
+    {% if shortcuts.public %}
+    <ul class="welcome-choices agent-shortcuts">
+        {{ choice('Claude', 'Anthropic', shortcuts.claude, null) }}
+        {{ choice('ChatGPT', 'OpenAI', null, 'chatgpt') }}
+        {{ choice('Vibe', 'Mistral', null, 'vibe') }}
+    </ul>
+    <p class="hint">{{ 'Ces agents se connectent depuis Internet, où votre serveur doit être joignable.'|trans }}</p>
+    {% else %}
+    <p class="hint">{{ 'Claude, ChatGPT et Vibe (Mistral) se connectent depuis Internet. Il leur faut une adresse publique en HTTPS, que ce serveur n\'a pas. Claude Code, lui, fonctionne, avec le réglage plus bas.'|trans }}</p>
+    {% endif %}
+    <div class="agent-on-computer">
+        <h3>{{ 'Sur cet ordinateur'|trans }}</h3>
+        <ul class="welcome-choices agent-shortcuts">
+            {{ choice('Lumo', 'Proton', null, 'lumo') }}
+            {{ choice('Codex', 'OpenAI', null, 'codex') }}
+            {{ choice('VS Code', 'GitHub Copilot', shortcuts.vsCode, null) }}
+            {{ choice('Cursor', 'Éditeur de code'|trans, shortcuts.cursor, null) }}
+        </ul>
+    </div>
+    <p class="hint agent-on-phone">{{ 'Depuis un ordinateur, cette page propose aussi Lumo, Codex, VS Code et Cursor.'|trans }}</p>
+    <p>{{ 'L\'accès s\'affiche en bas de cette page, et vous le retirez quand vous voulez. Ce que l\'agent lit est transmis à son éditeur.'|trans }}</p>
+    {% for name, window in windows %}
+    {%- set id = 'agent-' ~ name -%}
+    <div popover id="{{ id }}" class="card dialog" role="dialog" aria-labelledby="{{ id }}-title">
+        <div class="dialog-head">
+            {{ icon('add-box') }}
+            <h3 id="{{ id }}-title">{{ 'Ajouter à %agent%'|trans({'%agent%': window.agent}) }}</h3>
+            {{ include('_dialog_close.html.twig', {target: id}, with_context = false) }}
+        </div>
+        <ol>
+            <li>
+                {{ window.start }}
+                {{ include('security/_code_block.html.twig', {id: id ~ '-code', code: window.code, label: window.copy, copied: window.copied}, with_context = false) }}
+                {#- The link copies the address as well (app.js), and only says so when the browser lets it. -#}
+                {% if window.page is defined %}<a class="btn btn-primary" href="{{ window.page }}" target="_blank" rel="noopener noreferrer" data-copy="{{ id }}-code" data-copy-label="{{ 'Copier et ouvrir %agent%'|trans({'%agent%': window.agent}) }}" data-copied="{{ 'Adresse copiée'|trans }}" data-copied-message="{{ window.copied }}">{{ 'Ouvrir %agent%'|trans({'%agent%': window.agent}) }}</a>{% endif %}
+
+            </li>
+            {% for step in window.steps %}
+            <li>{{ step|raw }}</li>
+            {% endfor %}
+        </ol>
+        <p class="hint">{{ window.hint }}</p>
+    </div>
+    {% endfor %}
+</section>

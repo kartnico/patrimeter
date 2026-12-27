@@ -27,9 +27,8 @@ final class FakeStripe
     /** Stripe cannot be reached. */
     public bool $down = false;
 
-    /** Settings of the customer portal: saved once by the administrator, and whether users may cancel there. */
-    public bool $portalSaved = true;
-    public bool $portalCancels = true;
+    /** @var list<array<string, mixed>> settings of the customer portal: at first, those that Stripe makes by itself */
+    public array $portals = [['id' => 'bpc_default', 'is_default' => true, 'features' => ['subscription_cancel' => ['enabled' => 'true'], 'subscription_pause' => ['enabled' => 'true']], 'metadata' => []]];
 
     /** @var list<string> customers deleted by the administrator */
     public array $deleted = [];
@@ -62,8 +61,9 @@ final class FakeStripe
             !in_array('Authorization: Bearer ' . self::TEST_KEY, $headers, true) && !in_array('Authorization: Bearer ' . self::LIVE_KEY, $headers, true) => self::error(401, 'Invalid API Key provided'),
             $customer !== null && in_array($customer, $this->deleted, true) => self::error(400, "No such customer: '$customer'", 'resource_missing'),
             $method === 'POST' && $path === 'checkout/sessions' => $this->openCheckout(),
-            $method === 'POST' && $path === 'billing_portal/sessions' => $this->portal(is_array($parameters['flow_data'] ?? null) ? $parameters['flow_data'] : []),
-            $path === 'billing_portal/configurations' => self::json(['object' => 'list', 'data' => $this->portalSaved ? [['features' => ['subscription_cancel' => ['enabled' => $this->portalCancels]]]] : []]),
+            $method === 'POST' && $path === 'billing_portal/sessions' => $this->portal($parameters),
+            $method === 'POST' && $path === 'billing_portal/configurations' => $this->savePortal($parameters),
+            $path === 'billing_portal/configurations' => self::json(['object' => 'list', 'data' => $this->portals]),
             preg_match('~\Acheckout/sessions/(\w+)(/expire)?\z~', $path, $match) === 1 => $this->checkout($match[1], isset($match[2])),
             preg_match('~\Asubscriptions/(\w+)\z~', $path, $match) === 1 => $this->subscription($match[1], $method === 'DELETE'),
             default => self::json(['object' => 'list', 'data' => []]),
@@ -127,16 +127,26 @@ final class FakeStripe
         return self::json(['subscription' => is_string($checkout['subscription']) ? $this->subscriptions[$checkout['subscription']] : null] + $checkout);
     }
 
-    /** @param array<mixed> $flow page of the portal asked for; none: its home page */
-    private function portal(array $flow): ResponseInterface
+    /** @param array<mixed> $parameters without flow_data: the home page of the portal */
+    private function portal(array $parameters): ResponseInterface
     {
+        $flow = is_array($parameters['flow_data'] ?? null) ? $parameters['flow_data'] : [];
         $page = is_string($flow['type'] ?? null) ? $flow['type'] : 'home';
+        $stopped = array_filter($this->subscriptions, static fn(array $subscription): bool => $subscription['cancel_at_period_end'] === true);
 
         return match (true) {
-            !$this->portalSaved => self::error(400, 'No configuration provided and your test mode default configuration has not been created.'),
-            $page === 'subscription_cancel' && !$this->portalCancels => self::error(400, 'The subscription cancellation feature in the portal configuration is disabled.'),
+            !in_array($parameters['configuration'] ?? 'bpc_default', array_column($this->portals, 'id'), true) => self::error(404, 'No such configuration', 'resource_missing'),
+            $page === 'subscription_cancel' && $stopped !== [] => self::error(400, 'The subscription is already set to be canceled at period end.'),
             default => self::json(['id' => 'bps_1', 'url' => "https://billing.stripe.com/p/session/$page"]),
         };
+    }
+
+    /** @param array<mixed> $parameters */
+    private function savePortal(array $parameters): ResponseInterface
+    {
+        $this->portals[] = ['id' => 'bpc_' . count($this->portals), 'is_default' => false, 'features' => $parameters['features'] ?? [], 'metadata' => $parameters['metadata'] ?? []];
+
+        return self::json($this->portals[array_key_last($this->portals)]);
     }
 
     private function subscription(string $id, bool $cancel): ResponseInterface

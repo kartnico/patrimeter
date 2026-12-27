@@ -1,7 +1,7 @@
 # Sauvegarde et restauration
 
 Toutes les commandes sont lancées en **root**. Avec Docker, voir plutôt
-[Installer avec Docker, § 5](docker.md#5-sauvegarder-et-restaurer).
+[Installer avec Docker, § 6](docker.md#6-sauvegarder-et-restaurer).
 
 ## Ce qu'il faut sauvegarder
 

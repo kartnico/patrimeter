@@ -7,6 +7,7 @@ namespace Patrimeter\Controller;
 use Doctrine\DBAL\Connection;
 use Patrimeter\Application\Reminder\EntryReminders;
 use Patrimeter\Domain\PasswordPolicy;
+use Patrimeter\Http\AgentShortcuts;
 use Patrimeter\Http\ApiAvailability;
 use Patrimeter\Http\InternalPath;
 use Patrimeter\Http\Sentences;
@@ -112,11 +113,12 @@ final class SecurityController extends AbstractController
 
     /** AI agents: tokens and applications of the API and the MCP service (404 when both are disabled, ApiAvailability). */
     #[Route('/securite/agents-ia', name: 'app_security_agents', methods: ['GET'])]
-    public function agents(Request $request, ApiTokens $apiTokens, ApiResource $resource): Response
+    public function agents(Request $request, ApiTokens $apiTokens, ApiResource $resource, AgentShortcuts $shortcuts): Response
     {
         return $this->tab($request, self::TAB_AGENTS, [
             'api_grants' => $apiTokens->grantsOf($this->currentUser->user()->id),
             'api_token_days' => ApiTokens::PERSONAL_DAYS,
+            'shortcuts' => $shortcuts,
             'mcp_url' => $resource->mcp(),
             'api_url' => $resource->api(),
         ]);

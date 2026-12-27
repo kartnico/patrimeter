@@ -18,6 +18,7 @@ use Patrimeter\Subscription\SubscriptionStatus;
 use Patrimeter\Tests\Support\FakeStripe;
 use Patrimeter\Tests\Support\FunctionalTestCase;
 use Patrimeter\Tests\Support\TestUsers;
+use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
@@ -222,9 +223,26 @@ final class SubscriptionTest extends FunctionalTestCase
         self::assertSelectorTextContains('#subscription-title', 'Paiement refusé');
         $this->client->request('GET', '/saisie');
         self::assertResponseIsSuccessful();
-        self::assertSelectorTextContains('.flash-error', 'Mettez votre carte à jour');
+        self::assertSelectorTextContains('.flash-error', 'Réglez-le, avec une autre carte si besoin');
 
-        self::assertSame('https://billing.stripe.com/p/session/payment_method_update', $this->portal('Changer de carte'));
+        // Straight to the late invoice: after a new card alone, Stripe tries again days later only.
+        $crawler = $this->client->request('GET', '/securite/abonnement');
+        self::assertSame(['Payer maintenant', 'Résilier'], $crawler->filter('.subscription .actions button')->each(static fn(Crawler $button): string => $button->text()));
+        self::assertSame('https://billing.stripe.com/p/session/home', $this->portal('Payer maintenant'));
+    }
+
+    /** A day of end chosen by the administrator at Stripe: said as it is, and nothing more once it comes before the next payment. */
+    public function testAnEndOnAnotherDayIsSaid(): void
+    {
+        self::charge();
+        $this->logIn();
+        $this->pay();
+        $id = $this->stripe->pay(until: '2026-12-15T12:00:00Z');
+        foreach (['2026-12-01T08:00:00Z' => 'Votre accès s\'arrête le 01/12/2026. Aucun autre paiement n\'est prévu.', '2027-06-30T08:00:00Z' => 'Prochain paiement le 15/12/2026.'] as $day => $sentence) {
+            $this->stripe->subscriptions[$id] = ['cancel_at' => (new \DateTimeImmutable($day))->getTimestamp()] + $this->stripe->subscriptions[$id];
+            $this->client->request('GET', '/securite/abonnement');
+            self::assertStringContainsString($sentence, $this->client->getCrawler()->filter('.subscription')->text());
+        }
     }
 
     /** One button for each thing to do, straight to its page of Stripe, then back here. */
@@ -243,9 +261,30 @@ final class SubscriptionTest extends FunctionalTestCase
             'after_completion' => ['type' => 'redirect', 'redirect' => ['return_url' => 'http://localhost/securite/abonnement/retour']],
         ], $asked['flow_data'] ?? null);
 
-        // Not allowed by the administrator's settings: the portal opens all the same, on its home page.
-        $this->stripe->portalCancels = false;
+        // Stopped in another tab since the page was shown: the portal opens all the same, on its home page.
+        $this->stripe->meanwhile = function (string $path): void {
+            if ($path === 'billing_portal/sessions') {
+                $this->stripe->subscriptions['sub_1'] = ['cancel_at_period_end' => true] + $this->stripe->subscriptions['sub_1'];
+            }
+        };
         self::assertSame('https://billing.stripe.com/p/session/home', $this->portal('Résilier'));
+    }
+
+    /** The portal that Stripe makes by itself lets a user put the subscription on hold: never the one opened here. */
+    public function testThePortalOffersNothingMoreThanThePage(): void
+    {
+        self::charge();
+        $this->logIn();
+        $this->pay();
+        $this->stripe->pay();
+        $this->portal('Voir mes factures');
+        $asked = end($this->stripe->requests)['parameters'] ?? [];
+        self::assertSame('bpc_1', $asked['configuration'] ?? null);
+        self::assertSame(['payment_method_update', 'invoice_history', 'subscription_cancel'], array_keys((array) ($this->stripe->portals[1]['features'] ?? [])));
+
+        // Made once, whoever opens it.
+        $this->portal('Changer de carte');
+        self::assertCount(2, $this->stripe->portals);
     }
 
     public function testStripeUnreachableIsSaidWithoutLosingTheAccess(): void

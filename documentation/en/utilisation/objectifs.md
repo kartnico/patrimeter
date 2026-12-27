@@ -62,8 +62,8 @@ reached** at that pace. When your budget already plans enough, paying in what is
 
 ## Where to see it
 
-The **Goals** page, in the main bar, shows for each goal the **share reached**, its **status**, **what to do** and its
-**flow**, in the colours of the [budget](budget.md) one:
+The **Goals** page, in the main bar, shows for each goal a **gauge** with the share reached in its middle, its
+**status**, **what to do** and its **flow**, in the colours of the [budget](budget.md) one:
 
 | Colour | What it shows |
 |---|---|

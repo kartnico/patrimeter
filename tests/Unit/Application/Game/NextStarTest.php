@@ -115,6 +115,6 @@ final class NextStarTest extends TestCase
             $kept[$result->challenge->value] = max($kept[$result->challenge->value] ?? 0, $result->stars());
         }
 
-        return new GameView($facts, $results, $kept, null, false, HabitPyramid::of($facts, null));
+        return new GameView($facts, $results, $kept, HabitPyramid::of($facts, null));
     }
 }

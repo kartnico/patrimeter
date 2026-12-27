@@ -75,12 +75,12 @@ def main():
         raise RuntimeError('Stable does not match the last release')
     packages = ', '.join(sorted({package for package, _ in before}))
     date = datetime.datetime.now(datetime.timezone.utc).date().isoformat()
-    for lang, heading, note in [('', 'Sécurité', 'Correctifs de dépendances de production'),
-                                ('.en', 'Security', 'Production dependency fixes')]:
+    for lang, heading, note in [('', '🔒 Sécurité', 'security(dépendances): correctifs de sécurité de'),
+                                ('.en', '🔒 Security', 'security(deps): security fixes of')]:
         path = Path(f'CHANGELOG{lang}.md')
         text = path.read_text()
         index = text.index('\n## [')
-        entry = f'\n## [{version}] - {date}\n\n### {heading}\n\n- {note}{" :" if lang == "" else ":"} {packages}.\n'
+        entry = f'\n## [{version}] - {date}\n\n### {heading}\n\n- {note} {packages}\n'
         # Comparison link above that of the last version, to the same site.
         link, site = re.search(rf'^(\[{re.escape(latest[1:])}\]: (\S+)/compare/\S+)$', text, re.M).groups()
         text = text[:index] + entry + text[index:]

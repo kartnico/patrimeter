@@ -15,6 +15,8 @@ use Patrimeter\Domain\Goal\GoalScope;
 use Patrimeter\Domain\Goal\SavingsGoal;
 use Patrimeter\Domain\LoanMode;
 use Patrimeter\Domain\Month;
+use Patrimeter\Http\AgentShortcuts;
+use Patrimeter\Http\PublicUrl;
 use Patrimeter\Infrastructure\Persistence\AccountRepository;
 use Patrimeter\Infrastructure\Persistence\BudgetRepository;
 use Patrimeter\Infrastructure\Persistence\OAuthClientRepository;
@@ -22,6 +24,7 @@ use Patrimeter\Infrastructure\Persistence\OwnershipShareRepository;
 use Patrimeter\Infrastructure\Persistence\SavingsGoalRepository;
 use Patrimeter\Infrastructure\Persistence\StatementRepository;
 use Patrimeter\Infrastructure\Persistence\SubscriptionRepository;
+use Patrimeter\Security\Api\ApiResource;
 use Patrimeter\Security\Vault\Vault;
 use Patrimeter\Subscription\Subscription;
 use Patrimeter\Subscription\SubscriptionStatus;
@@ -35,12 +38,14 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\Mime\Email;
+use Symfony\Component\Routing\RouterInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
  * Renders the main pages (signed in, anonymous and error) as in production, checks that their headings never skip a
- * level (an error of the W3C validator), that each one is entirely in its language, French then English, and, if the
- * HTML_SNAPSHOT_DIR variable is set, saves them for the W3C validator ("w3c" CI job).
+ * level (an error of the W3C validator), that each one is entirely in its language, French then English, that a form
+ * creating something can be left without saving, and, if the HTML_SNAPSHOT_DIR variable is set, saves them for the W3C
+ * validator ("w3c" CI job).
  */
 final class PageSnapshotTest extends FunctionalTestCase
 {
@@ -126,6 +131,18 @@ final class PageSnapshotTest extends FunctionalTestCase
         $this->client->request('GET', '/defis');
         self::assertResponseIsSuccessful();
         $this->saveSnapshot('defis-desactives');
+    }
+
+    /** AI agents tab of a server on the Internet: the agents that connect from there, and what their windows say. */
+    public function testTheAgentsOfAPublicServerRender(): void
+    {
+        self::getContainer()->set(AgentShortcuts::class, new AgentShortcuts(new ApiResource(new PublicUrl(self::getContainer()->get(RouterInterface::class), 'https://patrimoine.example.org'))));
+        $this->logIn();
+
+        $this->client->request('GET', '/securite/agents-ia');
+
+        self::assertSelectorExists('#agent-chatgpt');
+        $this->saveSnapshot('securite-agents-ia-en-ligne');
     }
 
     /** Instance that charges for its access: registration with its price, subscription in each state, way back from Stripe. */
@@ -558,6 +575,7 @@ final class PageSnapshotTest extends FunctionalTestCase
     {
         $this->assertHeadingsDoNotSkipLevels($name);
         $this->assertInOneLanguage($name);
+        $this->assertCreationCanBeLeft($name);
         $directory = getenv('HTML_SNAPSHOT_DIR');
         if (!is_string($directory) || $directory === '') {
             return;
@@ -590,6 +608,18 @@ final class PageSnapshotTest extends FunctionalTestCase
         self::assertStringContainsString('<html lang="en"', $page, $name);
         self::assertSame([], $language->foreignTexts($page, self::NAMES), "$name, en anglais");
         $choose('fr');
+    }
+
+    /** Beside a button that creates something on a user's page, « Annuler » (_form_actions.html.twig); a file to import aside. */
+    private function assertCreationCanBeLeft(string $name): void
+    {
+        $page = new Crawler($this->body());
+        foreach ($page->filter('.nav a[href="/budget"]')->count() === 0 ? [] : $page->filter('main button[type="submit"]') as $button) {
+            $label = trim($button->textContent);
+            if (str_starts_with($label, 'Créer ') && $label !== 'Créer les comptes') {
+                self::assertStringContainsString('Annuler', $button->parentNode->textContent ?? '', "$name : « $label »");
+            }
+        }
     }
 
     /** A heading follows the previous one at most one level deeper, as the W3C validator requires ("h4 follows h2"). */

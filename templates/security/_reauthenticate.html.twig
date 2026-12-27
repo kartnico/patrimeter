@@ -1,7 +1,11 @@
 {#-
-    Identity confirmation (password, less than 5 minutes old), then back to the current tab.
-    Variables: user, return_path, password_label (already translated text).
+    Identity confirmation (password, less than 5 minutes old), then back to the current tab. A demonstration account has
+    no password: a notice says so instead.
+    Variables: user, return_path, password_label, demo_text (already translated texts).
 -#}
+{% if demo_end_time() is not null %}
+{{ include('_demo_notice.html.twig', {text: demo_text}, with_context = false) }}
+{% else %}
 <form method="post" action="{{ path('app_security_reauthenticate') }}" class="form">
     <input type="hidden" name="_csrf" value="{{ csrf_token('patrimeter') }}">
     <input type="hidden" name="_return" value="{{ return_path }}">
@@ -12,3 +16,4 @@
     <input type="password" id="reauth_password" name="password" autocomplete="current-password" required>
     <p class="actions"><button type="submit" class="btn">{{ 'Confirmer mon identité'|trans }}</button></p>
 </form>
+{% endif %}

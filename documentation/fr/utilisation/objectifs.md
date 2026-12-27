@@ -64,8 +64,8 @@ les [postes d'épargne](budget.md#foyer-fiscal-et-categories) à leurs comptes.
 
 ## Où le voir
 
-La page **Objectifs**, dans la barre principale, montre pour chaque objectif la **part atteinte**, son **statut**, **ce
-qu'il y a à faire** et son **flux**, avec les couleurs de celui du [budget](budget.md) :
+La page **Objectifs**, dans la barre principale, montre pour chaque objectif une **jauge** avec la part atteinte en son
+centre, son **statut**, **ce qu'il y a à faire** et son **flux**, avec les couleurs de celui du [budget](budget.md) :
 
 | Couleur | Ce qu'elle montre |
 |---|---|

@@ -5,6 +5,8 @@
 {% block scripts %}{% if tab == 'sign_in' or (tab == 'profile' and has_passkey) %}<script src="{{ asset('js/webauthn.js') }}" defer></script>{% endif %}{% endblock %}
 
 {% block body %}
+{#- End of the demonstration account signed in, which has no password: nothing here asks for one. Null for any other. -#}
+{%- set demo_end = demo_end_time() -%}
 {{ include('_account_tabs.html.twig') }}
 
 {% if tab == 'profile' %}
@@ -106,7 +108,7 @@
 {#- Challenges and stars: on or off for this account (ChallengeController). -#}
 <section class="card" aria-labelledby="game-title">
     <h2 id="game-title">{{ 'Défis et étoiles'|trans }}</h2>
-    <p>{{ 'Des étoiles pour de bonnes habitudes, sur la page Défis et la carte « Premiers pas ». Ce n\'est pas un conseil en investissement.'|trans }}</p>
+    <p>{{ 'Des étoiles pour de bonnes habitudes, sur la page Défis. Ce n\'est pas un conseil en investissement.'|trans }}</p>
     <form method="post" action="{{ path('app_challenges_settings') }}" class="actions">
         <input type="hidden" name="_csrf" value="{{ csrf_token('patrimeter') }}">
         <input type="hidden" name="_return" value="{{ path('app_security', {_fragment: 'game-title'}) }}">
@@ -117,29 +119,6 @@
         <button type="submit" name="action" value="enable" class="btn">{{ 'Activer les défis et les étoiles'|trans }}</button>
         {% endif %}
     </form>
-    {% if game_enabled() %}
-    {#- Saver style: it only orders the challenges (ChallengeController::style). -#}
-    {%- set current_style = saver_style() -%}
-    <form method="post" action="{{ path('app_challenges_style') }}" class="style-form">
-        <input type="hidden" name="_csrf" value="{{ csrf_token('patrimeter') }}">
-        <input type="hidden" name="_return" value="{{ path('app_security', {_fragment: 'game-title'}) }}">
-        <fieldset>
-            <legend>{{ 'Mon style d\'épargnant (facultatif)'|trans }}</legend>
-            <p class="muted small">{{ 'Il change seulement l\'ordre des défis. Il ne dit rien de ce que vous devriez acheter ni du risque à prendre.'|trans }}</p>
-            {% for style in enum_cases('Patrimeter\\Domain\\Game\\SaverStyle') %}
-            <label class="style-choice">
-                <input type="radio" name="style" value="{{ style.value }}"{% if current_style == style %} checked{% endif %}>
-                <span><strong>{{ style.label|trans }}</strong> <span class="muted small">{{ style.description|trans }}</span></span>
-            </label>
-            {% endfor %}
-            <label class="style-choice">
-                <input type="radio" name="style" value=""{% if current_style is null %} checked{% endif %}>
-                <span>{{ 'Aucun style'|trans }}</span>
-            </label>
-        </fieldset>
-        <button type="submit" class="btn btn-small">{{ 'Enregistrer le style'|trans }}</button>
-    </form>
-    {% endif %}
 </section>
 {% endif %}
 
@@ -152,6 +131,9 @@
 <div class="card danger-zone">
     <details><summary>{{ 'Réinitialiser mes données patrimoniales'|trans }}</summary>
         <p>{{ 'Efface vos comptes, soldes, biens, budgets, objectifs, indicateurs, défis, scénarios, rappels, le lien Carbure et les imports famille. Votre compte et vos moyens de connexion sont conservés. Exportez d\'abord ce que vous voulez garder.'|trans }}</p>
+        {% if demo_end %}
+        {{ include('_demo_notice.html.twig', {text: 'Effacer toutes les données d\'un coup n\'y est pas disponible.'|trans}, with_context = false) }}
+        {% else %}
         <form method="post" action="{{ path('app_data_reset') }}" class="form">
             <input type="hidden" name="_csrf" value="{{ csrf_token('patrimeter') }}">
             <label for="reset-password">{{ 'Mot de passe actuel'|trans }}</label>
@@ -159,6 +141,7 @@
             <label><input type="checkbox" name="confirm" value="1" required> {{ 'Je confirme la suppression définitive de mes données patrimoniales.'|trans }}</label>
             <p><button class="btn btn-danger" type="submit">{{ 'Effacer et revenir à Premiers comptes'|trans }}</button></p>
         </form>
+        {% endif %}
     </details>
 </div>
 
@@ -186,6 +169,7 @@
     {{ include('security/_reauthenticate.html.twig', {
         return_path: path('app_security'),
         password_label: 'Pour supprimer votre compte, confirmez votre mot de passe'|trans,
+        demo_text: 'Ce compte et ses données s\'effacent à %time%, ou dès que vous vous déconnectez.'|trans({'%time%': demo_end}),
     }) }}
     {% endif %}
 </section>
@@ -210,6 +194,7 @@
     {{ include('security/_reauthenticate.html.twig', {
         return_path: path('app_security_signin'),
         password_label: 'Pour modifier vos moyens de connexion ou déconnecter vos autres sessions, confirmez votre mot de passe'|trans,
+        demo_text: 'Modifier vos moyens de connexion ou déconnecter vos autres sessions n\'y est pas disponible. Dans votre propre compte, vous confirmerez ici votre mot de passe.'|trans,
     }) }}
     {% endif %}
 </section>
@@ -263,7 +248,7 @@
         <p class="actions"><button type="submit" class="btn">{{ 'Ajouter cet appareil'|trans }}</button></p>
         <p class="field-error" data-webauthn-error hidden>{{ 'L\'enregistrement n\'a pas abouti.'|trans }}</p>
     </form>
-    {% else %}
+    {% elseif not demo_end %}
     {#- Highlighted: adding a FIDO2 device needs a fresh identity confirmation, in the second factor box above. -#}
     <p class="flash identity-notice">{{ icon('lock') }}
         <strong>{{ 'Confirmez votre identité ci-dessus pour ajouter ou modifier un appareil.'|trans }}</strong></p>
@@ -309,7 +294,7 @@
         <input type="hidden" name="_csrf" value="{{ csrf_token('patrimeter') }}">
         <p class="actions"><button type="submit" class="btn">{{ 'Déconnecter mes autres sessions'|trans }}</button></p>
     </form>
-    {% else %}
+    {% elseif not demo_end %}
     <p class="flash identity-notice">{{ icon('lock') }}
         <strong>{{ 'Confirmez votre identité ci-dessus pour déconnecter une session.'|trans }}</strong></p>
     {% endif %}
@@ -392,9 +377,12 @@
     {% endif %}
 </section>
 {% elseif tab == 'agents' %}
+{% if api_available.mcp %}
+{{ include('security/_agent_shortcuts.html.twig', {shortcuts: shortcuts, mcp_url: mcp_url}, with_context = false) }}
+{% endif %}
 <section class="card">
-    <h2>{{ 'Connecter un agent IA'|trans }}</h2>
-    <p>{{ 'Un agent IA (Claude, un assistant de code…) lit vos données par le service MCP, et les modifie si vous l\'y autorisez ; un script passe par l\'API REST. Chacun se connecte avec votre accord dans le navigateur, ou avec un jeton personnel.'|trans }}</p>
+    <h2>{{ 'Autres agents et scripts'|trans }}</h2>
+    <p>{{ 'Un autre agent se règle avec l\'adresse du service MCP, un script avec celle de l\'API REST. Chacun se connecte avec votre accord dans le navigateur, ou avec un jeton personnel.'|trans }}</p>
     {#- Copy buttons (app.js): shown only when the browser lets the page write to the clipboard. -#}
     <dl class="profile agent-urls">
         {% if api_available.mcp %}<div><dt>{{ 'Adresse du service MCP'|trans }}</dt><dd><code id="mcp-url">{{ mcp_url }}</code>
@@ -403,13 +391,11 @@
             <button type="button" class="btn btn-small copy-button" data-copy="api-url" data-copied="{{ 'Copié'|trans }}" aria-label="{{ 'Copier l\'adresse de l\'API REST'|trans }}" hidden>{{ 'Copier'|trans }}</button></dd></div>{% endif %}
     </dl>
     <p class="visually-hidden" role="status" data-copy-status data-copied-message="{{ 'Adresse copiée dans le presse-papiers.'|trans }}"></p>
+    {% if api_available.mcp %}{{ include('security/_agent_examples.html.twig', {mcp_url: mcp_url}) }}{% endif %}
     {% if api_available.api %}<p><a href="{{ path('app_security_api_reference') }}">{{ 'Référence de l\'API de ce serveur'|trans }}</a></p>{% endif %}
     {#- The documentation set for this instance (DOCUMENTATION_URL), in the language of the page; none: no link. -#}
     {% if documentation_url() is not null %}<p><a href="{{ documentation_url('utilisation/api/') }}" rel="help">{{ 'Guide : connecter un agent IA ou un script'|trans }}</a></p>{% endif %}
 </section>
-{% if api_available.mcp %}
-{{ include('security/_agent_examples.html.twig', {mcp_url: mcp_url}) }}
-{% endif %}
 
 <section class="card">
     <h2>{{ 'API et applications'|trans }}</h2>
@@ -440,12 +426,13 @@
             {% endfor %}
         </select>
         <label class="checkbox"><input type="checkbox" name="write" value="1"> {{ 'Autoriser aussi l\'écriture'|trans }}</label>
-        <p class="actions"><button type="submit" class="btn">{{ 'Créer le jeton'|trans }}</button></p>
+        {{ include('_form_actions.html.twig', {submit: 'Créer le jeton'|trans, cancel: path('app_security_agents'), primary: false}, with_context = false) }}
     </form>
     {% else %}
     {{ include('security/_reauthenticate.html.twig', {
         return_path: path('app_security_agents'),
         password_label: 'Pour créer un jeton personnel, confirmez votre mot de passe'|trans,
+        demo_text: 'Créer un jeton personnel n\'y est pas disponible.'|trans,
     }) }}
     {% endif %}
 </section>

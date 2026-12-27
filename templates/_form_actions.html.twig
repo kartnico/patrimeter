@@ -1,0 +1,9 @@
+{#-
+    End of a form that creates or changes something: save it, or leave it without saving anything. Variables: submit
+    (label of the button), cancel (address the user goes back to), primary (false when the page has a more important
+    form).
+-#}
+<div class="actions">
+    <button type="submit" class="btn{{ primary ?? true ? ' btn-primary' }}">{{ submit }}</button>
+    <a class="btn" href="{{ cancel }}">{{ 'Annuler'|trans }}</a>
+</div>

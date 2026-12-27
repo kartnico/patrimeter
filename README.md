@@ -18,6 +18,7 @@ Patrimeter suit chaque mois votre **patrimoine net**, affiché en **pyramide** (
 Tickets publics : [GitHub Issues](https://github.com/kartnico/patrimeter/issues) ; ne signalez pas les vulnérabilités publiquement.
 **Documentation d'utilisation**, en français et en anglais : <https://docs.patrimeter.fr/fr/>.
 Nouveautés : [CHANGELOG.md](CHANGELOG.md) ; feuille de route : [ROADMAP.md](ROADMAP.md) (en anglais).
+**Soutenir le projet** : [offrir un café sur Ko-fi](https://ko-fi.com/kartnico).
 
 ## Fonctionnalités
 
@@ -41,7 +42,7 @@ Nouveautés : [CHANGELOG.md](CHANGELOG.md) ; feuille de route : [ROADMAP.md](ROA
   navigateur, ou en ligne de commande.
 - **Mode abonnement**, facultatif : faire payer l'accès à votre instance, sur votre compte Stripe
   ([documentation](docs/abonnement.md)).
-- **Et aussi** : compte famille, lien avec [Carbure](https://github.com/ltoinel/Carbure), API REST et service MCP,
+- **Et aussi** : compte famille, lien avec [Carbure](https://github.com/carbure-org/Carbure), API REST et service MCP,
   export et import, mode démonstration.
 - Interface en français et en anglais, pensée pour le téléphone (barre latérale sur ordinateur), installable comme une
   application, thème clair ou sombre, accessible.
@@ -61,8 +62,8 @@ Nouveautés : [CHANGELOG.md](CHANGELOG.md) ; feuille de route : [ROADMAP.md](ROA
 Deux façons, avec les prérequis en tête de chaque page :
 
 - **Avec Docker** (ou Podman) : [docs/docker.md](docs/docker.md), y compris sur un NAS Synology
-  ([docs/synology.md](docs/synology.md)). L'image de chaque version est publiée dans Docker Hub :
-  `kartnico/patrimeter`.
+  ([docs/synology.md](docs/synology.md)). HTTPS par Let's Encrypt, avec votre certificat ou derrière votre proxy inverse.
+  L'image de chaque version est publiée dans Docker Hub : `kartnico/patrimeter`.
 - **Sur Linux**, à partir de l'archive d'une version : [docs/installation.md](docs/installation.md).
 - **Mise à jour** : [docs/mise-a-jour.md](docs/mise-a-jour.md) ; **sauvegarde** : [docs/backup.md](docs/backup.md).
 - **Configuration** : variables d'environnement dans `.env.local` (ou `patrimeter.env` avec Docker), modèle commenté

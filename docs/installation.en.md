@@ -12,7 +12,8 @@ Installation from the archive of a version, on your own server. With Docker, see
   `curl` extensions.
 - **nginx**.
 - The `sqlite3`, `openssl`, `curl` and `tar` tools.
-- **HTTPS**, mandatory: a reverse proxy in front of the server, or a certificate on the server ([§ 6](#6-nginx)).
+- **HTTPS**, mandatory: a reverse proxy in front of the server, or a certificate on the server, your own or a free one
+  from Let's Encrypt ([§ 6](#6-nginx)).
 - Optional: an SMTP server, for the emails (registrations, forgotten password, alerts). Without it, accounts are
   created with a simple login, and the administrator gives a
   [new password link](administration.en.md#helping-a-user-who-lost-their-password) to whoever loses theirs.
@@ -108,8 +109,9 @@ systemctl restart "php$PHP-fpm"
 ## 6. nginx
 
 The virtual host serves the files of `public/`, passes to php-fpm only the application's addresses and limits the
-sign-in attempts. Access is restricted to private networks (`allow` directives of
-`/etc/nginx/snippets/patrimeter-app.conf`, to narrow down to your networks). Choose **one** of the two variants.
+sign-in attempts. Access is restricted to private networks (`allow` and `deny` directives of
+`/etc/nginx/snippets/patrimeter-app.conf`, to narrow down to your networks, or to remove to open the site to the
+Internet without a reverse proxy). Choose **one** of the two variants.
 
 ### 6.1 Behind a reverse proxy
 
@@ -145,18 +147,46 @@ location / {
 
 ### 6.2 HTTPS on the server
 
-Put the certificate and its chain into `/etc/ssl/certs/patrimeter.example.org.pem`, the private key into
-`/etc/ssl/private/patrimeter.example.org.key` (readable by root only), then:
+nginx holds the certificate itself, as you choose:
+
+- **your own**: put the certificate, followed by its chain, into `/etc/ssl/certs/patrimeter.example.org.pem`, and the
+  private key into `/etc/ssl/private/patrimeter.example.org.key` (readable by root only);
+- **a free certificate from Let's Encrypt**, with **certbot** (a package of your distribution), which then renews it on
+  its own. The name of the site must point to the server, and port 80 be open from the Internet. By running these
+  commands, you accept the [terms of Let's Encrypt](https://letsencrypt.org/repository/).
+
+<!-- ci:letsencrypt -->
+```sh
+# Name of the site, the one of DEFAULT_URI
+SITE_NAME=patrimeter.example.org
+# Port 80 alone, for Let's Encrypt's check
+install -d -m 0755 /var/www/letsencrypt
+cp /srv/patrimeter/docs/nginx/patrimeter-http.conf /etc/nginx/sites-available/patrimeter-http.conf
+ln -sf ../sites-available/patrimeter-http.conf /etc/nginx/sites-enabled/patrimeter-http.conf
+rm -f /etc/nginx/sites-enabled/default /etc/nginx/sites-enabled/patrimeter.example.org.conf
+nginx -t
+systemctl restart nginx
+# Certificate; nginx reads it again at each renewal
+certbot certonly --webroot --webroot-path /var/www/letsencrypt --domain "$SITE_NAME" --non-interactive \
+    --agree-tos --register-unsafely-without-email --deploy-hook 'systemctl reload nginx'
+# Certificate and key where the virtual host expects them
+ln -sf "/etc/letsencrypt/live/$SITE_NAME/fullchain.pem" "/etc/ssl/certs/$SITE_NAME.pem"
+ln -sf "/etc/letsencrypt/live/$SITE_NAME/privkey.pem" "/etc/ssl/private/$SITE_NAME.key"
+```
+
+Then, in both cases:
 
 <!-- ci:tls -->
 ```sh
 # Without a proxy: TRUSTED_PROXIES is not used
 sed -i '/^TRUSTED_PROXIES=/d' /srv/patrimeter/.env.local
-# Common settings, sign-in limits and virtual host over HTTPS
+# Common settings, sign-in limits, port 80 (to HTTPS) and virtual host over HTTPS
 cp /srv/patrimeter/docs/nginx/patrimeter-app.conf /etc/nginx/snippets/patrimeter-app.conf
 cp /srv/patrimeter/docs/nginx/patrimeter-limits.conf /etc/nginx/conf.d/patrimeter-limits.conf
+cp /srv/patrimeter/docs/nginx/patrimeter-http.conf /etc/nginx/sites-available/patrimeter-http.conf
 cp /srv/patrimeter/docs/nginx/patrimeter-tls.conf /etc/nginx/sites-available/patrimeter.example.org.conf
-# Virtual host enabled, in place of the default site
+# Virtual hosts enabled, in place of the default site
+ln -sf ../sites-available/patrimeter-http.conf /etc/nginx/sites-enabled/patrimeter-http.conf
 ln -sf ../sites-available/patrimeter.example.org.conf /etc/nginx/sites-enabled/patrimeter.example.org.conf
 rm -f /etc/nginx/sites-enabled/default
 # Configuration checked, then restart

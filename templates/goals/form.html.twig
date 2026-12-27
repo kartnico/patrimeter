@@ -137,9 +137,7 @@
         <p class="hint">{{ 'Chaque mois, Patrimeter compare votre rythme à l\'effort encore nécessaire.'|trans }}</p>
         {% endif %}
         <p class="hint" data-goal-when="kind" data-goal-value="independence">{{ 'Repères indicatifs, à adapter à votre situation : ce n\'est pas un conseil en investissement.'|trans }} {{ 'La règle des 4 % est une convention de calcul, pas une garantie.'|trans }}</p>
-        <div class="actions">
-            <button type="submit" class="btn btn-primary">{{ is_new ? 'Créer l\'objectif'|trans : 'Enregistrer'|trans }}</button>
-        </div>
+        {{ include('_form_actions.html.twig', {submit: is_new ? 'Créer l\'objectif'|trans : 'Enregistrer'|trans, cancel: path('app_goal_entry')}, with_context = false) }}
     </form>
 </section>
 

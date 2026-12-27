@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Patrimeter\Tests\Functional;
 
 use Doctrine\DBAL\Connection;
-use Patrimeter\Domain\Game\SaverStyle;
 use Patrimeter\Infrastructure\Persistence\GameRepository;
 use Patrimeter\Security\Vault\RecoveryKey;
 use Patrimeter\Tests\Support\FunctionalTestCase;
@@ -137,7 +136,7 @@ final class PasswordResetTest extends FunctionalTestCase
         self::createAccount(self::MARKER, 'livret_a');
         self::createBudget($owner, 'Alex', 'Logement', 'Loyer', 80_000);
         self::createFamilyMember($owner, 'Lou', 'Livret de Lou', 10_000);
-        self::service(GameRepository::class)->saveStyle($owner, SaverStyle::Ant);
+        self::service(GameRepository::class)->saveSavingsRateTarget($owner, 20);
 
         $this->resetWith($this->resetLink(), ['accept_data_loss' => '1', 'code' => TestUsers::totpCode(static::getContainer())]);
         self::assertResponseRedirects('/connexion', Response::HTTP_SEE_OTHER);

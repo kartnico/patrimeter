@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Patrimeter\Controller;
 
 use Patrimeter\Application\Game\Game;
-use Patrimeter\Domain\Game\SaverStyle;
 use Patrimeter\Http\InternalPath;
 use Patrimeter\Security\CurrentUser;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -19,7 +18,7 @@ use function Symfony\Component\Translation\t;
 
 /**
  * Challenges and stars (Défis page): the pyramid of habits, the challenges of each floor, the year of entries, and the
- * game settings (style, first-steps card, game on or off). The owner always comes from CurrentUser.
+ * game settings (savings rate aimed at, game on or off). The owner always comes from CurrentUser.
  */
 final class ChallengeController extends AbstractController
 {
@@ -46,26 +45,7 @@ final class ChallengeController extends AbstractController
         ]);
     }
 
-    #[Route('/defis/style', name: 'app_challenges_style', methods: ['POST'])]
-    public function style(Request $request): Response
-    {
-        $this->assertOffered();
-        $value = $request->request->getString('style');
-        $style = SaverStyle::tryFrom($value);
-        if ($style === null && $value !== '') {
-            $this->addFlash('error', t('Style inconnu.'));
-        } else {
-            $this->game->setStyle($this->currentUser->id(), $style);
-            $this->addFlash('success', $style === null
-                ? t('Style d\'épargnant retiré.')
-                : t('Style d\'épargnant enregistré : %style%.', ['%style%' => t($style->label())]));
-        }
-
-        // Back to the page of the form: the profile (Défis section) or the Défis page.
-        return $this->redirect(InternalPath::sanitize($request->request->getString('_return', '/defis')), Response::HTTP_SEE_OTHER);
-    }
-
-    /** Game on or off, first-steps card hidden or shown, savings rate aimed at; back to the page that sent the form. */
+    /** Game on or off, savings rate aimed at; back to the page that sent the form. */
     #[Route('/defis/reglages', name: 'app_challenges_settings', methods: ['POST'])]
     public function settings(Request $request): Response
     {
@@ -79,14 +59,6 @@ final class ChallengeController extends AbstractController
             case 'disable':
                 $this->game->setEnabled($owner, false);
                 $this->addFlash('success', t('Défis et étoiles désactivés : vos étoiles sont gardées.'));
-                break;
-            case 'hide_first_steps':
-                $this->game->setFirstStepsHidden($owner, true);
-                $this->addFlash('success', t('Carte « Premiers pas » masquée : elle reste dans Défis.'));
-                break;
-            case 'show_first_steps':
-                $this->game->setFirstStepsHidden($owner, false);
-                $this->addFlash('success', t('Carte « Premiers pas » affichée sur la page Patrimoine.'));
                 break;
             case 'savings_rate':
                 $rate = $request->request->getString('taux');

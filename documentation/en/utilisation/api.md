@@ -16,20 +16,86 @@ The API and the MCP service are **disabled by default**: the instance administra
 
 ## Connecting an AI agent to the MCP service
 
-The "AI agents" tab gives the examples below with the address of your instance, to copy in one click. Here, replace
-`https://patrimeter.example.org/mcp` with that address.
+In My account, "AI agents" tab, choose your agent, then give your approval in Patrimeter. The access is listed at the
+bottom of the tab, and you revoke it whenever you like.
+
+![My account, AI agents tab](../captures/securite-agents-ia-ordinateur.png)
+
+- **Claude**, **VS Code** (GitHub Copilot) and **Cursor** open with the address of your instance already filled in: all
+  that is left is to confirm. For Claude, a single addition serves on the website, on the desktop, on the phone and in
+  Claude Code.
+- **ChatGPT**, **Vibe** (Mistral, formerly Le Chat), **Lumo** (Proton) and **Codex** (OpenAI) have no such link: a
+  window copies what is needed and says what to do. The same steps are below.
+
+Claude, ChatGPT and Vibe connect from the Internet: your instance must be reachable from there over HTTPS. If its
+address does not allow it, the tab does not offer them. The others, and Claude Code, connect from the computer where
+they are installed.
+
+Below, replace `https://patrimeter.example.org/mcp` with the address of the MCP service of your instance, which the tab
+gives you to copy.
+
+### ChatGPT
+
+1. Copy the address of the MCP service and open the [ChatGPT plugins](https://chatgpt.com/plugins).
+2. Select **+**, then **Add custom MCP server**.
+3. Name it Patrimeter, paste the address, accept the warning, then select **Create as a plugin**.
+4. Install the plugin and give your approval in Patrimeter.
+
+Then type `@` in a conversation to call it. If you cannot see this option, your ChatGPT plan does not allow it
+([OpenAI help](https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt)).
+
+### Vibe (Mistral)
+
+1. Copy the address of the MCP service and open the [Vibe connectors](https://chat.mistral.ai/connections).
+2. Select **+ Add Connector**, then the **Custom MCP Connector** tab.
+3. Name it `patrimeter`, without a space, paste the address, then select **Connect**.
+4. Give your approval in Patrimeter.
+
+In an organization, only an administrator can add a connector
+([Mistral documentation](https://docs.mistral.ai/vibe/work/web/connectors/mcp-connectors)).
+
+With Vibe Code, in a terminal, one command is enough; the browser opens for your approval:
+
+```sh
+vibe mcp add patrimeter --url https://patrimeter.example.org/mcp
+```
+
+### Lumo (Proton)
+
+Connectors only exist in [Lumo Desktop](https://proton.me/lumo/download), for macOS, Windows and Linux.
+
+1. Copy the address of the MCP service.
+2. In Lumo Desktop, open **Customize › Connectors › Manage connectors**, then select **Add MCP server**.
+3. Choose the **Remote (HTTP)** transport, paste the address, and enter `patrimeter` as the ID and the display name.
+4. Give your approval in Patrimeter.
+
+By default, Lumo runs each action without asking you. If you allow it to change your data, set those actions to "Ask
+human", in the Functions tab of the connector ([Proton help](https://proton.me/support/lumo-connectors)).
+
+### Codex (OpenAI)
+
+In a terminal; the browser opens for your approval:
+
+```sh
+codex mcp add patrimeter --url https://patrimeter.example.org/mcp
+```
+
+This setting also serves the ChatGPT desktop app and the Codex extension of your editor
+([OpenAI documentation](https://learn.chatgpt.com/docs/extend/mcp)). With a personal token, add
+`--bearer-token-env-var PATRIMETER_TOKEN` to the command.
+
+### Other agents
+
+Any MCP client that supports OAuth 2.1 or a bearer token works. The "AI agents" tab gives the examples below with the
+address of your instance, to copy in one click.
 
 The simplest is **approval in the browser** (OAuth): there is no token to copy, the agent opens Patrimeter's
 authorization page. Otherwise, create a **personal token** and keep it in the `PATRIMETER_TOKEN` environment variable,
 never in a shared file or in a Git repository: whoever holds it reads your data.
 
-Any MCP client that supports OAuth 2.1 or a bearer token works.
+### Claude Code
 
-![My account, AI agents tab](../captures/securite-agents-ia-ordinateur.png)
-
-### Claude
-
-Claude Code, with approval in the browser, then the `/mcp` command in Claude Code:
+With approval in the browser, then the `/mcp` command in Claude Code:
 
 ```sh
 claude mcp add --transport http --scope user patrimeter https://patrimeter.example.org/mcp
@@ -40,20 +106,6 @@ With a personal token (it is then saved in the Claude Code configuration):
 ```sh
 claude mcp add --transport http --scope user patrimeter https://patrimeter.example.org/mcp --header "Authorization: Bearer $PATRIMETER_TOKEN"
 ```
-
-Claude apps (web and desktop): add a custom connector with the address of the MCP service. The connection then comes
-from Anthropic's servers: the instance must be reachable from the Internet.
-
-### Codex (OpenAI)
-
-In `~/.codex/config.toml`, then the `codex mcp login patrimeter` command:
-
-```toml
-[mcp_servers.patrimeter]
-url = "https://patrimeter.example.org/mcp"
-```
-
-With a personal token, add the line `bearer_token_env_var = "PATRIMETER_TOKEN"`.
 
 ### GitHub Copilot
 

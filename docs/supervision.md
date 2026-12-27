@@ -6,7 +6,8 @@ donnent aucune donnée d'utilisateur ; nginx ne les sert, comme le reste du site
 à `/etc/nginx/snippets/patrimeter-app.conf` un `location ^~ /sante` avec ses propres `allow`.
 
 N’exposez aucune des deux routes sur Internet : l’espace disque et l’âge des sauvegardes renseignent sur le serveur.
-Avec un proxy inverse, filtrez dès le point d’entrée public : nginx peut ne voir que l’adresse privée du proxy.
+Avec un proxy inverse, filtrez dès le point d’entrée public : nginx peut ne voir que l’adresse privée du proxy. Quand le
+conteneur publie lui-même le site en HTTPS ([Docker, § 3](docker.md#3-publier-en-https)), il s'en charge.
 
 | Adresse | Format | Pour |
 |---|---|---|

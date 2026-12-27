@@ -12,27 +12,23 @@ use Patrimeter\Domain\Game\GameFacts;
 use Patrimeter\Domain\Game\HabitPyramid;
 use Patrimeter\Domain\Game\SaverLevel;
 use Patrimeter\Domain\Game\SaverStage;
-use Patrimeter\Domain\Game\SaverStyle;
 use Patrimeter\Domain\Game\StarAction;
 use Patrimeter\Domain\Game\Streak;
 
 /**
  * The game of a user this month: each challenge measured now and what to do for its next star, the best stars ever
- * reached (kept, never lowered), the pyramid of habits (its floors and the one to work on), the entry streak and the
- * declared style.
+ * reached (kept, never lowered), the pyramid of habits (its floors and the one to work on) and the entry streak.
  */
 final class GameView
 {
     /**
-     * @param list<ChallengeResult> $results in the order of the style, "Premiers pas" first while it is not complete
+     * @param list<ChallengeResult> $results in the order of Challenge, from the easiest to win to the hardest
      * @param array<string, int>    $best    best stars by challenge, this month's included
      */
     public function __construct(
         public readonly GameFacts $facts,
         public readonly array $results,
         private readonly array $best,
-        public readonly ?SaverStyle $style,
-        public readonly bool $firstStepsHidden,
         public readonly HabitPyramid $pyramid,
     ) {}
 
@@ -82,7 +78,7 @@ final class GameView
         return $this->facts->streak();
     }
 
-    /** @return list<ChallengeCard> the challenges, in the order of the style */
+    /** @return list<ChallengeCard> the challenges, from the easiest to win to the hardest */
     public function cards(): array
     {
         return array_map($this->card(...), $this->results);
@@ -91,7 +87,7 @@ final class GameView
     /** @return list<ChallengeCard> those of a floor of the pyramid */
     public function floorCards(SaverStage $floor): array
     {
-        return array_values(array_filter($this->cards(), static fn(ChallengeCard $card): bool => in_array($card->challenge(), $floor->challenges(), true)));
+        return array_values(array_filter($this->cards(), static fn(ChallengeCard $card): bool => $card->challenge()->floor() === $floor));
     }
 
     private function card(ChallengeResult $result): ChallengeCard

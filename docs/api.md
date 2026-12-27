@@ -90,7 +90,7 @@ curl -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' -X PU
 | `GET /api/v1/history?from=&to=` | Patrimoine net mois par mois |
 | `GET /api/v1/properties?month=` | Biens : valeur, part, crédits, valeur nette |
 | `GET /api/v1/goals?month=` | Objectifs d'épargne : valeur atteinte, effort nécessaire, rythme, statut, mois projeté |
-| `GET /api/v1/challenges` | Défis et étoiles du mois : étoiles et niveau, étages de la pyramide d'habitudes, style d'épargnant, série de saisies, chaque défi avec ses paliers ; avec le rappel « pas un conseil en investissement » |
+| `GET /api/v1/challenges` | Défis et étoiles du mois : étoiles et niveau, étages de la pyramide d'habitudes, série de saisies, chaque défi avec ses paliers ; avec le rappel « pas un conseil en investissement » |
 | `GET /api/v1/projection?set=` | Projection à long terme du patrimoine hors résidence principale, en euros d'aujourd'hui, avec un jeu d'hypothèses enregistré (`set`, liste dans `sets`) ou les valeurs de départ (aucun rendement) : cible et année d'indépendance financière, variantes (hypothèses basses et hautes, sans épargne, un point de moins, sans pensions), chaque année jusqu'à l'horizon ; avec le rappel « pas un conseil en investissement » |
 | `GET /api/v1/budget?month=` | Budget du foyer en vigueur : totaux, catégories et postes avec leur montant, revenus de chacun, répartition du compte commun |
 | `PATCH`, `DELETE /api/v1/budget/{mois}` | Budget d'un mois : seuls les montants envoyés changent (`lines`, `incomes`, `child_incomes`, `split_rule`, `first_adult_share_millionths`), tout ou rien ; la suppression rend ceux d'un mois antérieur |
@@ -119,9 +119,10 @@ et le consentement. Par exemple avec Claude Code :
 claude mcp add --transport http patrimeter https://patrimeter.example.org/mcp
 ```
 
-Exemples pour Claude, Codex, GitHub Copilot et Hermes Agent, avec OAuth ou un jeton personnel :
-[connecter un agent IA](https://docs.patrimeter.fr/fr/utilisation/api/#connecter-un-agent-ia-au-service-mcp) ; l'onglet
-« Agents IA » de Mon compte les donne avec l'adresse de l'instance.
+Dans Mon compte, l'onglet « Agents IA » ajoute l'instance à Claude, VS Code ou Cursor en un clic, guide l'ajout à
+ChatGPT, Vibe (Mistral), Lumo (Proton) et Codex, et donne les réglages des autres agents, avec OAuth ou un jeton
+personnel :
+[connecter un agent IA](https://docs.patrimeter.fr/fr/utilisation/api/#connecter-un-agent-ia-au-service-mcp).
 
 | Outil | Portée | Rôle |
 |---|---|---|

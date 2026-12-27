@@ -8,7 +8,6 @@ use Patrimeter\Application\Calendar;
 use Patrimeter\Application\PortfolioService;
 use Patrimeter\Application\Welcome\BeginnerQuestions;
 use Patrimeter\Application\Welcome\StarterAccounts;
-use Patrimeter\Domain\Game\SaverStyle;
 use Patrimeter\Domain\Level;
 use Patrimeter\Infrastructure\Persistence\AccountRepository;
 use Patrimeter\Security\CurrentUser;
@@ -122,7 +121,7 @@ final class WelcomeController extends AbstractController
     }
 
     /**
-     * @param array<array-key, mixed> $answers answers given, by type code (and "style")
+     * @param array<array-key, mixed> $answers answers given, by type code
      * @param array<array-key, mixed> $amounts exact amounts typed, by type code
      * @param array<string, string>   $errors  by type code
      */
@@ -130,7 +129,6 @@ final class WelcomeController extends AbstractController
     {
         return $this->render('welcome/questions.html.twig', [
             'questions' => $this->questions->questions(),
-            'styles' => SaverStyle::cases(),
             'answers' => $answers,
             'amounts' => $amounts,
             'errors' => $errors,

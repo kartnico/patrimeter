@@ -44,14 +44,14 @@ final class DataTransferController extends AbstractController
 
         return $this->render('data/index.html.twig', [
             'user' => $user,
-            'reauthenticated' => $this->reauthentication->isFresh($request),
+            'reauthenticated' => $this->mayExport($request),
         ]);
     }
 
     #[Route('/donnees/export', name: 'app_data_export', methods: ['POST'])]
     public function export(Request $request): Response
     {
-        if (!$this->reauthentication->isFresh($request)) {
+        if (!$this->mayExport($request)) {
             $this->addFlash('error', t('Pour exporter vos données, confirmez d\'abord votre identité.'));
 
             return $this->redirectToRoute('app_data', status: Response::HTTP_SEE_OTHER);
@@ -125,5 +125,11 @@ final class DataTransferController extends AbstractController
         ));
 
         return $response;
+    }
+
+    /** A fresh identity confirmation, except for a demonstration account: it has no password, and only example data. */
+    private function mayExport(Request $request): bool
+    {
+        return $this->currentUser->user()->isDemo() || $this->reauthentication->isFresh($request);
     }
 }

@@ -46,7 +46,7 @@
     <form method="post" action="{{ path('app_admin_subscription_test') }}">
         <input type="hidden" name="_csrf" value="{{ csrf_token('patrimeter') }}">
         <p class="actions"><button type="submit" class="btn">{{ 'Vérifier Stripe'|trans }}</button></p>
-        <p class="hint">{{ 'Ouvre puis referme une page de paiement, sans rien prélever, et contrôle le portail où vos utilisateurs résilient.'|trans }}</p>
+        <p class="hint">{{ 'Ouvre puis referme une page de paiement, sans rien prélever, et prépare le portail où vos utilisateurs résilient.'|trans }}</p>
     </form>
     {% endif %}
 </section>
@@ -65,6 +65,11 @@
                     {%- else -%}
                     {{ 'Dans Stripe : Développeurs, Clés API, Créer une clé secrète. Avec une clé de test, tout s\'essaie sans payer.'|trans }}
                     {%- endif %}</p>
+            </div>
+            <div class="field">
+                <label for="mode-code">{{ 'Code de votre application d\'authentification'|trans }}</label>
+                <input type="text" id="mode-code" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 ]{6,7}" maxlength="7" aria-describedby="mode-code-hint">
+                <p class="hint" id="mode-code-hint">{{ 'Seulement pour changer la clé : c\'est son compte qui reçoit les paiements.'|trans }}</p>
             </div>
             {% if key_removable %}<button type="submit" form="remove-stripe-key" class="btn btn-small">{{ 'Retirer la clé'|trans }}</button>{% endif %}
         </li>

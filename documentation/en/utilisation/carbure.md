@@ -1,6 +1,6 @@
 # Carbure: actual versus planned
 
-[Carbure](https://github.com/ltoinel/Carbure) is a free, self-hosted spending tracker: it fetches your bank
+[Carbure](https://github.com/carbure-org/Carbure) is a free, self-hosted spending tracker: it fetches your bank
 transactions and sorts them into categories. Linked to **your** Carbure instance, Patrimeter compares your **actual
 spending** each month with the **planned** [budget](budget.md).
 
@@ -12,7 +12,8 @@ spending** each month with the **planned** [budget](budget.md).
 3. In Patrimeter, [My account](securite.md), **Carbure** tab: enter the address of your instance (for example
    `https://carbure.home.lan`) and the token, then **Link Carbure**.
 
-The token is encrypted with your key and never shown again.
+As long as no instance is linked, the **Budget** page offers to do it too. The token is encrypted with your key and never
+shown again.
 
 ![Link with Carbure](../captures/budget-carbure-ordinateur.png)
 

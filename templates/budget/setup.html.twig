@@ -29,9 +29,7 @@
         <input type="hidden" name="_csrf" value="{{ csrf_token('patrimeter') }}">
         {{ include('budget/_household_fields.html.twig', {household: null, form: form}) }}
         <p class="hint">{{ 'Des catégories et des postes vous sont proposés : renommez-les, ajoutez-en ou supprimez-les à votre guise.'|trans }}</p>
-        <div class="actions">
-            <button type="submit" class="btn btn-primary">{{ 'Créer le budget'|trans }}</button>
-        </div>
+        {{ include('_form_actions.html.twig', {submit: 'Créer le budget'|trans, cancel: path('app_dashboard')}, with_context = false) }}
     </form>
 </section>
 {% endblock %}

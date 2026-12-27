@@ -7,25 +7,23 @@ namespace Patrimeter\Infrastructure\Persistence;
 use Doctrine\DBAL\Connection;
 use Patrimeter\Domain\Game\Challenge;
 use Patrimeter\Domain\Game\SaverStage;
-use Patrimeter\Domain\Game\SaverStyle;
 use Patrimeter\Domain\UserId;
 use Patrimeter\Infrastructure\Crypto\Aead;
 use Patrimeter\Security\Vault\Vault;
 
 /**
- * Challenges and stars of a user (`game_settings` table). Declared saver style, savings rate aimed at, floors of the
- * pyramid of habits (standing at the last measure, highest ever reached) and best stars of each challenge hold no amount,
- * but tell of the situation of the household: encrypted together with the owner's data key (context tied to the owner).
- * Left in clear: challenges shown or not, first-steps card hidden, and the stars of the entry streak, which the monthly
- * reminder reads without the key.
+ * Challenges and stars of a user (`game_settings` table). Savings rate aimed at, highest floor of the pyramid of habits ever
+ * reached and best stars of each challenge hold no amount, but tell of the situation of the household: encrypted together
+ * with the owner's data key (context tied to the owner). Left in clear: challenges shown or not, and the stars of the entry
+ * streak, which the monthly reminder reads without the key.
  *
- * @phpstan-type Star array{stars: int, earned_on: string, pending: int}
- * @phpstan-type Kept array{style: ?string, savings_rate_target: ?int, floor: ?string, best_floor: ?string, stars: array<string, Star>}
- * @phpstan-type Change array{style?: ?string, savings_rate_target?: ?int, floor?: ?string, best_floor?: ?string, stars?: array<string, Star>}
+ * @phpstan-type Star array{stars: int, earned_on: string}
+ * @phpstan-type Kept array{savings_rate_target: ?int, best_floor: ?string, stars: array<string, Star>}
+ * @phpstan-type Change array{savings_rate_target?: ?int, best_floor?: ?string, stars?: array<string, Star>}
  */
 final class GameRepository
 {
-    private const array NOTHING = ['style' => null, 'savings_rate_target' => null, 'floor' => null, 'best_floor' => null, 'stars' => []];
+    private const array NOTHING = ['savings_rate_target' => null, 'best_floor' => null, 'stars' => []];
     /** Changes made at the same time by two pages: attempts before giving up. */
     private const int ATTEMPTS = 5;
 
@@ -50,19 +48,14 @@ final class GameRepository
     /**
      * Defaults when nothing is stored.
      *
-     * @return array{enabled: bool, style: ?SaverStyle, first_steps_hidden: bool, savings_rate_target: ?int, floor: ?SaverStage, best_floor: ?SaverStage}
+     * @return array{savings_rate_target: ?int, best_floor: ?SaverStage}
      */
     public function settings(UserId $owner): array
     {
-        $row = $this->row($owner);
-        $kept = $this->kept($owner, $row['ciphertext']);
+        $kept = $this->kept($owner, $this->row($owner)['ciphertext']);
 
         return [
-            'enabled' => $row['enabled'],
-            'style' => $kept['style'] === null ? null : SaverStyle::tryFrom($kept['style']),
-            'first_steps_hidden' => $row['first_steps_hidden'],
             'savings_rate_target' => $kept['savings_rate_target'],
-            'floor' => $kept['floor'] === null ? null : SaverStage::tryFrom($kept['floor']),
             'best_floor' => $kept['best_floor'] === null ? null : SaverStage::tryFrom($kept['best_floor']),
         ];
     }
@@ -76,30 +69,16 @@ final class GameRepository
         );
     }
 
-    public function saveFirstStepsHidden(UserId $owner, bool $hidden): void
-    {
-        $this->connection->executeStatement(
-            'INSERT INTO game_settings (user_id, first_steps_hidden) VALUES (?, ?)
-             ON CONFLICT(user_id) DO UPDATE SET first_steps_hidden = excluded.first_steps_hidden',
-            [$owner->value, (int) $hidden],
-        );
-    }
-
-    public function saveStyle(UserId $owner, ?SaverStyle $style): void
-    {
-        $this->change($owner, static fn(): array => ['style' => $style?->value]);
-    }
-
     /** Savings rate aimed at, in whole percent (1 to 90); null: none chosen. */
     public function saveSavingsRateTarget(UserId $owner, ?int $percent): void
     {
         $this->change($owner, static fn(): array => ['savings_rate_target' => $percent]);
     }
 
-    /** Floor of the pyramid of habits standing at this measure, and the highest floor ever reached. */
-    public function saveFloors(UserId $owner, ?SaverStage $floor, ?SaverStage $best): void
+    /** Highest floor of the pyramid of habits ever reached. */
+    public function saveBestFloor(UserId $owner, ?SaverStage $floor): void
     {
-        $this->change($owner, static fn(): array => ['floor' => $floor?->value, 'best_floor' => $best?->value]);
+        $this->change($owner, static fn(): array => ['best_floor' => $floor?->value]);
     }
 
     /** @return array<string, int> best stars reached, by challenge (value of Challenge) */
@@ -108,25 +87,11 @@ final class GameRepository
         return array_map(static fn(array $star): int => $star['stars'], $this->kept($owner, $this->row($owner)['ciphertext'])['stars']);
     }
 
-    /** @return array<string, int> newly claimed announcements, keyed by challenge */
-    public function claimAnnouncements(UserId $owner): array
-    {
-        $awards = [];
-        $this->change($owner, static function (array $kept) use (&$awards): array {
-            $pending = array_filter($kept['stars'], static fn(array $star): bool => $star['pending'] === 1);
-            $awards = array_map(static fn(array $star): int => $star['stars'], $pending);
-
-            return ['stars' => array_merge($kept['stars'], array_map(static fn(array $star): array => ['pending' => 0] + $star, $pending))];
-        });
-
-        return $awards;
-    }
-
     /** Keeps the stars of a challenge if they beat the best ones stored (never lowers them). */
     public function raise(UserId $owner, Challenge $challenge, int $stars, string $today): void
     {
         $this->change($owner, static fn(array $kept): array => $stars <= ($kept['stars'][$challenge->value]['stars'] ?? 0) ? [] : [
-            'stars' => array_merge($kept['stars'], [$challenge->value => ['stars' => $stars, 'earned_on' => $today, 'pending' => 1]]),
+            'stars' => array_merge($kept['stars'], [$challenge->value => ['stars' => $stars, 'earned_on' => $today]]),
         ]);
     }
 
@@ -142,17 +107,16 @@ final class GameRepository
         }
     }
 
-    /** @return array{enabled: bool, first_steps_hidden: bool, streak_stars: int, ciphertext: ?string} */
+    /** @return array{enabled: bool, streak_stars: int, ciphertext: ?string} */
     private function row(UserId $owner): array
     {
         $row = $this->memory->get($owner, 'game_settings', fn(): array|false => $this->connection->fetchAssociative(
-            'SELECT enabled, first_steps_hidden, streak_stars, ciphertext FROM game_settings WHERE user_id = ?',
+            'SELECT enabled, streak_stars, ciphertext FROM game_settings WHERE user_id = ?',
             [$owner->value],
         ));
 
-        return $row === false ? ['enabled' => true, 'first_steps_hidden' => false, 'streak_stars' => 0, 'ciphertext' => null] : [
+        return $row === false ? ['enabled' => true, 'streak_stars' => 0, 'ciphertext' => null] : [
             'enabled' => Row::int($row, 'enabled') === 1,
-            'first_steps_hidden' => Row::int($row, 'first_steps_hidden') === 1,
             'streak_stars' => Row::int($row, 'streak_stars'),
             'ciphertext' => Row::nullableString($row, 'ciphertext'),
         ];
@@ -224,14 +188,12 @@ final class GameRepository
             if (is_string($challenge) && is_array($all[$challenge])) {
                 /** @var array<string, mixed> $star */
                 $star = $all[$challenge];
-                $stars[$challenge] = ['stars' => Row::int($star, 'stars'), 'earned_on' => Row::string($star, 'earned_on'), 'pending' => Row::int($star, 'pending')];
+                $stars[$challenge] = ['stars' => Row::int($star, 'stars'), 'earned_on' => Row::string($star, 'earned_on')];
             }
         }
 
         return [
-            'style' => Row::nullableString($data, 'style'),
             'savings_rate_target' => Row::nullableInt($data, 'savings_rate_target'),
-            'floor' => Row::nullableString($data, 'floor'),
             'best_floor' => Row::nullableString($data, 'best_floor'),
             'stars' => $stars,
         ];

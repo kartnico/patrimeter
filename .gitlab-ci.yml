@@ -51,8 +51,8 @@ variables:
   RECOMMENDED_PHP_VERSION: "8.5"
   # Node 26 (LTS) on Debian 13: PHP is also installed on it from the Surý repository.
   NODE_IMAGE: "public.ecr.aws/docker/library/node:26-trixie-slim@sha256:d1bc497dd8ceb2b022365a924f667bca16d1cfe64079911ede70f426a8346818"
-  PYTHON_IMAGE: "public.ecr.aws/docker/library/python:3.15-slim-trixie@sha256:614f36057c9e5cc2d5e0f537d9e6986170e27bc010d05aefe969ab3e11da9f5f"
-  VNU_IMAGE: "ghcr.io/validator/validator@sha256:337fe2ca0a192bc888ab8c06da6780c70b8cc0fa759d8c41e8601b7de67e3cdb"
+  PYTHON_IMAGE: "public.ecr.aws/docker/library/python:3.15-slim-trixie@sha256:0f67aa500f18586fe4e9bb124c4431661e28e5254fddab76027fc8b8fc751b8a"
+  VNU_IMAGE: "ghcr.io/validator/validator@sha256:4bf1a4d1f44dc2cd5efc1ac7c411c701e7dc60f44d6bb36f2e05162128cddc3a"
   GITLEAKS_IMAGE: "ghcr.io/gitleaks/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f"
   MAILPIT_IMAGE: "ghcr.io/axllent/mailpit:v1.35.1@sha256:1f1a10999bb1ff72519f4d2693b1e08d878dd90f3beeb6abb5ecf1889f960721"
   # Trivy: never the compromised versions 0.69.4 to 0.69.6.
@@ -67,7 +67,7 @@ variables:
   # a new image, built by the first pipeline that needs it. PHP jobs (ci/php/Dockerfile): PHP 8.3 to 8.5 from Surý and
   # Composer already installed. Playwright jobs (ci/e2e/Dockerfile): the Node image, with PHP and the system packages
   # of Chromium.
-  CI_PHP_IMAGE: "$CI_REGISTRY_IMAGE/ci-php:11a5f5970371"
+  CI_PHP_IMAGE: "$CI_REGISTRY_IMAGE/ci-php:80dfc1695da3"
   CI_E2E_IMAGE: "$CI_REGISTRY_IMAGE/ci-e2e:0249722e2921"
   # Container image built on every full pipeline, tested (smoke test, Trivy) before any publication.
   CI_IMAGE: "$CI_REGISTRY_IMAGE:ci-$CI_PIPELINE_ID"
@@ -76,7 +76,7 @@ variables:
   # fuse-overlayfs of its storage.conf, which fails without privileges (probe pipelines 1804 and 1806).
   BUILDAH_IMAGE: "quay.io/buildah/stable:v1.46.1-immutable@sha256:12132e724a8a5c7e6970c3fced03f3db6c8077d9afa08803df274df4cf3de846"
   # renovate: datasource=pypi depName=semgrep
-  SEMGREP_VERSION: "1.188.0"
+  SEMGREP_VERSION: "1.189.0"
   # OpenSSF Scorecard (scorecard job): release pinned by its version and the SHA-256 of its Linux archive.
   # renovate: datasource=docker depName=ghcr.io/ossf/scorecard extractVersion=^v(?<version>.+)$
   SCORECARD_VERSION: "5.7.0"
@@ -84,7 +84,7 @@ variables:
   # Deployed instance scanned by Nuclei on the security schedule and on demand (job "nuclei-production", docs/ci.md); empty: no scan.
   PRODUCTION_URL: "https://patrimeter.example.org"
   # Renovate (job "renovate", daily schedule with RENOVATE=1, renovate.json): pinned image.
-  RENOVATE_IMAGE: "ghcr.io/renovatebot/renovate:45.44.2-full@sha256:18797d2d1e349bf5a864638e6bf6841cf527429afb019b4a6faf3da2d898f634"
+  RENOVATE_IMAGE: "ghcr.io/renovatebot/renovate:45.50.0-full@sha256:0b67b5758b94c71ebee4ca75ba3962b325cef0d68df519b729100c05196b9c8d"
   # Generator of the user documentation (documentation/, published by GitHub Pages).
   # renovate: datasource=pypi depName=zensical
   ZENSICAL_VERSION: "0.1.6"
@@ -299,20 +299,21 @@ npm:
 
 # ---------------------------------------------------------------- lint
 
-# Syntax on the oldest and the most recent supported versions.
+# Syntax of every file on each supported version, in a single job: the CI image holds the three.
 php-lint:
   stage: lint
   rules:
     - !reference [.not-tag, rules]
     - !reference [.not-security-scan, rules]
     - when: on_success
-  extends: .php
+  image: $CI_PHP_IMAGE
   needs: [ci-php-image]
-  parallel:
-    matrix:
-      - PHP_VERSION: ["8.3", "8.4", "8.5"]
   script:
-    - find bin/console config migrations public src tests tools -name '*.php' -o -name console | xargs -n1 php -l > /dev/null
+    - |
+      for version in 8.3 8.4 8.5; do
+        "php$version" -v | head -n 1
+        find bin/console config migrations public src tests tools -name '*.php' -o -name console | xargs -n50 "php$version" -l > /dev/null
+      done
 
 # On the oldest supported version, as PHP-CS-Fixer recommends.
 coding-style:
@@ -1292,6 +1293,11 @@ container-publish:
   environment: public/dockerhub
   resource_group: public-dockerhub
   interruptible: false
+  # A passing network cut must not leave the image unpublished (daily pipeline 2211, Fedora mirror unreachable). A new
+  # attempt takes up where the previous one stopped: what is already published stays (tests/deployment/promote-image.sh).
+  retry:
+    max: 2
+    when: script_failure
   image: $BUILDAH_IMAGE
   needs:
     - job: container-image

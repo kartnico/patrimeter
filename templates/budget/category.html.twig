@@ -28,9 +28,7 @@
         <div class="form-row">
             {{ include('budget/_category_fields.html.twig', {household: household, group: form ? form.group : category.group.value, adult: form ? form.adult : (category.adult ?? '') ~ '', errors: category_errors}) }}
         </div>
-        <div class="actions">
-            <button type="submit" class="btn btn-primary">{{ 'Enregistrer'|trans }}</button>
-        </div>
+        {{ include('_form_actions.html.twig', {submit: 'Enregistrer'|trans, cancel: back_url}, with_context = false) }}
     </form>
 </section>
 

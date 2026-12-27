@@ -9,7 +9,7 @@
     <a class="btn btn-small" href="{{ path('app_budget') }}">{{ 'Voir le budget'|trans }}</a>
 </div>
 <p class="sheet-lead">{{ 'Carbure classe vos opérations bancaires. Une fois relié, Patrimeter y lit vos dépenses réelles de chaque mois et les compare à votre budget.'|trans }}
-    <a href="https://github.com/ltoinel/Carbure" rel="noopener noreferrer external">github.com/ltoinel/Carbure</a></p>
+    <a href="https://github.com/carbure-org/Carbure" rel="noopener noreferrer external">github.com/carbure-org/Carbure</a></p>
 
 {% if errors is not empty %}
 <p class="flash flash-error" role="alert">{{ icon('alert') }}{{ 'Certains champs sont invalides. Corrigez les champs signalés.'|trans }}</p>
@@ -36,9 +36,7 @@
             <p class="hint" id="carbure-token-hint">{{ 'Dans Carbure : Réglages, Jetons d\'API, puis Créer (de préférence avec une durée limitée). Son serveur MCP doit être activé. Laissez vide pour garder le jeton déjà enregistré.'|trans }}</p>
             {% if errors.token is defined %}<p class="field-error" id="err-token">{{ errors.token|trans }}</p>{% endif %}
         </div>
-        <div class="actions">
-            <button type="submit" class="btn btn-primary">{{ link ? 'Enregistrer et relire les catégories'|trans : 'Relier Carbure'|trans }}</button>
-        </div>
+        {{ include('_form_actions.html.twig', {submit: link ? 'Enregistrer et relire les catégories'|trans : 'Relier Carbure'|trans, cancel: path('app_budget')}, with_context = false) }}
     </form>
 </section>
 

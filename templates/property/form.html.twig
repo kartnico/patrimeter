@@ -86,6 +86,6 @@
         </div>
         <p class="actions"><button type="button" class="btn btn-small" data-loan-add hidden>{{ 'Ajouter un crédit'|trans }}</button></p>
     </section>
-    <p class="actions"><button type="submit" class="btn btn-primary">{{ 'Créer le bien'|trans }}</button></p>
+    {{ include('_form_actions.html.twig', {submit: 'Créer le bien'|trans, cancel: path('app_properties')}, with_context = false) }}
 </form>
 {% endblock %}

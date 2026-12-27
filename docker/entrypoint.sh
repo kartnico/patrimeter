@@ -4,7 +4,7 @@
 #   scheduler  scheduled tasks (purges, database maintenance), like patrimeter-scheduler.service;
 #   backup     daily backup of the database into /var/backups/patrimeter (patrimeter-backup);
 #   selftest   check of the image when it is built (throwaway database, nothing is kept);
-#   other      command run as is (patrimeter-console, patrimeter-restore, sh…).
+#   other      command run as is (patrimeter-console, patrimeter-restore, patrimeter-https, sh…).
 set -euo pipefail
 
 cd "$PATRIMETER_DIR"
@@ -71,6 +71,33 @@ serve() {
     return "$status"
 }
 
+# HTTPS without a reverse proxy, in front of the site started by selftest: the sign-in page, which must know that it is
+# read over HTTPS (HSTS header). Throwaway certificate.
+selftest_https() {
+    local folder=/etc/patrimeter/certificate https served=1
+    install -d -m 0700 "$folder"
+    openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes -days 1 -subj /CN=patrimeter.test \
+        -addext subjectAltName=DNS:patrimeter.test -keyout "$folder/key.pem" -out "$folder/certificate.pem" 2> /dev/null
+    DEFAULT_URI=https://patrimeter.test PATRIMETER_HTTPS_APPLICATION=127.0.0.1:8080 PATRIMETER_HTTPS_HTTP_PORT=8081 \
+        patrimeter-https certificate &
+    https=$!
+    for _ in $(seq 1 30); do
+        if DEFAULT_URI=https://patrimeter.test patrimeter-https check; then
+            php -r '
+                $context = stream_context_create(["http" => ["header" => "Host: patrimeter.test"], "ssl" => ["peer_name" => "patrimeter.test", "verify_peer" => false]]);
+                $page = "https://127.0.0.1:8443/connexion";
+                $headers = array_change_key_case((array) get_headers($page, true, $context));
+                exit(isset($headers["strict-transport-security"]) && str_contains((string) file_get_contents($page, false, $context), "Patrimeter") ? 0 : 1);' && served=0
+            break
+        fi
+        sleep 1
+    done
+    kill -TERM "$https" 2>/dev/null
+    wait "$https" || true
+    rm -rf /etc/patrimeter /run/patrimeter-https
+    return "$served"
+}
+
 case "${1:-web}" in
     web)
         prepare
@@ -97,10 +124,11 @@ case "${1:-web}" in
         done
         ;;
     selftest)
-        # Throwaway secrets, empty database: full start, sign-in page served, then everything is erased.
+        # Throwaway secrets, empty database: full start, sign-in page served over HTTP then over HTTPS, then everything is
+        # erased.
         export APP_SECRET="$(php -r 'echo bin2hex(random_bytes(32));')"
         export AUTH_SECRET_KEY="$(php -r 'echo base64_encode(random_bytes(32));')"
-        export DEFAULT_URI=http://localhost:8080
+        export DEFAULT_URI=http://localhost:8080 TRUSTED_PROXIES=127.0.0.1
         prepare
         serve &
         server=$!
@@ -111,11 +139,15 @@ case "${1:-web}" in
             fi
             sleep 1
         done
+        if [ "${ok:-0}" = 1 ] && ! selftest_https; then
+            echo "patrimeter : la page de connexion ne répond pas en HTTPS." >&2
+            exit 1
+        fi
         kill -TERM "$server" 2>/dev/null
         wait "$server" || true
         rm -rf var/* var/.[!.]* /run/php
         [ "${ok:-0}" = 1 ] || { echo "patrimeter : la page de connexion ne répond pas." >&2; exit 1; }
-        echo "Image contrôlée : migrations appliquées, page de connexion servie."
+        echo "Image contrôlée : migrations appliquées, page de connexion servie, en HTTPS aussi."
         ;;
     *)
         exec "$@"

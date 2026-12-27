@@ -8,7 +8,7 @@ In both cases, the database is **backed up automatically** before any change.
 
 ## 1. With Docker
 
-See [Installing with Docker, § 4](docker.en.md#4-updating): `docker compose pull`, then `docker compose up -d`. On a
+See [Installing with Docker, § 5](docker.en.md#5-updating): `docker compose pull`, then `docker compose up -d`. On a
 Synology NAS: [Installing on Synology, § 5](synology.en.md#5-updating).
 
 ## 2. On Linux

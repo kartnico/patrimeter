@@ -97,7 +97,7 @@ Des montants approximatifs suffisent pour commencer : ils sont marqués **à aff
 ![Répondre à quelques questions](../captures/bienvenue-questions-mobile.png)
 ![Saisie express des premiers comptes](../captures/saisie-express-mobile.png)
 
-Ensuite, la carte **Premiers pas** vous guide jusqu'à voir tout votre patrimoine ([défis](defis.md)).
+Ensuite, la page **Défis** propose vos **premiers pas**, une étoile chacun ([défis](defis.md)).
 
 ## Thème et langue
 

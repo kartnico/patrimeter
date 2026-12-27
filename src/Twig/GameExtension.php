@@ -7,7 +7,6 @@ namespace Patrimeter\Twig;
 use Patrimeter\Application\Game\Game;
 use Patrimeter\Application\Game\GameView;
 use Patrimeter\Application\Game\NextStar;
-use Patrimeter\Domain\Game\SaverStyle;
 use Patrimeter\Domain\Game\StarAction;
 use Patrimeter\Security\CurrentUser;
 use Patrimeter\Security\DemoGuard;
@@ -17,8 +16,8 @@ use Twig\TwigFunction;
 
 /**
  * Challenges in the templates: whether they are shown to the signed-in user (instance setting and their own choice, for
- * the Défis item of the main navigation and the first-steps card), the saver style they declared (profile page), the
- * medal of a challenge, the ring of all the stars, the star to aim at now and the pages where stars are earned.
+ * the Défis item of the main navigation), the medal of a challenge, the ring of all the stars, the star to aim at now and the
+ * pages where stars are earned.
  */
 final class GameExtension extends AbstractExtension implements ResetInterface
 {
@@ -50,7 +49,6 @@ final class GameExtension extends AbstractExtension implements ResetInterface
         return [
             new TwigFunction('game_enabled', $this->isEnabled(...)),
             new TwigFunction('game_offered', $this->game->isOffered(...)),
-            new TwigFunction('saver_style', $this->style(...)),
             new TwigFunction('medal', MedalSvg::render(...), ['is_safe' => ['html']]),
             new TwigFunction('star_ring', StarRingSvg::render(...), ['is_safe' => ['html']]),
             new TwigFunction('star_route', $this->route(...)),
@@ -62,13 +60,6 @@ final class GameExtension extends AbstractExtension implements ResetInterface
     public function reset(): void
     {
         $this->enabled = null;
-    }
-
-    public function style(): ?SaverStyle
-    {
-        $user = $this->currentUser->authenticated();
-
-        return $user === null ? null : $this->game->style($user->id);
     }
 
     /** Route where an action (StarAction or FirstStep) is done; null without one, or if a demonstration cannot go there. */

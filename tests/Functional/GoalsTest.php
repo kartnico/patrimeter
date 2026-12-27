@@ -54,7 +54,8 @@ final class GoalsTest extends FunctionalTestCase
 
         $goal = $this->client->request('GET', '/objectifs')->filter('section.goal');
         self::assertStringContainsString('Trop tôt pour juger', $goal->filter('.goal-status')->text());
-        self::assertSame('55 % atteint', self::plain($goal->filter('.goal-percent')->text()));
+        self::assertSame('55 % atteint', self::plain($goal->filter('.goal-gauge')->text()));
+        self::assertCount(1, $goal->filter('.goal-gauge svg.goal-ring .goal-ring-reached'), 'its ring around the figure');
         self::assertSame('Mettez de côté 450 € par mois pour tenir la date. Le rythme se mesurera à partir du mois prochain.', self::plain($goal->filter('.goal-advice')->text()));
         // Its flow, for a computer and for a phone: no pace yet, nothing is on its way.
         self::assertCount(2, $goal->filter('figure.goal-flow svg.sankey'));

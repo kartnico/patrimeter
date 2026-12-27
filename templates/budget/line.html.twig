@@ -72,9 +72,7 @@
             {{ lf.error(line_errors, 'account') }}
             <p class="hint">{{ 'Pour un poste d\'épargne : le versement prévu sera comparé chaque mois à l\'évolution du solde de ce compte.'|trans }}</p>
         </div>
-        <div class="actions">
-            <button type="submit" class="btn btn-primary">{{ 'Enregistrer'|trans }}</button>
-        </div>
+        {{ include('_form_actions.html.twig', {submit: 'Enregistrer'|trans, cancel: back_url}, with_context = false) }}
     </form>
 </section>
 

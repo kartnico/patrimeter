@@ -494,6 +494,23 @@
     </div>
 </section>
 
+{#- What Carbure would add to this page, until the user links their instance. -#}
+{% if carbure_offered %}
+<section class="sheet" aria-labelledby="carbure-offer-title">
+    <h2 id="carbure-offer-title">{{ 'Comparez avec vos dépenses réelles'|trans }}</h2>
+    <p>{{ 'Carbure est une application libre, à installer chez vous : elle récupère vos opérations bancaires et les range par catégories. Une fois votre compte Carbure relié à Patrimeter :'|trans }}</p>
+    <ul>
+        <li>{{ 'cette page compare chaque mois le prévu et le réel, catégorie par catégorie ;'|trans }}</li>
+        <li>{{ 'l\'écart montre tout de suite où vous dépassez votre budget ;'|trans }}</li>
+        <li>{{ 'vous ne ressaisissez rien, et Patrimeter ne modifie rien dans Carbure.'|trans }}</li>
+    </ul>
+    <p class="actions">
+        <a class="btn" href="{{ path('app_budget_carbure') }}">{{ 'Relier Carbure'|trans }}</a>
+        <a class="btn" href="https://github.com/carbure-org/Carbure" rel="noopener noreferrer external">{{ 'Découvrir Carbure'|trans }}</a>
+    </p>
+</section>
+{% endif %}
+
 {% if not view.isCarried and not read_only %}
 <section class="sheet danger-zone" aria-labelledby="budget-delete-title">
     <h2 id="budget-delete-title">{{ 'Montants de ce mois'|trans }}</h2>

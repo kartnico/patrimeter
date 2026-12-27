@@ -143,4 +143,4 @@ On Linux, the commands run with `runuser -u www-data -- php /srv/patrimeter/bin/
 - The `/admin/connexion` sign-in page is rate-limited by nginx like the other sign-in forms.
 - The setup code is written to no log, and the single-use tokens of the addresses (activation link, password
   reset…) are masked in nginx's access log (`patrimeter` format). A reverse proxy must do the same
-  ([installation, § 6.1](installation.en.md#61-behind-a-reverse-proxy); with Docker, [§ 3](docker.en.md#3-starting)).
+  ([installation, § 6.1](installation.en.md#61-behind-a-reverse-proxy); with Docker, [§ 3.3](docker.en.md#33-behind-your-reverse-proxy)).

@@ -1,8 +1,58 @@
 # Changelog
 
-All notable changes to Patrimeter are recorded here (English translation of `CHANGELOG.md`).
-Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); numbering:
+All notable changes to Patrimeter are recorded here, one line per change since 4.7.0 (English translation of
+`CHANGELOG.md`). Before: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Numbering:
 [semantic versioning](https://semver.org/).
+
+## [4.7.0] - 2026-12-27
+
+### 🔒 Security
+
+- security(subscription): changing the Stripe key asks for a code of the administrator's authenticator app
+- security(subscription): a subscriber can no longer put their subscription on hold from Stripe's portal
+
+### ✨ Features
+
+- feat(https): Patrimeter publishes the site over HTTPS itself, with a free certificate from Let's Encrypt renewed on
+  its own or with your certificate; a reverse proxy remains possible
+- feat(agents): Claude, VS Code and Cursor are added in one click from the AI agents tab
+- feat(agents): ChatGPT, Vibe, Lumo and Codex are added step by step, with the address already copied
+- feat(goals): a gauge shows the share reached, with the percentage in its middle
+- feat(challenges): the rewards go from the easiest to the hardest, and a floor of the pyramid under the mouse is
+  highlighted with its own
+- feat(challenges): first steps and stars stay on their page; the saver style, which only changed the order of the
+  challenges, is gone
+- feat(report): a single button to share
+- feat(budget): a box presents Carbure until it is linked
+- feat(forms): a Cancel button goes with every creation and every change
+- feat(demo): the pages say what the demonstration does not allow, instead of asking for a password
+- feat(subscription): no more customer portal to set at Stripe, Patrimeter takes care of it
+- feat(subscription): after a declined payment, a button leads straight to the late invoice
+
+### 🐛 Fixes
+
+- fix(report): the shared picture keeps a white background, even in a messaging app that converts it
+- fix(simulation): the tabs light up under the mouse, like the other links
+- fix(buttons): a green button that leads to another page keeps its text readable under the mouse
+- fix(demo): the export of the data works there again
+- fix(subscription): an end date chosen at Stripe is shown as it is
+
+### 📚 Documentation
+
+- docs(site): the documentation takes the colours and the titles of patrimeter.fr
+- docs(docker): three ways to publish over HTTPS, as you choose
+- docs(carbure): the links lead to github.com/carbure-org/Carbure
+- docs(readme): a Ko-fi link to support the project
+- docs(releases): the changelog and the releases are presented like those of Carbure
+
+### 📦 Dependencies
+
+- build(ci): images and tools of the CI updated
+
+### Other changes
+
+- ci(php): the syntax of the three PHP versions is checked in a single step
+- ci(docker): the publication of the image starts again on its own after a network cut
 
 ## [4.6.0] - 2026-12-25
 
@@ -1719,7 +1769,7 @@ Carbure; API and MCP disabled by default.
   **Warning** below the target with the missing amount, **Good**, or **Note** above twice the target); pyramid rules:
   base first, negative level, largest gap with the allocation benchmark.
 
-- **Carbure** ([github.com/ltoinel/Carbure](https://github.com/ltoinel/Carbure), self-hosted bank spending tracker):
+- **Carbure** ([github.com/carbure-org/Carbure](https://github.com/carbure-org/Carbure), self-hosted bank spending tracker):
   each user links their own instance (**Budget** → **Carbure**: address and API token); their expense categories
   are mapped to the budget's (by name, then by hand), and the budget page shows the planned amount, the month's
   actual spending and the gap. Read-only through Carbure's MCP server, without a new dependency; encrypted token; a
@@ -2279,6 +2329,7 @@ First version: native PHP, SQLite, single user.
 - Authentication with a single password (Argon2id), limited attempts, hardened sessions, CSRF token, security
   headers including a strict CSP.
 
+[4.7.0]: https://github.com/kartnico/patrimeter/compare/v4.6.0...v4.7.0
 [4.6.0]: https://github.com/kartnico/patrimeter/compare/v4.5.0...v4.6.0
 [4.5.0]: https://github.com/kartnico/patrimeter/compare/v4.4.1...v4.5.0
 [4.4.1]: https://github.com/kartnico/patrimeter/compare/v4.4.0...v4.4.1

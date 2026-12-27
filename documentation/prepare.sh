@@ -23,6 +23,7 @@ for lang in fr en; do
     cp .env.example "$target/"
     # Favicon: the application's (public/ remains the only source).
     cp public/favicon.svg "$target/assets/favicon.svg"
+    cp documentation/theme.css "$target/assets/theme.css"
 done
 
 # French: docs/<page>.md, CHANGELOG.md, SECURITY.md.
@@ -61,4 +62,4 @@ french="documentation/fr/CHANGELOG.md documentation/fr/SECURITY.md"
 # API reference, generated from the OpenAPI description of each language (also copied, to download).
 python3 documentation/openapi_reference.py fr docs/openapi.yaml documentation/fr/exploitation/api-reference.md
 python3 documentation/openapi_reference.py en docs/openapi.en.yaml documentation/en/exploitation/api-reference.md
-echo 'Pages reprises dans documentation/fr et documentation/en : exploitation/ (avec api-reference.md), CHANGELOG.md, SECURITY.md, assets/favicon.svg'
+echo 'Pages reprises dans documentation/fr et documentation/en : exploitation/ (avec api-reference.md), CHANGELOG.md, SECURITY.md, assets/ (favicon.svg, theme.css)'

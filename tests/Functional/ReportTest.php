@@ -61,7 +61,7 @@ final class ReportTest extends FunctionalTestCase
         self::assertSame('Afficher les montants', $crawler->filter('.report-tools a')->first()->text());
     }
 
-    public function testReportOffersToShareItsPictureOnSocialNetworks(): void
+    public function testReportIsSharedByASingleButton(): void
     {
         $this->givenBalances();
 
@@ -69,19 +69,11 @@ final class ReportTest extends FunctionalTestCase
 
         $panel = $crawler->filter('[data-report-share]');
         self::assertNotNull($panel->attr('hidden'), 'shown by report.js once the picture is drawn');
-        self::assertSame('patrimeter-2026-11.png', $panel->attr('data-share-file'));
-        self::assertSame('Ma pyramide du patrimoine, novembre 2026, établie avec Patrimeter.', $panel->attr('data-share-text'));
-        self::assertSame(
-            ['Mastodon', 'X (Twitter)', 'Facebook', 'WhatsApp', 'Instagram'],
-            $panel->filter('[data-share-network]')->each(static fn($button): string => trim($button->text())),
-        );
-        self::assertSame('mastodon-form', $panel->filter('[data-share-network="mastodon"]')->attr('aria-controls'));
-        // The networks are grouped, hidden by report.js on a phone, whose share sheet already lists them.
-        self::assertCount(5, $panel->filter('[data-share-networks] [data-share-network]'));
-        self::assertSame('Le partage n\'a pas abouti : enregistrez l\'image, puis ajoutez-la à votre publication.', $panel->attr('data-share-refused'));
-        self::assertSelectorExists('#mastodon-form label[for="mastodon-instance"]');
-        self::assertStringContainsString('publiée sur un réseau social, elle les rend publics', $panel->filter('.report-share-warning')->text());
-        self::assertSame('/rapport?mois=2026-11&montants=0', $panel->filter('.report-share-warning a')->attr('href'));
+        self::assertSame('patrimeter-2026-11.jpg', $panel->attr('data-share-file'));
+        self::assertSame(['Partager l\'image'], $panel->filter('button, a, input')->each(static fn($control): string => $control->text()));
+        self::assertSame('Enregistrer l\'image', $panel->attr('data-share-save'), 'the same button, where nothing can be shared');
+        self::assertSame(['Masquer les montants', 'Afficher mes étoiles', 'Retour au patrimoine'], $crawler->filter('.report-tools a')->each(static fn($link): string => $link->text()));
+        self::assertSelectorTextContains('.report-hint', 'Elle montre vos montants : masquez-les avant de la rendre publique.');
         self::assertCount(1, $crawler->filter('script[src*="/js/report"]'));
     }
 
@@ -91,9 +83,8 @@ final class ReportTest extends FunctionalTestCase
 
         $crawler = $this->client->request('GET', '/rapport?montants=0');
 
-        self::assertSame('patrimeter-2026-11-pourcentages.png', $crawler->filter('[data-report-share]')->attr('data-share-file'));
-        self::assertSelectorNotExists('.report-share-warning');
-        self::assertStringNotContainsString('€', $crawler->filter('[data-report-share]')->attr('data-share-text') ?? '');
+        self::assertSame('patrimeter-2026-11-pourcentages.jpg', $crawler->filter('[data-report-share]')->attr('data-share-file'));
+        self::assertSelectorTextSame('.report-hint', 'L\'image ne montre que les niveaux de la pyramide, jamais le nom de vos comptes.');
     }
 
     public function testTheStarsAndTheFloorAreAddedOnRequestWithoutAnyAmount(): void

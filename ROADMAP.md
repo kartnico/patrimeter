@@ -40,5 +40,5 @@ Every screen, email, API or MCP answer that shows benchmarks, challenges, profil
   CI archive.
 - **Tooling**: a dedicated public demo instance; YunoHost and Synology packages.
 
-Several ideas come from [Carbure](https://github.com/ltoinel/Carbure) (self-hosted spending tracker, PHP, MIT
+Several ideas come from [Carbure](https://github.com/carbure-org/Carbure) (self-hosted spending tracker, PHP, MIT
 license), noted on 2026-11-13.

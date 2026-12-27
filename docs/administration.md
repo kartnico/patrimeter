@@ -151,4 +151,4 @@ Docker, par `docker compose exec app patrimeter-console <commande>`. `list app` 
 - Le code d'installation ne s'écrit dans aucun journal, et les jetons à usage unique des adresses (lien d'activation,
   réinitialisation du mot de passe…) sont masqués dans le journal d'accès de nginx (format `patrimeter`). Un proxy
   inverse doit faire de même ([installation, § 6.1](installation.md#61-derriere-un-proxy-inverse) ; avec Docker,
-  [§ 3](docker.md#3-demarrer)).
+  [§ 3.3](docker.md#33-derriere-votre-proxy-inverse)).

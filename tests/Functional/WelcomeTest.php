@@ -5,10 +5,8 @@ declare(strict_types=1);
 namespace Patrimeter\Tests\Functional;
 
 use Patrimeter\Domain\Account;
-use Patrimeter\Domain\Game\SaverStyle;
 use Patrimeter\Domain\Month;
 use Patrimeter\Infrastructure\Persistence\AccountRepository;
-use Patrimeter\Infrastructure\Persistence\GameRepository;
 use Patrimeter\Infrastructure\Persistence\StatementRepository;
 use Patrimeter\Tests\Support\FunctionalTestCase;
 use Symfony\Component\HttpFoundation\Response;
@@ -132,7 +130,7 @@ final class WelcomeTest extends FunctionalTestCase
         $crawler = $this->client->request('GET', '/bienvenue/questions');
         self::assertResponseIsSuccessful();
         self::assertSelectorExists('nav.nav a[aria-current][href="/"]', 'the welcome belongs to the wealth');
-        self::assertCount(8, $crawler->filter('fieldset[data-question]'), 'seven accounts, then the saver style');
+        self::assertCount(7, $crawler->filter('fieldset[data-question]'), 'one for each account');
         self::assertSame('Avez-vous un compte courant ? Environ combien dessus aujourd\'hui ?', $crawler->filter('fieldset[data-question] legend')->first()->text());
         $choices = $crawler->filter('fieldset[data-question]')->first()->filter('.question-choice')->each(static fn($label): string => trim($label->text()));
         self::assertSame("moins de 1\u{202F}000\u{A0}€", $choices[1]);
@@ -141,7 +139,7 @@ final class WelcomeTest extends FunctionalTestCase
         self::assertSelectorTextContains('fieldset[data-question] .question-why', 'épargne de précaution');
 
         $this->submit('/bienvenue/questions', [
-            'reponses' => ['compte_courant' => '1000-5000', 'livret_a' => 'exact', 'residence_principale' => '200000-300000', 'credit_immo_rp' => '', 'cto' => '', 'style' => 'project'],
+            'reponses' => ['compte_courant' => '1000-5000', 'livret_a' => 'exact', 'residence_principale' => '200000-300000', 'credit_immo_rp' => '', 'cto' => ''],
             'montants' => ['livret_a' => '12 345,67', 'credit_immo_rp' => '180 000'],
         ], '/bienvenue/questions');
         self::assertResponseRedirects('/', Response::HTTP_SEE_OTHER);
@@ -154,7 +152,6 @@ final class WelcomeTest extends FunctionalTestCase
         $month = Month::fromString('2026-11');
         self::assertSame([25_000_000, 18_000_000, 300_000, 1_234_567], array_map(static fn(Account $account): ?int => $valuation->valueAt($account->id, $month)?->cents, $accounts), 'middle of the range, or the amount typed');
         self::assertCount(4, self::service(StatementRepository::class)->approximate(self::owner()), 'all to refine');
-        self::assertSame(SaverStyle::Project, self::service(GameRepository::class)->settings(self::owner())['style']);
     }
 
     public function testTheFirstBalancesAreToRefineUntilTheMonthlyEntrySavesThem(): void
@@ -195,13 +192,12 @@ final class WelcomeTest extends FunctionalTestCase
 
     public function testNoAccountAnsweredCreatesNothing(): void
     {
-        $this->submit('/bienvenue/questions', ['reponses' => ['compte_courant' => '', 'style' => 'ant'], 'montants' => []], '/bienvenue/questions');
+        $this->submit('/bienvenue/questions', ['reponses' => ['compte_courant' => ''], 'montants' => []], '/bienvenue/questions');
 
         self::assertResponseRedirects('/', Response::HTTP_SEE_OTHER);
         $this->client->followRedirect();
         self::assertStringContainsString('Aucun compte créé', $this->flashes());
         self::assertSame(0, self::queryInt('SELECT COUNT(*) FROM accounts WHERE user_id = ?', [self::owner()->value]));
-        self::assertSame(SaverStyle::Ant, self::service(GameRepository::class)->settings(self::owner())['style'], 'the style answered is kept');
     }
 
     public function testAnUnknownLevelIsNotFound(): void

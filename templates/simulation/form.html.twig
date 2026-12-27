@@ -98,6 +98,7 @@
                 {%- if saved and not full %}
                 <button type="submit" class="btn" formaction="{{ path('app_simulation_scenario_create') }}">{{ 'Enregistrer comme nouveau scénario'|trans }}</button>
                 {%- endif %}
+                <a class="btn" href="{{ path('app_simulation_scenarios') }}">{{ 'Annuler'|trans }}</a>
             </div>
             {%- if not saved and full %}
             <p class="hint">{{ 'Vous avez déjà %count% scénarios : supprimez-en un pour en ajouter.'|trans({'%count%': max_scenarios}) }}</p>

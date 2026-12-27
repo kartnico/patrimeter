@@ -184,7 +184,7 @@ final class GoalProgress
 
     /**
      * Share of the target that the planned trajectory (straight from the starting point to the target) gives for this
-     * month, from 0 to 100: where the goal should stand today, shown on the gauge next to the share reached.
+     * month, from 0 to 100: where the goal should stand today, said beside the share reached in its figures.
      */
     public function expectedPercent(): int
     {

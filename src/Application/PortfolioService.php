@@ -256,7 +256,7 @@ final class PortfolioService
     }
 
     /**
-     * Challenges and stars of this month: level, floors of the pyramid of habits, style, entry streak, and each challenge
+     * Challenges and stars of this month: level, floors of the pyramid of habits, entry streak, and each challenge
      * with its best stars (never lowered) and where it stands. Disabled (instance or user): enabled false and nothing else
      * measured.
      *
@@ -280,7 +280,6 @@ final class PortfolioService
             'level' => ['number' => $level->number, 'levels' => SaverLevel::count(), 'next_at' => $level->next],
             'stage' => $view->stage()?->value,
             'floors' => array_map(static fn(array $floor): array => ['id' => $floor['floor']->value, 'state' => $floor['state']->value], $view->pyramid->floors()),
-            'style' => $view->style?->value,
             'streak' => ['months' => $streak->length, 'joker_available' => $streak->jokerLeftIn($view->facts->month->year)],
             'challenges' => array_map(static fn(ChallengeResult $result): array => [
                 'id' => $result->challenge->value,

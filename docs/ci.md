@@ -64,7 +64,7 @@ schedules*) ; une planification sans `SECURITY_SCAN` lancerait le pipeline compl
 | prepare | `ci-e2e-image` | image CI des jobs Playwright ([ci/e2e/Dockerfile](../ci/e2e/Dockerfile)), dans leurs pipelines, construite et poussée seulement si son étiquette manque au registre |
 | prepare | `composer` | contrôle de la place sur le runner, `composer validate --strict`, installation des dépendances |
 | prepare | `npm` | outils Node : ESLint, Prettier, Stylelint, Vitest, Playwright et axe-core (jamais en production) |
-| lint | `php-lint` | syntaxe de tous les fichiers PHP sur chaque version prise en charge : PHP 8.3, 8.4 et 8.5 |
+| lint | `php-lint` | syntaxe de tous les fichiers PHP sur chaque version prise en charge, PHP 8.3, 8.4 et 8.5, l'une après l'autre |
 | lint | `coding-style` | PHP-CS-Fixer : PER Coding Style 3.0 et règles de migration jusqu'à PHP 8.3 ; rapport Code Quality |
 | lint | `symfony-lint` | gabarits Twig, fichiers YAML (configuration, traductions, `docs/openapi.yaml`), cohérence du conteneur d'injection, dépréciations signalées à sa compilation (`tools/container-deprecations.sh`) ; migrations sur une base neuve : toutes jouées et connues (`doctrine:migrations:up-to-date`) ; leur retour arrière est testé par `MigrationTest` |
 | lint | `openapi-lint` | vacuum ([`ci/install-vacuum.sh`](../ci/install-vacuum.sh), version et empreinte figées, hors ligne) sur `docs/openapi.yaml` et sa traduction : toutes les règles OpenAPI et les règles OWASP API Security ([`ci/vacuum/ruleset.yaml`](../ci/vacuum/ruleset.yaml)), plus deux règles du projet (champs en `snake_case`, exemple complet pour chaque réponse réussie et chaque corps de requête) ; toute remarque, même un simple conseil, fait échouer, sauf les exceptions justifiées une à une ([`ci/vacuum/ignore.yaml`](../ci/vacuum/ignore.yaml)) ; rapports Code Quality et JUnit, rapport HTML dans les artefacts ; en local : `make openapi` |
@@ -73,7 +73,7 @@ schedules*) ; une planification sans `SECURITY_SCAN` lancerait le pipeline compl
 | lint | `compose-config` | `docker/compose.yaml` résolu par `docker compose config` (binaire officiel épinglé, empreinte vérifiée), sans démon |
 | static-analysis | `phpstan` | PHPStan niveau max + règles strictes, pour PHP 8.3 à 8.5, plus la règle du projet interdisant le SQL hors des dépôts ; rapport Code Quality |
 | static-analysis | `psalm` | Psalm niveau 1 avec analyse de taint (injections SQL, XSS…) ; rapport SARIF |
-| static-analysis | `container-image` | image de conteneur ([docker.md](docker.md)) construite par Buildah sans démon ni mode privilégié, contrôlée à sa construction ; poussée dans le registre du projet sous `ci-<pipeline>` pour les jobs suivants (ou sous le commit avec `REGISTRY_PUSH=1`) ; paquets de l'image de base mis à jour (`apt-get upgrade`) ; archive `image/patrimeter-<version>.tar.gz` et son empreinte, gardée deux semaines ; cache de Composer du job `composer` monté dans la construction, et relancé une fois en cas d'échec (téléchargements depuis GitHub). Pipeline complet, ou branche qui modifie l'image |
+| static-analysis | `container-image` | image de conteneur ([docker.md](docker.md)) construite par Buildah sans démon ni mode privilégié, contrôlée à sa construction (page de connexion servie, puis en HTTPS par `patrimeter-https`, dont `ContainerHttpsTest` vérifie le reste avec des doublures de nginx et d'uacme) ; poussée dans le registre du projet sous `ci-<pipeline>` pour les jobs suivants (ou sous le commit avec `REGISTRY_PUSH=1`) ; paquets de l'image de base mis à jour (`apt-get upgrade`) ; archive `image/patrimeter-<version>.tar.gz` et son empreinte, gardée deux semaines ; cache de Composer du job `composer` monté dans la construction, et relancé une fois en cas d'échec (téléchargements depuis GitHub). Pipeline complet, ou branche qui modifie l'image |
 | test | `phpunit` | toutes les suites sur PHP 8.3 et 8.5 ; rapport JUnit |
 | test | `coverage` | toutes les suites sur PHP 8.4 avec pcov : rapports JUnit et Cobertura, seuils de couverture, captures HTML pour le W3C |
 | test | `sonarqube` | analyse [SonarQube](#sonarqube) (bugs, vulnérabilités, mauvaises pratiques, duplication, couverture PHP du job `coverage`) ; échoue si la barrière de qualité du serveur n'est pas franchie. Sur `main` et dans les pipelines complets |
@@ -100,7 +100,7 @@ schedules*) ; une planification sans `SECURITY_SCAN` lancerait le pipeline compl
 | report | `security-gate` | bloque sur toute vulnérabilité High ou Critical non exclue |
 | report | `pipeline-report` | synthèse en artefact : `reports/pipeline-report.md` |
 | prepare | `renovate` | chaque jour : merge requests de mise à jour des dépendances ([Renovate](#renovate)) |
-| release | `container-publish` | publication de l'image une fois le smoke test et la barrière de sécurité passés : sous `vX.Y.Z`, `latest` et `vX.Y.Z-AAAAMMJJ-p<ID>` pour une étiquette de version, et chaque jour pour la dernière version reconstruite ([pipeline du jour](#controle-quotidien)) ; au moindre échec, rien n'est publié |
+| release | `container-publish` | publication de l'image une fois le smoke test et la barrière de sécurité passés : sous `vX.Y.Z`, `latest` et `vX.Y.Z-AAAAMMJJ-p<ID>` pour une étiquette de version, et chaque jour pour la dernière version reconstruite ([pipeline du jour](#controle-quotidien)) ; si un contrôle échoue, rien n'est publié ; une coupure du réseau pendant la publication la fait reprendre, deux fois au plus |
 | release | `release` | archive de livraison `release/patrimeter-<commit>.tar.gz` et son empreinte, vérifiée au démarrage ([`ci/build-release.sh`](../ci/build-release.sh)), et sa copie pour GitHub dans `release/public/` : mêmes fichiers, avec le domaine d'exemple de la documentation publique au lieu du domaine privé ; conservées 90 jours |
 
 Toute dépréciation, notice ou avertissement PHP fait échouer PHPUnit.
@@ -193,8 +193,9 @@ Le job `deployment` ([`ci/check-deployment.sh`](../ci/check-deployment.sh)) part
 y installe les prérequis (PHP du dépôt Surý, nginx, sqlite3), construit l'archive de livraison
 ([`ci/build-release.sh`](../ci/build-release.sh)) et la dépose dans `/tmp`, puis **exécute la documentation** : les
 blocs de [installation.md](installation.md), [backup.md](backup.md) et [mise-a-jour.md](mise-a-jour.md) précédés d'un
-commentaire `<!-- ci:… -->`. Une commande documentée qui ne fonctionne plus fait donc échouer le pipeline. Seul
-`systemctl` est remplacé ([`ci/fake-systemctl.sh`](../ci/fake-systemctl.sh) : pas de systemd dans un conteneur).
+commentaire `<!-- ci:… -->`. Une commande documentée qui ne fonctionne plus fait donc échouer le pipeline. Seuls sont
+remplacés `systemctl` ([`ci/fake-systemctl.sh`](../ci/fake-systemctl.sh) : pas de systemd dans un conteneur) et `certbot`
+([`ci/fake-certbot.sh`](../ci/fake-certbot.sh) : Let's Encrypt ne peut pas joindre ce conteneur).
 
 Sont vérifiés, avec les fichiers de `docs/` tels quels :
 
@@ -210,7 +211,7 @@ Sont vérifiés, avec les fichiers de `docs/` tels quels :
   (Mailpit), client MCP
   complet (découverte, inscription, consentement, jeton, outils) et API REST avec un jeton personnel.
 - **Deux variantes de vhost** : derrière un proxy inverse ([`reverse-proxy.conf`](../tests/deployment/reverse-proxy.conf))
-  pour les parcours, TLS sur le serveur pour les contrôles HTTP.
+  pour les parcours, TLS sur le serveur pour les contrôles HTTP, avec un certificat déposé puis avec celui de `certbot`.
 - **Sauvegarde et restauration** : archive sans donnée en clair, copie chiffrée hors du serveur, copie tirée par un
   compte qui ne peut que lire les archives, refus de restaurer sous php-fpm ou tâches planifiées actifs, montant
   modifié après la sauvegarde qui revient à sa valeur, données déchiffrées après reconnexion.
@@ -428,7 +429,7 @@ correctif, reporter les changements dans `main` par MR ; à chaque nouvelle vers
 le nouveau tag livré par avance rapide ou MR contrôlée, jamais sur une `main` non publiée.
 
 Les planifications de [Renovate](#renovate) et du [contrôle quotidien](#controle-quotidien) sont décrites avec eux.
-GitLab ne déploie rien sur les installations : voir [Docker](docker.md#4-mettre-a-jour).
+GitLab ne déploie rien sur les installations : voir [Docker](docker.md#5-mettre-a-jour).
 
 ## Renovate
 
@@ -547,6 +548,9 @@ Site Zensical bilingue publié sur GitHub Pages depuis les étiquettes protégé
   et construit avec elles : une capture citée mais absente fait échouer avant toute version. Sans elles (merge
   requests, `make docs`), `CAPTURE_PLACEHOLDERS=1` met une image vide à la place de chaque capture citée ; la
   publication exige les vraies.
+- **Couleurs et titres de patrimeter.fr** : une seule feuille de style, `documentation/theme.css`, copiée dans les deux
+  sites par `prepare.sh`. Elle ne règle que les variables prévues par Zensical (`extra_css`, palette `custom`) : rien
+  d'autre n'est redéfini. Contrastes vérifiés dans les deux thèmes par `ColorAccessibilityTest`.
 - **Markdown vérifié** dans le pipeline rapide (job `js-css-lint`, `make js`) : markdownlint
   ([`.markdownlint-cli2.jsonc`](../.markdownlint-cli2.jsonc)) sur les fichiers suivis du dépôt, `docs/` et
   `documentation/`, réglé pour Zensical (listes imbriquées à 4 espaces, encadrés et onglets, tableaux compacts,

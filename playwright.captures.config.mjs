@@ -27,7 +27,13 @@ export default defineConfig({
     webServer: [
         {
             command: 'sh ci/start-app.sh',
-            env: { SEED_USERS: '4', SEED_ENGLISH_USERS: '4', SEED_YEARS: '3' },
+            // Address of an instance on the Internet: the pages that give it show what most users will see.
+            env: {
+                SEED_USERS: '4',
+                SEED_ENGLISH_USERS: '4',
+                SEED_YEARS: '3',
+                DEFAULT_URI: 'https://patrimeter.example.org',
+            },
             url: `http://127.0.0.1:${port}/connexion`,
             timeout: 180_000,
             reuseExistingServer: !process.env.CI,

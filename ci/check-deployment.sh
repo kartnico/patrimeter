@@ -384,4 +384,11 @@ run_doc docs/installation.md tls
 nginx -t
 php "$smoke" web tls
 
+step "Le même vhost, avec un certificat de Let's Encrypt (variante 6.2)"
+install -m 0755 ci/fake-certbot.sh /usr/local/bin/certbot
+run_doc docs/installation.md letsencrypt
+test "$(readlink "/etc/ssl/certs/$domain.pem")" = "/etc/letsencrypt/live/$domain/fullchain.pem"
+run_doc docs/installation.md tls
+php "$smoke" web tls
+
 step 'Déploiement vérifié'

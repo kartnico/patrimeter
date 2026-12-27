@@ -4,9 +4,7 @@ declare(strict_types=1);
 
 namespace Patrimeter\Application\Welcome;
 
-use Patrimeter\Application\Game\Game;
 use Patrimeter\Domain\AmountRange;
-use Patrimeter\Domain\Game\SaverStyle;
 use Patrimeter\Domain\Money;
 use Patrimeter\Domain\UserId;
 use Symfony\Component\Translation\TranslatableMessage;
@@ -14,9 +12,8 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
  * Simple questions for beginners (welcome page): one question per account type, in everyday words, answered by "no",
- * by a range of amounts or by an exact amount; then, optionally, the saver style. The answers create the first
- * accounts through StarterAccounts (balances flagged "to refine"); the style only orders the challenges. A question
- * describes what the user may already hold, never what they should open.
+ * by a range of amounts or by an exact amount. The answers create the first accounts through StarterAccounts (balances
+ * flagged "to refine"). A question describes what the user may already hold, never what they should open.
  */
 final class BeginnerQuestions
 {
@@ -74,7 +71,6 @@ final class BeginnerQuestions
 
     public function __construct(
         private readonly StarterAccounts $starters,
-        private readonly Game $game,
         private readonly TranslatorInterface $translator,
     ) {}
 
@@ -100,9 +96,9 @@ final class BeginnerQuestions
     }
 
     /**
-     * Creates the accounts answered (all or none) and keeps the saver style chosen.
+     * Creates the accounts answered (all or none).
      *
-     * @param array<array-key, mixed> $answers type code => "" (no), a range key or EXACT; "style" => a saver style
+     * @param array<array-key, mixed> $answers type code => "" (no), a range key or EXACT
      * @param array<array-key, mixed> $amounts type code => exact amount typed
      *
      * @return array{created: int, errors: array<string, string>} errors by type code (nothing created then)
@@ -138,14 +134,8 @@ final class BeginnerQuestions
         if ($errors !== []) {
             return ['created' => 0, 'errors' => $errors];
         }
-        $result = $this->starters->create($owner, $rows, $locale);
-        // The style answered is kept, accounts or not: it only orders the challenges.
-        $style = SaverStyle::tryFrom(self::text($answers, 'style'));
-        if ($result['errors'] === [] && $style !== null) {
-            $this->game->setStyle($owner, $style);
-        }
 
-        return $result;
+        return $this->starters->create($owner, $rows, $locale);
     }
 
     /** @param array<array-key, mixed> $values */

@@ -18,7 +18,9 @@ final class PhpVersionsCiTest extends TestCase
 
     public function testEverySupportedVersionIsLinted(): void
     {
-        self::assertSame(self::SUPPORTED, self::matrix('php-lint'));
+        $script = implode("\n", self::script('php-lint'));
+        self::assertStringContainsString('for version in ' . implode(' ', self::SUPPORTED) . ';', $script);
+        self::assertStringContainsString('"php$version" -l', $script);
     }
 
     public function testTheFullSuitesRunOnEverySupportedVersion(): void

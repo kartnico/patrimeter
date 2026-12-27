@@ -11,19 +11,34 @@ namespace Patrimeter\Domain\Game;
  * return, the share of a level, a product or more risk: tests/Architecture/ChallengeGuardRailsTest checks that no
  * challenge reads the split of the wealth between the levels.
  *
+ * The cases go from the easiest to win to the hardest, the order of the medals: what takes a few minutes, then months to
+ * enter, then months in a row, last what takes savings.
+ *
  * Texts are the French source strings, translated by the templates (domain "messages").
  */
 enum Challenge: string
 {
     case FirstSteps = 'first_steps';
-    case Streak = 'streak';
-    case UpToDate = 'up_to_date';
-    case Precaution = 'precaution';
-    case NoConsumerCredit = 'no_consumer_credit';
-    case Goal = 'goal';
-    case Budget = 'budget';
     case Security = 'security';
+    case Budget = 'budget';
+    case UpToDate = 'up_to_date';
+    case NoConsumerCredit = 'no_consumer_credit';
+    case Streak = 'streak';
     case SavingsRate = 'savings_rate';
+    case Precaution = 'precaution';
+    case Goal = 'goal';
+
+    /** Floor of the pyramid of habits it belongs to: the one whose habit it builds. */
+    public function floor(): SaverStage
+    {
+        return match ($this) {
+            self::FirstSteps => SaverStage::Discovery,
+            self::Budget, self::UpToDate, self::Streak => SaverStage::Organized,
+            self::Security, self::Precaution => SaverStage::Protected,
+            self::NoConsumerCredit => SaverStage::Serene,
+            self::SavingsRate, self::Goal => SaverStage::Builder,
+        };
+    }
 
     public function title(): string
     {
@@ -85,7 +100,7 @@ enum Challenge: string
             self::Precaution => 'Encore l\'équivalent de %count% mois de dépenses à mettre de côté.|Encore l\'équivalent de %count% mois de dépenses à mettre de côté.',
             self::NoConsumerCredit => 'Encore %count% mois de suite sans crédit à la consommation à rembourser.|Encore %count% mois de suite sans crédit à la consommation à rembourser.',
             self::Goal => 'Objectif « %name% » à porter à %next% % : encore %count% point.|Objectif « %name% » à porter à %next% % : encore %count% points.',
-            self::Budget => 'Encore %count% mois de budget à saisir, pas forcément de suite.|Encore %count% mois de budget à saisir, pas forcément de suite.',
+            self::Budget => 'Encore %count% mois de budget à saisir.|Encore %count% mois de budget à saisir.',
             self::Security => 'Encore %count% passkey à enregistrer.|Encore %count% passkeys à enregistrer.',
             self::SavingsRate => 'Encore %count% mois de suite dont le budget prévoit au moins %rate% % d\'épargne.|Encore %count% mois de suite dont le budget prévoit au moins %rate% % d\'épargne.',
         };

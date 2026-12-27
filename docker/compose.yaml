@@ -1,6 +1,7 @@
 # Patrimeter with Docker Compose or Podman (podman compose, podman-compose): docs/docker.md.
 # Configuration in patrimeter.env (template: docker/patrimeter.env.example). HTTP on port 8080, to put behind the
-# reverse proxy that handles HTTPS.
+# reverse proxy that handles HTTPS; or HTTPS by Patrimeter itself, on ports 80 and 443, with one line in .env:
+# COMPOSE_PROFILES=letsencrypt or COMPOSE_PROFILES=certificate.
 name: patrimeter
 
 x-patrimeter: &patrimeter
@@ -9,6 +10,22 @@ x-patrimeter: &patrimeter
   restart: unless-stopped
   volumes:
     - data:/srv/patrimeter/var
+
+# HTTPS without a reverse proxy: the certificate, in a container that never sees the data.
+x-https: &https
+  image: ${PATRIMETER_IMAGE:?Set PATRIMETER_IMAGE in the Compose .env file}
+  env_file: patrimeter.env
+  restart: unless-stopped
+  depends_on: [app]
+  ports:
+    - "80:8080"
+    - "443:8443"
+  healthcheck:
+    test: ["CMD", "patrimeter-https", "check"]
+    interval: 30s
+    timeout: 5s
+    retries: 3
+    start_period: 120s
 
 services:
   # nginx and php-fpm; on a new version, backs up the database then applies the migrations.
@@ -44,6 +61,23 @@ services:
       - data:/srv/patrimeter/var
       - backups:/var/backups/patrimeter
 
+  # A free certificate from Let's Encrypt, asked for then renewed on its own (COMPOSE_PROFILES=letsencrypt).
+  letsencrypt:
+    <<: *https
+    profiles: [letsencrypt]
+    command: patrimeter-https letsencrypt
+    volumes:
+      - letsencrypt:/var/lib/patrimeter-https
+
+  # Your own certificate: certificate.pem and key.pem in the folder "certificate" (COMPOSE_PROFILES=certificate).
+  certificate:
+    <<: *https
+    profiles: [certificate]
+    command: patrimeter-https certificate
+    volumes:
+      - ./certificate:/etc/patrimeter/certificate:ro,z
+
 volumes:
   data:
   backups:
+  letsencrypt:

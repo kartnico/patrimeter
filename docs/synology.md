@@ -89,7 +89,7 @@ docker compose exec app patrimeter-console app:admin:setup-code
 
 Si l'assistant signale que Patrimeter ne voit pas HTTPS, ajoutez à la règle du proxy inversé, onglet **En-tête
 personnalisé**, l'en-tête `X-Forwarded-Proto` de valeur `https`. Les utilisateurs et les réglages se gèrent ensuite
-comme avec Docker ([Installer avec Docker, § 3](docker.md#3-demarrer)).
+comme avec Docker ([Installer avec Docker, § 4](docker.md#4-demarrer)).
 
 ## 5. Mettre à jour
 
@@ -103,7 +103,7 @@ docker compose pull
 docker compose up -d
 ```
 
-Étiquettes de l'image et retour à la version précédente : [Installer avec Docker, § 4](docker.md#4-mettre-a-jour).
+Étiquettes de l'image et retour à la version précédente : [Installer avec Docker, § 5](docker.md#5-mettre-a-jour).
 
 ## 6. Sauvegarder hors du NAS
 
@@ -140,7 +140,7 @@ Dans **Hyper Backup**, sauvegardez ensuite le dossier `docker/patrimeter` vers u
 USB, autre NAS, stockage en ligne), avec le **chiffrement côté client** : ce dossier contient aussi `patrimeter.env`.
 Une copie s'ajoute chaque jour à `offsite` : supprimez de temps en temps les plus anciennes.
 
-Pour restaurer une archive, suivez [Installer avec Docker, § 5](docker.md#5-sauvegarder-et-restaurer) depuis
+Pour restaurer une archive, suivez [Installer avec Docker, § 6](docker.md#6-sauvegarder-et-restaurer) depuis
 `/volume1/docker/patrimeter`. Une copie chiffrée se déchiffre d'abord sur la machine de la clé privée
 ([sauvegarde, § 2](backup.md#2-copie-hors-du-serveur)) ; déposée dans `offsite`, elle se restaure sous le nom
 `/offsite/patrimeter-AAAAMMJJ-HHMMSS.sqlite.gz`.

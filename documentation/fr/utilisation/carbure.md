@@ -1,6 +1,6 @@
 # Carbure : le réel face au prévu
 
-[Carbure](https://github.com/ltoinel/Carbure) est une application libre et auto-hébergée de suivi des dépenses : elle
+[Carbure](https://github.com/carbure-org/Carbure) est une application libre et auto-hébergée de suivi des dépenses : elle
 récupère vos opérations bancaires et les range par catégories. Reliée à **votre** instance Carbure, Patrimeter compare
 chaque mois vos **dépenses réelles** au [budget](budget.md) **prévu**.
 
@@ -12,7 +12,8 @@ chaque mois vos **dépenses réelles** au [budget](budget.md) **prévu**.
 3. Dans Patrimeter, [Mon compte](securite.md), onglet **Carbure** : saisissez l'adresse de votre instance (par exemple
    `https://carbure.maison.lan`) et le jeton, puis **Relier Carbure**.
 
-Le jeton est chiffré avec votre clé et n'est jamais réaffiché.
+Tant qu'aucune instance n'est reliée, la page **Budget** propose aussi de le faire. Le jeton est chiffré avec votre clé
+et n'est jamais réaffiché.
 
 ![Lien avec Carbure](../captures/budget-carbure-ordinateur.png)
 

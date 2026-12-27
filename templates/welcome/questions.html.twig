@@ -1,7 +1,7 @@
 {% extends 'base.html.twig' %}
 
-{#- Simple questions for beginners: one question per account type, answered by "no", a range or an exact amount, then
-    the saver style (optional). Without JavaScript every question shows; app.js shows them one at a time. -#}
+{#- Simple questions for beginners: one question per account type, answered by "no", a range or an exact amount. Without
+    JavaScript every question shows; app.js shows them one at a time. -#}
 {% block title %}{{ 'Questions simples'|trans }}{% endblock %}
 
 {% block body %}
@@ -51,22 +51,6 @@
         </details>
     </fieldset>
     {% endfor %}
-
-    {%- set given_style = answers.style is defined and answers.style is not iterable ? answers.style : '' -%}
-    <fieldset class="question" data-question>
-        <legend>{{ 'Pour finir, ce qui vous ressemble le plus ?'|trans }} <span class="muted small">{{ '(facultatif)'|trans }}</span></legend>
-        <div class="question-choices">
-            {% for style in styles %}
-            <label class="question-choice"><input type="radio" name="reponses[style]" value="{{ style.value }}"{% if given_style == style.value %} checked{% endif %}>
-                <span><strong>{{ style.label|trans }}</strong> · {{ style.description|trans }}</span></label>
-            {% endfor %}
-            <label class="question-choice"><input type="radio" name="reponses[style]" value=""{% if given_style == '' %} checked{% endif %}> {{ 'Je ne sais pas encore'|trans }}</label>
-        </div>
-        <details class="question-why">
-            <summary>{{ 'Pourquoi cette question ?'|trans }}</summary>
-            <p>{{ 'Votre réponse change seulement l\'ordre des défis proposés. Vous pourrez la modifier à tout moment.'|trans }}</p>
-        </details>
-    </fieldset>
 
     <div class="actions questions-actions">
         <button type="button" class="btn" data-questions-back hidden>{{ 'Précédent'|trans }}</button>

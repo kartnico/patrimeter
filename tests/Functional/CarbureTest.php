@@ -13,6 +13,7 @@ use Patrimeter\Infrastructure\Persistence\BudgetRepository;
 use Patrimeter\Infrastructure\Persistence\CarbureLinkRepository;
 use Patrimeter\Tests\Support\FakeCarbure;
 use Patrimeter\Tests\Support\FunctionalTestCase;
+use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
@@ -48,6 +49,22 @@ final class CarbureTest extends FunctionalTestCase
         self::assertSelectorTextContains('#carbure-link-title + p', 'cbt_…1234');
         self::assertStringNotContainsString(FakeCarbure::TOKEN, $this->body(), 'le jeton n\'est jamais réaffiché');
         self::assertSame('', $this->client->getCrawler()->filter('#carbure-token')->attr('value') ?? '');
+    }
+
+    /** Just before the amounts of the month, what Carbure would add to the page, until an instance is linked. */
+    public function testTheBudgetOffersCarbureUntilAnInstanceIsLinked(): void
+    {
+        self::createBudget(self::owner(), 'Alex', 'Logement', 'Loyer', 130_000, '2026-11');
+
+        $crawler = $this->client->request('GET', '/budget');
+        $titles = $crawler->filter('main section > h2')->each(static fn(Crawler $title): string => $title->text());
+        self::assertSame(['Comparez avec vos dépenses réelles', 'Montants de ce mois'], array_slice($titles, -2));
+        self::assertSame(['/budget/carbure', 'https://github.com/carbure-org/Carbure'], $crawler->filter('section[aria-labelledby="carbure-offer-title"] a')->each(static fn(Crawler $link): string => (string) $link->attr('href')));
+
+        $this->submit('/budget/carbure', ['url' => FakeCarbure::URL, 'token' => FakeCarbure::TOKEN], '/budget/carbure');
+        $this->client->request('GET', '/budget');
+        self::assertSelectorNotExists('#carbure-offer-title');
+        self::assertSelectorTextContains('#budget-actuals-title', 'Prévu et réel');
     }
 
     public function testBudgetShowsActualSpendingNextToThePlan(): void

@@ -440,6 +440,40 @@ url = "https://patrimeter.example/mcp"</code></pre>
         expect(button.classList.contains('is-copied')).toBe(true);
     });
 
+    describe('link that also copies the address (window of an AI agent)', () => {
+        const link = () => {
+            start(`<code id="mcp-url">https://patrimeter.example/mcp</code>
+                <a href="#plugins" data-copy="mcp-url" data-copy-label="Copier l'adresse et ouvrir ChatGPT"
+                    data-copied="Adresse copiée">Ouvrir ChatGPT</a>`);
+            return document.querySelector('a');
+        };
+
+        test('it says so, copies the address and still opens its page', async () => {
+            const copied = [];
+            Object.defineProperty(window, 'isSecureContext', { value: true, configurable: true });
+            Object.defineProperty(navigator, 'clipboard', {
+                value: { writeText: async (text) => copied.push(text) },
+                configurable: true,
+            });
+            const chatGpt = link();
+            expect(chatGpt.textContent).toBe("Copier l'adresse et ouvrir ChatGPT");
+
+            const click = new MouseEvent('click', { bubbles: true, cancelable: true });
+            chatGpt.dispatchEvent(click);
+
+            expect(copied).toEqual(['https://patrimeter.example/mcp']);
+            expect(click.defaultPrevented).toBe(false);
+            await new Promise((resolve) => setTimeout(resolve, 0));
+            expect(chatGpt.textContent).toBe('Adresse copiée');
+        });
+
+        test('without a clipboard, it only promises to open its page', () => {
+            Object.defineProperty(navigator, 'clipboard', { value: undefined, configurable: true });
+
+            expect(link().textContent).toBe('Ouvrir ChatGPT');
+        });
+    });
+
     test('sans presse-papiers accessible, le bouton reste masqué', () => {
         Object.defineProperty(navigator, 'clipboard', { value: undefined, configurable: true });
         page();

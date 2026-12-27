@@ -12,6 +12,7 @@ version, est dans
 | [PHP](https://www.php.net/) | langage de l'application (8.3 à 8.5) | [PHP License](https://www.php.net/license/) |
 | [SQLite](https://sqlite.org/) | base de données | [domaine public](https://sqlite.org/copyright.html) |
 | [nginx](https://nginx.org/) | serveur web | BSD-2-Clause |
+| [Let's Encrypt](https://letsencrypt.org/), par [uacme](https://github.com/ndilieto/uacme) (conteneur) ou [Certbot](https://certbot.eff.org/) (Linux) | certificat HTTPS gratuit, si vous le choisissez | GPL-3.0+ (uacme), Apache-2.0 (Certbot) |
 | [Debian](https://www.debian.org/) | système de l'image de conteneur et de la CI | [licences libres (DFSG)](https://www.debian.org/social_contract#guidelines) |
 | [Docker](https://www.docker.com/) et [Podman](https://podman.io/) | conteneurs | Apache-2.0 |
 | [tini](https://github.com/krallin/tini) | processus 1 du conteneur | MIT |
@@ -79,5 +80,5 @@ version, est dans
 
 - [Have I Been Pwned](https://haveibeenpwned.com/Passwords) : refus des mots de passe divulgués, par k-anonymat
   (seuls les cinq premiers caractères de l'empreinte du mot de passe partent).
-- [Carbure](https://github.com/ltoinel/Carbure) (MIT) : suivi des dépenses bancaires, relié au budget si vous le
+- [Carbure](https://github.com/carbure-org/Carbure) (MIT) : suivi des dépenses bancaires, relié au budget si vous le
   souhaitez.

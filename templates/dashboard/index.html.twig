@@ -49,7 +49,6 @@
 <p class="perimeter-note small">{{ person starts with 'enfant-' ? 'Comptes de %name%. Le titulaire d\'un compte se choisit sur sa page.'|trans(person_name) : 'Part de %name% : ses comptes en entier et sa part de ceux du couple. Le titulaire d\'un compte se choisit sur sa page.'|trans(person_name) }}</p>
 {%- endif %}
 {% endif %}
-{% if game_moment %}{{ include('challenges/_moment.html.twig', {game: game_moment.game, stars: game_moment.stars}, with_context = false) }}{% endif %}
 
 {% if not has_accounts and not own %}
 <div class="card empty-state">
@@ -94,38 +93,6 @@
     <h2 id="welcome-family-title">{{ icon('family') }}{{ 'Ce compte est pour une famille ?'|trans }}</h2>
     <p class="small">{{ 'Un compte famille ne se remplit pas à la main : il réunit les données de deux personnes qui ont chacune leur compte.'|trans }}</p>
     <p class="actions"><a class="btn" href="{{ path('app_family') }}">{{ 'Réunir une famille'|trans }}</a></p>
-</section>
-{% elseif first_steps is not null %}
-{#- First steps of the challenges: five steps to see the whole wealth, one star each (until they are done once). -#}
-<section class="card first-steps" aria-labelledby="first-steps-title">
-    <div class="first-steps-head">
-        <h2 id="first-steps-title">{{ 'Premiers pas'|trans }}</h2>
-        {{ include('challenges/_stars.html.twig', {earned: first_steps|filter(item => item.done)|length, total: first_steps|length}, with_context = false) }}
-    </div>
-    <p class="muted small">{{ 'Cinq étapes pour voir tout votre patrimoine, une étoile chacune.'|trans }}</p>
-    {#- The saver style orders the challenges: asked here as long as none is chosen (optional). -#}
-    {% if saver_style() is null %}
-    <p class="small">{{ 'Quel épargnant êtes-vous ? Votre style met en avant les défis qui comptent pour vous.'|trans }}
-        <a href="{{ path('app_security', {_fragment: 'game-title'}) }}">{{ 'Choisir mon style'|trans }}</a></p>
-    {% endif %}
-    <ul class="first-steps-list">
-        {% for item in first_steps %}
-        {%- set step_route = star_route(item.step.value) -%}
-        <li class="{{ item.done ? 'is-done' }}">
-            <span class="step-mark" aria-hidden="true">{{ item.done ? '✓' }}</span>
-            <span>{{ item.step.label|trans }}
-                {%- if item.done %}<span class="visually-hidden"> ({{ 'fait'|trans }})</span>
-                {%- elseif step_route %} · <a href="{{ path(step_route) }}">{{ 'Y aller'|trans }}<span class="visually-hidden">, {{ item.step.label|trans }}</span></a>{% endif -%}
-            </span>
-        </li>
-        {% endfor %}
-    </ul>
-    <form method="post" action="{{ path('app_challenges_settings') }}" class="actions">
-        <input type="hidden" name="_csrf" value="{{ csrf_token('patrimeter') }}">
-        <input type="hidden" name="_return" value="{{ path('app_dashboard') }}">
-        <a class="btn btn-small" href="{{ path('app_challenges') }}">{{ 'Voir les défis'|trans }}</a>
-        <button type="submit" name="action" value="hide_first_steps" class="btn btn-small">{{ 'Masquer cette carte'|trans }}</button>
-    </form>
 </section>
 {% elseif own and (not has_property or not has_other_account) %}
 {#- Guidance until both exist: what is still missing to see the whole wealth. -#}
@@ -180,14 +147,6 @@
         <p class="summary-variation muted">{{ 'Pas de donnée pour %month%.'|trans({'%month%': comparison.month|month_label}) }}</p>
         {% endif %}
         {% endfor %}
-        {% if saver_pyramid %}
-        <p class="summary-level"><a href="{{ path('app_challenges') }}">{{ include('challenges/_star.html.twig', with_context = false) }}
-            {%- if saver_pyramid.floor %}
-            {{ '%count% étage construit sur 5|%count% étages construits sur 5'|trans({'%count%': saver_pyramid.floor.number}) }}<span class="muted">, {{ '%count% étoile|%count% étoiles'|trans({'%count%': saver_pyramid.stars}) }}</span>
-            {%- else %}
-            {{ '%count% étoile|%count% étoiles'|trans({'%count%': saver_pyramid.stars}) }}
-            {%- endif %}</a></p>
-        {% endif %}
     </div>
     <dl class="summary-figures">
         <div><dt>{{ 'Ce que vous possédez'|trans }}</dt><dd class="num">{{ snapshot.assets|money }}</dd></div>

@@ -4,10 +4,15 @@ declare(strict_types=1);
 
 namespace Patrimeter\Tests\Functional;
 
+use Patrimeter\Http\AgentShortcuts;
 use Patrimeter\Http\ApiAvailability;
 use Patrimeter\Http\ApiService;
+use Patrimeter\Http\PublicUrl;
+use Patrimeter\Security\Api\ApiResource;
 use Patrimeter\Tests\Support\FunctionalTestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Symfony\Component\DomCrawler\Crawler;
+use Symfony\Component\Routing\RouterInterface;
 
 /**
  * REST API and MCP service, disabled by default (API_ENABLED, MCP_ENABLED): a disabled service answers 404 on all its
@@ -138,28 +143,75 @@ final class ApiAvailabilityTest extends FunctionalTestCase
 
         self::assertResponseIsSuccessful();
         self::assertSame(
-            ['Claude', 'Codex (OpenAI)', 'GitHub Copilot', 'Hermes Agent (Nous Research)'],
+            ['Claude Code', 'Vibe Code (Mistral)', 'GitHub Copilot', 'Hermes Agent (Nous Research)'],
             $crawler->filter('details.agent-example > summary')->each(static fn($summary): string => $summary->text()),
         );
         $examples = $crawler->filter('.agent-examples pre code')->each(static fn($code): string => $code->text());
-        self::assertCount(8, $examples);
+        self::assertCount(7, $examples);
         foreach ($examples as $example) {
             self::assertTrue(str_contains($example, 'http://localhost/mcp') || str_contains($example, 'PATRIMETER_TOKEN'), $example);
         }
         // Every example has its copy button, an icon in the corner of its block of code named for screen readers, and
         // no token of any kind is ever written in the page.
         $buttons = $crawler->filter('.agent-examples .code-block > pre + button.code-copy[data-copy][hidden]');
-        self::assertCount(8, $buttons);
-        self::assertCount(8, $crawler->filter('.agent-examples button[data-copy]'), 'no other copy button');
+        self::assertCount(7, $buttons);
+        self::assertCount(7, $crawler->filter('.agent-examples button[data-copy]'), 'no other copy button');
         foreach ($buttons as $button) {
             self::assertInstanceOf(\DOMElement::class, $button);
             self::assertStringStartsWith('Copier ', $button->getAttribute('aria-label'));
             self::assertSame('Copier', $button->getAttribute('title'));
             self::assertSame('', trim($button->textContent), 'an icon, no text');
         }
-        self::assertCount(16, $crawler->filter('.code-copy svg.icon[aria-hidden="true"]'), 'copy and tick icons');
+        self::assertCount(14, $crawler->filter('.agent-examples .code-copy svg.icon[aria-hidden="true"]'), 'copy and tick icons');
         self::assertDoesNotMatchRegularExpression('/' . \Patrimeter\Security\Api\ApiTokens::PATTERN . '/', $this->body());
         self::assertSelectorExists('a[rel="help"][href="https://docs.patrimeter.fr/fr/utilisation/api/"]');
+    }
+
+    /** One link per agent whose publisher documents one, with the address of this instance in it; a window for each of the others. */
+    public function testTheAgentsTabAddsThisInstanceToAnAgent(): void
+    {
+        self::getContainer()->set(AgentShortcuts::class, new AgentShortcuts(new ApiResource(new PublicUrl(self::getContainer()->get(RouterInterface::class), 'https://patrimoine.example.org'))));
+        $this->logIn();
+
+        $crawler = $this->client->request('GET', '/securite/agents-ia');
+
+        self::assertSame([
+            'Claude, Anthropic' => 'https',
+            'ChatGPT, OpenAI' => 'agent-chatgpt',
+            'Vibe, Mistral' => 'agent-vibe',
+            'Lumo, Proton' => 'agent-lumo',
+            'Codex, OpenAI' => 'agent-codex',
+            'VS Code, GitHub Copilot' => 'vscode',
+            'Cursor, Éditeur de code' => 'cursor',
+        ], self::choices($crawler));
+        self::assertSame(['agent-lumo', 'agent-codex', 'agent-chatgpt', 'agent-vibe'], self::windows($crawler));
+        $claude = $crawler->filter('.agent-shortcuts a')->first();
+        self::assertStringEndsWith('&connectorUrl=https%3A%2F%2Fpatrimoine.example.org%2Fmcp', (string) $claude->attr('href'));
+        self::assertSame(['_blank', 'noopener noreferrer'], [$claude->attr('target'), $claude->attr('rel')]);
+        self::assertSelectorTextContains('main', 'Ces agents se connectent depuis Internet, où votre serveur doit être joignable.');
+
+        // The window of an agent without such a link: its page, opened by a link that copies the address as well (app.js).
+        foreach (['chatgpt' => ['ChatGPT', 'https://chatgpt.com/plugins'], 'vibe' => ['Vibe', 'https://chat.mistral.ai/connections']] as $id => [$agent, $page]) {
+            $link = $crawler->filter("#agent-$id ol > li:first-child > a");
+            self::assertSelectorTextSame("#agent-$id-title", "Ajouter à $agent");
+            self::assertSame([$page, '_blank', 'noopener noreferrer'], [$link->attr('href'), $link->attr('target'), $link->attr('rel')]);
+            self::assertSame(["Ouvrir $agent", "Copier et ouvrir $agent"], [$link->text(), $link->attr('data-copy-label')]);
+            self::assertSelectorTextSame('#' . $link->attr('data-copy'), 'http://localhost/mcp');
+        }
+    }
+
+    /** Agents that connect from their publisher's servers cannot reach the address of the tests: said, rather than links that lead nowhere. */
+    public function testOnlineAgentsAreNotOfferedToAnInstanceTheyCannotReach(): void
+    {
+        $this->logIn();
+
+        $crawler = $this->client->request('GET', '/securite/agents-ia');
+
+        self::assertSame(['agent-lumo', 'agent-codex', 'vscode', 'cursor'], array_values(self::choices($crawler)));
+        self::assertSame(['agent-lumo', 'agent-codex'], self::windows($crawler));
+        self::assertSelectorTextContains('main', 'Il leur faut une adresse publique en HTTPS, que ce serveur n\'a pas.');
+        self::assertSelectorTextSame('#agent-lumo pre code', 'http://localhost/mcp');
+        self::assertSelectorTextSame('#agent-codex pre code', 'codex mcp add patrimeter --url http://localhost/mcp');
     }
 
     public function testNoMcpExampleWhenOnlyTheRestApiIsEnabled(): void
@@ -171,5 +223,21 @@ final class ApiAvailabilityTest extends FunctionalTestCase
 
         self::assertResponseIsSuccessful();
         self::assertSelectorNotExists('.agent-examples');
+        self::assertSelectorNotExists('.agent-shortcuts');
+    }
+
+    /** @return array<string, string> what each card says => window it opens, or scheme of its link */
+    private static function choices(Crawler $crawler): array
+    {
+        return array_column($crawler->filter('.agent-shortcuts .welcome-choice')->each(static fn(Crawler $choice): array => [
+            $choice->filter('strong')->text() . ', ' . $choice->filter('.small')->text(),
+            $choice->attr('popovertarget') ?? (string) strstr((string) $choice->attr('href'), ':', true),
+        ]), 1, 0);
+    }
+
+    /** @return list<string> identifiers of the windows of the page */
+    private static function windows(Crawler $crawler): array
+    {
+        return $crawler->filter('.dialog[popover]')->each(static fn(Crawler $window): string => (string) $window->attr('id'));
     }
 }

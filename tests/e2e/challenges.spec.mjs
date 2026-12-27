@@ -1,10 +1,10 @@
-// Challenges: the star to aim at now leads to the monthly entry, which celebrates it; a medal and a floor of the pyramid
-// open their details in a window of the browser, by touch as with the keyboard.
+// Challenges: the star to aim at now leads to the monthly entry, which earns it; a floor of the pyramid stands out with its
+// medals under the mouse; a medal and a floor open their details in a window of the browser, by touch as with the keyboard.
 // Demonstration user no. 22 (tests/e2e/seed.php), for this flow alone: it saves the month.
 import { check } from './support/accessibility.mjs';
 import { expect, logIn, seededUser, test } from './support/helpers.mjs';
 
-test('défis : la prochaine étoile, fêtée après la saisie du mois', async ({ page }) => {
+test('défis : la prochaine étoile, gagnée par la saisie du mois', async ({ page }) => {
     await logIn(page, seededUser(22));
     await page.goto('/defis');
     const next = page.locator('.next-star');
@@ -16,16 +16,32 @@ test('défis : la prochaine étoile, fêtée après la saisie du mois', async ({
     }
     await page.getByRole('button', { name: /^Valider la saisie/ }).click();
 
-    // On the wealth page, once: the medals of the stars just earned.
-    const moment = page.locator('.game-moment');
-    await expect(moment.getByRole('heading')).toHaveText(/^Nouvelles? étoiles? !$/);
-    await expect(moment.locator('.moment-medals')).toContainText('Premiers pas');
-    await page.reload();
-    await expect(moment).toHaveCount(0);
+    // The Net worth page says nothing of the stars: they are on the Défis page.
+    await expect(page.locator('.flash-success')).toContainText('enregistrée');
+    await expect(page.locator('main')).not.toContainText('étoile');
 
     await page.goto('/defis');
     await expect(next.getByRole('heading')).not.toContainText('Saisissez les soldes');
     await expect(page.locator('.year-months .is-due')).toHaveCount(0);
+});
+
+test('challenges: a floor under the mouse stands out with its medals, and the other way round', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await logIn(page, seededUser(9));
+    await page.goto('/defis');
+    const lit = page.locator('.medals > .is-highlighted .medal-button strong');
+
+    await page.locator('.habit-floor').nth(1).hover();
+    await expect(lit).toHaveText(['Budget saisi', 'Patrimoine à jour', 'Mois de suite']);
+    await expect(page.locator('.habit-floor.is-highlighted')).toContainText('Prendre le rythme');
+    await check(page, 'un étage surligné');
+
+    await page.locator('.medals > li').last().hover();
+    await expect(page.locator('.habit-floor.is-highlighted')).toContainText('Construire');
+    await expect(lit).toHaveText(["Taux d'épargne", 'Objectif']);
+
+    await page.locator('h1').hover();
+    await expect(page.locator('.is-highlighted')).toHaveCount(0);
 });
 
 test('défis : une médaille et un étage ouvrent leur détail, au doigt et au clavier', async ({ page }) => {

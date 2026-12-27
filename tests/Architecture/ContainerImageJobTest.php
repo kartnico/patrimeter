@@ -8,14 +8,15 @@ use PHPUnit\Framework\TestCase;
 use Symfony\Component\Yaml\Tag\TaggedValue;
 use Symfony\Component\Yaml\Yaml;
 
-/**
- * On Mondays, the "container-image" job rebuilds the latest published version from its own code, with main's CI
- * configuration: it must find that version's Dockerfile wherever it is (regression of 2026-11-16: the Monday pipeline
- * checked out v2.14.0, whose Dockerfile is at the root, and looked for docker/Dockerfile).
- */
+/** Each day, the latest published version is built again with the packages of the day, checked, then published again. */
 final class ContainerImageJobTest extends TestCase
 {
-    public function testTheMondayRebuildUsesTheDockerfileOfTheCheckedOutVersion(): void
+    /**
+     * The "container-image" job rebuilds that version from its own code, with main's CI configuration: it must find its
+     * Dockerfile wherever it is (regression of 2026-11-16: the pipeline checked out v2.14.0, whose Dockerfile is at the
+     * root, and looked for docker/Dockerfile).
+     */
+    public function testTheRebuildUsesTheDockerfileOfTheCheckedOutVersion(): void
     {
         $script = implode("\n", $this->script());
 
@@ -27,15 +28,27 @@ final class ContainerImageJobTest extends TestCase
         self::assertFileExists(__DIR__ . '/../../docker/Dockerfile', 'the current versions keep it in docker/');
     }
 
-    /** @return list<string> commands of the job, as written in .gitlab-ci.yml */
-    private function script(): array
+    /** Regression of 2026-12-25: a mirror unreachable for a minute left the image of the day unpublished. */
+    public function testAPassingNetworkCutDoesNotPreventThePublication(): void
+    {
+        self::assertSame(['max' => 2, 'when' => 'script_failure'], $this->job('container-publish')['retry'] ?? null);
+    }
+
+    /** @return array<mixed> definition of a job, as written in .gitlab-ci.yml */
+    private function job(string $name): array
     {
         $ci = Yaml::parseFile(__DIR__ . '/../../.gitlab-ci.yml', Yaml::PARSE_CUSTOM_TAGS);
         self::assertIsArray($ci);
-        $job = $ci['container-image'] ?? null;
-        self::assertIsArray($job);
+        self::assertIsArray($ci[$name] ?? null);
+
+        return $ci[$name];
+    }
+
+    /** @return list<string> commands of the job "container-image" */
+    private function script(): array
+    {
         $script = [];
-        foreach ((array) ($job['script'] ?? []) as $command) {
+        foreach ((array) ($this->job('container-image')['script'] ?? []) as $command) {
             if (is_string($command)) {
                 $script[] = $command;
             } elseif (!$command instanceof TaggedValue) {

@@ -32,7 +32,7 @@
     {%- elseif not mode.isActive -%}
         {{ 'L\'accès est devenu gratuit, mais votre abonnement court toujours : résiliez-le pour ne plus rien payer.'|trans }}
     {%- elseif state == 'past_due' -%}
-        {{ 'Votre dernier paiement a échoué. Mettez votre carte à jour pour garder votre accès.'|trans }}
+        {{ 'Votre dernier paiement a échoué. Réglez-le, avec une autre carte si besoin, pour garder votre accès.'|trans }}
     {%- elseif not subscription.renews -%}
         {{ 'Votre accès s\'arrête le %date%. Aucun autre paiement n\'est prévu.'|trans({'%date%': until}) }}
     {%- else -%}
@@ -45,10 +45,15 @@
         <div class="actions">
             {% if state != 'ended' and not subscription.renews %}
             <button type="submit" name="page" value="" class="btn btn-primary">{{ 'Reprendre mon abonnement'|trans }}</button>
+            {% elseif state == 'past_due' and mode.isActive %}
+            {#- The home page of the portal offers to pay the late invoice at once; after a new card alone, Stripe waits for days. -#}
+            <button type="submit" name="page" value="" class="btn btn-primary">{{ icon('card') }}{{ 'Payer maintenant'|trans }}</button>
             {% elseif state != 'ended' and mode.isActive %}
-            <button type="submit" name="page" value="payment_method_update" class="btn{{ state == 'past_due' ? ' btn-primary' }}">{{ icon('card') }}{{ 'Changer de carte'|trans }}</button>
+            <button type="submit" name="page" value="payment_method_update" class="btn">{{ icon('card') }}{{ 'Changer de carte'|trans }}</button>
             {% endif %}
+            {% if state != 'past_due' %}
             <button type="submit" name="page" value="" class="btn">{{ icon('documentation') }}{{ 'Voir mes factures'|trans }}</button>
+            {% endif %}
             {% if state != 'ended' and subscription.renews %}
             <button type="submit" name="page" value="subscription_cancel" class="btn{{ mode.isActive ? '' : ' btn-primary' }}">{{ icon('close') }}{{ 'Résilier'|trans }}</button>
             {% endif %}

@@ -8,8 +8,8 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
- * Colour accessibility, checked on app.css in both themes, for each accent colour (user documentation, Accessibility
- * page):
+ * Colour accessibility, checked on app.css in both themes (user documentation, Accessibility page), and for the texts
+ * of the documentation's own site:
  * - WCAG 2.2 contrasts: 4.5:1 for text (1.4.3), 3:1 for field borders, focus and graphical elements (1.4.11);
  * - pyramid levels, budget groups (50/30/20 rule) and the reserves of the Simulation page, distinct two by two for
  *   normal vision and for the three colour blindnesses (simulation by Machado, Oliveira and Fernandes, 2009), gap
@@ -18,6 +18,9 @@ use PHPUnit\Framework\TestCase;
 final class ColorAccessibilityTest extends TestCase
 {
     private const string CSS = __DIR__ . '/../../assets/styles/app.css';
+
+    /** Colours of the documentation's site: those of patrimeter.fr, over Zensical's own. */
+    private const string DOCUMENTATION_CSS = __DIR__ . '/../../documentation/theme.css';
 
     private const array LEVELS = ['residence', 'precaution', 'fonds_euros', 'actions', 'immobilier', 'exotique'];
 
@@ -129,6 +132,20 @@ final class ColorAccessibilityTest extends TestCase
         }
         foreach (self::LEVELS as $level) {
             self::assertGreaterThanOrEqual(4.5, self::contrast($colors['lvl-text'], $colors["lvl-$level"]), "texte de la pyramide sur --lvl-$level");
+        }
+    }
+
+    /** Texts, links and titles of the documentation, on the page and on a block of code, in both of its themes. */
+    public function testTheTextsOfTheDocumentationStayReadable(): void
+    {
+        $css = (string) file_get_contents(self::DOCUMENTATION_CSS);
+        foreach (['default', 'slate'] as $scheme) {
+            $colors = self::variables(self::block($css, "[data-md-color-scheme=\"$scheme\"] {"));
+            foreach (['default-fg-color', 'default-fg-color--light', 'primary-fg-color', 'accent-fg-color'] as $text) {
+                foreach (['default-bg-color', 'code-bg-color'] as $background) {
+                    self::assertGreaterThanOrEqual(4.5, self::contrast($colors["md-$text"] ?? '', $colors["md-$background"] ?? ''), "$scheme : $text sur $background");
+                }
+            }
         }
     }
 

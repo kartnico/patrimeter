@@ -1,87 +1,63 @@
 {#-
-    Configuration examples of common AI agents for the MCP service of this instance (mcp_url), as their publishers
-    document them. Sign-in in the browser (OAuth) first, when the agent supports it: no token to copy, an access that
-    this page lists and revokes. Otherwise a personal token read from the PATRIMETER_TOKEN environment variable, never a
-    token written in the example. Each block of code has its copy button in its top right corner (app.js, as for the
-    addresses above).
+    Settings of common AI agents for the MCP service of this instance (mcp_url), as their publishers document them, for those
+    that are set up in a terminal or a file (the others: _agent_shortcuts.html.twig). Sign-in in the browser (OAuth) first, when
+    the agent supports it: no token to copy, an access that this page lists and revokes. Otherwise a personal token read from
+    the PATRIMETER_TOKEN environment variable, never a token written in the example.
 -#}
-<section class="card agent-examples" aria-labelledby="agent-examples-title">
-    <h2 id="agent-examples-title">{{ 'Exemples de configuration'|trans }}</h2>
-    <p>{{ 'Avec l\'accord dans le navigateur, rien à copier : l\'agent ouvre la page d\'autorisation de Patrimeter, puis son accès s\'ajoute à la liste ci-dessous, d\'où vous pouvez le retirer.'|trans }}</p>
+{%- macro example(id, label, code) -%}
+{{ include('security/_code_block.html.twig', {id: 'example-' ~ id, label: label, code: code}, with_context = false) }}
+{%- endmacro -%}
+{% from _self import example %}
+<div class="agent-examples">
     <p class="hint">{{ 'Un jeton personnel se garde dans la variable d\'environnement PATRIMETER_TOKEN, jamais dans un fichier partagé ni dans un dépôt Git : quiconque le détient peut lire vos données.'|trans }}</p>
 
     <details class="agent-example">
-        <summary>Claude</summary>
-        <p>{{ 'Claude Code, avec l\'accord dans le navigateur :'|trans }}</p>
-        <div class="code-block">
-            <pre><code id="example-claude">claude mcp add --transport http --scope user patrimeter {{ mcp_url }}</code></pre>
-            <button type="button" class="code-copy" data-copy="example-claude" data-copied="{{ 'Copié'|trans }}" data-copied-message="{{ 'Configuration copiée dans le presse-papiers.'|trans }}" aria-label="{{ 'Copier la commande de Claude Code'|trans }}" title="{{ 'Copier'|trans }}" hidden>{{ icon('copy', 'code-copy-idle') }}{{ icon('check', 'code-copy-done') }}</button>
-        </div>
+        <summary>Claude Code</summary>
+        <p>{{ 'Avec l\'accord dans le navigateur :'|trans }}</p>
+        {{ example('claude', 'Copier la commande de Claude Code'|trans, 'claude mcp add --transport http --scope user patrimeter ' ~ mcp_url) }}
         <p>{{ 'Puis, dans Claude Code, la commande /mcp ouvre la page d\'autorisation.'|trans }}</p>
         <p>{{ 'Avec un jeton personnel (il est alors enregistré dans la configuration de Claude Code) :'|trans }}</p>
-        <div class="code-block">
-            <pre><code id="example-claude-token">claude mcp add --transport http --scope user patrimeter {{ mcp_url }} --header "Authorization: Bearer $PATRIMETER_TOKEN"</code></pre>
-            <button type="button" class="code-copy" data-copy="example-claude-token" data-copied="{{ 'Copié'|trans }}" data-copied-message="{{ 'Configuration copiée dans le presse-papiers.'|trans }}" aria-label="{{ 'Copier la commande de Claude Code avec un jeton'|trans }}" title="{{ 'Copier'|trans }}" hidden>{{ icon('copy', 'code-copy-idle') }}{{ icon('check', 'code-copy-done') }}</button>
-        </div>
-        <p>{{ 'Applications Claude (web et bureau) : ajoutez un connecteur personnalisé avec l\'adresse du service MCP. La connexion part alors des serveurs d\'Anthropic : l\'instance doit être joignable depuis Internet.'|trans }}</p>
+        {{ example('claude-token', 'Copier la commande de Claude Code avec un jeton'|trans, 'claude mcp add --transport http --scope user patrimeter ' ~ mcp_url ~ ' --header "Authorization: Bearer $PATRIMETER_TOKEN"') }}
     </details>
 
     <details class="agent-example">
-        <summary>Codex (OpenAI)</summary>
-        <p class="hint">{{ 'Fichier %file%'|trans({'%file%': '~/.codex/config.toml'}) }}</p>
-        <div class="code-block">
-            <pre><code id="example-codex">[mcp_servers.patrimeter]
-url = "{{ mcp_url }}"</code></pre>
-            <button type="button" class="code-copy" data-copy="example-codex" data-copied="{{ 'Copié'|trans }}" data-copied-message="{{ 'Configuration copiée dans le presse-papiers.'|trans }}" aria-label="{{ 'Copier la configuration de Codex'|trans }}" title="{{ 'Copier'|trans }}" hidden>{{ icon('copy', 'code-copy-idle') }}{{ icon('check', 'code-copy-done') }}</button>
-        </div>
-        <p>{{ 'Puis la commande codex mcp login patrimeter ouvre la page d\'autorisation. Avec un jeton personnel, ajoutez plutôt la ligne :'|trans }}</p>
-        <div class="code-block">
-            <pre><code id="example-codex-token">bearer_token_env_var = "PATRIMETER_TOKEN"</code></pre>
-            <button type="button" class="code-copy" data-copy="example-codex-token" data-copied="{{ 'Copié'|trans }}" data-copied-message="{{ 'Configuration copiée dans le presse-papiers.'|trans }}" aria-label="{{ 'Copier la ligne du jeton pour Codex'|trans }}" title="{{ 'Copier'|trans }}" hidden>{{ icon('copy', 'code-copy-idle') }}{{ icon('check', 'code-copy-done') }}</button>
-        </div>
+        <summary>Vibe Code (Mistral)</summary>
+        <p>{{ 'Le navigateur s\'ouvre sur la page d\'autorisation :'|trans }}</p>
+        {{ example('vibe', 'Copier la commande de Vibe Code'|trans, 'vibe mcp add patrimeter --url ' ~ mcp_url) }}
     </details>
 
     <details class="agent-example">
         <summary>GitHub Copilot</summary>
         <p>{{ 'Visual Studio Code, fichier %file% : à la première utilisation, VS Code ouvre la page d\'autorisation.'|trans({'%file%': '.vscode/mcp.json'}) }}</p>
-        <div class="code-block">
-            <pre><code id="example-vscode">{
+        {% set code %}{
   "servers": {
     "patrimeter": {
       "type": "http",
       "url": "{{ mcp_url }}"
     }
   }
-}</code></pre>
-            <button type="button" class="code-copy" data-copy="example-vscode" data-copied="{{ 'Copié'|trans }}" data-copied-message="{{ 'Configuration copiée dans le presse-papiers.'|trans }}" aria-label="{{ 'Copier la configuration de VS Code'|trans }}" title="{{ 'Copier'|trans }}" hidden>{{ icon('copy', 'code-copy-idle') }}{{ icon('check', 'code-copy-done') }}</button>
-        </div>
+}{% endset %}
+        {{ example('vscode', 'Copier la configuration de VS Code'|trans, code) }}
         <p>{{ 'Copilot CLI, avec un jeton personnel :'|trans }}</p>
-        <div class="code-block">
-            <pre><code id="example-copilot-cli">copilot mcp add --transport http --header "Authorization: Bearer $PATRIMETER_TOKEN" patrimeter {{ mcp_url }}</code></pre>
-            <button type="button" class="code-copy" data-copy="example-copilot-cli" data-copied="{{ 'Copié'|trans }}" data-copied-message="{{ 'Configuration copiée dans le presse-papiers.'|trans }}" aria-label="{{ 'Copier la commande de Copilot CLI'|trans }}" title="{{ 'Copier'|trans }}" hidden>{{ icon('copy', 'code-copy-idle') }}{{ icon('check', 'code-copy-done') }}</button>
-        </div>
+        {{ example('copilot-cli', 'Copier la commande de Copilot CLI'|trans, 'copilot mcp add --transport http --header "Authorization: Bearer $PATRIMETER_TOKEN" patrimeter ' ~ mcp_url) }}
     </details>
 
     <details class="agent-example">
         <summary>Hermes Agent (Nous Research)</summary>
         <p class="hint">{{ 'Fichier %file%'|trans({'%file%': '~/.hermes/config.yaml'}) }}</p>
-        <div class="code-block">
-            <pre><code id="example-hermes">mcp_servers:
+        {% set code %}mcp_servers:
   patrimeter:
     url: "{{ mcp_url }}"
-    auth: oauth</code></pre>
-            <button type="button" class="code-copy" data-copy="example-hermes" data-copied="{{ 'Copié'|trans }}" data-copied-message="{{ 'Configuration copiée dans le presse-papiers.'|trans }}" aria-label="{{ 'Copier la configuration de Hermes'|trans }}" title="{{ 'Copier'|trans }}" hidden>{{ icon('copy', 'code-copy-idle') }}{{ icon('check', 'code-copy-done') }}</button>
-        </div>
+    auth: oauth{% endset %}
+        {{ example('hermes', 'Copier la configuration de Hermes'|trans, code) }}
         <p>{{ 'Hermes ouvre la page d\'autorisation à la première connexion. Avec un jeton personnel, placé dans %file% :'|trans({'%file%': '~/.hermes/.env'}) }}</p>
-        <div class="code-block">
-            <pre><code id="example-hermes-token">mcp_servers:
+        {% set code %}mcp_servers:
   patrimeter:
     url: "{{ mcp_url }}"
     headers:
-      Authorization: "Bearer ${PATRIMETER_TOKEN}"</code></pre>
-            <button type="button" class="code-copy" data-copy="example-hermes-token" data-copied="{{ 'Copié'|trans }}" data-copied-message="{{ 'Configuration copiée dans le presse-papiers.'|trans }}" aria-label="{{ 'Copier la configuration de Hermes avec un jeton'|trans }}" title="{{ 'Copier'|trans }}" hidden>{{ icon('copy', 'code-copy-idle') }}{{ icon('check', 'code-copy-done') }}</button>
-        </div>
+      Authorization: "Bearer ${PATRIMETER_TOKEN}"{% endset %}
+        {{ example('hermes-token', 'Copier la configuration de Hermes avec un jeton'|trans, code) }}
     </details>
 
     <p class="hint">{{ 'Formats documentés par chaque éditeur en décembre 2026. Tout client MCP compatible OAuth 2.1 ou jeton porteur convient aussi.'|trans }}</p>
-</section>
+</div>

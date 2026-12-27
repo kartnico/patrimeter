@@ -223,7 +223,7 @@ paths:
       tags: [Challenges]
       operationId: getChallenges
       summary: Challenges and stars
-      description: "Challenges and stars of the current month: total of the stars and level, floors of the pyramid of habits, declared style, entry streak, and for each challenge its best stars (never lowered), the value measured and its thresholds. Habits and safety, never a return nor the share of a level. Challenges turned off (instance or user): `enabled` is `false` and nothing else is given."
+      description: "Challenges and stars of the current month: total of the stars and level, floors of the pyramid of habits, entry streak, and for each challenge its best stars (never lowered), the value measured and its thresholds. Habits and safety, never a return nor the share of a level. Challenges turned off (instance or user): `enabled` is `false` and nothing else is given."
       responses:
         "200":
           description: Challenges of the month.
@@ -233,7 +233,7 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Challenges" }
-              example: {"enabled": true, "notice": "Repères indicatifs, à adapter à votre situation : ce n'est pas un conseil en investissement.", "month": "2026-11", "stars": 9, "max_stars": 28, "level": {"number": 3, "levels": 6, "next_at": 13}, "stage": "organized", "floors": [{"id": "discovery", "state": "built"}, {"id": "organized", "state": "built"}, {"id": "protected", "state": "building"}, {"id": "serene", "state": "upcoming"}, {"id": "builder", "state": "upcoming"}], "style": "ant", "streak": {"months": 7, "joker_available": true}, "challenges": [{"id": "streak", "stars": 2, "max_stars": 3, "value": 7, "thresholds": [3, 6, 12], "available": true}]}
+              example: {"enabled": true, "notice": "Repères indicatifs, à adapter à votre situation : ce n'est pas un conseil en investissement.", "month": "2026-11", "stars": 9, "max_stars": 28, "level": {"number": 3, "levels": 6, "next_at": 13}, "stage": "organized", "floors": [{"id": "discovery", "state": "built"}, {"id": "organized", "state": "built"}, {"id": "protected", "state": "building"}, {"id": "serene", "state": "upcoming"}, {"id": "builder", "state": "upcoming"}], "streak": {"months": 7, "joker_available": true}, "challenges": [{"id": "streak", "stars": 2, "max_stars": 3, "value": 7, "thresholds": [3, 6, 12], "available": true}]}
         "401": { $ref: "#/components/responses/Unauthorized" }
         "429": { $ref: "#/components/responses/TooManyRequests" }
         "500": { $ref: "#/components/responses/InternalError" }
@@ -1015,7 +1015,6 @@ components:
             properties:
               id: { type: string, enum: [discovery, organized, protected, serene, builder], description: "Floor." }
               state: { type: string, enum: [built, building, rebuild, upcoming], description: "State of the floor." }
-        style: { type: [string, "null"], enum: [ant, project, home, horizon, null], description: "Declared style, `null` without a style." }
         streak:
           type: object
           description: "Months of entries in a row (one forgotten month a year forgiven) and whether the year's joker is still available."
@@ -1025,7 +1024,7 @@ components:
             joker_available: { type: boolean }
         challenges:
           type: array
-          description: "Challenges, in the order of the style."
+          description: "Challenges, from the easiest to win to the hardest."
           items:
             type: object
             required: [id, stars, max_stars, value, thresholds, available]

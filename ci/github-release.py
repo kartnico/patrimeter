@@ -1,4 +1,7 @@
-"""Reconcile a GitHub Release with the changelogs exported from its public tag and with the files to download."""
+"""Reconcile a GitHub Release with the changelogs exported from its public tag and with the files to download.
+
+`python3 ci/github-release.py --notes vX.Y.Z` only prints the notes of a version, for its GitLab Release (docs/developpement.md § 5).
+"""
 
 import hashlib
 import json
@@ -23,6 +26,15 @@ def section(path, version):
     if not body:
         raise ValueError(f'Empty section for {version} in {path.name}')
     return body
+
+
+def notes(directory, repository, tag):
+    """Notes of a version, in both languages, then the link to everything that changed since the one before."""
+    fr, en = (section(directory / name, tag[1:]) for name in ('CHANGELOG.md', 'CHANGELOG.en.md'))
+    versions = re.findall(r'^## \[(\d+\.\d+\.\d+)\]', (directory / 'CHANGELOG.md').read_text(encoding='utf-8'), re.M)
+    before = versions[versions.index(tag[1:]) + 1:]
+    link = f'\n\n**Full Changelog**: https://github.com/{repository}/compare/v{before[0]}...{tag}' if before else ''
+    return f"## Ce qui change\n\n{fr}\n\n## What's Changed\n\n{en}{link}"
 
 
 def request(method, path, payload=None, content=None):
@@ -68,18 +80,20 @@ def attach(releases, release, files):
 
 
 def publish(directory, repository, tag, files):
-    fr, en = (section(directory / name, tag[1:]) for name in ('CHANGELOG.md', 'CHANGELOG.en.md'))
-    body = f'## Français\n\n{fr}\n\n## English\n\n{en}'
+    body = notes(directory, repository, tag)
+    name = f'Patrimeter {tag}'
     releases = f'/repos/{repository}/releases'
     release = find(releases, tag)
     if release is None:
         # A draft until its files are there: nobody finds a version without its archive.
-        release = request('POST', releases, {'tag_name': tag, 'name': tag, 'body': body, 'draft': True})
+        release = request('POST', releases, {'tag_name': tag, 'name': name, 'body': body, 'draft': True})
     attach(releases, release, files)
-    if release['body'] != body or release['draft']:
-        request('PATCH', f"{releases}/{release['id']}", {'body': body, 'draft': False})
+    if (release['name'], release['body'], release['draft']) != (name, body, False):
+        request('PATCH', f"{releases}/{release['id']}", {'name': name, 'body': body, 'draft': False})
 
 
-if __name__ == '__main__':
+if __name__ == '__main__' and sys.argv[1] == '--notes':
+    print(notes(Path(), os.environ.get('GITHUB_REPOSITORY', 'kartnico/patrimeter'), sys.argv[2]))
+elif __name__ == '__main__':
     publish(Path(sys.argv[1]), os.environ['GITHUB_REPOSITORY'], os.environ['CI_COMMIT_TAG'],
             [Path(file) for file in sys.argv[2:]])

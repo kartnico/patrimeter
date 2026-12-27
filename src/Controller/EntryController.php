@@ -130,10 +130,7 @@ final class EntryController extends AbstractController
             ]));
         }
 
-        // Challenges on: the dashboard shows the streak, the pyramid of habits and the stars just earned, once.
-        if ($this->game->isEnabled($owner)) {
-            $request->getSession()->set(Game::MOMENT, true);
-        }
+        $this->game->keepStars($owner);
 
         return $this->redirectToRoute('app_dashboard', ['mois' => $month->toString()], Response::HTTP_SEE_OTHER);
     }

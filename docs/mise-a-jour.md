@@ -8,7 +8,7 @@ Dans les deux cas, la base est **sauvegardée automatiquement** avant tout chang
 
 ## 1. Avec Docker
 
-Voir [Installer avec Docker, § 4](docker.md#4-mettre-a-jour) : `docker compose pull`, puis `docker compose up -d`. Sur
+Voir [Installer avec Docker, § 5](docker.md#5-mettre-a-jour) : `docker compose pull`, puis `docker compose up -d`. Sur
 un NAS Synology : [Installer sur Synology, § 5](synology.md#5-mettre-a-jour).
 
 ## 2. Sur Linux

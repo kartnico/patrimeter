@@ -256,8 +256,9 @@ body {
 }
 
 a { color: var(--primary); }
-/* Under the pointer, a link takes a slightly deeper shade of its colour (lighter in the dark theme). */
-a:hover, .link-button:hover { color: var(--primary-hover); }
+/* Under the pointer, a link takes a slightly deeper shade of its colour (lighter in the dark theme). Not a link shown as a
+   button, whose text would no longer stand out from its background. */
+a:where(:not(.btn)):hover, .link-button:hover { color: var(--primary-hover); }
 .btn-link:hover { color: var(--text); }
 h1, h2, h3 { line-height: 1.2; margin: 0 0 .75rem; }
 h1 { font-size: 1.4rem; }
@@ -432,14 +433,21 @@ p { margin: 0 0 .75rem; }
 /* Addresses of the AI agents tab: the copy button next to its address, below it on a narrow screen. */
 .agent-urls dd { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .6rem; }
 .copy-button.is-copied { border-color: var(--positive); color: var(--positive); }
-/* Configuration examples of the AI agents: one folding block per agent. */
+/* Shortcuts to an AI agent: as many cards on a row as fit. Those that run on the computer are left out on a phone. */
+.welcome-choices.agent-shortcuts { grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); }
+.agent-on-phone { display: none; }
+@media (hover: none) and (pointer: coarse) {
+    .agent-on-computer { display: none; }
+    .agent-on-phone { display: block; }
+}
+/* Settings of the other AI agents: one folding block per agent. */
 .agent-example { border-top: 1px solid var(--border); padding: .5rem 0; }
 .agent-example > summary { cursor: pointer; font-weight: 600; }
 /* A block of code with its copy button in the top right corner. It keeps its line breaks (TOML, JSON, YAML), and a line
    too long for the screen wraps: the whole command is seen, without scrolling sideways. */
 .code-block { position: relative; margin: .5rem 0 .25rem; }
 .code-block pre {
-    margin: 0; padding: .6rem 3.25rem .6rem .75rem;
+    margin: 0; padding: .75rem 3.25rem .75rem .75rem;
     background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius); font-size: .85rem;
 }
 .code-block pre code { white-space: pre-wrap; overflow-wrap: anywhere; }
@@ -707,6 +715,7 @@ p { margin: 0 0 .75rem; }
     color: var(--text); text-decoration: none; font-size: .9rem; border-right: 1px solid var(--border);
 }
 .segmented a:last-child { border-right: 0; }
+.segmented a:hover { background: var(--surface-2); }
 .segmented a[aria-current="true"] { background: var(--primary); color: var(--primary-text); font-weight: 600; }
 
 /* ---------- Forms ---------- */
@@ -1200,6 +1209,7 @@ kbd {
     border: 1px solid var(--field-border); border-radius: 999px; cursor: pointer; font-size: .9rem;
 }
 .flow-filter-options a { color: var(--text); text-decoration: none; }
+.flow-filter-options :is(label, a):hover { background: var(--surface-2); }
 .flow-filter-options :is(label:has(input:checked), a[aria-current="true"]) { border-color: var(--primary); box-shadow: inset 0 0 0 1px var(--primary); background: var(--primary-soft); font-weight: 600; }
 .flow-filter-options input { margin: 0; accent-color: var(--primary); }
 .flow-filter-options .group-dot { margin-right: 0; }
@@ -1237,7 +1247,7 @@ kbd {
     color: var(--muted); font-weight: 600; text-decoration: none; white-space: nowrap;
 }
 @media (min-width: 640px) { .scope-tabs a { flex: 0 0 auto; padding: .35rem .85rem; } }
-.scope-tabs a:hover { color: var(--text); }
+.scope-tabs a:hover { background: var(--surface-2); color: var(--text); }
 .scope-tabs a[aria-current] { border-bottom-color: var(--primary); color: var(--primary); }
 .scope-tab-count {
     min-width: 1.5rem; padding: 0 .45rem; border-radius: 999px; background: var(--surface-2); color: var(--muted);
@@ -1301,9 +1311,6 @@ kbd {
 .summary-total { margin: .1rem 0; font-size: clamp(1.9rem, 8vw, 2.6rem); font-weight: 700; line-height: 1.1; }
 .summary-variation { margin: 0; display: flex; flex-wrap: wrap; gap: .1rem .4rem; font-weight: 600; }
 /* Level of the challenges, a link to the Challenges page. */
-.summary-level { margin: .5rem 0 0; font-size: .9rem; }
-.summary-level a { color: var(--text); font-weight: 600; text-decoration: none; }
-.summary-level a:hover { text-decoration: underline; }
 .summary-variation .muted { font-weight: 400; }
 /* On a phone, two tiles a line when their amounts fit, otherwise one; the last one fills its line. */
 .summary-figures { display: flex; flex-wrap: wrap; gap: .5rem; margin: 0; }
@@ -1327,14 +1334,22 @@ kbd {
 /* Savings goals: how far each one is, what to do, then its flow in the colours of the budget (.sankey). The status is
    always written in words; its colour only repeats it. */
 .goal h2 { margin: 0 0 .25rem; font-size: 1.05rem; }
-.goal-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; }
-.goal-percent { flex: none; margin: 0; font-size: 2.1rem; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+/* Name and status, gauge, then what to do: under the gauge on a phone, beside it on a wider screen. */
+.goal-head { display: grid; grid-template: "name gauge" auto "advice advice" auto / minmax(0, 1fr) auto; gap: .6rem 1rem; }
+@media (min-width: 640px) { .goal-head { grid-template: "name gauge" auto "advice gauge" 1fr / minmax(0, 1fr) auto; } }
+/* Its gauge: the share reached, in the green of what is saved in the flow, around its figure. */
+.goal-gauge { display: grid; grid-area: gauge; place-items: center; align-self: start; margin: 0; }
+.goal-gauge > :is(.goal-ring, strong) { grid-area: 1 / 1; }
+.goal-gauge strong { font-size: 1.15rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.goal-ring { width: 5.5rem; height: 5.5rem; fill: none; stroke-width: 9; }
+.goal-ring-track { stroke: var(--border); }
+.goal-ring-reached { stroke: var(--grp-savings); stroke-linecap: round; }
 .goal-status { display: inline-block; margin: 0; padding: .1rem .6rem; border-radius: 999px; font-size: .8rem; font-weight: 700;
     background: var(--surface-2); color: var(--muted); }
 .goal-status.status-reached, .goal-status.status-ahead, .goal-status.status-on_track { background: var(--primary-soft); color: var(--primary); }
 .goal-status.status-watch { background: var(--adm-warning-soft); color: var(--warning); }
 .goal-status.status-late { background: var(--danger-soft); color: var(--danger); }
-.goal-advice { margin: .6rem 0 0; }
+.goal-advice { grid-area: advice; margin: 0; }
 .goal-flow { margin: 1rem 0 0; }
 /* Its details, folded: curve, last months, figures. Closed, their line reaches into the margin of the sheet. */
 .goal-details { margin-top: 1rem; border-top: 1px solid var(--border); }
@@ -1615,20 +1630,11 @@ a.wealth-tile-value { color: var(--text); }
 .report-foot p { margin: 0; }
 .report-tools { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1rem 0 .5rem; }
 
-/* Sharing the card as a picture (report.js): share sheet, download, social networks. */
+/* Sharing the card as a picture (report.js): one button, and what became of it. */
 .report-share { margin: 1rem 0 .5rem; }
-.report-share-main { display: flex; flex-wrap: wrap; gap: .5rem; }
-.report-share-main .btn { flex: 1 1 10rem; }
-.report-share-warning { margin: .6rem 0 0; color: var(--muted); }
-.report-share-label { margin: .9rem 0 .4rem; color: var(--muted); }
-.share-networks { display: flex; flex-wrap: wrap; gap: .5rem; margin: 0; padding: 0; list-style: none; }
-.share-mastodon { margin-top: .75rem; }
-.share-mastodon label { display: block; margin-bottom: .25rem; font-size: .9rem; }
-.share-mastodon-row { display: flex; gap: .5rem; }
-.share-mastodon-row input { flex: 1 1 auto; min-width: 0; }
 .report-share-status { margin: .5rem 0 0; }
 
-/* Phone: the card fills the screen, so that a screenshot shows it alone; the share buttons start just below. */
+/* Phone: the card fills the screen; the share button comes just below. */
 @media (max-width: 759.98px) {
     .is-report .main { padding: 0 0 2rem; }
     .is-report .main > :not(.report-card) { margin-left: 1rem; margin-right: 1rem; }
@@ -1683,6 +1689,7 @@ a.wealth-tile-value { color: var(--text); }
     display: flex; gap: .8rem; align-items: center; height: 100%; padding: .9rem 1rem; text-align: left;
     border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); color: var(--text); text-decoration: none;
 }
+button.welcome-choice { width: 100%; font: inherit; cursor: pointer; }
 .welcome-choice:hover { background: var(--surface-2); }
 .welcome-choice.is-default { border: 2px solid var(--primary); background: var(--primary-soft); }
 .welcome-choice svg {
@@ -1717,7 +1724,7 @@ a.wealth-tile-value { color: var(--text); }
 .welcome-family h2 { display: flex; align-items: center; gap: .5rem; }
 .welcome-family svg { flex: none; width: 22px; height: 22px; stroke: var(--primary); }
 .pyramid-count { margin: .5rem 0 0; text-align: center; }
-.welcome-levels, .first-steps-list { list-style: none; margin: .5rem 0 .75rem; padding: 0; }
+.welcome-levels, .setup-checks { list-style: none; margin: .5rem 0 .75rem; padding: 0; }
 .welcome-levels li { display: flex; align-items: center; gap: .6rem; padding: .5rem 0; border-bottom: 1px solid var(--border); }
 .welcome-levels li:last-child { border-bottom: 0; }
 .welcome-levels .num { font-weight: 600; }
@@ -1754,7 +1761,7 @@ a.wealth-tile-value { color: var(--text); }
 .question-why summary { cursor: pointer; color: var(--primary); }
 .question-why p { margin: .4rem 0 0; max-width: 60ch; }
 
-/* Challenges and stars: first-steps card, saver style, Défis page. The stars are always said in words too. */
+/* Challenges and stars (Défis page). The stars are always said in words too. */
 /* Stars: earned ones large and full, those still to earn outlined and muted, so that the next one draws the eye. */
 .stars { display: inline-flex; align-items: center; color: var(--star); font-size: 1.5rem; line-height: 1; white-space: nowrap; }
 .star-on { color: var(--star-fill); }
@@ -1763,9 +1770,8 @@ a.wealth-tile-value { color: var(--text); }
 .star-total { display: flex; align-items: center; gap: .4rem; margin: 0; color: var(--muted); font-size: .95rem; white-space: nowrap; }
 .star-total strong { color: var(--text); font-size: 1.6rem; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
 .star-total .star-icon { width: 1.5rem; height: 1.5rem; }
-.first-steps-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .25rem .5rem; }
-.first-steps-head h2 { margin: 0; }
-.first-steps-list li { display: flex; align-items: flex-start; gap: .6rem; padding: .35rem 0; }
+/* Points checked by the installation wizard: ticked, or to fix. */
+.setup-checks li { display: flex; align-items: flex-start; gap: .6rem; padding: .35rem 0; }
 .step-mark {
     flex: none; display: inline-flex; align-items: center; justify-content: center; width: 1.4rem; height: 1.4rem;
     border: 2px solid var(--field-border); border-radius: 50%; color: var(--primary-text); font-size: .8rem; font-weight: 800;
@@ -1773,10 +1779,6 @@ a.wealth-tile-value { color: var(--text); }
 .is-done .step-mark { background: var(--primary); border-color: var(--primary); }
 /* A point to fix (installation wizard): the mark in the danger colour, the word said to screen readers. */
 .is-todo .step-mark { border-color: var(--danger); color: var(--danger); }
-.style-form fieldset { margin: 1rem 0 .5rem; padding: 0; border: 0; }
-.style-form legend { padding: 0; font-weight: 700; }
-.style-choice { display: flex; align-items: flex-start; gap: .6rem; padding: .3rem 0; }
-.style-choice input { margin-top: .25rem; }
 .game-bar {
     display: block; width: 100%; height: .6rem; margin: .5rem 0; overflow: hidden;
     appearance: none; border: 0; border-radius: 999px; background: var(--surface-2); color: var(--primary);
@@ -1824,8 +1826,8 @@ a.wealth-tile-value { color: var(--text); }
 .habit-floor-name {
     position: relative; flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
     padding: .35rem .25rem; border: 0; background: none; color: inherit; font: inherit; font-size: .95rem; line-height: 1.2; text-align: center;
+    cursor: pointer;
 }
-button.habit-floor-name { cursor: pointer; }
 .habit-floor-name:focus-visible { outline: 3px solid var(--focus); outline-offset: -5px; }
 .habit-floor .icon { width: 1rem; height: 1rem; margin-right: .3rem; stroke-width: 2.5; vertical-align: -.15rem; }
 .habit-floor-state { font-size: .8rem; }
@@ -1867,6 +1869,13 @@ button.habit-floor-name { cursor: pointer; }
 .year-months .is-due .year-month-name { color: var(--text); }
 .streak p:last-child { margin-bottom: 0; }
 .streak-years { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; font-size: .9rem; }
+/* A floor under the pointer, or reached with the keyboard, stands out with the medals of its challenges, and the other way
+   round (app.js, initHighlights); the others keep the contrast of their text. Nothing to point at on a touch screen, where a
+   floor opens its details. */
+@media (hover: hover) {
+    .habit-floor.is-highlighted { box-shadow: inset 0 4px 0 var(--text), inset 0 -4px 0 var(--text); }
+    .medals > .is-highlighted .medal-button { background: var(--primary-soft); box-shadow: inset 0 0 0 2px var(--primary); }
+}
 /* The medals: a ring cut into as many arcs as the challenge has stars, in the colours of the budget flows (is-savings:
    earned, is-needs: under way, is-available: not started), its name and what is left in two words. */
 .medals { display: flex; flex-wrap: wrap; justify-content: center; gap: 1.1rem .5rem; margin: 1rem 0 0; padding: 0; list-style: none; }
@@ -1876,25 +1885,31 @@ button.habit-floor-name { cursor: pointer; }
 .medal-arc { fill: none; stroke: var(--border); stroke-width: 7; }
 .medal-arc.is-earned { stroke: var(--grp-color); }
 .medal-icon { fill: none; stroke: var(--grp-color); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.medal-button, .moment-medals li { display: flex; flex-direction: column; align-items: center; gap: .3rem; font-size: .85rem; line-height: 1.25; text-align: center; }
-.medal-button { width: 100%; padding: .25rem; border: 0; border-radius: 12px; background: none; color: inherit; font-family: inherit; cursor: pointer; }
+.medal-button {
+    display: flex; flex-direction: column; align-items: center; gap: .3rem; width: 100%; height: 100%; padding: .5rem .25rem; border: 0; border-radius: 12px;
+    background: none; color: inherit; font-family: inherit; font-size: .85rem; line-height: 1.25; text-align: center; cursor: pointer;
+}
 .medal-button:hover strong { text-decoration: underline; }
 .medal-button:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 .medal-note { color: var(--muted); }
 .medal-note.is-started { color: var(--grp-needs); font-weight: 600; }
-/* Details of a floor or of a medal, in a window of the browser; it rises from the bottom of a phone, like the menus. */
-.game-sheet { width: min(28rem, calc(100vw - 2rem)); margin: auto; color: var(--text); }
-.game-sheet::backdrop { background: var(--scrim); }
-.game-sheet > p { margin: .75rem 0 0; }
-.game-sheet > :is(ul, form) { margin: .75rem 0 0; }
-.game-sheet > ul { padding-left: 1.2rem; }
-.game-sheet li + li { margin-top: .35rem; }
-.game-sheet-head { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: .8rem; }
-.game-sheet-head h3 { margin: 0 0 .15rem; font-size: 1.15rem; }
-.game-sheet-head .stars { font-size: 1.1rem; }
-.game-sheet-close { display: grid; place-items: center; align-self: start; width: 44px; height: 44px; margin: -.4rem -.4rem 0 0; border: 0; border-radius: 50%; background: none; color: var(--muted); cursor: pointer; }
-.game-sheet-close:hover { background: var(--surface-2); color: var(--text); }
-.game-sheet-close:focus-visible { outline: 3px solid var(--focus); }
+/* Window of the browser (popover attribute): details of a floor or of a medal, steps to add an AI agent. It rises from the
+   bottom of a phone, like the menus. */
+.dialog { width: min(28rem, calc(100vw - 2rem)); margin: auto; color: var(--text); }
+.dialog::backdrop { background: var(--scrim); }
+.dialog > p { margin: .75rem 0 0; }
+.dialog > :is(ul, ol, form) { margin: .75rem 0 0; }
+.dialog > ul { padding-left: 1.2rem; }
+.dialog > ol { padding-left: 1.4rem; }
+.dialog li + li { margin-top: .35rem; }
+.dialog > ol > li + li { margin-top: .6rem; }
+.dialog .code-block + .btn { margin: .25rem 0; }
+.dialog-head { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: .8rem; }
+.dialog-head h3 { margin: 0 0 .15rem; font-size: 1.15rem; }
+.dialog-head .stars { font-size: 1.1rem; }
+.dialog-close { display: grid; place-items: center; align-self: start; width: 44px; height: 44px; margin: -.4rem -.4rem 0 0; border: 0; border-radius: 50%; background: none; color: var(--muted); cursor: pointer; }
+.dialog-close:hover { background: var(--surface-2); color: var(--text); }
+.dialog-close:focus-visible { outline: 3px solid var(--focus); }
 .floor-badge {
     display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 12px;
     background: var(--surface-2); color: var(--muted-strong); font-size: 1.1rem; font-weight: 800; line-height: 1;
@@ -1905,9 +1920,9 @@ button.habit-floor-name { cursor: pointer; }
 .is-rebuild .floor-badge { background: var(--rebuild-soft); color: var(--rebuild); box-shadow: inset 0 0 0 2px var(--rebuild); }
 .floor-rank { margin: 0; color: var(--muted); font-size: .875rem; }
 .is-rebuild .floor-rank { color: var(--rebuild); font-weight: 600; }
-.game-sheet > .floor-warning { display: flex; align-items: flex-start; gap: .5rem; padding: .6rem .8rem; }
+.dialog > .floor-warning { display: flex; align-items: flex-start; gap: .5rem; padding: .6rem .8rem; }
 .floor-warning .icon { flex: none; margin-top: .15rem; }
-.game-sheet > .floor-challenges { padding: 0; list-style: none; }
+.dialog > .floor-challenges { padding: 0; list-style: none; }
 .floor-challenges li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .25rem .75rem; padding: .35rem 0; border-top: 1px solid var(--border); }
 .floor-challenges .stars { font-size: 1.1rem; }
 .challenge-done { color: var(--primary); font-weight: 600; }
@@ -1916,14 +1931,6 @@ button.habit-floor-name { cursor: pointer; }
 .challenge-setting select { width: auto; }
 .game-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .25rem 1.5rem; color: var(--muted); font-size: .85rem; }
 .game-foot p { margin: 0; }
-/* Right after the monthly entry (dashboard): the medals of the new stars, the streak, a small pyramid. */
-.game-moment-body { display: grid; gap: .5rem 1.25rem; align-items: center; }
-.game-moment .habit-floors { width: min(100%, 22rem); margin: .75rem auto; }
-.game-moment .habit-floor { min-height: 2.6rem; }
-.game-moment .habit-floor-name { font-size: .85rem; }
-.game-moment p { margin: .3rem 0; }
-.moment-streak { display: flex; align-items: center; justify-content: center; gap: .4rem; font-weight: 700; }
-.moment-streak .icon { color: var(--grp-wants); }
 .notice { padding-top: .6rem; border-top: 1px solid var(--border); color: var(--muted); font-size: .85rem; }
 
 @media (min-width: 760px) {
@@ -1934,20 +1941,19 @@ button.habit-floor-name { cursor: pointer; }
     .next-star .btn { grid-column: auto; }
     .game-board { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .medals li { flex-basis: calc((100% - 2rem) / 5); }
-    .game-moment-body { grid-template-columns: minmax(0, 22rem) minmax(0, 1fr); }
 }
 @media (min-width: 1280px) { .medals li { flex: 1 1 0; } }
 @media (max-width: 759px) {
-    .game-sheet {
+    .dialog {
         inset: auto 0 0; width: 100%; max-width: none; max-height: 85dvh; margin: 0; border-width: 0;
         border-radius: 18px 18px 0 0; padding-bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px));
     }
 }
 /* Browsers without windows of their own (Safari before 17, Firefox before 125): each medal, then its details. */
 @supports not selector(:popover-open) {
-    .medals:not(.moment-medals) li { flex: 0 0 100%; }
-    .game-sheet { width: auto; max-height: none; margin: .75rem 0 0; border-width: 1px; border-radius: var(--radius); }
-    .game-sheet-close { display: none; }
+    .medals li { flex: 0 0 100%; }
+    .dialog { width: auto; max-height: none; margin: .75rem 0 0; border-width: 1px; border-radius: var(--radius); }
+    .dialog-close { display: none; }
 }
 
 /* ---------- Simulation ---------- */
@@ -2147,30 +2153,19 @@ button.habit-floor-name { cursor: pointer; }
     /* Triangles of the budget and level details, tiers of the pyramid, password strength. */
     .budget-detail > summary::before, .level-detail summary::after { transition: transform .15s; }
     .pyr-tier { transition: opacity .15s; }
+    .habit-floor, .medal-button { transition: background-color .15s, box-shadow .15s; }
     .strength-fill { transition: width .2s ease, background-color .2s ease; }
-    .game-sheet:popover-open { --unfold-from: 1.5rem; animation: unfold .2s ease-out; }
+    .dialog:popover-open { --unfold-from: 1.5rem; animation: unfold .2s ease-out; }
     /* The arc of the next star breathes twice when the page opens. */
     .star-ring-next { animation: breathe 1.4s ease-in-out .5s 2; }
-    /* Right after the monthly entry: the medals of the new stars light up, one arc after the other, and the floor under
-       construction fills up from its left edge, once. */
-    .moment-medals .medal-arc.is-earned { animation: light-up .5s ease-out .3s backwards; }
-    .moment-medals .medal-arc:nth-child(2) { animation-delay: .6s; }
-    .moment-medals .medal-arc:nth-child(3) { animation-delay: .9s; }
-    .moment-medals .medal-arc:nth-child(n + 4) { animation-delay: 1.2s; }
-    .moment-medals .medal { animation: pop .5s ease-out 1.3s; }
-    .game-moment .habit-floor-fill rect { animation: floor-fill .9s ease-out .2s backwards; transform-origin: left; }
+    /* The gauge of a goal fills up when the page opens. */
+    .goal-ring-reached { animation: fill-up .7s ease-out; }
 }
 @keyframes breathe {
     50% { opacity: .25; }
 }
-@keyframes light-up {
-    from { stroke: var(--border); }
-}
-@keyframes pop {
-    50% { transform: scale(1.12); }
-}
-@keyframes floor-fill {
-    from { transform: scaleX(0); }
+@keyframes fill-up {
+    from { stroke-dasharray: 0 264; }
 }
 @keyframes unfold {
     from { opacity: 0; transform: translateY(var(--unfold-from, -4px)); }

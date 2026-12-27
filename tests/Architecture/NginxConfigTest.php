@@ -16,7 +16,7 @@ final class NginxConfigTest extends TestCase
     public function testRegexLocationsWithBracesAreQuoted(): void
     {
         $found = glob(__DIR__ . '/../../docs/nginx/*.conf');
-        $files = [...($found === false ? [] : $found), __DIR__ . '/../../docker/nginx.conf'];
+        $files = [...($found === false ? [] : $found), __DIR__ . '/../../docker/nginx.conf', __DIR__ . '/../../docker/nginx-https.conf'];
         foreach ($files as $file) {
             $lines = file($file, FILE_IGNORE_NEW_LINES);
             self::assertIsArray($lines, $file);

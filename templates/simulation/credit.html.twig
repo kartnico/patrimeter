@@ -142,6 +142,7 @@
             {%- elseif not saved %}
                 <p class="hint">{{ 'Vous avez déjà %count% scénarios de crédit : supprimez-en un pour en ajouter.'|trans({'%count%': max_scenarios}) }}</p>
             {%- endif %}
+                <a class="btn" href="{{ path('app_credit') }}">{{ 'Annuler'|trans }}</a>
             </div>
         </div>
     </form>

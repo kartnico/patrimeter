@@ -122,20 +122,6 @@ final class ApiTest extends ApiTestCase
         self::assertSame(['enabled' => false, 'notice' => PortfolioService::CHALLENGES_NOTICE], $this->json());
     }
 
-    public function testReadingStarsWithATokenLeavesTheAnnouncementForMonthlyEntry(): void
-    {
-        $account = self::createAccount('Livret A', 'livret_a', '2026-01-01');
-        foreach (['2026-09', '2026-10', '2026-11'] as $month) {
-            self::service(StatementRepository::class)->save(self::owner(), $account, Month::fromString($month), 100_000);
-        }
-        $token = $this->personalToken();
-        self::assertSame(200, $this->api('GET', '/api/v1/challenges', $token)->getStatusCode());
-        $this->logIn();
-        $this->submit('/saisie', ['mois' => '2026-11', 'amounts' => [$account => '1000']], '/saisie');
-        $crawler = $this->client->followRedirect();
-        self::assertStringContainsString('Mois de suite 1 étoile sur 3', $crawler->filter('.moment-medals')->text(normalizeWhitespace: true));
-    }
-
     public function testAccountLifecycleWithAWriteToken(): void
     {
         $token = $this->personalToken(write: true);

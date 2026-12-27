@@ -125,6 +125,29 @@ final class DemoTest extends FunctionalTestCase
         self::assertStringContainsString('Cette fonction n\'est pas disponible dans la démonstration.', $this->flashes());
     }
 
+    /** A demonstration account has no password: its pages never ask for it, say what is not available, and it can export its example data. */
+    public function testTheDemoNeverAsksForAPassword(): void
+    {
+        $this->startDemo();
+        $notices = [
+            '/securite' => ['Effacer toutes les données d\'un coup n\'y est pas disponible.', 'Ce compte et ses données s\'effacent à 14:00, ou dès que vous vous déconnectez.'],
+            '/securite/connexion' => ['Modifier vos moyens de connexion ou déconnecter vos autres sessions n\'y est pas disponible. Dans votre propre compte, vous confirmerez ici votre mot de passe.'],
+            '/securite/agents-ia' => ['Créer un jeton personnel n\'y est pas disponible.'],
+            '/donnees' => [],
+        ];
+        foreach ($notices as $page => $texts) {
+            $main = $this->client->request('GET', $page)->filter('main');
+            self::assertCount(0, $main->filter('input[type="password"]'), $page);
+            self::assertStringNotContainsString('onfirmez votre identité', $main->text(), $page);
+            self::assertSame(array_map(static fn(string $text): string => "Vous êtes dans la démo. $text", $texts), $main->filter('.flash')->each(static fn(Crawler $notice): string => $notice->text()), $page);
+        }
+
+        $this->submit('/donnees/export', [], '/donnees');
+        self::assertResponseIsSuccessful();
+        self::assertResponseHeaderSame('Content-Type', 'application/json; charset=utf-8');
+        self::assertStringContainsString('Livret A', (string) $this->client->getResponse()->getContent());
+    }
+
     /** Every link shown to a demonstration opens its page: none leads to a refusal. */
     public function testEveryLinkShownInTheDemoOpens(): void
     {

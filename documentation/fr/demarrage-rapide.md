@@ -8,7 +8,8 @@ Choisissez une méthode :
 - **Sur un NAS Synology** : [Installer sur un NAS Synology](exploitation/synology.md).
 - **Sur un serveur Linux**, sans conteneur : [Installer sur Linux](exploitation/installation.md).
 
-Dans tous les cas, il faut une adresse en **HTTPS** et, si possible, un serveur **SMTP** pour envoyer les e-mails.
+Dans tous les cas, il faut un **nom de domaine** pour une adresse en **HTTPS** (certificat gratuit de Let's Encrypt,
+votre certificat ou votre proxy inverse) et, si possible, un serveur **SMTP** pour envoyer les e-mails.
 
 À la première visite, un **assistant d'installation** vérifie la configuration et crée le **compte
 d'administration**. Ce compte crée ensuite les utilisateurs et règle l'instance depuis le navigateur

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Patrimeter\Tests\Functional;
 
-use Patrimeter\Infrastructure\Persistence\GameRepository;
 use Patrimeter\Tests\Support\FunctionalTestCase;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -34,44 +33,26 @@ final class NoAccountMonthTest extends FunctionalTestCase
         $this->client->request('GET', '/');
         self::assertSelectorExists('.welcome a[href="/comptes/nouveau"]');
         self::assertSelectorExists('.welcome a[href="/biens/nouveau"]');
+        self::assertSelectorNotExists('.onboarding');
 
-        // Challenges on (default): the first-steps card guides, a step after the other.
         self::createAccount('Livret A', 'livret_a', '2020-01-01');
         $this->client->request('GET', '/');
-        self::assertSelectorExists('.first-steps a[href="/biens/nouveau"]', 'an account, no property yet');
-        self::assertSelectorNotExists('.onboarding');
+        self::assertSelectorExists('.onboarding a[href="/biens/nouveau"]', 'an account, no property yet');
 
         self::createAccount('Maison', 'residence_principale', '2020-01-01');
         $this->client->request('GET', '/');
-        self::assertSelectorNotExists('.first-steps a[href="/biens/nouveau"]', 'the property step is done');
-        self::assertSelectorExists('.first-steps li.is-done', 'and ticked');
-    }
-
-    public function testWithoutChallengesTheFormerGuidanceStays(): void
-    {
-        self::service(GameRepository::class)->saveEnabled(self::owner(), false);
-        self::createAccount('Livret A', 'livret_a', '2020-01-01');
-        $this->logIn();
-        $this->client->request('GET', '/');
-        self::assertSelectorNotExists('.first-steps');
-        self::assertSelectorExists('.onboarding a[href="/biens/nouveau"]', 'an account, no property yet');
+        self::assertSelectorNotExists('.onboarding', 'nothing is missing any more');
     }
 
     public function testAPropertyAloneLeadsToTheAccounts(): void
     {
-        self::service(GameRepository::class)->saveEnabled(self::owner(), false);
         self::createAccount('Maison', 'residence_principale', '2020-01-01');
         $this->logIn();
         $this->client->request('GET', '/');
         self::assertSelectorExists('.onboarding a[href="/comptes/nouveau"]');
-    }
-
-    public function testAPropertyAloneDoesNotTickTheAccountsStep(): void
-    {
-        self::createAccount('Maison', 'residence_principale', '2020-01-01');
-        $this->logIn();
-        $this->client->request('GET', '/');
-        self::assertSelectorExists('.first-steps li:not(.is-done) a[href="/bienvenue/express"]', 'accounts step still to do');
+        // The first steps of the challenges say the same: a property is not one of the accounts to create.
+        $this->client->request('GET', '/defis');
+        self::assertSelectorExists('#defi-first_steps li a[href="/bienvenue/express"]', 'accounts step still to do');
     }
 
     public function testWithAnAccountTheMonthCanBeChanged(): void

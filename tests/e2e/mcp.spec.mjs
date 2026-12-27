@@ -1,3 +1,4 @@
+import { check } from './support/accessibility.mjs';
 import { expect, freshTotp, seededUser, test, TOTP_SECRET, PASSWORD } from './support/helpers.mjs';
 
 const REDIRECT = 'http://127.0.0.1:9/retour';
@@ -6,7 +7,8 @@ const VERIFIER = 'verificateur-pkce-du-parcours-de-bout-en-bout-mcp';
 const challenge = async (verifier) =>
     Buffer.from(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier))).toString('base64url');
 
-test('client MCP : découverte, connexion et consentement dans le navigateur, puis outils', async ({
+test('client MCP : découverte, connexion et consentement dans le navigateur, puis outils et raccourcis', async ({
+    browser,
     page,
     baseURL,
     request,
@@ -95,4 +97,39 @@ test('client MCP : découverte, connexion et consentement dans le navigateur, pu
     expect(call.status()).toBe(200);
     expect(await call.text()).toContain('Livret A');
     expect(baseURL).toContain('localhost');
+
+    // The access is listed in My account, under the shortcuts; on a phone, those that open on a computer are left out.
+    await page.goto('/securite/agents-ia');
+    await expect(page.locator('.api-grant')).toContainText('Client de bout en bout');
+    const shortcut = page.getByRole('link', { name: 'VS Code' });
+    await expect(shortcut).toBeVisible();
+    expect(decodeURIComponent(await shortcut.getAttribute('href'))).toContain(`"url":"${resource.resource}"`);
+    // An agent without such a link: a window says what to do there, and starts with what to copy.
+    await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+    await page.getByRole('button', { name: 'Codex' }).click();
+    const codex = page.getByRole('dialog', { name: 'Ajouter à Codex' });
+    await expect(codex).toBeVisible();
+    await check(page, 'la fenêtre « Ajouter à Codex »');
+    await codex.getByRole('button', { name: 'Copier la commande de Codex' }).click();
+    await expect
+        .poll(() => page.evaluate(() => navigator.clipboard.readText()))
+        .toBe(`codex mcp add patrimeter --url ${resource.resource}`);
+    await codex.getByRole('button', { name: 'Fermer' }).click();
+    await expect(codex).toBeHidden();
+    const phone = await browser.newContext({
+        baseURL,
+        locale: 'fr-FR',
+        viewport: { width: 390, height: 844 },
+        hasTouch: true,
+        isMobile: true,
+        storageState: await page.context().storageState(),
+    });
+    const tab = await phone.newPage();
+    await tab.goto('/securite/agents-ia');
+    await expect(
+        tab.getByText('Depuis un ordinateur, cette page propose aussi Lumo, Codex, VS Code et Cursor.'),
+    ).toBeVisible();
+    await expect(tab.getByRole('link', { name: 'VS Code' })).toBeHidden();
+    await expect(tab.getByRole('button', { name: 'Codex' })).toBeHidden();
+    await phone.close();
 });

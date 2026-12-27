@@ -13,7 +13,7 @@ Toutes les briques, avec les alternatives envisagées et la raison de chaque cho
 
 ```mermaid
 flowchart LR
-    Browser[Navigateur] -->|HTTPS, souvent par un proxy inverse| Nginx[nginx]
+    Browser[Navigateur] -->|HTTPS, par un proxy inverse ou par Patrimeter| Nginx[nginx]
     Nginx -->|fichiers de public/| Browser
     Nginx -->|FastCGI| Kernel[Symfony : public/index.php]
     Kernel --> Security[Security : pare-feu, second facteur, CSRF, expiration, en-têtes]

@@ -49,6 +49,29 @@ final class ComposeConfigTest extends TestCase
     }
 
     /**
+     * HTTPS without a reverse proxy: a container of its own, only started when it is chosen in .env (COMPOSE_PROFILES).
+     * It holds the certificate and faces the Internet: never the volumes of the data nor of the backups.
+     */
+    public function testHttpsIsAContainerApartChosenByItsName(): void
+    {
+        $compose = Yaml::parseFile(self::ROOT . '/docker/compose.yaml', Yaml::PARSE_CUSTOM_TAGS);
+        self::assertIsArray($compose);
+        self::assertIsArray($compose['services']);
+        $started = array_keys(array_filter($compose['services'], static fn(mixed $service): bool => is_array($service) && !isset($service['profiles'])));
+        self::assertSame(['app', 'scheduler', 'backup'], $started, 'nothing more behind a reverse proxy');
+        self::assertSame(['app', 'scheduler', 'backup', 'letsencrypt', 'certificate'], array_keys($compose['services']));
+        foreach (['letsencrypt' => 'letsencrypt:/var/lib/patrimeter-https', 'certificate' => './certificate:/etc/patrimeter/certificate:ro,z'] as $mode => $volume) {
+            $service = $compose['services'][$mode];
+            self::assertIsArray($service);
+            self::assertSame([$mode], $service['profiles']);
+            self::assertSame("patrimeter-https $mode", $service['command']);
+            self::assertSame(['80:8080', '443:8443'], $service['ports']);
+            self::assertSame([$volume], $service['volumes']);
+            self::assertSame(['CMD', 'patrimeter-https', 'check'], is_array($service['healthcheck']) ? $service['healthcheck']['test'] : null);
+        }
+    }
+
+    /**
      * Services of the compose file, including those defined through an extension (x-…) anchor.
      *
      * @param array<mixed> $compose

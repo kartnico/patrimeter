@@ -93,7 +93,7 @@ Approximate amounts are enough to start: they are marked **to refine** in the
 ![Answer a few questions](../captures/bienvenue-questions-mobile.png)
 ![Express entry of the first accounts](../captures/saisie-express-mobile.png)
 
-Then, the **First steps** card guides you until you see all your net worth ([challenges](defis.md)).
+Then, the **Challenges** page offers your **first steps**, one star each ([challenges](defis.md)).
 
 ## Theme and language
 

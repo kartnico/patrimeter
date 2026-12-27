@@ -59,7 +59,8 @@ class FakeGitHub:
 
 
 class ReleaseTest(unittest.TestCase):
-    BODY = '## Français\n\n### Évolution\n\n- "ok"\n\n## English\n\n### Change\n\n- "ok"'
+    BODY = ('## Ce qui change\n\n### Évolution\n\n- "ok"\n\n## What\'s Changed\n\n### Change\n\n- "ok"'
+            f'\n\n**Full Changelog**: https://github.com/{REPO}/compare/v1.2.2...{TAG}')
 
     def setUp(self):
         self.directory = ROOT / ('.github-release-test-' + uuid4().hex)
@@ -68,6 +69,7 @@ class ReleaseTest(unittest.TestCase):
         for name, entry in [('CHANGELOG.md', 'Évolution'), ('CHANGELOG.en.md', 'Change')]:
             (self.directory / name).write_text(f'## [1.2.30] - 2026-11-29\n\nLater\n\n'
                                                f'## [1.2.3] - 2026-11-28\n\n### {entry}\n\n- "ok"\n\n'
+                                               '## [1.2.2] - 2026-11-27\n\nBefore\n\n'
                                                '[1.2.3]: https://example.org\n', encoding='utf-8')
         self.files = [self.directory / 'patrimeter-v1.2.3.tar.gz', self.directory / 'patrimeter-v1.2.3.tar.gz.sha256']
         for file in self.files:
@@ -80,7 +82,7 @@ class ReleaseTest(unittest.TestCase):
     def assertComplete(self, github):
         published = [r for r in github.releases if r['tag_name'] == TAG]
         self.assertEqual(1, len(published))
-        self.assertEqual((self.BODY, False), (published[0]['body'], published[0]['draft']))
+        self.assertEqual(('Patrimeter v1.2.3', self.BODY, False), (published[0]['name'], published[0]['body'], published[0]['draft']))
         self.assertEqual({f.name: 'sha256:' + hashlib.sha256(f.read_bytes()).hexdigest() for f in self.files},
                          {a['name']: a['digest'] for a in published[0]['assets']})
 
@@ -107,13 +109,18 @@ class ReleaseTest(unittest.TestCase):
         self.assertComplete(github)
 
     def test_a_published_version_is_corrected_in_place(self):
-        github = FakeGitHub({'id': 7, 'tag_name': TAG, 'draft': False, 'body': 'obsolete', 'assets': [
+        github = FakeGitHub({'id': 7, 'tag_name': TAG, 'name': TAG, 'draft': False, 'body': 'obsolete', 'assets': [
             {'id': 1, 'name': self.files[0].name, 'state': 'uploaded', 'digest': 'sha256:other'},
             {'id': 2, 'name': 'added-by-hand.txt', 'state': 'uploaded', 'digest': 'sha256:hand'}]})
         self.publish(github)
         github.releases[0]['assets'] = [a for a in github.releases[0]['assets'] if a['id'] != 2]
         self.assertComplete(github)
         self.assertNotIn('DELETE /assets/2', github.writes)
+
+    def test_the_first_version_has_nothing_to_compare_with(self):
+        for name in ('CHANGELOG.md', 'CHANGELOG.en.md'):
+            (self.directory / name).write_text('## [1.2.3] - 2026-11-28\n\n- "ok"\n')
+        self.assertEqual('## Ce qui change\n\n- "ok"\n\n## What\'s Changed\n\n- "ok"', release.notes(self.directory, REPO, TAG))
 
     def test_missing_translation_never_calls_api(self):
         (self.directory / 'CHANGELOG.en.md').write_text('## [1.2.30] - 2026-11-29\nLater\n')

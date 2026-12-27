@@ -52,6 +52,26 @@ final class ClientMetadataDocumentTest extends ApiTestCase
         self::assertStringStartsWith('patrimeter_', $token);
     }
 
+    /** @return iterable<string, array{string, string, string, string}> client_id, return address, name shown, document as published on 26/12/2026 */
+    public static function publishedDocuments(): iterable
+    {
+        yield 'ChatGPT, which would rather sign its requests' => ['https://chatgpt.com/oauth/client.json', 'https://chatgpt.com/connector_platform_oauth_redirect', 'ChatGPT', '{"client_id":"https://chatgpt.com/oauth/client.json","client_uri":"https://chatgpt.com/","client_ip_ranges_uri":"https://openai.com/chatgpt-connectors-oauth.json","redirect_uris":["https://chatgpt.com/connector_platform_oauth_redirect"],"client_name":"ChatGPT","logo_uri":"https://persistent.oaistatic.com/sonic/misc/openai-logo.png","token_endpoint_auth_method":"private_key_jwt","token_endpoint_auth_methods_supported":["none","private_key_jwt"],"grant_types":["authorization_code","refresh_token","urn:ietf:params:oauth:grant-type:jwt-bearer"],"response_types":["code"],"token_endpoint_auth_signing_alg":"RS256","jwks_uri":"https://chatgpt.com/oauth/jwks.json"}'];
+        yield 'Codex, on a port drawn at each launch' => ['https://chatgpt.com/oauth/codex/client.json', 'http://127.0.0.1:43213/callback', 'Codex', '{"client_id":"https://chatgpt.com/oauth/codex/client.json","client_uri":"https://chatgpt.com/codex","application_type":"native","redirect_uris":["http://127.0.0.1/callback","http://localhost/callback"],"token_endpoint_auth_method":"none","token_endpoint_auth_methods_supported":["none"],"grant_types":["authorization_code","refresh_token"],"response_types":["code"],"client_name":"Codex","logo_uri":"https://persistent.oaistatic.com/sonic/misc/openai-logo.png"}'];
+    }
+
+    #[\PHPUnit\Framework\Attributes\DataProvider('publishedDocuments')]
+    public function testTheAgentsOfOpenAiAreAccepted(string $client, string $redirect, string $name, string $document): void
+    {
+        self::service(ClientMetadataResponses::class)->documents = [$client => $document];
+        $this->client->disableReboot();
+        $this->logIn();
+
+        $this->client->request('GET', '/oauth/authorize?' . http_build_query(['client_id' => $client, 'redirect_uri' => $redirect] + $this->query()));
+
+        self::assertResponseIsSuccessful();
+        self::assertSelectorTextContains('main', $name . ' demande à accéder à votre patrimoine. Après validation, vous serez renvoyé vers ' . parse_url($redirect, PHP_URL_HOST) . '.');
+    }
+
     /** @return iterable<string, array{string|null}> */
     public static function unusableDocuments(): iterable
     {

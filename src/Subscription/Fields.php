@@ -43,6 +43,14 @@ final readonly class Fields
         return ($this->values[$name] ?? null) === true;
     }
 
+    /** @return list<self> objects of a list; none if it is missing */
+    public function all(string $name): array
+    {
+        $list = is_array($this->values[$name] ?? null) ? $this->values[$name] : [];
+
+        return array_map(static fn(array $item): self => new self($item), array_values(array_filter($list, is_array(...))));
+    }
+
     /** Object, or list (then read by position). */
     public function object(string|int $name): ?self
     {

@@ -9,18 +9,16 @@ use Patrimeter\Application\PasswordReset;
 use Patrimeter\Domain\EmailAddress;
 use Patrimeter\Domain\UserId;
 use Patrimeter\Infrastructure\Mail\MailDelivery;
-use Patrimeter\Security\Admin\AdminAccounts;
+use Patrimeter\Security\Admin\AdminConfirmation;
 use Patrimeter\Security\Admin\AdminJournal;
 use Patrimeter\Security\Admin\AdminUser;
 use Patrimeter\Security\RetryDelay;
-use Patrimeter\Security\Throttle\ClientNetwork;
 use Patrimeter\Subscription\SubscriptionMode;
 use Patrimeter\Subscription\Subscriptions;
 use Psr\Clock\ClockInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
 use Symfony\Component\Routing\Attribute\Route;
 
 use function Symfony\Component\Translation\t;
@@ -66,33 +64,23 @@ final class AdminUserController extends AbstractController
 
     /** The actions on the users, unlocked for 10 minutes by a code of the admin's authenticator app. */
     #[Route('/admin/utilisateurs/deverrouiller', name: 'app_admin_users_unlock', methods: ['POST'])]
-    public function unlock(Request $request, AdminAccounts $accounts, AdminJournal $journal, RateLimiterFactoryInterface $adminUnlockLimiter): Response
+    public function unlock(Request $request, AdminConfirmation $confirmation, AdminJournal $journal): Response
     {
         $admin = $this->getUser();
         if (!$admin instanceof AdminUser) {
             throw $this->createAccessDeniedException();
         }
         $request->getSession()->remove(self::UNLOCKED_UNTIL_KEY);
-        $ip = $adminUnlockLimiter->create('ip:' . ClientNetwork::of($request));
-        $account = $adminUnlockLimiter->create('admin:' . $admin->uuid);
-        $limits = [$ip->consume(), $account->consume()];
-        foreach ($limits as $limit) {
-            if (!$limit->isAccepted()) {
-                $wait = RetryDelay::seconds($limit);
-                $this->addFlash('error', RetryDelay::sentence($wait));
-                $response = $this->redirectToRoute('app_admin_users', status: Response::HTTP_SEE_OTHER);
+        $wait = $confirmation->refusal($request, $admin, $request->request->getString('code'));
+        if ($wait !== null) {
+            $this->addFlash('error', $wait === 0 ? t('Code incorrect ou déjà utilisé : les actions restent verrouillées.') : RetryDelay::sentence($wait));
+            $response = $this->redirectToRoute('app_admin_users', status: Response::HTTP_SEE_OTHER);
+            if ($wait > 0) {
                 $response->headers->set('Retry-After', (string) $wait);
-
-                return $response;
             }
-        }
-        if (!$accounts->verifyLoginCode($admin, $request->request->getString('code'))) {
-            $this->addFlash('error', t('Code incorrect ou déjà utilisé : les actions restent verrouillées.'));
 
-            return $this->redirectToRoute('app_admin_users', status: Response::HTTP_SEE_OTHER);
+            return $response;
         }
-        $ip->reset();
-        $account->reset();
         $request->getSession()->set(self::UNLOCKED_UNTIL_KEY, $this->now() + self::UNLOCK_LIFETIME);
         $journal->record(AdminJournal::ACTIONS_UNLOCKED);
         $this->addFlash('success', t('Actions déverrouillées pour 10 minutes.'));

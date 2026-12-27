@@ -20,7 +20,6 @@ use Patrimeter\Infrastructure\Persistence\AccountRepository;
 use Patrimeter\Infrastructure\Persistence\AccountTypeRepository;
 use Patrimeter\Infrastructure\Persistence\BudgetRepository;
 use Patrimeter\Infrastructure\Persistence\OwnershipShareRepository;
-use Patrimeter\Infrastructure\Persistence\SavingsGoalRepository;
 use Patrimeter\Infrastructure\Persistence\StatementRepository;
 use Patrimeter\Infrastructure\Persistence\WebAuthnCredentialRepository;
 
@@ -43,27 +42,7 @@ final class GameFactsBuilder
         private readonly HouseholdBudget $budget,
         private readonly SavingsGoals $goals,
         private readonly WebAuthnCredentialRepository $passkeys,
-        private readonly SavingsGoalRepository $goalRepository,
     ) {}
-
-    /**
-     * The facts of the first steps only (FirstStep), the other ones left empty: for the dashboard's card, without
-     * decrypting the statements nor working out the goals. Never evaluated as challenges.
-     */
-    public function firstStepFacts(UserId $owner, Month $month): GameFacts
-    {
-        $accounts = $this->accounts->all($owner);
-
-        return new GameFacts(
-            month: $month,
-            enteredMonths: $this->statements->hasStatementIn($owner, $month) ? [$month] : [],
-            accountCount: count(array_filter($accounts, static fn(Account $account): bool => !PropertyPortfolio::isProperty($account))),
-            hasHousehold: $this->budgets->household($owner) !== null,
-            hasProperty: array_filter($accounts, PropertyPortfolio::isProperty(...)) !== [],
-            goalCount: $this->goalRepository->count($owner),
-            passkeys: count($this->passkeys->all($owner)),
-        );
-    }
 
     /** @param int|null $savingsRateTarget savings rate aimed at, chosen by the user (game settings) */
     public function facts(UserId $owner, Month $month, ?int $savingsRateTarget = null): GameFacts

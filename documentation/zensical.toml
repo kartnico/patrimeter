@@ -20,6 +20,9 @@ docs_dir = "fr"
 site_dir = "site/fr"
 copyright = "Patrimeter, sous licence MIT"
 
+# Colours and titles of patrimeter.fr (documentation/theme.css, copied by prepare.sh).
+extra_css = ["assets/theme.css"]
+
 nav = [
   { "Accueil" = "index.md" },
   { "Démarrage rapide" = "demarrage-rapide.md" },
@@ -75,6 +78,7 @@ font = false
 language = "fr"
 # The application's favicon, copied by prepare.sh from public/favicon.svg.
 favicon = "assets/favicon.svg"
+logo = "assets/favicon.svg"
 features = [
   "navigation.instant",
   "navigation.tracking",
@@ -96,13 +100,15 @@ toggle.name = "Thème clair"
 [[project.theme.palette]]
 media = "(prefers-color-scheme: light)"
 scheme = "default"
-primary = "teal"
+primary = "custom"
+accent = "custom"
 toggle.icon = "lucide/sun"
 toggle.name = "Thème sombre"
 
 [[project.theme.palette]]
 media = "(prefers-color-scheme: dark)"
 scheme = "slate"
-primary = "teal"
+primary = "custom"
+accent = "custom"
 toggle.icon = "lucide/moon"
 toggle.name = "Thème du système"

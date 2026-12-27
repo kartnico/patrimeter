@@ -60,11 +60,11 @@ class StablePatchTest(unittest.TestCase):
         commands = self.run_robot(self.answers(**{'diff --name-only v4.2.1 new': LOCKED}),
                                   {'v4.2.1': {('twig/twig', 'PKSA-1')}, 'new': set()})
         self.assertEqual('4.2.2\n', Path('VERSION').read_text())
-        for name, note in (('CHANGELOG.md', 'Correctifs de dépendances de production : twig/twig.'),
-                           ('CHANGELOG.en.md', 'Production dependency fixes: twig/twig.')):
+        for name, note in (('CHANGELOG.md', '### 🔒 Sécurité\n\n- security(dépendances): correctifs de sécurité de twig/twig'),
+                           ('CHANGELOG.en.md', '### 🔒 Security\n\n- security(deps): security fixes of twig/twig')):
             text = Path(name).read_text()
             self.assertLess(text.index('## [4.2.2] - '), text.index('## [4.2.1] - '))
-            self.assertIn(f'- {note}\n', text)
+            self.assertIn(f'\n{note}\n', text)
             self.assertIn('\n[4.2.2]: https://github.com/group/project/compare/v4.2.1...v4.2.2\n[4.2.1]: ', text)
         self.assertEqual([], [command for command in commands if command.startswith('job ')], 'the token of the job cannot push')
         self.assertTrue(commands[-1].startswith('robot push -o merge_request.create -o merge_request.target=stable'))

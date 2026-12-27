@@ -15,7 +15,8 @@ set -a
 APP_ENV=prod
 APP_DEBUG=0
 APP_PORT="${APP_PORT:-8765}"
-DEFAULT_URI="http://localhost:$APP_PORT"
+# Another address can be shown than the one served (pictures of the documentation, playwright.captures.config.mjs).
+DEFAULT_URI="${DEFAULT_URI:-http://localhost:$APP_PORT}"
 DATABASE_URL="sqlite:///$E2E_DIR/patrimeter.sqlite"
 SMTP_HOST="${SMTP_HOST:-localhost}"
 SMTP_PORT="${SMTP_PORT:-1025}"

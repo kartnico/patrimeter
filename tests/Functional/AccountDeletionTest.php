@@ -7,7 +7,6 @@ namespace Patrimeter\Tests\Functional;
 use Doctrine\DBAL\Connection;
 use Patrimeter\Application\Budget\HouseholdBudget;
 use Patrimeter\Domain\Budget\Household;
-use Patrimeter\Domain\Game\SaverStyle;
 use Patrimeter\Domain\Month;
 use Patrimeter\Infrastructure\Persistence\GameRepository;
 use Patrimeter\Infrastructure\Persistence\StatementRepository;
@@ -71,7 +70,7 @@ final class AccountDeletionTest extends FunctionalTestCase
                 $connection->insert($table, ['user_id' => $user->value, 'ciphertext' => 'sealed']);
             }
             $connection->insert('entry_reminders', ['user_id' => $user->value, 'day' => 5, 'locale' => 'fr']);
-            self::service(GameRepository::class)->saveStyle($user, SaverStyle::Ant);
+            self::service(GameRepository::class)->saveSavingsRateTarget($user, 20);
         }
         $portfolioTables = [];
         foreach ($connection->fetchFirstColumn("SELECT name FROM sqlite_master WHERE type = 'table'") as $table) {

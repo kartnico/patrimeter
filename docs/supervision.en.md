@@ -6,7 +6,9 @@ To restrict them to the monitoring machine, on Linux, add a `location ^~ /sante`
 to `/etc/nginx/snippets/patrimeter-app.conf`.
 
 Do not expose either route to the Internet: disk space and backup age reveal operational information. Behind a
-reverse proxy, restrict access at the public entry point: nginx may see only the proxy’s private address.
+reverse proxy, restrict access at the public entry point: nginx may see only the proxy’s private address. When the
+container publishes the site over HTTPS itself ([Docker, § 3](docker.en.md#3-publishing-over-https)), it takes care of
+that.
 
 | Address | Format | For |
 |---|---|---|

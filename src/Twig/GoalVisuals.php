@@ -13,6 +13,7 @@ use Twig\TwigFunction;
 
 /**
  * What the Goals page shows of a goal, prepared on the server:
+ * - goal_gauge: the ring filled with the share of the target reached (GoalGaugeSvg);
  * - goal_flow: its flow (GoalFlowSvg);
  * - goal_advice: what to do, in two sentences (GoalAdvice);
  * - goal_figures: the figures behind it, line by line (GoalFigures);
@@ -35,6 +36,7 @@ final class GoalVisuals extends AbstractExtension
     public function getFunctions(): array
     {
         return [
+            new TwigFunction('goal_gauge', GoalGaugeSvg::render(...), ['is_safe' => ['html']]),
             new TwigFunction('goal_flow', $this->flow->render(...), ['is_safe' => ['html']]),
             new TwigFunction('goal_advice', $this->advice->of(...)),
             new TwigFunction('goal_figures', $this->figures->of(...)),
