@@ -88,9 +88,9 @@ Contraintes qui guident presque tous ces choix :
 |---|---|---|---|
 | Code du navigateur | HTML, CSS et JavaScript sans framework, amélioration progressive | React, Vue, Svelte, htmx, Stimulus et Turbo | Chaque écran fonctionne sans JavaScript ; pas de build ; compatible avec une CSP stricte |
 | Assets | AssetMapper de Symfony, **sans importmap** | Webpack Encore, Vite, importmap | Fichiers versionnés par empreinte, sans Node ni build ; l'importmap impose un script en ligne, refusé par la CSP |
-| Graphiques | Chart.js 4.6.3 copié dans `assets/vendor/`, empreinte vérifiée | Apache ECharts, D3, uPlot, SVG dessiné côté serveur | Bibliothèque légère et maintenue, déjà utilisée par la v1 (3.x, plus maintenue) ; aucun CDN ; la pyramide reste un SVG produit côté serveur |
+| Graphiques | SVG dessinés par le serveur (pyramide, courbe du patrimoine, flux, simulation) ; Chart.js 4.6.3, copié dans `assets/vendor/`, empreinte vérifiée, pour les objectifs et le crédit | Apache ECharts, D3, uPlot | Un SVG s'affiche sans JavaScript, s'imprime et suit le thème ; Chart.js est léger et maintenu, déjà utilisé par la v1 ; aucun CDN |
 | Thème clair et sombre | Variables CSS, thème écrit par le serveur dans `data-theme` | Bascule en JavaScript, deux feuilles de style | Aucun flash au chargement, aucun script en ligne ; bouton qui reste un formulaire sans JavaScript |
-| Langue et formats | Français seulement, montants au format français | Traductions (XLIFF) | Public francophone ; une seule langue évite toute une couche de traduction |
+| Langues et formats | Français (langue source) et anglais, avec le composant Translation ; montants, dates et mois au format de la langue | Français seulement, clés techniques à la place des textes | La clé est le texte français : la page se lit même sans traduction, et un test refuse qu'il en manque une |
 
 ## Qualité et tests
 

@@ -8,11 +8,11 @@ use Doctrine\DBAL\Connection;
 use Patrimeter\Application\Budget\HouseholdBudget;
 use Patrimeter\Application\Demo\DemoPortfolio;
 use Patrimeter\Application\Welcome\BeginnerQuestions;
-use Patrimeter\Application\Welcome\StarterAccounts;
 use Patrimeter\Domain\Budget\BudgetCategory;
 use Patrimeter\Domain\Budget\BudgetLine;
 use Patrimeter\Http\LocalePreference;
 use Patrimeter\Infrastructure\Persistence\AccountRepository;
+use Patrimeter\Infrastructure\Persistence\AccountTypeRepository;
 use Patrimeter\Infrastructure\Persistence\BudgetRepository;
 use Patrimeter\Infrastructure\Persistence\SavingsGoalRepository;
 use Patrimeter\Security\User;
@@ -22,7 +22,7 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 use function Symfony\Component\Translation\t;
 
 /**
- * Names that Patrimeter gave itself to a user's data: suggested budget, first accounts, example data of the
+ * Names that Patrimeter gave itself to a user's data: suggested budget, accounts named after their type, example data of the
  * demonstration. Written in the language of that day, they follow the one chosen since (LocaleController), so that no page
  * mixes two languages. A name that is not exactly one of them is the user's own: it never changes.
  *
@@ -34,7 +34,7 @@ final class GivenNames
         private readonly AccountRepository $accounts,
         private readonly BudgetRepository $budgets,
         private readonly SavingsGoalRepository $goals,
-        private readonly StarterAccounts $starters,
+        private readonly AccountTypeRepository $types,
         private readonly TranslatorInterface $translator,
         private readonly Connection $connection,
     ) {}
@@ -44,10 +44,11 @@ final class GivenNames
     {
         $example = $user->isDemo() ? DemoPortfolio::names() : ['accounts' => [], 'budget' => [], 'goals' => []];
         $this->connection->transactional(function () use ($user, $locale, $example): void {
-            $names = self::dictionary([...$example['accounts'], ...$this->pairs($this->firstAccounts())], $locale);
+            $names = self::dictionary([...$example['accounts'], ...$this->pairs(BeginnerQuestions::accountNames()), ...$this->typeNames()], $locale);
             foreach ($this->accounts->all($user->id) as $account) {
-                if (isset($names[$account->name])) {
-                    $this->accounts->rename($user->id, $account->id, $names[$account->name]);
+                $name = self::accountName($account->name, $names);
+                if ($name !== null) {
+                    $this->accounts->rename($user->id, $account->id, $name);
                 }
             }
             $names = self::dictionary([...$example['budget'], ...$this->pairs(HouseholdBudget::suggestedNames())], $locale);
@@ -70,17 +71,27 @@ final class GivenNames
         });
     }
 
-    /** @return list<TranslatableMessage> names of the accounts created by the welcome pages */
-    private function firstAccounts(): array
+    /**
+     * Name of an account in the language chosen, with its number if it has one (NewAccountNames); null for a name of the
+     * user's own.
+     *
+     * @param array<string, string> $names dictionary of the names given by Patrimeter
+     */
+    private static function accountName(string $name, array $names): ?string
     {
-        $names = BeginnerQuestions::accountNames();
-        foreach ($this->starters->byLevel() as $level) {
-            foreach ($level['types'] as $type) {
-                $names[] = new TranslatableMessage($type['label'], [], 'account_types');
-            }
+        if (isset($names[$name]) || preg_match('/^(.+)( (?:[2-9]|[1-9]\d))$/u', $name, $parts) !== 1) {
+            return $names[$name] ?? null;
         }
 
-        return $names;
+        return isset($names[$parts[1]]) ? AccountKind::nameOf($names[$parts[1]]) . $parts[2] : null;
+    }
+
+    /** @return list<Pair> names of the accounts created without one: the label of their type, in full (welcome pages) or not (NewAccountNames) */
+    private function typeNames(): array
+    {
+        $labels = $this->pairs(array_map(static fn(array $type): TranslatableMessage => new TranslatableMessage($type['label'], [], 'account_types'), $this->types->all()));
+
+        return [...$labels, ...array_map(static fn(array $pair): array => [AccountKind::nameOf($pair[0]), AccountKind::nameOf($pair[1])], $labels)];
     }
 
     /**

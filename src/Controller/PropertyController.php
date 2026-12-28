@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace Patrimeter\Controller;
 
 use Doctrine\DBAL\Connection;
+use Patrimeter\Application\AccountKind;
 use Patrimeter\Application\Calendar;
 use Patrimeter\Application\Form\HolderField;
 use Patrimeter\Application\Form\PropertyForm;
+use Patrimeter\Application\NewAccountNames;
 use Patrimeter\Application\PropertyPortfolio;
 use Patrimeter\Domain\Account;
 use Patrimeter\Domain\Holder;
@@ -28,6 +30,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Validator\Validator\ValidatorInterface;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 use function Symfony\Component\Translation\t;
 
@@ -54,6 +57,7 @@ final class PropertyController extends AbstractController
         private readonly OwnershipShareRepository $shares,
         private readonly Connection $connection,
         private readonly BudgetRepository $budgets,
+        private readonly TranslatorInterface $translator,
     ) {}
 
     #[Route('/biens', name: 'app_properties', methods: ['GET'])]
@@ -74,17 +78,18 @@ final class PropertyController extends AbstractController
     #[Route('/biens/nouveau', name: 'app_property_create', methods: ['POST'])]
     public function store(Request $request): Response
     {
+        $type = $this->propertyType($request->request->getString('type_id'));
+        $names = new NewAccountNames($this->translator, $this->accounts->names($this->currentUser->id()));
         $form = PropertyForm::validate(
             $this->validator,
-            $request->request->getString('name'),
+            $names->of($request->request->getString('name'), $type['label'] ?? null),
             $request->request->getString('type_id'),
             $request->request->getString('opened_on'),
             $request->request->getString('value'),
             $request->request->getString('share'),
-            self::loanInputs($request),
+            $this->namedLoans($request, $type, $names),
             $request->getLocale(),
         );
-        $type = $this->propertyType($form->typeId);
         if ($type === null) {
             $form->errors['type_id'] = 'Choisissez un type de bien.';
         }
@@ -156,7 +161,7 @@ final class PropertyController extends AbstractController
         $current = $this->calendar->currentMonth();
         $opened = Month::fromDate($form->openedOn);
         $month = $opened->compare($current) > 0 ? $opened : $current;
-        $loanType = $this->loanType($type['code'], $type['default_level']);
+        $loanType = $this->loanType($type['code'], $type['default_level'])['id'];
 
         $this->connection->transactional(function () use ($form, $owner, $type, $opened, $month, $loanType, $holder): void {
             $assetId = $this->accounts->create($owner, [
@@ -205,13 +210,17 @@ final class PropertyController extends AbstractController
         ));
     }
 
-    /** Loan type of the property: second home, otherwise that of its level (main residence or rental). */
-    private function loanType(string $propertyCode, string $level): int
+    /**
+     * Loan type of the property: second home, otherwise that of its level (main residence or rental).
+     *
+     * @return array{id: int, code: string, label: string, default_level: string, nature: string}
+     */
+    private function loanType(string $propertyCode, string $level): array
     {
         $code = self::LOAN_TYPES[$propertyCode] ?? self::LEVEL_LOAN_TYPES[$level] ?? null;
         foreach ($this->types->all() as $type) {
             if ($type['code'] === $code && $type['nature'] === Nature::Liability->value) {
-                return $type['id'];
+                return $type;
             }
         }
 
@@ -224,6 +233,26 @@ final class PropertyController extends AbstractController
         $this->denyAccessUnlessGranted(OwnedResourceVoter::OWNER, $account);
 
         return $account;
+    }
+
+    /**
+     * Loans typed, unless the property is said to have none; one with an amount and no name takes that of its type.
+     *
+     * @param array{id: int, code: string, label: string, default_level: string, nature: string}|null $type type of the property
+     *
+     * @return list<array{name: string, amount: string, mode: string}>
+     */
+    private function namedLoans(Request $request, ?array $type, NewAccountNames $names): array
+    {
+        if ($request->request->getString('financed') === 'non') {
+            return [];
+        }
+        $label = $type === null ? null : $this->loanType($type['code'], $type['default_level'])['label'];
+
+        return array_map(
+            static fn(array $loan): array => trim($loan['amount']) === '' ? $loan : ['name' => $names->of($loan['name'], $label)] + $loan,
+            self::loanInputs($request),
+        );
     }
 
     /** @return list<array{name: string, amount: string, mode: string}> */
@@ -244,15 +273,23 @@ final class PropertyController extends AbstractController
     private function renderForm(Request $request, ?PropertyForm $form, int $status = Response::HTTP_OK): Response
     {
         $sent = $request->request;
-        $rows = $form->loanInputs ?? [];
+        $kind = AccountKind::tryFrom($sent->getString('famille', $request->query->getString('famille')));
+        $kind = $kind !== null && $kind->isProperty() ? $kind : AccountKind::Property;
+        $types = $kind->among($this->types->all());
+        $code = $request->query->getString('type');
+        // As typed: a name given by Patrimeter stays out of the fields, it would not follow another type.
+        $rows = self::loanInputs($request);
+        $financed = $sent->getString('financed', $rows === [] ? 'non' : 'oui') !== 'non';
         while (count($rows) < self::LOAN_ROWS) {
             $rows[] = ['name' => '', 'amount' => '', 'mode' => LoanMode::Prorata->value];
         }
 
         return $this->render('property/form.html.twig', [
-            'types' => $this->propertyTypes(),
-            'name' => $form->name ?? '',
-            'type_id' => $form->typeId ?? '',
+            'kind' => $kind,
+            'types' => $types,
+            'name' => $sent->getString('name'),
+            'type_id' => $form->typeId ?? (string) (array_column($types, 'id', 'code')[$code] ?? ''),
+            'financed' => $financed,
             'opened_on' => $form->openedOn ?? $this->calendar->today(),
             'value' => $form->value ?? '',
             'share' => $form->sharePercent ?? '100',

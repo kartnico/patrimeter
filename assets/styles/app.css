@@ -1020,6 +1020,46 @@ details.sheet[open] > summary { margin-bottom: .25rem; }
 
 /* Forms of a sheet: without a card, under the subheading. */
 .sheet .form { margin-top: .5rem; }
+/* What to add: a tile per kind, two on a line on a phone, where their name is enough; above them, a search. */
+.kinds { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; margin: 0 0 1rem; padding: 0; list-style: none; }
+@media (min-width: 760px) { .kinds { grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); } }
+.kinds[hidden] { display: none; }
+.kind {
+    display: flex; align-items: center; gap: .75rem; height: 100%; min-height: 4rem; padding: .65rem .75rem;
+    border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); color: var(--text); text-decoration: none;
+}
+.kind:hover, .kind-results a:hover { border-color: var(--primary); background: var(--surface-2); }
+.kind > span { min-width: 0; }
+.kind strong { display: block; line-height: 1.25; }
+.kind-examples { color: var(--muted); font-size: .85rem; }
+:is(.kind, .kind-results a, .kind-title) > .icon {
+    flex: none; box-sizing: border-box; width: 2.4rem; height: 2.4rem; padding: .5rem; border-radius: 10px;
+    background: var(--primary-soft); stroke: var(--primary);
+}
+@media (max-width: 479px) { .kind-examples { display: none; } .kind { gap: .55rem; padding: .5rem .6rem; font-size: .95rem; } }
+.kind-search { display: grid; gap: .3rem; margin-bottom: 1rem; }
+.kind-search[hidden] { display: none; }
+.kind-search label { font-weight: 600; font-size: .95rem; }
+.kind-search .hint { margin: 0; }
+.kind-results { display: grid; gap: .4rem; margin: .2rem 0 0; padding: 0; list-style: none; }
+.kind-results[hidden], .kind-results > [hidden] { display: none; }
+.kind-results a {
+    display: flex; align-items: center; gap: .75rem; padding: .4rem .6rem;
+    border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); color: var(--text); font-weight: 600; text-decoration: none;
+}
+.kind-title { display: flex; align-items: center; gap: .6rem; }
+/* Choices all in sight, one to keep: the type of a new account or property (whose rest is folded), when to be reminded.
+   The one chosen keeps its weight: bolder, it would move the others. */
+:is(.add-form, .reminder-form) fieldset.field { margin: 0 0 .75rem; padding: 0; border: 0; min-width: 0; }
+:is(.add-form, .reminder-form) fieldset.field > legend { margin-bottom: .4rem; padding: 0; font-weight: 600; font-size: .95rem; }
+:is(.add-form, .reminder-form) .flow-filter-options label { min-height: 44px; font-weight: 400; background: var(--surface); }
+:is(.add-form, .reminder-form) .flow-filter-options label:has(input:checked) { background: var(--primary-soft); font-weight: 400; }
+.add-more { margin: .25rem 0 1rem; padding: .75rem 1rem; border: 1px solid var(--border); border-radius: 12px; background: var(--surface-2); }
+.add-more > summary { cursor: pointer; }
+.add-more[open] > summary { margin-bottom: .75rem; }
+/* How a loan counts, once a property is chosen; the loans of a property, for "Oui" only. */
+.add-form:has([name="asset_id"] > option[value="0"]:checked) .loan-counted { display: none; }
+.property-form:not(:has(#financed:checked)) .financed-loans { display: none; }
 .loan-row { margin: 0 0 .75rem; padding: .75rem 0 0; border: 0; border-top: 1px solid var(--border); }
 .loan-row legend { padding: 0; font-weight: 600; }
 .sheet.danger-zone > h2 { color: var(--danger); }
@@ -1273,6 +1313,14 @@ kbd {
 .form fieldset.field { margin: 0 0 .5rem; padding: 0; border: 0; }
 .form fieldset.field legend { padding: 0 0 .3rem; font-weight: 600; font-size: .95rem; }
 .choice input[type="radio"] { width: 1.1rem; height: 1.1rem; margin: 0; }
+/* Entry reminder: the lists of the rhythm chosen only, side by side. */
+.reminder-lists { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: 0 .75rem; }
+.reminder-form:has([value="never"]:checked) .reminder-lists,
+.reminder-form:has([name="rhythm"]:not([value="date"]):checked) .is-date,
+.reminder-form:has([name="rhythm"]:not([value="weekday"]):checked) .is-rank,
+.reminder-form:has([value="date"]:checked) .is-weekday { display: none; }
+.reminder-next { display: flex; align-items: center; gap: .6rem; margin: 0 0 1rem; padding: .6rem .8rem; border-radius: 10px; background: var(--primary-soft); font-weight: 600; }
+.reminder-next > .icon { flex: none; stroke: var(--primary); }
 .budget-share-field { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .35rem; }
 .budget-share-field input { width: 5.5rem; min-height: 36px; text-align: right; }
 .budget-actions {
@@ -1590,17 +1638,80 @@ a.wealth-tile-value { color: var(--text); }
 @media (max-width: 349px) { .level-lines .badge { white-space: normal; text-align: right; } }
 .line-value { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: .3rem; }
 
-/* ---------- Historique ---------- */
+/* ---------- History of the net worth ---------- */
 
-/* History at the bottom of the wealth page. */
-.history { margin-top: 1.5rem; scroll-margin-top: 1rem; }
-.history-controls { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1rem; }
-.history-summary .summary-total { font-size: clamp(1.5rem, 6vw, 2rem); }
-.chart-box { position: relative; height: 300px; }
-@media (min-width: 760px) { .chart-box { height: 420px; } }
-.history-table summary { cursor: pointer; }
-.history-table summary h3 { display: inline; font-size: 1rem; margin: 0; }
-.history-table[open] summary { margin-bottom: .5rem; }
+/* History at the bottom of the wealth page: the periods, the change, then the curve with its figures above it. */
+.history { scroll-margin-top: 1rem; }
+.history .segmented a { min-height: 44px; white-space: nowrap; }
+@media (max-width: 639px) { .history .segmented { display: flex; flex-wrap: nowrap; width: 100%; } .history .segmented a { flex: 1 1 auto; justify-content: center; padding: .4rem .5rem; } }
+.curve { margin-top: 1rem; }
+.curve-date { min-height: 1.5rem; margin: 0; color: var(--muted); font-size: .9rem; }
+.curve-date a { margin-left: .5rem; }
+.curve-reading dl { display: flex; flex-wrap: wrap; align-items: end; gap: .25rem 1.75rem; margin: 0; }
+.curve-reading dl[hidden] { display: none; }
+.curve-reading dt { display: flex; align-items: center; gap: .4rem; color: var(--muted); font-size: .85rem; }
+.curve-reading dd { margin: 0; font-size: 1.1rem; font-weight: 700; }
+.curve-reading :is(.is-net, .is-yours) dd { color: var(--primary); font-size: 1.3rem; }
+/* The key of each figure: the line it is read on. */
+.curve-reading dt::before { content: ""; flex: none; width: 1.5rem; border-top: 2px solid var(--muted); }
+.curve-reading .is-net dt::before { border-top: 3px solid var(--primary); }
+.curve-reading .is-owed dt::before { border-top: 2px dashed var(--warning); }
+.curve-reading .is-yours dt::before { border-top: 3px dashed var(--primary); }
+.curve-reading .is-bound dt::before { border-top: 1.5px solid var(--primary); }
+/* On a phone, the three figures keep one line, from today to tomorrow: the curve must not move under the finger. */
+@media (max-width: 639px) {
+    .curve-reading dl:not([hidden]) { display: grid; grid-template-columns: repeat(3, auto); justify-content: start; gap: .25rem clamp(.5rem, 3vw, 1rem); }
+    .curve-reading :is(dd, .is-net dd, .is-yours dd) { font-size: clamp(.85rem, 4.1vw, 1.05rem); }
+}
+
+.curve-plot { position: relative; margin-top: .5rem; border-radius: 6px; }
+.curve-chart { display: block; width: 100%; height: auto; touch-action: pan-y; cursor: crosshair; }
+.curve-chart.is-narrow { display: none; }
+@media (max-width: 639px) {
+    .curve-chart.is-wide { display: none; }
+    .curve-chart.is-narrow { display: block; }
+}
+/* Slider of the keyboard and of the screen readers, over the curve: seen through the frame of the curve only. */
+.curve-slider { position: absolute; inset: auto 0 0; width: 100%; margin: 0; opacity: 0; pointer-events: none; }
+.curve-plot:has(.curve-slider:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
+.curve-label { fill: var(--muted); font-size: 12px; text-anchor: middle; }
+.curve-chart.is-narrow .curve-label { font-size: 13px; }
+.curve-label.is-start { text-anchor: start; }
+.curve-label.is-end { text-anchor: end; }
+.curve-label.is-name { fill: var(--text); }
+.curve-label.is-net { fill: var(--primary); font-weight: 700; }
+.curve-label.is-owed { fill: var(--warning); font-weight: 600; }
+.curve-grid { stroke: var(--border); }
+.curve-zero { stroke: var(--border-strong); }
+.curve-area { fill: var(--primary); opacity: .16; }
+.curve-line { fill: none; stroke-linejoin: round; }
+.curve-line.is-net { stroke: var(--primary); stroke-width: 3; }
+.curve-line.is-owned { stroke: var(--muted); stroke-width: 1.5; }
+.curve-line.is-owed { stroke: var(--warning); stroke-width: 2; stroke-dasharray: 6 4; }
+.curve-line.is-yours { stroke: var(--primary); stroke-width: 3; stroke-dasharray: 7 5; }
+.curve-line.is-bound { stroke: var(--primary); stroke-width: 1.2; }
+.curve-tomorrow { fill: var(--surface-2); }
+.curve-band { fill: var(--primary); opacity: .2; }
+.curve-today { stroke: var(--text); }
+.curve-mark rect { fill: var(--surface); stroke: var(--primary); stroke-width: 2; }
+.curve-mark path { fill: none; stroke: var(--primary); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.curve-mark-line { stroke: var(--muted); stroke-dasharray: 2 4; }
+.curve-cursor line { stroke: var(--muted); }
+.curve-cursor circle { fill: var(--muted); stroke: var(--surface); stroke-width: 2; }
+.curve-cursor circle.is-net, .curve-cursor.is-future circle { fill: var(--primary); }
+.curve-cursor:not(.is-future) circle.is-owed { fill: var(--warning); }
+
+/* One-off events of the projection, counted or not. */
+.curve-events { display: flex; flex-wrap: wrap; align-items: end; gap: .5rem 1rem; margin-top: .75rem; }
+.curve-events fieldset { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; margin: 0; padding: 0; border: 0; }
+.curve-events legend { padding: 0; font-weight: 600; font-size: .95rem; }
+.curve-events .choice { flex-wrap: nowrap; }
+.curve ~ p { margin: .75rem 0 0; }
+.curve-table { margin: .75rem 0 1rem; }
+.curve-table summary { cursor: pointer; color: var(--muted); }
+.curve-table[open] summary { margin-bottom: .5rem; }
+.curve-table .table-scroll { max-height: 24rem; overflow: auto; }
+
 .table-scroll { overflow-x: auto; }
 .table th[scope="row"] { font-weight: 400; color: var(--text); font-size: 1rem; }
 

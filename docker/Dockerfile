@@ -33,7 +33,7 @@ ARG PHP_VERSION
 ARG PATRIMETER_RELEASE=local
 LABEL org.opencontainers.image.title="Patrimeter" \
       org.opencontainers.image.description="Suivi de patrimoine net mensuel, en pyramide" \
-      org.opencontainers.image.source="https://github.com/kartnico/patrimeter" \
+      org.opencontainers.image.source="https://github.com/kartzone-org/patrimeter" \
       org.opencontainers.image.documentation="https://docs.patrimeter.fr/" \
       org.opencontainers.image.licenses="MIT" \
       org.opencontainers.image.version="${PATRIMETER_RELEASE}"

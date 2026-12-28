@@ -103,11 +103,21 @@ place parmi les ménages est sous-estimée ; si vous suivez un couple, votre pla
 
 ## Historique
 
-En bas de la page, un graphique et un tableau retracent votre patrimoine net, en **Net total** ou **Par niveau**, sur
-12 mois, 2 ans, 5 ans ou depuis le début.
+En bas de la page, une courbe montre chaque mois :
 
-La période **Et demain ?** prolonge la courbe avec vos hypothèses de simulation, en euros d'aujourd'hui, avant impôts,
-avec une zone entre hypothèses basses et hautes.
+- **Brut** : tout ce que vous possédez ;
+- **Dettes** : ce que vous devez ;
+- **Net** : le brut moins les dettes, seul affiché si vous n'avez aucun crédit.
+
+Passez la souris ou le doigt sur la courbe : les chiffres du mois s'affichent au-dessus. Un clic les garde, puis
+**Voir ce mois** ouvre la page de ce mois. Au clavier, atteignez la courbe avec **Tab**, puis lisez-la avec les flèches.
+
+Une icône marque l'ajout d'un bien ou la fin d'un crédit. **1 an**, **5 ans** et **Tout** changent la période.
+**Valeurs mensuelles**, sous la courbe, donne les mêmes chiffres en tableau.
+
+**Et demain ?** prolonge la courbe avec vos hypothèses de [simulation](simulation.md#a-long-terme), en euros
+d'aujourd'hui, avant impôts, avec une zone entre hypothèses basses et hautes. Décochez un événement ponctuel (héritage,
+travaux…) pour voir ce qu'il change.
 
 ![Historique, période Et demain ?](../captures/patrimoine-demain-ordinateur.png)
 

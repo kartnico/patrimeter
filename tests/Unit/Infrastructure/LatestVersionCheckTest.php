@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Patrimeter\Tests\Unit\Infrastructure;
 
 use Patrimeter\Infrastructure\Supervision\LatestVersionCheck;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use Symfony\Component\HttpClient\MockHttpClient;
@@ -91,12 +92,44 @@ final class LatestVersionCheckTest extends TestCase
         self::assertCount(0, $this->sent);
     }
 
-    private function check(string $body, string $url = self::URL, int $status = 200): LatestVersionCheck
+    /** Real answers: GitHub once a project has moved, GitLab for the permanent address of its latest Release. */
+    #[TestWith(['https://api.github.com/repos/before/patrimeter/releases/latest', 301, 'https://api.github.com/repositories/14/releases/latest', 'https://api.github.com/repositories/14/releases/latest'])]
+    #[TestWith([self::URL, 302, '/api/v4/projects/56/releases/v2.17.0', 'https://gitlab.example.test/api/v4/projects/56/releases/v2.17.0'])]
+    public function testARedirectIsFollowedOnTheSameServer(string $url, int $status, string $location, string $followed): void
     {
-        $http = new MockHttpClient(function (string $method, string $requested, array $options) use ($body, $status): MockResponse {
+        $check = $this->check('{"tag_name": "v2.17.0"}', $url, redirects: [[$status, $location]]);
+
+        self::assertSame('2.17.0', $check->run());
+        self::assertSame([$url, $followed], array_column($this->requests, 1));
+        self::assertContains('PRIVATE-TOKEN: read-api-token', (array) ($this->requests[1][2]['headers'] ?? []));
+    }
+
+    #[TestWith(['https://elsewhere.example.test/latest'])]
+    #[TestWith(['//elsewhere.example.test/latest'])]
+    #[TestWith(['http://gitlab.example.test/latest'])]
+    #[TestWith(['https://gitlab.example.test:8443/latest'])]
+    public function testTheTokenNeverGoesToAnotherServer(string $location): void
+    {
+        self::assertNull($this->check('{"tag_name": "v2.17.0"}', redirects: [[302, $location]])->run());
+        self::assertSame([self::URL], array_column($this->requests, 1));
+    }
+
+    public function testEndlessRedirectsStop(): void
+    {
+        self::assertNull($this->check('{"tag_name": "v2.17.0"}', redirects: array_fill(0, 20, [302, '/again']))->run());
+        self::assertCount(4, $this->requests);
+    }
+
+    /** @param list<array{int, string}> $redirects answers given before the body: status and Location */
+    private function check(string $body, string $url = self::URL, int $status = 200, array $redirects = []): LatestVersionCheck
+    {
+        $http = new MockHttpClient(function (string $method, string $requested, array $options) use ($body, $status, $redirects): MockResponse {
+            $redirect = $redirects[count($this->requests)] ?? null;
             $this->requests[] = [$method, $requested, $options];
 
-            return new MockResponse($body, ['http_code' => $status, 'response_headers' => ['Content-Type' => 'application/json']]);
+            return $redirect === null
+                ? new MockResponse($body, ['http_code' => $status, 'response_headers' => ['Content-Type' => 'application/json']])
+                : new MockResponse('', ['http_code' => $redirect[0], 'response_headers' => ['Location' => $redirect[1]]]);
         });
         $mailer = new class ($this->sent) implements MailerInterface {
             /** @param \ArrayObject<int, Email> $sent */

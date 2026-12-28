@@ -62,7 +62,7 @@ final class ChallengesTest extends FunctionalTestCase
         self::assertSame('Pour la 2ᵉ étoile : Encore 4 mois de saisie de suite.', self::paragraphs($streak)[1], 'still the second star, from two months');
         self::assertSame('/saisie', $streak->filter('.actions a')->attr('href'), 'the month to enter');
         self::assertSame(1, self::service(GameRepository::class)->stars(self::owner())['streak']);
-        self::assertSame(1, self::queryInt('SELECT streak_stars FROM game_settings WHERE user_id = ?', [self::owner()->value]), 'in clear for the monthly reminder');
+        self::assertSame(1, self::queryInt('SELECT streak_stars FROM game_settings WHERE user_id = ?', [self::owner()->value]), 'in clear for the entry reminder');
     }
 
     public function testNothingIsMeasuredWithTheChallengesOff(): void

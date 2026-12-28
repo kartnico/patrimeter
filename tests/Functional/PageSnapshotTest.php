@@ -78,13 +78,16 @@ final class PageSnapshotTest extends FunctionalTestCase
         yield 'tableau-de-bord-vide' => ['/?mois=2019-01', 200, 'connecte'];
         yield 'comptes' => ['/comptes', 200, 'connecte'];
         yield 'compte-nouveau' => ['/comptes/nouveau', 200, 'connecte'];
+        yield 'compte-nouveau-livret' => ['/comptes/nouveau?famille=livret&type=ldds', 200, 'connecte'];
+        yield 'compte-nouveau-credit' => ['/comptes/nouveau?famille=credit', 200, 'connecte'];
+        yield 'compte-nouveau-autre' => ['/comptes/nouveau?famille=autre', 200, 'connecte'];
         yield 'compte-edition' => ['/comptes/{id}', 200, 'connecte'];
         yield 'compte-bien' => ['/comptes/{house}', 200, 'connecte'];
         yield 'compte-credit' => ['/comptes/{loan}', 200, 'connecte'];
         yield 'saisie' => ['/saisie', 200, 'connecte'];
         yield 'rapport' => ['/rapport', 200, 'connecte'];
         yield 'rapport-sans-montants' => ['/rapport?montants=0', 200, 'connecte'];
-        yield 'patrimoine-historique' => ['/?periode=tout&vue=niveaux', 200, 'connecte'];
+        yield 'patrimoine-historique' => ['/?periode=tout', 200, 'connecte'];
         yield 'biens' => ['/biens', 200, 'connecte'];
         yield 'bien-nouveau' => ['/biens/nouveau', 200, 'connecte'];
         yield 'securite' => ['/securite', 200, 'connecte'];
@@ -616,7 +619,7 @@ final class PageSnapshotTest extends FunctionalTestCase
         $page = new Crawler($this->body());
         foreach ($page->filter('.nav a[href="/budget"]')->count() === 0 ? [] : $page->filter('main button[type="submit"]') as $button) {
             $label = trim($button->textContent);
-            if (str_starts_with($label, 'Créer ') && $label !== 'Créer les comptes') {
+            if (preg_match('/^(Créer|Ajouter l[ae]) /', $label) === 1 && $label !== 'Créer les comptes') {
                 self::assertStringContainsString('Annuler', $button->parentNode->textContent ?? '', "$name : « $label »");
             }
         }

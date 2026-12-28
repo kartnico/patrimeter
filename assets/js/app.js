@@ -4,39 +4,6 @@
     'use strict';
 
     document.addEventListener('DOMContentLoaded', () => {
-        // Property form: extra loan line (without JavaScript, three lines are enough).
-        const addLoan = document.querySelector('[data-loan-add]');
-        const loanRows = document.querySelector('[data-loan-rows]');
-        if (addLoan && loanRows) {
-            addLoan.hidden = false;
-            addLoan.addEventListener('click', () => {
-                const index = loanRows.querySelectorAll('[data-loan-row]').length;
-                const row = loanRows.querySelector('[data-loan-row]').cloneNode(true);
-                row.querySelector('[data-loan-number]').textContent = String(index + 1);
-                row.querySelector('.field-error')?.remove();
-                row.querySelectorAll('input, select, label').forEach((element) => {
-                    ['id', 'for'].forEach((attribute) => {
-                        if (element.hasAttribute(attribute)) {
-                            element.setAttribute(
-                                attribute,
-                                element.getAttribute(attribute).replace(/(?<!\d)\d+$/, String(index)),
-                            );
-                        }
-                    });
-                    if (element.name) {
-                        element.name = element.name.replace(/\[\d+\]/, `[${index}]`);
-                    }
-                    if (element.tagName === 'INPUT') {
-                        element.value = '';
-                    }
-                    if (element.tagName === 'SELECT') {
-                        element.selectedIndex = 0;
-                    }
-                });
-                loanRows.append(row);
-            });
-        }
-
         // Copy buttons (addresses of the AI agents tab, backup codes, recovery key, blocks of code): shown only if the
         // browser lets the page write to the clipboard; the text of the element named by data-copy is copied (a list:
         // one item per line), the button says so for two seconds, and the status region announces its

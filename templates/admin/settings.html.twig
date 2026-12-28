@@ -85,7 +85,7 @@
     <form method="post" action="{{ path('app_admin_settings_test_email') }}" class="admin-test-email" aria-labelledby="settings-test-email">
         <input type="hidden" name="_csrf" value="{{ csrf_token('patrimeter') }}">
         <h3 id="settings-test-email">{{ 'Tester l\'envoi'|trans }}</h3>
-        <p class="hint">{{ 'Envoie un e-mail de %from% à l\'adresse de votre choix, avec les réglages enregistrés. En cas d\'échec, la réponse du serveur s\'affiche.'|trans({'%from%': mail_from}) }}</p>
+        <p class="hint">{{ 'Envoie un e-mail depuis %from% à l\'adresse de votre choix, avec les réglages enregistrés. En cas d\'échec, la réponse du serveur s\'affiche.'|trans({'%from%': mail_from}) }}</p>
         <div class="admin-inline-form">
             <div class="field">
                 <label for="test-to">{{ 'Destinataire de l\'e-mail de test'|trans }}</label>

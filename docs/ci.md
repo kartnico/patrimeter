@@ -8,7 +8,7 @@ version de PHP (8.6), qui prévient sans bloquer, une fois par jour.
 | Pipeline | Quand | Jobs | Durée |
 |---|---|---|---|
 | Rapide | branches et merge requests | `ci-php-image`, `composer`, `php-lint`, `coding-style`, `symfony-lint`, `phpstan`, `psalm`, `phpunit`, `coverage`, `w3c`, `documentation`, `gitleaks`, et les audits de dépendances obligatoires : `composer-audit`, `npm-audit`, `dependency-audit` ([chaîne d'approvisionnement](#chaine-dapprovisionnement)) | 15 min environ |
-| Complet | `main`, `stable` ou `FULL_PIPELINE=1` | tous, plus `captures`, `release` et `container-image` | 70 min environ |
+| Complet | `main`, `stable` ou `FULL_PIPELINE=1` | tous, plus `captures`, `release` et `container-image` | 40 min environ |
 | Étiquette | étiquette `vX.Y.Z` | `ci-php-image`, `composer`, l'image et son smoke test, les analyses de sécurité, la barrière, le rapport, `release` et `container-publish` | 30 min environ |
 | Sécurité | planification quotidienne (`SECURITY_SCAN=1`) | analyses de sécurité, alertes du dépôt GitHub public (`github-security`), barrière et rapport, `coverage` et `scorecard` (badges), `phpunit-next` | voir plus bas |
 
@@ -62,7 +62,7 @@ schedules*) ; une planification sans `SECURITY_SCAN` lancerait le pipeline compl
 |---|---|---|
 | prepare | `ci-php-image` | image CI des jobs PHP ([ci/php/Dockerfile](../ci/php/Dockerfile)), construite et poussée seulement si son étiquette manque au registre, ou le jour ; quelques secondes sinon |
 | prepare | `ci-e2e-image` | image CI des jobs Playwright ([ci/e2e/Dockerfile](../ci/e2e/Dockerfile)), dans leurs pipelines, construite et poussée seulement si son étiquette manque au registre |
-| prepare | `composer` | contrôle de la place sur le runner, `composer validate --strict`, installation des dépendances |
+| prepare | `composer` | `composer validate --strict`, installation des dépendances |
 | prepare | `npm` | outils Node : ESLint, Prettier, Stylelint, Vitest, Playwright et axe-core (jamais en production) |
 | lint | `php-lint` | syntaxe de tous les fichiers PHP sur chaque version prise en charge, PHP 8.3, 8.4 et 8.5, l'une après l'autre |
 | lint | `coding-style` | PHP-CS-Fixer : PER Coding Style 3.0 et règles de migration jusqu'à PHP 8.3 ; rapport Code Quality |
@@ -94,7 +94,7 @@ schedules*) ; une planification sans `SECURITY_SCAN` lancerait le pipeline compl
 | security | `semgrep-sast`, `secret_detection` | modèles GitLab SAST et Secret Detection |
 | security | `zap` | ZAP baseline sur une session authentifiée (analyse passive, formulaires non soumis) |
 | security | `nuclei` | Nuclei ([`ci/install-nuclei.sh`](../ci/install-nuclei.sh), version et empreinte figées) sur l'application lancée dans le job : modèles HTTP du jour (CVE connues, mauvaises configurations, fichiers exposés), gravité « low » et plus, sans les modèles intrusifs (déni de service, fuzzing, OSINT), débit limité ; rapport `reports/nuclei.jsonl` transmis à la barrière |
-| security | `github-security` | alertes ouvertes du dépôt GitHub public : analyse CodeQL, détection de secrets, alertes Dependabot de vulnérabilités et de logiciels malveillants ; le jour et à la demande (`GITHUB_SECURITY_SCAN=1`), jamais sur `main` ni sur une étiquette ([chaîne d'approvisionnement](#chaine-dapprovisionnement)) |
+| security | `github-security` | alertes ouvertes du dépôt GitHub public : détection de secrets, alertes Dependabot de vulnérabilités et de logiciels malveillants ; le jour et à la demande (`GITHUB_SECURITY_SCAN=1`), jamais sur `main` ni sur une étiquette ([chaîne d'approvisionnement](#chaine-dapprovisionnement)) |
 | security | `nuclei-production` | le même scan sur l'instance déployée (`PRODUCTION_URL`), sans compte et à 10 requêtes par seconde : le jour et à la demande (`PRODUCTION_SCAN=1`) ; une trouvaille High ou Critical fait échouer le job, donc l'e-mail du pipeline ; jamais dans un pipeline de `main` ni d'étiquette, il ne bloque aucune livraison |
 | performance | `k6` | charge, coût d'Argon2id, en dernier et seul sur le runner (attend tous les jobs des étapes test, e2e et security ; Pages publie sur tag uniquement : `PerformancePipelineTest`) ; résultats conservés 90 jours |
 | report | `security-gate` | bloque sur toute vulnérabilité High ou Critical non exclue |
@@ -161,14 +161,18 @@ Variables utiles : `PHP`, `CHROMIUM_PATH` (Chromium du système plutôt que celu
 
 ## Prérequis côté runner
 
-- Exécuteur Docker avec accès Internet sortant (paquets Debian et Surý, Packagist, images).
-- Au moins 4 jobs en parallèle (`concurrent` dans la configuration du runner) : le pipeline compte
-  jusqu'à 6 jobs simultanés par stage.
-- **Disque : 30 Go environ** pour les images, dont ZAP et les analyseurs GitLab, et les dossiers de travail des
-  jobs parallèles (8 Go ne suffisent pas au pipeline complet).
-- Le runner ne purge pas ses images : prévoir une purge périodique des anciennes images
-  (`docker image prune`). Le job `composer` arrête le pipeline s'il reste moins de
-  `RUNNER_MIN_FREE_GB` Go libres (5 par défaut).
+- Un grand runner, qui accepte aussi les jobs sans étiquette : 4 processeurs, 4 jobs en parallèle (`concurrent`), 30 Go
+  libres pour les images. Il est seul à prendre les jobs lourds (`tags: []` dans `.gitlab-ci.yml`) : navigateur ou
+  scanner à côté de l'application, charge, SonarQube (Java et Node.js à la fois), tests de mutation, images de conteneur.
+- Autant de petits runners qu'on veut, même à un seul processeur et avec 30 Go de disque : l'étiquette `docker_executor`,
+  que porte aussi le grand, leur donne tous les autres jobs. Chaque job part sur le premier libre.
+- Exécuteur Docker avec accès Internet sortant (paquets Debian et Surý, Packagist, images), sur `amd64` : l'image
+  publiée a l'architecture du runner qui la construit.
+- Les caches (`cache`) restent sur le runner qui les a écrits : un job qui change de runner retélécharge ses paquets,
+  sans autre conséquence. Les fichiers dont un autre job a besoin passent par des artefacts.
+- Un runner ne purge pas ses images : prévoir une purge périodique sur chacun (`docker image prune --all --force`). Avant
+  de récupérer le code, chaque job écrit dans son journal la place libre de son runner, et s'arrête s'il reste moins de
+  `RUNNER_MIN_FREE_GB` Go (5 par défaut).
 
 ## Parcours de bout en bout
 
@@ -250,11 +254,11 @@ Ce que la chaîne vérifie sur les dépendances, les secrets et le code, et où 
 | Vérification | Où | Bloque |
 |---|---|---|
 | Vulnérabilités connues des dépendances | `composer-audit`, `npm-audit`, `dependency-audit` (OSV.dev : avis GitHub, PyPA), `trivy` | chaque merge request ; chaque jour |
-| Logiciels malveillants | `dependency-audit` (liste OpenSSF des paquets malveillants, avis GitHub de type *malware*), `npm-audit` ; alertes Dependabot du dépôt public | chaque merge request ; chaque jour |
+| Logiciels malveillants | `dependency-audit` (liste OpenSSF des paquets malveillants, avis GitHub de type *malware*), `npm-audit` ; alertes Dependabot du dépôt public, si elles sont activées | chaque merge request ; chaque jour |
 | Paquets npm altérés | `npm audit signatures` : signature du registre et attestation de provenance de chaque paquet | chaque merge request |
 | Revue des dépendances ajoutées | `dependency-audit` dans une merge request : licence de chaque dépendance ou version nouvelle, scripts d'installation signalés | chaque merge request |
-| Secrets | Gitleaks sur tout l'historique, modèle *Secret Detection* de GitLab, Trivy sur les couches de l'image, détection de secrets de GitHub sur le dépôt public | chaque pipeline (Gitleaks) ; pipeline complet ; chaque jour |
-| Analyse du code | Psalm avec analyse de taint (PHP), PHPStan, Semgrep et SAST de GitLab, SonarQube ; CodeQL sur le dépôt public (JavaScript, Python) | chaque pipeline (Psalm, PHPStan) ; pipeline complet ; chaque jour |
+| Secrets | Gitleaks sur tout l'historique, modèle *Secret Detection* de GitLab, Trivy sur les couches de l'image, détection de secrets de GitHub sur le dépôt public, si elle est activée | chaque pipeline (Gitleaks) ; pipeline complet ; chaque jour |
+| Analyse du code | Psalm avec analyse de taint (PHP), PHPStan, Semgrep et SAST de GitLab, SonarQube | chaque pipeline (Psalm, PHPStan) ; pipeline complet ; chaque jour |
 
 **Audits obligatoires.** `composer-audit`, `npm-audit` et `dependency-audit` tournent dans chaque pipeline de branche
 et de merge request, sans échec autorisé : le réglage du projet « les pipelines doivent réussir » les rend obligatoires
@@ -280,36 +284,21 @@ de l'utilisateur (`AGENTS.md`, à la racine du dépôt).
 
 **Exclusions.** Comme pour la barrière, dans [`security/exclusions.json`](../security/exclusions.json), avec un motif
 et une date d'expiration : `dependency-audit` (id : l'avis tel que le rapport le nomme, path : le paquet),
-`dependency-review` (id : `écosystème:paquet`), `github` (id : règle, type de secret ou avis ; path : fichier ou
-paquet).
+`dependency-review` (id : `écosystème:paquet`), `github` (id : type de secret ou avis ; path : paquet).
 
-### CodeQL et alertes du dépôt public
+### Alertes du dépôt public
 
-CodeQL ne lit pas le PHP, et ses conditions d'utilisation (*GitHub CodeQL Terms and Conditions*) ne permettent son
-usage automatisé (CI) que sur du code open source **hébergé et maintenu sur GitHub.com**, ou avec une licence payante
-GitHub Advanced Security. Le code de Patrimeter est maintenu sur ce GitLab : CodeQL ne tourne donc pas dans ce
-pipeline. Il tourne sur le [dépôt GitHub public](https://github.com/kartnico/patrimeter), qui reçoit chaque version
-publiée, et le job `github-security` ([`ci/github-security.py`](../ci/github-security.py)) en rapporte les résultats
-chaque jour. Pour le PHP, l'analyse de flux équivalente est l'analyse de taint de Psalm (job `psalm`), complétée par
-PHPStan, Semgrep et SonarQube.
+Rien n'est à activer sur le [dépôt public](https://github.com/kartzone-org/patrimeter) : ce pipeline contrôle déjà
+lui-même les secrets et les dépendances de chaque version. **GitHub Actions y reste désactivé** (*Settings > Actions >
+General*) : GitHub Pages publie la branche `gh-pages` sans lui, et CodeQL, qui l'exige, ne lit pas le PHP.
 
-À faire une fois sur GitHub, dans *Settings > Advanced Security* du dépôt public (gratuit pour un dépôt public) :
-
-1. *Dependency graph* activé, puis *Dependabot alerts* (vulnérabilités et logiciels malveillants). Pas de *Dependabot
-   security updates* ni de *version updates* : les mises à jour passent par Renovate, sur ce GitLab.
-2. *CodeQL analysis* : *Set up > Default* (JavaScript et Python, sur `main`). Le dépôt public ne contient aucun
-   workflow : la configuration par défaut n'en demande pas.
-3. *Secret Protection* : *Secret scanning* et *Push protection*.
-4. *Private vulnerability reporting* (déjà demandé pour les publications publiques).
-
-Puis créer un jeton *fine-grained* limité à ce dépôt, en lecture seule : *Code scanning alerts*, *Secret scanning
-alerts*, *Dependabot alerts* (et *Metadata*, imposé), et le déclarer dans GitLab comme variable masquée et protégée
-`GITHUB_SECURITY_TOKEN` (portée `*`), à côté de `GITHUB_REPOSITORY`. Le job lit alors les alertes ouvertes et échoue
-sur tout logiciel malveillant, tout secret et toute alerte High ou Critical : l'e-mail du pipeline du jour prévient.
-Une fonction désactivée sur GitHub (réponse 403 ou 404) bloque aussi (`not-enabled:<fonction>`) : une analyse coupée
-ne doit pas passer pour une analyse propre. Sans jeton, le job le dit et réussit, sans rien prétendre. Il ne tourne
-jamais sur `main` ni sur une étiquette : les alertes portent sur la version déjà publiée, elles ne doivent pas bloquer
-la version qui les corrige.
+Si GitHub surveille quand même ce dépôt, le job `github-security` ([`ci/github-security.py`](../ci/github-security.py))
+relit chaque jour ses alertes ouvertes (*Secret scanning*, *Dependabot alerts*). Il échoue sur un secret, un logiciel
+malveillant ou une alerte High ou Critical : l'e-mail du pipeline du jour prévient. Ce qui est désactivé n'est pas lu, et
+le journal le dit. Il lui faut un jeton *fine-grained* limité à ce dépôt (*Resource owner* : `kartzone-org`), en lecture
+seule sur ces deux alertes, dans la variable masquée et protégée `GITHUB_SECURITY_TOKEN` (portée `*`), à côté de
+`GITHUB_REPOSITORY` ; sans lui, il ne lit rien. Il ne tourne jamais sur `main` ni sur une étiquette : les alertes portent
+sur la version déjà publiée, elles ne doivent pas bloquer la version qui les corrige.
 
 ## Charge
 
@@ -342,10 +331,9 @@ elles, sont suivies chaque jour par [Renovate](#renovate)) :
 1. **Analyses de sécurité** : `composer audit`, `npm audit` et les signatures npm, l'audit OSV.dev des dépendances
    (vulnérabilités et logiciels malveillants), Trivy, Semgrep, Gitleaks, modèles SAST et Secret Detection de GitLab,
    ZAP, Nuclei, puis la barrière de sécurité et le rapport ; Nuclei analyse aussi l'instance déployée
-   (`nuclei-production`, `PRODUCTION_URL`) ; les alertes du dépôt GitHub public (CodeQL, secrets, Dependabot) sont
-   relues (`github-security`). Une faille publiée dans une dépendance est
-   ainsi signalée même sans nouveau code. **OpenSSF Scorecard** y note aussi le projet, comme dans chaque pipeline de
-   `main` ([ci-dessous](#openssf-scorecard)).
+   (`nuclei-production`, `PRODUCTION_URL`) ; les alertes du dépôt GitHub public (secrets, Dependabot) sont relues
+   (`github-security`). Une faille publiée dans une dépendance est ainsi signalée même sans nouveau code. **OpenSSF
+   Scorecard** y note aussi le projet, comme dans chaque pipeline de `main` ([ci-dessous](#openssf-scorecard)).
 2. **Image republiée** : `container-image` reconstruit la **dernière version publiée** (la plus récente étiquette
    `vX.Y.Z`, pas `main`) avec les paquets Debian et PHP du jour ; `container-smoke` la démarre, `trivy-image`
    l'analyse et la barrière de sécurité tranche. Si tout passe, `container-publish` la publie sous
@@ -364,11 +352,17 @@ parents Git privés. Les copies destinées au conteneur, au code public et à Pa
 l’infrastructure privée par `example.org`. GitHub Issues reçoit les nouveaux tickets ; aucun ticket privé n’est
 synchronisé.
 
-1. Utiliser le [dépôt GitHub public](https://github.com/kartnico/patrimeter). Activer Issues et les signalements
-   privés (*Private vulnerability reporting*). Ne pas activer Renovate sur cette copie.
-   Créer un jeton finement limité à ce dépôt (`Contents: Read and write`). Autoriser ce compte à mettre à jour `main`,
-   `gh-pages` et les tags publics ; réserver ces références au robot. Aucun workflow GitHub à écrire.
-2. Créer le dépôt **public Docker Hub** et un jeton permettant de pousser les images, sans droit de suppression.
+1. Utiliser le [dépôt GitHub public](https://github.com/kartzone-org/patrimeter) de l'organisation `kartzone-org`.
+   Activer Issues et les signalements privés (*Private vulnerability reporting*). Ne pas activer Renovate sur cette
+   copie. Créer un jeton *fine-grained* limité à ce dépôt (*Resource owner* : `kartzone-org` ; `Contents: Read and
+   write`). Dans *Settings > Rulesets*, interdire la suppression et la réécriture (*Restrict deletions*, *Block force
+   pushes*) de `main`, de `gh-pages` et des étiquettes `v*`, et la modification (*Restrict updates*) de ces
+   étiquettes : la publication ne fait qu'avancer les branches et créer l'étiquette. Garder GitHub Actions
+   désactivé (*Settings > Actions > General*) : rien ne s'exécute sur GitHub.
+2. Créer un jeton *classic* limité à [`write:packages`](https://github.com/settings/tokens/new?scopes=write:packages) :
+   GitHub n'en accepte pas d'autre pour les images, publiées sous `ghcr.io/kartzone-org/patrimeter`. Il les crée
+   **privées** : à la première publication, `container-publish` s'arrête et donne la page où rendre l'image publique
+   (*Change visibility*), une fois pour toutes ; le relancer ensuite.
 3. Dans GitLab, protéger `main`, `stable` et les tags `v*`. Restreindre les créations de tags et les déclenchements de
    pipelines aux responsables autorisés. Conserver le registre GitLab privé pour les images intermédiaires.
 4. Dans *Settings > CI/CD > Variables*, déclarer les coordonnées et les options ci-dessous comme variables protégées
@@ -376,27 +370,24 @@ synchronisé.
 
 | Variable | Valeur / portée |
 |---|---|
-| `GITHUB_REPOSITORY` | `kartnico/patrimeter` sur github.com (site Pages de projet, domaine `docs.patrimeter.fr`) |
-| `DOCKERHUB_REPOSITORY` | `namespace/dépôt` sur Docker Hub, sans hôte ni tag |
+| `GITHUB_REPOSITORY` | `kartzone-org/patrimeter` : code et site Pages sur github.com, image sur ghcr.io |
 | `PUBLIC_FIRST_VERSION` | premier tag relu pour publication, par exemple `vX.Y.Z` ; aucune ancienne image ne doit sortir |
 | `PUBLIC_RELEASE_ENABLED` | `1` après revue du premier tag ; absent ou `0` désactive les publications publiques |
-| `DOCKERHUB_USERNAME`, `DOCKERHUB_TOKEN` | compte de publication et jeton, environnement `public/dockerhub` |
+| `GITHUB_PACKAGES_TOKEN` | jeton *classic* de l'image, environnement `public/ghcr` |
 | `GITHUB_PUBLISH_TOKEN` | jeton du seul dépôt public, environnement `public/github` |
-| `GITHUB_SECURITY_TOKEN` | jeton en lecture seule des alertes du dépôt public (code scanning, secret scanning, Dependabot), portée `*` ([CodeQL et alertes du dépôt public](#codeql-et-alertes-du-depot-public)) |
+| `GITHUB_SECURITY_TOKEN` | facultatif : jeton en lecture seule des alertes du dépôt public (secret scanning, Dependabot), portée `*` ([alertes du dépôt public](#alertes-du-depot-public)) |
 | `STABLE_RELEASE_ENABLED` | `1` après initialisation de `stable` pour activer les tags correctifs ; Renovate suit `stable` dès qu’elle existe (`baseBranchPatterns` de `renovate.json`) |
 | `STABLE_RELEASE_TOKEN` | jeton **de projet GitLab** `write_repository`, environnement `private/stable` ; robot Maintainer autorisé à fusionner une MR vers `stable` et à créer les tags protégés `v*`, sans push direct sur `stable` |
 
 Créer la première version **contenant cette CI** selon la procédure de publication. Après la première publication,
 choisir sur GitHub *Settings > Pages > Deploy from a branch > gh-pages > / (root)*. Vérifier l’accès anonyme à la
-page d’accueil, aux deux langues, au code et à l’image. Configurer `docs.patrimeter.fr` comme domaine personnalisé
-(CNAME DNS vers `kartnico.github.io`) et activer HTTPS. Le site publié conserve son fichier `CNAME` ; la Release
-GitHub du tag reprend les notes publiques en français et en anglais. Les deux plateformes ne forment pas une
-transaction : si GitHub échoue après Docker Hub, relancer uniquement le job GitHub du même tag.
+page d’accueil, aux deux langues, au code et à l’image. Vérifier `patrimeter.fr` dans *Settings > Pages* de
+l'organisation (enregistrement DNS TXT, à garder) : un domaine vérifié ne sert qu'aux dépôts du compte qui l'a vérifié.
+Configurer `docs.patrimeter.fr` comme domaine personnalisé du dépôt (CNAME DNS vers `kartzone-org.github.io`) et
+activer HTTPS. Le site publié conserve son fichier `CNAME` ; la Release
+GitHub du tag reprend les notes publiques en français et en anglais. L'image et le code ne forment pas une
+transaction : si `github-publish` échoue après `container-publish`, relancer ce seul job du même tag.
 Les archives GitLab restent privées.
-
-Un dépôt Docker Hub neuf ou renommé, sans aucun tag, répond `NAME_UNKNOWN` et fait échouer `container-publish` :
-y copier une fois, par empreinte, l'image contrôlée de la version (job manuel temporaire, comme pour la 3.9.0), puis
-relancer `container-publish`.
 
 ### Étiquettes de l'image
 
@@ -406,12 +397,9 @@ relancer `container-publish`.
 | `vX.Y.Z` | la dernière construction de cette version : celle de l'étiquette git, puis chaque reconstruction du jour |
 | `latest` | la dernière construction de la version la plus récente |
 
-Réglage du dépôt Docker Hub (*Settings > Immutable tags*) : une seule règle,
-`^v[0-9]+\.[0-9]+\.[0-9]+-[0-9]{8}-p[0-9]+$`, qui fige les étiquettes datées. Docker Hub refuse de réécrire une
-étiquette figée, même avec la même image (relances de la 3.9.0). [`ci/publish-image.sh`](../ci/publish-image.sh) en
-tient compte : une relance réutilise l'étiquette datée de son pipeline et ne pousse que les étiquettes qui ne
-pointent pas encore sur son image ; une autre image sous une étiquette figée arrête la publication. Si une règle fige
-aussi `vX.Y.Z`, la reconstruction du jour ne publie que l'étiquette datée et `latest`. Vérifié par
+Le registre de GitHub ne fige pas les étiquettes : c'est [`ci/publish-image.sh`](../ci/publish-image.sh) qui n'écrit
+jamais deux fois une étiquette datée. Une relance réutilise celle de son pipeline et ne pousse que les étiquettes qui ne
+pointent pas encore sur son image. Vérifié par
 [`tests/deployment/promote-image.sh`](../tests/deployment/promote-image.sh) dans `container-image`.
 
 ### Branche stable

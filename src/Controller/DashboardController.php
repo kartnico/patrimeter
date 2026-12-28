@@ -91,7 +91,12 @@ final class DashboardController extends AbstractController
         // Own net worth of the current month: financial independence in the summary, and "Et demain ?" in the history.
         $longTerm = $whole && $month->equals($current) && $portfolio->accounts !== [] ? $this->longTerm->preferred($this->currentUser->id()) : null;
 
-        return $this->render('dashboard/index.html.twig', $this->history->view($request, $calculator, $month, $longTerm['view'] ?? null) + [
+        $history = $this->history->view($request, $calculator, $month, $longTerm['view'] ?? null);
+        // Change over the period of the history, once it holds another month than the one shown.
+        $start = $history['series'][0] ?? $snapshot;
+        $change = $start->month->equals($month) ? null : $snapshot->comparedTo($start);
+
+        return $this->render('dashboard/index.html.twig', $history + [
             'long_term' => $longTerm['view'] ?? null,
             'long_term_set' => $longTerm['set'] ?? null,
             'month' => $month,
@@ -104,6 +109,7 @@ final class DashboardController extends AbstractController
                 $snapshot->comparedTo($previous),
                 $snapshot->comparedTo($calculator->snapshot($month->addMonths(-self::MONTHS_IN_YEAR))),
             ],
+            'history_change' => $change !== null && $change['variation'] !== null ? $change : null,
             'has_accounts' => $portfolio->accounts !== [],
             // The user's custom indicators this month, from the net worth computed above (own wealth only).
             'indicators' => $whole ? $this->indicators->valuesIn($owner, $snapshot, $previous) : [],

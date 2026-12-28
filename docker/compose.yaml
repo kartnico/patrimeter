@@ -5,7 +5,7 @@
 name: patrimeter
 
 x-patrimeter: &patrimeter
-  image: ${PATRIMETER_IMAGE:?Set PATRIMETER_IMAGE in the Compose .env file}
+  image: ${PATRIMETER_IMAGE:-ghcr.io/kartzone-org/patrimeter:latest}
   env_file: patrimeter.env
   restart: unless-stopped
   volumes:
@@ -13,7 +13,7 @@ x-patrimeter: &patrimeter
 
 # HTTPS without a reverse proxy: the certificate, in a container that never sees the data.
 x-https: &https
-  image: ${PATRIMETER_IMAGE:?Set PATRIMETER_IMAGE in the Compose .env file}
+  image: ${PATRIMETER_IMAGE:-ghcr.io/kartzone-org/patrimeter:latest}
   env_file: patrimeter.env
   restart: unless-stopped
   depends_on: [app]

@@ -1,17 +1,15 @@
 #!/usr/bin/env python3
 """Security alerts of the public GitHub repository (job "github-security", docs/ci.md).
 
-GitHub analyses the public repository (GITHUB_REPOSITORY), which receives each published version: CodeQL code
-scanning (JavaScript and Python: CodeQL reads no PHP), secret scanning, and Dependabot vulnerability and malware
-alerts on composer.lock and package-lock.json. CodeQL's terms only allow its automated use on an open source codebase
-hosted on GitHub.com, so it runs there and not in this pipeline: this job brings its results back.
+GitHub can watch the public repository (GITHUB_REPOSITORY), which receives each published version: secret scanning, and
+Dependabot vulnerability and malware alerts on composer.lock and package-lock.json. None of it is required: this
+pipeline already checks secrets and dependencies by itself. CodeQL needs GitHub Actions, turned off on that repository,
+and reads no PHP: it is not used.
 
-Reads the open alerts with GITHUB_SECURITY_TOKEN (fine-grained, read-only on that repository: code scanning alerts,
-secret scanning alerts, Dependabot alerts) and writes a JSON report. Blocks (exit 1) on any malware, any secret, and
-any High or Critical alert that security/exclusions.json does not exclude (tool "github", id: rule, secret type or
-advisory, path: file or package); a feature turned off on GitHub blocks too ("not-enabled:<feature>"), so that a
-switched-off analysis is not mistaken for a clean one. Without a token, the report says "not configured" and the job
-succeeds: nothing is pretended.
+Reads the open alerts with GITHUB_SECURITY_TOKEN (fine-grained, read-only on that repository: secret scanning alerts,
+Dependabot alerts) and writes a JSON report. Blocks (exit 1) on any malware, any secret, and any High or Critical alert
+that security/exclusions.json does not exclude (tool "github", id: secret type or advisory, path: package). What is
+turned off on GitHub is not read, and the log says so; without a token, nothing is: nothing is pretended.
 
 Exit codes: 0 clean, 1 blocking alert, 75 GitHub unreachable (the job retries).
 Usage: python3 -I ci/github-security.py REPORT.json
@@ -32,7 +30,6 @@ ROOT = Path(__file__).resolve().parents[1]
 BLOCKING = {'high', 'critical'}
 EXIT_TEMPFAIL = 75
 FEATURES = {
-    'code-scanning': 'code-scanning/alerts?state=open&per_page=100',
     'secret-scanning': 'secret-scanning/alerts?state=open&per_page=100',
     'dependabot': 'dependabot/alerts?state=open&per_page=100',
 }
@@ -84,15 +81,6 @@ def alert(feature, identifier, path, title, level, url, malware=False):
             'severity': level, 'malware': malware, 'url': str(url or '')}
 
 
-def code_scanning(item):
-    rule = item.get('rule') or {}
-    instance = item.get('most_recent_instance') or {}
-    level = rule.get('security_severity_level') or {'error': 'medium'}.get(rule.get('severity'), 'low')
-    return alert('code-scanning', rule.get('id'), (instance.get('location') or {}).get('path'),
-                 f'{(item.get("tool") or {}).get("name", "")}: {rule.get("description", "")}', level,
-                 item.get('html_url'))
-
-
 def secret_scanning(item):
     return alert('secret-scanning', item.get('secret_type'), '', item.get('secret_type_display_name'), 'critical',
                  item.get('html_url'))
@@ -106,21 +94,20 @@ def dependabot(item):
                  'critical' if malware else advisory.get('severity') or 'high', item.get('html_url'), malware)
 
 
-CONVERTERS = {'code-scanning': code_scanning, 'secret-scanning': secret_scanning, 'dependabot': dependabot}
+CONVERTERS = {'secret-scanning': secret_scanning, 'dependabot': dependabot}
 
 
 def collect(repository, token, fetch=get):
-    """Open alerts of each feature; a feature that cannot be read becomes a blocking "not-enabled" alert."""
-    alerts = []
+    """Open alerts of each feature that is on, and the names of those that are off."""
+    alerts, off = [], []
     for feature, query in FEATURES.items():
         try:
             items = every_page(f'{API}/repos/{repository}/{query}', token, fetch)
-        except Disabled as error:
-            alerts.append(alert(feature, f'not-enabled:{feature}', '', f'{feature} cannot be read ({error}): turn it '
-                                f'on in the repository settings, or give the token read access to it', 'high', ''))
+        except Disabled:
+            off.append(feature)
             continue
         alerts += [CONVERTERS[feature](item) for item in items]
-    return alerts
+    return alerts, off
 
 
 def excluded(exclusions, item, today):
@@ -149,7 +136,7 @@ def main(argv):
     exclusions_file = ROOT / 'security/exclusions.json'
     exclusions = json.loads(exclusions_file.read_text(encoding='utf-8')).get('exclusions') or []
     try:
-        alerts = collect(repository, token)
+        alerts, off = collect(repository, token)
     except Unreachable as error:
         print(f'GitHub unreachable: {error}', file=sys.stderr)
         return EXIT_TEMPFAIL
@@ -158,10 +145,12 @@ def main(argv):
         item['excluded'] = excluded([e for e in exclusions if isinstance(e, dict)], item, today)
         if not item['excluded'] and (item['malware'] or item['severity'] in BLOCKING):
             blocking.append(item)
-    report_path.write_text(json.dumps({'tool': 'github', 'configured': True, 'repository': repository,
-                                       'date': today, 'alerts': alerts}, indent=2, ensure_ascii=False) + '\n')
+    report = {'tool': 'github', 'configured': True, 'repository': repository, 'date': today, 'off': off,
+              'alerts': alerts}
+    report_path.write_text(json.dumps(report, indent=2, ensure_ascii=False) + '\n')
     counts = {feature: sum(1 for a in alerts if a['feature'] == feature) for feature in FEATURES}
-    print(f'Open alerts of {repository}: ' + ', '.join(f'{n} {f}' for f, n in counts.items()))
+    counts |= dict.fromkeys(off, 'not read (off on GitHub, or closed to the token)')
+    print(f'Open alerts of {repository}: ' + ', '.join(f'{feature} {count}' for feature, count in counts.items()))
     for item in alerts:
         kind = 'MALWARE' if item['malware'] else item['severity']
         state = ' (excluded)' if item['excluded'] else ''

@@ -12,7 +12,7 @@ l'administrateur de votre instance.
   protanopie, deutéranopie et tritanopie ; les réserves de la [simulation](simulation.md) sont trois intensités d'un
   même bleu, qui se distinguent à leur clarté. Surtout, **aucune information ne repose sur la couleur seule** :
     - chaque étage de la pyramide porte son nom, son montant et sa part ;
-    - dans le graphique de l'historique, chaque niveau a aussi son **motif** (hachures, points, lignes…), et le
+    - sur la courbe du patrimoine, chaque ligne a son trait (épais, fin, en tirets) et son nom écrit au bout, et le
       tableau des valeurs mensuelles donne les mêmes chiffres ;
     - les hausses et les baisses portent leur signe (+ ou −), les soldes reportés la mention « reporté », les
       crédits de la saisie la mention « dû », le signe « − » et un soulignement en pointillés, les erreurs de saisie
@@ -48,12 +48,12 @@ Patrimeter ne diffuse **aucun son, aucune vidéo, aucun contenu audio** : toute 
   une cible d'au moins 24 pixels.
 - Saisie du mois : **Entrée** passe au champ suivant, **Maj + Entrée** au précédent, **Échap** rétablit le montant
   proposé ([saisie du mois](saisie.md#saisir-vite-au-clavier)).
+- [Courbe du patrimoine](tableau-de-bord.md#historique) : les flèches passent d'un mois à l'autre, et un lecteur d'écran
+  en dit les chiffres.
 - Les animations (graphiques, menus qui se déplient, messages qui apparaissent, couleurs des boutons au survol)
   sont coupées si le système demande de réduire les animations.
 
 ## Limites connues
 
-- Le graphique de l'historique est une image pour les lecteurs d'écran : son contenu est dans le tableau
-  placé dessous.
 - L'interface et cette documentation existent en français et en anglais ; les pages techniques destinées au
   développement de Patrimeter (architecture, intégration continue…) n'existent qu'en français.

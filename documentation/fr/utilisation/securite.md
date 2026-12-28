@@ -8,7 +8,7 @@ La page **Mon compte** réunit tous les réglages, en onglets :
 
 | Onglet | Pour |
 |---|---|
-| Profil | Adresse, mot de passe, [rappel mensuel](#rappel-mensuel), [langue des e-mails](#langue-des-e-mails), [vos données](donnees.md), [suppression du compte](#supprimer-votre-compte) |
+| Profil | Adresse, mot de passe, [rappel de saisie](#rappel-de-saisie), [langue des e-mails](#langue-des-e-mails), [vos données](donnees.md), [suppression du compte](#supprimer-votre-compte) |
 | Connexion et sécurité | Second facteur, passkeys, [sessions ouvertes](#sessions-ouvertes), [navigateurs de confiance](#navigateurs-de-confiance), journal des connexions |
 | Comptes | Vos [comptes et crédits](comptes.md) |
 | Biens immobiliers | Vos [biens](biens.md) |
@@ -48,11 +48,20 @@ navigateur pendant 30 jours. Ne le cochez jamais sur un ordinateur partagé.
 **Navigateurs de confiance**, dans l'onglet **Connexion et sécurité**, les liste ; **Retirer** en retire un. Changer de
 mot de passe les retire tous.
 
-## Rappel mensuel
+## Rappel de saisie
 
-Dans l'onglet Profil, cochez **Recevoir le rappel** et choisissez un jour du mois. Ce jour-là, si le mois n'est pas
-encore saisi, Patrimeter vous envoie un e-mail avec un lien vers la saisie. Le rappel ne contient aucun montant ; un
-lien en bas de l'e-mail le désactive.
+Dans l'onglet Profil, **Rappel de saisie** vous envoie un e-mail, avec un lien vers la saisie, si les soldes du mois ne
+sont pas encore saisis. Répondez à **Quand ?** :
+
+| Choix | Exemples |
+|---|---|
+| **Jamais** | aucun e-mail (réglage de départ) |
+| **Chaque mois, à date fixe** | le 25, le dernier jour |
+| **Chaque mois, un jour de la semaine** | le 1er lundi, le dernier vendredi |
+| **Chaque semaine** | tous les lundis, tant que le mois n'est pas saisi |
+
+Choisissez aussi l'heure, de 7 h à 21 h. Une fois le réglage enregistré, **Prochain rappel** en donne la date. Le rappel
+ne contient aucun montant ; un lien en bas de l'e-mail le désactive.
 
 Ajoutez l'adresse de l'expéditeur, indiquée dans la section, à vos contacts, pour que le rappel n'arrive pas dans les
 indésirables.

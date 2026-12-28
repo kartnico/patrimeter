@@ -20,6 +20,15 @@ final class Icons
         'entry' => 'M4 20h4L19 9l-4-4L4 16zM14 6l4 4',
         'star' => 'M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.8l-5.2 2.8 1-5.8L3.5 9.7l5.9-.9z',
         'simulation' => 'M4 4v16h16M8 9l3.5 3.5L14 10l5 5M19 11v4h-4',
+        // What a user adds (AccountKind), besides the card, the property, the percentage and "more".
+        'savings' => 'M12 6c-2-1.5-5-2-9-2v14c4 0 7 .5 9 2 2-1.5 5-2 9-2V4c-4 0-7 .5-9 2zM12 6v14',
+        'umbrella' => 'M12 3v1M3 13a9 9 0 0 1 18 0zM12 13v5.5a2.5 2.5 0 0 1-5 0',
+        'chart' => 'M4 4v16h16M8 15l3.5-4 3 2.5L19.5 8M15.5 8h4v4',
+        'hourglass' => 'M6 3h12M6 21h12M7 3v3.5C7 9 12 10.5 12 12s-5 3-5 5.5V21M17 3v3.5c0 2.5-5 4-5 5.5s5 3 5 5.5V21',
+        'crypto' => 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM10 8h3a2 2 0 0 1 0 4h-3zM10 12h3.5a2 2 0 0 1 0 4H10zM11.5 6v2M11.5 16v2',
+        'building' => 'M5 21V4h9v17M14 9h5v12M3 21h18M8 8h3M8 12h3M8 16h3',
+        'gem' => 'M7 4h10l4 6-9 11L3 10zM3 10h18M9 10l3 11 3-11-3-6z',
+        'briefcase' => 'M3 8h18v12H3zM9 8V5h6v3M3 13h18',
         // The rest of the navigation, behind "More" on a phone.
         'more' => 'M4.5 12h1M11.5 12h1M18.5 12h1',
         // Header and My account.

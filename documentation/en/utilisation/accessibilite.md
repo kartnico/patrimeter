@@ -12,8 +12,8 @@ the administrator of your instance.
   protanopia, deuteranopia and tritanopia; the reserves of the [simulation](simulation.md) are three intensities of one
   blue, told apart by their lightness. Above all, **no information relies on colour alone**:
     - each level of the pyramid shows its name, its amount and its share;
-    - in the history chart, each level also has its own **pattern** (hatching, dots, lines…), and the table of
-      monthly values gives the same figures;
+    - on the net worth curve, each line has its own stroke (thick, thin, dashed) and its name written at its end, and the
+      table of the monthly values gives the same figures;
     - increases and decreases carry their sign (+ or −), carried-over balances the "carried over" label, loans in
       the monthly update the "owed" label, the "−" sign and a dotted underline, input errors a written message.
 - **Dark theme** if you wish (theme button), otherwise the system's theme.
@@ -46,11 +46,12 @@ Patrimeter plays **no sound, no video, no audio content**: all the information i
   least 24 pixels.
 - Monthly update: **Enter** moves to the next field, **Shift + Enter** to the previous one, **Esc** restores
   the suggested amount ([monthly update](saisie.md#entering-quickly-with-the-keyboard)).
+- [Net worth curve](tableau-de-bord.md#history): the arrows go from one month to the next, and a screen reader says
+  its figures.
 - Animations (charts, menus unfolding, messages appearing, colours of the buttons on hover) are turned off if the
   system asks to reduce motion.
 
 ## Known limits
 
-- The history chart is an image for screen readers: its content is in the table placed below it.
 - The interface and this documentation exist in French and in English; the technical pages about developing
   Patrimeter (architecture, continuous integration…) only exist in French.

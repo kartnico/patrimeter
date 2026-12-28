@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Patrimeter\Controller;
 
+use Patrimeter\Application\Form\ReminderField;
 use Patrimeter\Application\Reminder\EntryReminders;
 use Patrimeter\Security\CurrentUser;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -14,7 +15,7 @@ use Symfony\Component\Routing\Attribute\Route;
 use function Symfony\Component\Translation\t;
 
 /**
- * Monthly email reminder to enter the balances: choice in My account > Profile, and unsubscribing through the link of
+ * Email reminder to enter the balances: its rhythm, chosen in My account > Profile, and unsubscribing through the link of
  * the email, without signing in (a page, then a button: an email scanner that follows links unsubscribes nobody).
  */
 final class ReminderController extends AbstractController
@@ -27,12 +28,15 @@ final class ReminderController extends AbstractController
     #[Route('/securite/rappel', name: 'app_reminder_save', methods: ['POST'])]
     public function save(Request $request, CurrentUser $currentUser): Response
     {
-        $day = $request->request->getString('day');
-        $enabled = $request->request->getBoolean('enabled') && ctype_digit($day) && (int) $day >= 1 && (int) $day <= 28;
-        $this->reminders->choose($currentUser->id(), $enabled ? (int) $day : null, $request->getLocale());
-        $this->addFlash('success', $enabled
-            ? t('Rappel enregistré : un e-mail le %day% de chaque mois, si les soldes du mois ne sont pas saisis.', ['%day%' => (int) $day])
-            : t('Plus de rappel par e-mail.'));
+        ['rhythm' => $rhythm, 'valid' => $valid] = ReminderField::read($request->request->all());
+        if ($valid) {
+            $this->reminders->choose($currentUser->id(), $rhythm, $request->getLocale());
+        }
+        $this->addFlash($valid ? 'success' : 'error', match (true) {
+            !$valid => t('Choisissez quand recevoir le rappel.'),
+            $rhythm === null => t('Plus de rappel par e-mail.'),
+            default => t('Rappel enregistré : un e-mail %when%, vers %hour% h, si les soldes du mois ne sont pas saisis.', ['%when%' => ReminderField::when($rhythm), '%hour%' => $rhythm->hour]),
+        });
 
         return $this->redirectToRoute('app_security', ['_fragment' => 'reminder-title'], Response::HTTP_SEE_OTHER);
     }

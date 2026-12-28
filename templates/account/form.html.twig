@@ -17,7 +17,7 @@
 {% import _self as f %}
 <div class="page-head">
     <h1>{{ is_new ? 'Nouveau compte'|trans : account.name }}</h1>
-    <a class="btn btn-small" href="{{ path('app_accounts') }}">‹ {{ 'Comptes'|trans }}</a>
+    <a class="btn btn-small" href="{{ is_new ? path('app_account_new') : path('app_accounts') }}">‹ {{ is_new ? 'Changer'|trans : 'Comptes'|trans }}</a>
 </div>
 
 {% if not is_new %}

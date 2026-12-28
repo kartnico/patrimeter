@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Patrimeter\Twig;
 
+use Patrimeter\Application\OfName;
 use Patrimeter\Domain\Budget\BudgetCategory;
 use Patrimeter\Domain\Budget\BudgetGroup;
 use Patrimeter\Domain\Budget\BudgetOverview;
@@ -110,7 +111,7 @@ final class BudgetSankeySvg
 
         return array_map(fn(array $income): array => [match (true) {
             $alone => $this->translator->trans('Revenus'),
-            $wide => $this->translator->trans('Revenus de %name%', ['%name%' => $income[0]]),
+            $wide => $this->translator->trans('Revenus %of_name%', ['%of_name%' => new OfName($income[0])]),
             default => $income[0],
         }, $income[1]], $earned);
     }

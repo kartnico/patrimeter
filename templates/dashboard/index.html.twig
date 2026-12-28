@@ -3,10 +3,7 @@
 {% block title %}{{ 'Patrimoine'|trans }}{% endblock %}
 
 {% block scripts %}
-{% if series is not empty %}
-<script src="{{ asset('vendor/chart.js/chart.umd.min.js') }}" defer></script>
-<script src="{{ asset('js/history.js') }}" defer></script>
-{% endif %}
+{% if curve is not null %}<script src="{{ asset('js/curve.js') }}" defer></script>{% endif %}
 {% endblock %}
 
 {% block body %}
@@ -28,6 +25,7 @@
     {#- What the net worth is made of: the accounts and the properties. -#}
     {% if has_accounts %}
     <p class="page-head-links">
+        {% if own %}<a class="btn btn-small" href="{{ path('app_account_new') }}">+ {{ 'Ajouter'|trans }}</a>{% endif %}
         <a class="btn btn-small" href="{{ path('app_accounts') }}">{{ 'Comptes'|trans }}</a>
         <a class="btn btn-small" href="{{ path('app_properties') }}">{{ 'Biens immobiliers'|trans }}</a>
         <a class="btn btn-small" href="{{ path('app_indicators') }}">{{ 'Indicateurs'|trans }}</a>
@@ -45,8 +43,8 @@
     </div>
 </nav>
 {%- if person is not null %}
-{%- set person_name = {'%name%': (people|filter(choice => choice.current)|first).name} %}
-<p class="perimeter-note small">{{ person starts with 'enfant-' ? 'Comptes de %name%. Le titulaire d\'un compte se choisit sur sa page.'|trans(person_name) : 'Part de %name% : ses comptes en entier et sa part de ceux du couple. Le titulaire d\'un compte se choisit sur sa page.'|trans(person_name) }}</p>
+{%- set person_name = {'%of_name%': (people|filter(choice => choice.current)|first).name|name_of} %}
+<p class="perimeter-note small">{{ person starts with 'enfant-' ? 'Comptes %of_name%. Le titulaire d\'un compte se choisit sur sa page.'|trans(person_name) : 'Part %of_name% : ses comptes en entier et sa part de ceux du couple. Le titulaire d\'un compte se choisit sur sa page.'|trans(person_name) }}</p>
 {%- endif %}
 {% endif %}
 
@@ -83,7 +81,7 @@
         <ul>
             <li><a href="{{ path('app_welcome_express') }}">{{ 'Saisie express'|trans }}</a><br><span class="muted small">{{ 'Tous vos comptes et leurs soldes sur une seule page'|trans }}</span></li>
             <li><a href="{{ path('app_data', {_fragment: 'csv'}) }}">{{ 'Importer un fichier CSV'|trans }}</a><br><span class="muted small">{{ 'Comptes, crédits et biens depuis un tableur'|trans }}</span></li>
-            <li><a href="{{ path('app_account_new') }}">{{ 'Créer compte par compte'|trans }}</a><br><span class="muted small">{{ 'Tous les réglages : niveau, nature, date d\'ouverture'|trans }}</span></li>
+            <li><a href="{{ path('app_account_new') }}">{{ 'Créer compte par compte'|trans }}</a><br><span class="muted small">{{ 'Un formulaire court pour chaque compte, crédit ou bien'|trans }}</span></li>
         </ul>
     </details>
     <p class="muted small">{{ 'Propriétaire d\'un logement ou d\'un bien locatif ? Ajoutez-le comme bien immobilier, avec votre part et ses crédits.'|trans }}
@@ -127,7 +125,7 @@
 {% else %}
 
 {% if entry_due %}
-<p class="flash entry-due">{{ icon('info') }}{{ 'Les soldes de %month% ne sont pas encore saisis.'|trans({'%month%': month|month_label}) }} <a href="{{ path('app_entry') }}">{{ 'Saisir le mois'|trans }}</a></p>
+<p class="flash entry-due">{{ icon('info') }}{{ 'Les soldes %of_month% ne sont pas encore saisis.'|trans({'%of_month%': month|month_of}) }} <a href="{{ path('app_entry') }}">{{ 'Saisir le mois'|trans }}</a></p>
 {% endif %}
 
 <section class="card summary" aria-label="{{ 'Synthèse'|trans }}">
@@ -269,10 +267,10 @@
     {% endif %}
 </div>
 {% endif %}
-{% endif %}
 
-{#- History of the net worth, up to the month shown, at the bottom of the page (HistoryChart). -#}
-{% if has_accounts and series is not empty %}
+{#- History of the net worth, up to the month shown, at the bottom of the page: a month with data has one (HistoryChart). -#}
+{% if curve is not null %}
 {{ include('dashboard/_history.html.twig') }}
+{% endif %}
 {% endif %}
 {% endblock %}

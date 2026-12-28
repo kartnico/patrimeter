@@ -29,13 +29,14 @@ final class ContainerHttpsTest extends TestCase
             mkdir("$this->dir/$folder", 0o700, true);
         }
         copy(self::ROOT . '/docker/nginx-https.conf', $this->dir . '/etc/nginx/patrimeter-https.conf');
-        // nginx: the check of its configuration, a new certificate to read again (-s reload), or the server itself.
+        // nginx: the check of its configuration, a new certificate to read again (-s reload), or the server itself, which the
+        // script stops when it ends; never before, however slow the machine (20 s were not enough on a busy runner).
         $this->stub('nginx', <<<'SH'
             env | cut -d= -f1 | sort | tr '\n' ' ' >> "$dir/nginx-environment"
             case " $* " in
                 *" -t "*) ;;
                 *" reload "*) echo reload >> "$dir/nginx-log" ;;
-                *) echo $$ > "$dir/run/patrimeter-https/nginx.pid"; exec /bin/sleep 20 ;;
+                *) echo $$ > "$dir/run/patrimeter-https/nginx.pid"; exec /bin/sleep 600 ;;
             esac
             SH);
         // The short waits for nginx are real; the pause between two checks stops the script.

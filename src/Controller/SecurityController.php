@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Patrimeter\Controller;
 
 use Doctrine\DBAL\Connection;
+use Patrimeter\Application\Form\ReminderField;
 use Patrimeter\Application\Reminder\EntryReminders;
 use Patrimeter\Domain\PasswordPolicy;
 use Patrimeter\Http\AgentShortcuts;
@@ -70,10 +71,9 @@ final class SecurityController extends AbstractController
 
         return $this->tab($request, self::TAB_PROFILE, [
             'email_locale' => $users->emailLocale($user->id),
-            'reminder_day' => $reminders->day($user->id),
-            'reminder_default_day' => EntryReminders::DEFAULT_DAY,
-            'reminder_hour' => EntryReminders::SEND_HOUR,
-            'reminder_sender' => $reminders->sender(),
+            'reminder' => ReminderField::view($reminders->rhythm($user->id), $reminders->next($user->id)),
+            // Anyone can open the demonstration: the address of the server is not for them.
+            'reminder_sender' => $user->isDemo() ? null : $reminders->sender(),
             'backup_codes_left' => $backupCodes->remaining($user->id),
             'credentials' => $devices,
             'has_passkey' => in_array(WebAuthn::PASSKEY, array_column($devices, 'usage'), true),

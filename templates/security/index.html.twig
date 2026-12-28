@@ -66,21 +66,60 @@
 {#- E-mail settings: only for an account with an address, on a server that sends e-mails. -#}
 {% if user.hasEmailAddress and mail_configured() %}
 <section class="card" aria-labelledby="reminder-title">
-    <h2 id="reminder-title">{{ 'Rappel mensuel'|trans }}</h2>
-    <p>{{ 'Un e-mail le jour choisi, vers %hour% h, si les soldes du mois ne sont pas encore saisis. Il ne contient aucun montant : sans vous, le serveur ne peut pas lire vos données.'|trans({'%hour%': reminder_hour}) }}</p>
+    <h2 id="reminder-title">{{ 'Rappel de saisie'|trans }}</h2>
+    <p>{{ 'Un e-mail au moment choisi, si les soldes du mois ne sont pas encore saisis. Il ne contient aucun montant : sans vous, le serveur ne peut pas lire vos données.'|trans }}</p>
     {% if reminder_sender is not null %}
     <p class="hint">{{ 'Expéditeur : %sender%. Ajoutez-le à vos contacts pour éviter les indésirables.'|trans({'%sender%': reminder_sender}) }}</p>
     {% endif %}
-    <form method="post" action="{{ path('app_reminder_save') }}" class="form">
+    {% if reminder.next is not null %}
+    <p class="reminder-next">{{ icon('calendar') }}{{ 'Prochain rappel : %weekday% %date%, vers %hour% h.'|trans({'%weekday%': reminder.next.weekday, '%date%': reminder.next.date|date_fr, '%hour%': reminder.hour}) }}</p>
+    {% endif %}
+    {#- The lists of the rhythm chosen only (app.css, without any script). -#}
+    <form method="post" action="{{ path('app_reminder_save') }}" class="form reminder-form">
         <input type="hidden" name="_csrf" value="{{ csrf_token('patrimeter') }}">
-        <label class="choice"><input type="checkbox" name="enabled" value="1"{{ reminder_day is not null ? ' checked' }}> {{ 'Recevoir le rappel'|trans }}</label>
-        <div class="field">
-            <label for="reminder-day">{{ 'Jour du mois'|trans }}</label>
-            <select id="reminder-day" name="day">
-                {% for reminder_option in 1..28 %}
-                <option value="{{ reminder_option }}"{{ reminder_option == (reminder_day ?? reminder_default_day) ? ' selected' }}>{{ reminder_option }}</option>
-                {% endfor %}
-            </select>
+        <fieldset class="field">
+            <legend>{{ 'Quand ?'|trans }}</legend>
+            <div class="flow-filter-options">
+                <label><input type="radio" name="rhythm" value="never"{{ reminder.kind == 'never' ? ' checked' }}> {{ 'Jamais'|trans }}</label>
+                <label><input type="radio" name="rhythm" value="date"{{ reminder.kind == 'date' ? ' checked' }}> {{ 'Chaque mois, à date fixe'|trans }}</label>
+                <label><input type="radio" name="rhythm" value="weekday"{{ reminder.kind == 'weekday' ? ' checked' }}> {{ 'Chaque mois, un jour de la semaine'|trans }}</label>
+                <label><input type="radio" name="rhythm" value="week"{{ reminder.kind == 'week' ? ' checked' }}> {{ 'Chaque semaine'|trans }}</label>
+            </div>
+        </fieldset>
+        <div class="reminder-lists">
+            <div class="field is-date">
+                <label for="reminder-date">{{ 'Date'|trans }}</label>
+                <select id="reminder-date" name="date">
+                    {% for option in reminder.dates %}
+                    <option value="{{ option }}"{{ option ~ '' == reminder.date ~ '' ? ' selected' }}>{{ option == 1 ? 'le 1er'|trans : 'le %day%'|trans({'%day%': option}) }}</option>
+                    {% endfor %}
+                    <option value="last"{{ reminder.date == 'last' ? ' selected' }}>{{ 'le dernier jour'|trans }}</option>
+                </select>
+            </div>
+            <div class="field is-rank">
+                <label for="reminder-rank">{{ 'Lequel'|trans }}</label>
+                <select id="reminder-rank" name="rank">
+                    {% for option, label in reminder.ranks %}
+                    <option value="{{ option }}"{{ option ~ '' == reminder.rank ~ '' ? ' selected' }}>{{ 'le %rank%'|trans({'%rank%': label}) }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="field is-weekday">
+                <label for="reminder-weekday">{{ 'Jour'|trans }}</label>
+                <select id="reminder-weekday" name="weekday">
+                    {% for option, label in reminder.weekdays %}
+                    <option value="{{ option }}"{{ option == reminder.weekday ? ' selected' }}>{{ label|trans }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="field">
+                <label for="reminder-hour">{{ 'Heure'|trans }}</label>
+                <select id="reminder-hour" name="hour">
+                    {% for option in reminder.hours %}
+                    <option value="{{ option }}"{{ option == reminder.hour ? ' selected' }}>{{ 'vers %hour% h'|trans({'%hour%': option}) }}</option>
+                    {% endfor %}
+                </select>
+            </div>
         </div>
         <p class="actions"><button type="submit" class="btn">{{ 'Enregistrer'|trans }}</button></p>
     </form>

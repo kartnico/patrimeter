@@ -27,7 +27,7 @@
     <h1>{{ saved ? saved.name : 'Nouveau scénario à long terme'|trans }}</h1>
     <a class="btn btn-small" href="{{ path('app_simulation_scenarios') }}">‹ {{ 'Saisie des scénarios'|trans }}</a>
 </div>
-<p class="sheet-lead">{{ 'Vos hypothèses pour projeter votre patrimoine de %month% (hors résidence principale). Les résultats s\'affichent dans Simulation › Long terme.'|trans({'%month%': month|month_label}) }}</p>
+<p class="sheet-lead">{{ 'Vos hypothèses pour projeter votre patrimoine %of_month% (hors résidence principale). Les résultats s\'affichent dans Simulation › Long terme.'|trans({'%of_month%': month|month_of}) }}</p>
 
 <div class="sim-layout">
     <section class="card sim-editor" aria-labelledby="lt-editor-title">
@@ -73,7 +73,7 @@
                 {%- set lt_pension = lt_assumptions.pensions|filter(lt_p => lt_p.adult == lt_adult)|first -%}
                 <div class="form-row">
                     <div class="field">
-                        <label for="lt-pension-age-{{ lt_adult }}">{{ 'Départ de %name% (âge)'|trans({'%name%': lt_adult_name}) }}</label>
+                        <label for="lt-pension-age-{{ lt_adult }}">{{ 'Départ %of_name% (âge)'|trans({'%of_name%': lt_adult_name|name_of}) }}</label>
                         <input type="text" id="lt-pension-age-{{ lt_adult }}" name="pension_age[{{ lt_adult }}]" inputmode="numeric" maxlength="2" autocomplete="off" value="{{ lt_pension ? lt_pension.age : '' }}"{% if errors['pension.' ~ lt_adult] is defined %} aria-invalid="true" aria-describedby="err-pension-{{ lt_adult }}"{% endif %}>
                     </div>
                     <div class="field">

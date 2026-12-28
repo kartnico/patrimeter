@@ -6,16 +6,18 @@ name of a property or of a loan opens its page.
 
 ![Properties](../captures/biens-ordinateur.png)
 
-## Creating a property and its loans
+## Adding a property and its loans
 
-Properties are created here, not with the account form. **New property** creates the property and its loans in one go:
+**+ New property**, on this page, or **+ Add** then **Property** or **SCPI**, creates the property and its loans in one
+go:
 
-- **Type**: main residence, second home, furnished (LMNP) or unfurnished rental, SCPI, SCI, SIIC. Type a few letters to
-  filter the list. A second home counts in the Real estate level of the pyramid;
+- **Type**: main residence, second home, unfurnished or furnished rental (LMNP), parking space, land, SCI… A second home
+  counts in the Real estate level of the pyramid;
+- **Name**, optional: left empty, the property takes the name of its type;
 - **Total value of the property**: the value of the whole property, even if you own only part of it;
-- **Your share (%)**: 100% by default, 50% for a property owned by two;
 - **Holder**, once the household has two people: the couple, an adult or a child;
-- **Loans**: the name and outstanding principal of each one. **Add a loan** adds one.
+- **Financed by a loan?**: with **Yes**, the outstanding principal and the name of each loan. **Add a loan** adds one;
+- **More details**: **Your share**, 100% by default, 50% for a property owned by two.
 
 ![New property](../captures/nouveau-bien-ordinateur.png)
 

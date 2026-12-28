@@ -94,7 +94,7 @@ final class StatementRepository
 
     /**
      * Months with at least one balance entered, ascending. Reads the months only, in clear (never an amount): usable
-     * outside a session, by the monthly reminder.
+     * outside a session, by the entry reminder.
      *
      * @return list<Month>
      */

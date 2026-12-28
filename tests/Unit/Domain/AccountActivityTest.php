@@ -11,7 +11,7 @@ use Patrimeter\Domain\Month;
 use Patrimeter\Domain\Nature;
 use PHPUnit\Framework\TestCase;
 
-/** Span of the active accounts kept for the monthly reminder, sent without the key that opens the accounts. */
+/** Span of the active accounts kept for the entry reminder, sent without the key that opens the accounts. */
 final class AccountActivityTest extends TestCase
 {
     public function testWithoutAccountNothingIsActive(): void

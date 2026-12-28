@@ -1,122 +1,119 @@
 {#-
-    History of the net worth at the bottom of the wealth page: period and view (links that keep the month and come
-    back to this section), change over the period, Chart.js chart (history.js) and monthly values.
+    History of the net worth, last card of the wealth page (HistoryChart, WealthCurveSvg): its change over the period, then
+    its curve. The figures are read above the curve: on the month shown, then where curve.js moves the cursor (mouse,
+    finger, arrow keys). Periods and one-off events are links and a form, which the script answers without leaving the page.
 -#}
-{% set history_first = series|first %}
-{% set history_last = series|last %}
-{% set history_delta = history_last.net - history_first.net %}
-<section class="history" id="historique" aria-labelledby="history-title">
-<div class="tab-head">
-    <h2 id="history-title">{{ 'Historique'|trans }}</h2>
-</div>
-<div class="history-controls">
-    <nav class="segmented" aria-label="{{ 'Période'|trans }}">
-        {% for key, definition in periods %}
-        {%- if key != 'demain' or long_term is not null %}
-        <a href="{{ path('app_dashboard', {mois: month.toString, periode: key, vue: mode, _fragment: 'historique'}) }}"{% if key ~ '' == period %} aria-current="true"{% endif %}>{{ definition[0]|trans }}</a>
-        {%- endif %}
-        {% endfor %}
-    </nav>
-    {% if future is null %}
-    <nav class="segmented" aria-label="{{ 'Vue'|trans }}">
-        {% for key, label in modes %}
-        <a href="{{ path('app_dashboard', {mois: month.toString, periode: period, vue: key, _fragment: 'historique'}) }}"{% if key == mode %} aria-current="true"{% endif %}>{{ label|trans }}</a>
-        {% endfor %}
-    </nav>
-    {% endif %}
-</div>
-
-{% if future is not null %}
-{#- "Et demain ?": the projection with the user's assumptions, the band between the low and high ones. -#}
-{%- set future_end = future.projection.year(future.assumptions.horizon) -%}
-{%- set future_residence = future.projection.start.residence -%}
-<section class="card summary history-summary" aria-label="{{ 'Projection'|trans }}">
-    <div class="summary-main">
-        <p class="summary-label">{{ 'Dans %count% ans, en %year%, en euros d\'aujourd\'hui'|trans({'%count%': future.assumptions.horizon, '%year%': future_end.year}) }}</p>
-        <p class="summary-total num">{{ (future_end.total + future_residence)|money_rounded }}</p>
-        <p class="summary-variation muted">{{ 'entre %low% et %high% selon les hypothèses basses ou hautes · résidence principale à sa valeur nette actuelle'|trans({'%low%': '<span class="num">' ~ (future.low.year(future.assumptions.horizon).total + future_residence)|money_rounded ~ '</span>', '%high%': '<span class="num">' ~ (future.high.year(future.assumptions.horizon).total + future_residence)|money_rounded ~ '</span>'})|raw }}</p>
+{%- set curve_today = curve.today -%}
+<section class="card history" id="historique" aria-labelledby="history-title" data-curve>
+    <div class="tab-head">
+        <h2 id="history-title">{{ 'Historique'|trans }}</h2>
+        <nav class="segmented" aria-label="{{ 'Période'|trans }}">
+            {% for key, definition in periods %}
+            {%- if key != 'demain' or long_term is not null %}
+            <a href="{{ path('app_dashboard', {mois: month.toString, periode: key, _fragment: 'historique'}) }}"{% if key ~ '' == period %} aria-current="true"{% endif %}>{{ definition[0]|trans }}</a>
+            {%- endif %}
+            {% endfor %}
+        </nav>
     </div>
-</section>
-{% else %}
-<section class="card summary history-summary" aria-label="{{ 'Évolution sur la période'|trans }}">
-    <div class="summary-main">
-        <p class="summary-label">{{ 'Évolution depuis %month%'|trans({'%month%': history_first.month|month_label}) }}</p>
-        <p class="summary-total num {{ history_delta|sign_class }}">{{ history_delta|money(true) }}</p>
-        <p class="summary-variation muted">
-            {{ 'de %from% à %to%'|trans({'%from%': '<span class="num">' ~ history_first.net|money ~ '</span>', '%to%': '<span class="num">' ~ history_last.net|money ~ '</span>'})|raw }}
-            {% if history_first.net > 0 %}
-            ({{ (history_delta > 0 ? '+' : '') ~ (history_delta * 100 / history_first.net)|percent(1) }})
-            {% endif %}
-        </p>
-    </div>
-</section>
-{% endif %}
-
-<section class="card">
-    <h3 class="visually-hidden">{{ 'Graphique de l\'évolution'|trans }}</h3>
-    <div class="chart-box">
-        <canvas id="history-chart" role="img" aria-label="{{ 'Graphique de l\'évolution du patrimoine net, détail dans le tableau ci-dessous'|trans }}"></canvas>
-    </div>
-    <noscript><p class="muted">{{ 'Le graphique nécessite JavaScript ; les valeurs sont dans le tableau ci-dessous.'|trans }}</p></noscript>
     {% if future is not null %}
-    <ul class="goal-chart-legend">
-        <li><span class="key key-actual" aria-hidden="true"></span>{{ 'Réalisé'|trans }}</li>
-        <li><span class="key key-projection" aria-hidden="true"></span>{{ 'Vos hypothèses (pointillés)'|trans }}</li>
-        <li><span class="key key-band" aria-hidden="true"></span>{{ 'Entre hypothèses basses et hautes (zone)'|trans }}</li>
-    </ul>
-    <p class="muted small">{{ 'Hypothèses de Simulation › Long terme (%name%) : épargne de %amount% par mois, inflation de %inflation%.'|trans({'%name%': long_term_set ? long_term_set.name : 'valeurs de départ'|trans, '%amount%': future.assumptions.monthlySaving|money_rounded, '%inflation%': (future.assumptions.inflation / 100)|percent(1)}) }}
+    {%- set future_end = future.projection.year(future.assumptions.horizon) -%}
+    {%- set future_residence = future.projection.start.residence %}
+    <p class="summary-variation">{{ 'Dans %count% ans, en %year% : %amount%'|trans({'%count%': future.assumptions.horizon, '%year%': future_end.year, '%amount%': (future_end.total + future_residence)|money_rounded}) }}</p>
+    <p class="muted small">{{ 'entre %low% et %high% selon les hypothèses basses ou hautes · résidence principale à sa valeur nette actuelle'|trans({'%low%': '<span class="num">' ~ (future.low.year(future.assumptions.horizon).total + future_residence)|money_rounded ~ '</span>', '%high%': '<span class="num">' ~ (future.high.year(future.assumptions.horizon).total + future_residence)|money_rounded ~ '</span>'})|raw }}</p>
+    {% elseif history_change is not null %}
+    <p class="summary-variation {{ history_change.variation|sign_class }}">
+        <span class="num">{{ history_change.variation|money(true) }}</span>
+        {%- if history_change.percent is not null %}
+        <span class="num">({{ (history_change.percent > 0 ? '+' : '') ~ history_change.percent|percent(2) }})</span>
+        {%- endif %}
+        <span class="muted">{{ 'depuis %month%'|trans({'%month%': history_change.month|month_label}) }}</span>
+    </p>
+    {% endif %}
+
+    <div class="curve">
+        <div class="curve-reading">
+            <p class="curve-date"><span data-curve-date>{{ curve_today.label }}</span> <a href="{{ path('app_dashboard') }}" data-curve-open hidden>{{ 'Voir ce mois'|trans }}</a></p>
+            <dl data-curve-figures="past">
+                <div class="is-net"><dt>{{ 'Net'|trans }}</dt><dd class="num">{{ curve_today.values[0]|money_rounded }}</dd></div>
+                {%- if curve.hasDebts %}
+                <div class="is-owned"><dt>{{ 'Brut'|trans }}</dt><dd class="num">{{ curve_today.values[1]|money_rounded }}</dd></div>
+                <div class="is-owed"><dt>{{ 'Dettes'|trans }}</dt><dd class="num">{{ curve_today.values[2]|money_rounded }}</dd></div>
+                {%- endif %}
+            </dl>
+            {% if future is not null %}
+            <dl data-curve-figures="future" hidden>
+                <div class="is-yours"><dt>{{ 'Vous'|trans }}</dt><dd class="num"></dd></div>
+                <div class="is-bound"><dt>{{ 'Basses'|trans }}</dt><dd class="num"></dd></div>
+                <div class="is-bound"><dt>{{ 'Hautes'|trans }}</dt><dd class="num"></dd></div>
+            </dl>
+            {% endif %}
+        </div>
+        <div class="curve-plot" data-curve-plot data-label="{{ 'Mois lu sur la courbe'|trans }}">{{ wealth_curve(curve) }}</div>
+        <script type="application/json" data-curve-points>{{ wealth_curve_data(curve) }}</script>
+    </div>
+
+    {% if future is not null %}
+    {% if future_events is not empty %}
+    <form method="get" action="{{ path('app_dashboard', {_fragment: 'historique'}) }}" class="curve-events" data-curve-events>
+        <input type="hidden" name="mois" value="{{ month.toString }}">
+        <input type="hidden" name="periode" value="demain">
+        <input type="hidden" name="evenements" value="1">
+        <fieldset>
+            <legend>{{ 'Compter ces événements'|trans }}</legend>
+            {% for line in future_events %}
+            <label class="choice"><input type="checkbox" name="avec[]" value="{{ loop.index0 }}"{{ line.counted ? ' checked' }}> <span>{{ '%name% en %year%'|trans({'%name%': line.event.name, '%year%': line.event.year}) }} <span class="num muted">{{ line.event.amountCents > 0 ? '+' }}{{ line.event.amountCents|money_rounded }}</span></span></label>
+            {% endfor %}
+        </fieldset>
+        <button type="submit" class="btn btn-small">{{ 'Appliquer'|trans }}</button>
+    </form>
+    {% endif %}
+    <p class="muted small">{{ 'Hypothèses de Simulation › Long terme (%name%) : épargne de %amount% par mois, inflation de %inflation%.'|trans({'%name%': long_term_set ? long_term_set.name : 'valeurs de départ'|trans, '%amount%': future.assumptions.monthlySaving|money_rounded, '%inflation%': (future.assumptions.inflation / 100)|percent}) }}
         <a href="{{ path('app_projection', long_term_set ? {hypotheses: long_term_set.id} : {}) }}">{{ 'Les modifier'|trans }}</a>.
         {% if future.assumptions.hasNoReturn %}{{ 'Projection sans rendement : saisissez vos hypothèses.'|trans }}{% endif %}
         {{ 'Repères indicatifs, à adapter à votre situation : ce n\'est pas un conseil en investissement.'|trans }} {{ 'Avant impôts et prélèvements sociaux. Les rendements passés ne préjugent pas des rendements futurs.'|trans }}</p>
     {% endif %}
-</section>
 
-{% if future is not null %}
-<details class="card history-table">
-    <summary><h3 id="history-values-title">{{ 'Valeurs projetées tous les cinq ans'|trans }}</h3></summary>
-    <div class="table-scroll" tabindex="0" role="region" aria-labelledby="history-values-title">
-    <table class="table">
-        <thead>
-            <tr><th scope="col">{{ 'Année'|trans }}</th><th scope="col" class="num">{{ 'Hypothèses basses'|trans }}</th><th scope="col" class="num">{{ 'Vos hypothèses'|trans }}</th><th scope="col" class="num">{{ 'Hypothèses hautes'|trans }}</th></tr>
-        </thead>
-        <tbody>
-        {% for future_row in future.table %}
-            {%- set future_offset = future_row.year - future.startYear -%}
-            <tr>
-                <th scope="row">{{ future_row.year }}</th>
-                <td class="num">{{ (future.low.year(future_offset).total + future_residence)|money_rounded }}</td>
-                <td class="num">{{ (future_row.total + future_residence)|money_rounded }}</td>
-                <td class="num">{{ (future.high.year(future_offset).total + future_residence)|money_rounded }}</td>
-            </tr>
-        {% endfor %}
-        </tbody>
-    </table>
-    </div>
-</details>
-{% else %}
-<details class="card history-table">
-    <summary><h3 id="history-values-title">{{ 'Valeurs mensuelles'|trans }}</h3></summary>
-    {#- Area that scrolls horizontally: reachable with the keyboard (arrows), announced by the section title. -#}
-    <div class="table-scroll" tabindex="0" role="region" aria-labelledby="history-values-title">
-    <table class="table">
-        <thead>
-            <tr><th scope="col">{{ 'Mois'|trans }}</th><th scope="col" class="num">{{ 'Net'|trans }}</th><th scope="col" class="num">{{ 'Variation'|trans }}</th></tr>
-        </thead>
-        <tbody>
-        {% for i in (series|length - 1)..0 %}
-            {% set history_row = series[i] %}
-            {% set history_row_change = i > 0 ? history_row.net - series[i - 1].net : null %}
-            <tr>
-                <th scope="row">{{ history_row.month|month_label|capitalize }}</th>
-                <td class="num">{{ history_row.net|money }}</td>
-                <td class="num{{ history_row_change is null ? '' : ' ' ~ history_row_change|sign_class }}">{{ history_row_change is null ? '—' : history_row_change|money(true) }}</td>
-            </tr>
-        {% endfor %}
-        </tbody>
-    </table>
-    </div>
-</details>
-{% endif %}
-
-<script type="application/json" id="history-data">{{ chart_json|raw }}</script>
+    <details class="curve-table">
+        <summary>{{ future is not null ? 'Valeurs projetées tous les cinq ans'|trans : 'Valeurs mensuelles'|trans }}</summary>
+        {#- Area that scrolls horizontally: reachable with the keyboard (arrows), named after the card. -#}
+        <div class="table-scroll" tabindex="0" role="region" aria-labelledby="history-title">
+        <table class="table">
+            {% if future is not null %}
+            <thead>
+                <tr><th scope="col">{{ 'Année'|trans }}</th><th scope="col" class="num">{{ 'Hypothèses basses'|trans }}</th><th scope="col" class="num">{{ 'Vos hypothèses'|trans }}</th><th scope="col" class="num">{{ 'Hypothèses hautes'|trans }}</th></tr>
+            </thead>
+            <tbody>
+            {% for future_row in future.table %}
+                {%- set future_offset = future_row.year - future.startYear -%}
+                <tr>
+                    <th scope="row">{{ future_row.year }}</th>
+                    <td class="num">{{ (future.low.year(future_offset).total + future_residence)|money_rounded }}</td>
+                    <td class="num">{{ (future_row.total + future_residence)|money_rounded }}</td>
+                    <td class="num">{{ (future.high.year(future_offset).total + future_residence)|money_rounded }}</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+            {% else %}
+            <thead>
+                <tr><th scope="col">{{ 'Mois'|trans }}</th><th scope="col" class="num">{{ 'Net'|trans }}</th><th scope="col" class="num">{{ 'Variation'|trans }}</th>{% if curve.hasDebts %}<th scope="col" class="num">{{ 'Brut'|trans }}</th><th scope="col" class="num">{{ 'Dettes'|trans }}</th>{% endif %}</tr>
+            </thead>
+            <tbody>
+            {% for i in (series|length - 1)..0 %}
+                {% set history_row = series[i] %}
+                {% set history_row_change = i > 0 ? history_row.net - series[i - 1].net : null %}
+                <tr>
+                    <th scope="row">{{ history_row.month|month_label|capitalize }}</th>
+                    <td class="num">{{ history_row.net|money }}</td>
+                    <td class="num{{ history_row_change is null ? '' : ' ' ~ history_row_change|sign_class }}">{{ history_row_change is null ? '—' : history_row_change|money(true) }}</td>
+                    {%- if curve.hasDebts %}
+                    <td class="num">{{ history_row.assets|money }}</td>
+                    <td class="num">{{ history_row.liabilities|money }}</td>
+                    {%- endif %}
+                </tr>
+            {% endfor %}
+            </tbody>
+            {% endif %}
+        </table>
+        </div>
+    </details>
 </section>

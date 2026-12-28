@@ -72,7 +72,7 @@ final class BudgetTest extends FunctionalTestCase
         $this->client->followRedirect();
         self::assertSelectorTextContains('label[for="income-2"]', 'Revenus nets de Nico');
         // Eva is 17 in 2026: she can have incomes of her own; Tom (11) cannot.
-        self::assertSelectorTextContains('label[for="child-income-1"]', 'Revenus nets de Eva');
+        self::assertSelectorTextContains('label[for="child-income-1"]', 'Revenus nets d’Eva');
         self::assertSelectorNotExists('#child-income-2');
         self::assertStringContainsString('Foyer créé', $this->flashes());
     }
@@ -592,7 +592,7 @@ final class BudgetTest extends FunctionalTestCase
         self::assertSame([1 => 45_000], $budget->childIncomes);
         $this->client->request('GET', '/budget?mois=2026-11');
         self::assertStringContainsString("5\u{202F}450,00\u{A0}€", $this->body(), 'household incomes, Eva\'s included');
-        self::assertStringContainsString('Revenus de Eva', $this->body(), 'in the flow of the incomes');
+        self::assertStringContainsString('Revenus d’Eva', $this->body(), 'in the flow of the incomes');
         $this->client->request('GET', '/budget/saisie?mois=2026-11');
         self::assertInputValueSame('child_incomes[1]', '450,00');
     }

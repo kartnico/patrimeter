@@ -99,6 +99,16 @@ final class ProjectionAssumptions
         return new self($this->horizon, $this->monthlySaving, $returns, $this->inflation, $this->withdrawalRate, $this->pensions, $this->events);
     }
 
+    /**
+     * Same assumptions without some of the one-off events, to see what the others change.
+     *
+     * @param list<int> $indexes ranks of these events
+     */
+    public function withoutEvents(array $indexes): self
+    {
+        return new self($this->horizon, $this->monthlySaving, $this->returns, $this->inflation, $this->withdrawalRate, $this->pensions, array_values(array_diff_key($this->events, array_flip($indexes))));
+    }
+
     public function withSaving(int $monthlySaving): self
     {
         return new self($this->horizon, $monthlySaving, $this->returns, $this->inflation, $this->withdrawalRate, $this->pensions, $this->events);

@@ -19,7 +19,7 @@ them over HTTPS, with a Let's Encrypt certificate. The commands run over SSH, as
 ## 2. Installing
 
 Download `compose.yaml` and `patrimeter.env.example` from the `docker/` folder of the public GitHub repository
-(<https://github.com/kartnico/patrimeter/tree/main/docker>). With **File Station**, create a `patrimeter` folder in
+(<https://github.com/kartzone-org/patrimeter/tree/main/docker>). With **File Station**, create a `patrimeter` folder in
 the `docker` shared folder, which Container Manager created, and upload both files there. Keep this shared folder for
 administrators only: `patrimeter.env` will hold the instance's secrets.
 
@@ -29,8 +29,8 @@ for the account's password. Replace `volume1` below with the volume of the `dock
 ```sh
 # Folder of the installation, with the two uploaded files
 cd /volume1/docker/patrimeter
-# Published image, and container port open to DSM's reverse proxy only
-printf 'PATRIMETER_IMAGE=docker.io/kartnico/patrimeter:latest\nPATRIMETER_PORT=127.0.0.1:8080\n' > .env
+# Container port open to DSM's reverse proxy only
+printf 'PATRIMETER_PORT=127.0.0.1:8080\n' > .env
 cp patrimeter.env.example patrimeter.env
 # Two secrets to copy into patrimeter.env: APP_SECRET, then AUTH_SECRET_KEY
 openssl rand -hex 32

@@ -75,7 +75,7 @@ l'administrateur qui la demande, pas le serveur : le serveur n'a besoin d'aucun 
 pouvoir joindre cette adresse (à autoriser sur le pare-feu ou le proxy du poste, si besoin) :
 
 ```text
-https://api.github.com/repos/kartnico/patrimeter/releases/latest
+https://api.github.com/repos/kartzone-org/patrimeter/releases/latest
 ```
 
 Sans accès, la page indique « dernière version inconnue » ; rien d'autre n'est envoyé que cette demande.

@@ -15,8 +15,8 @@ domaine au [§ 9](#9-regles-par-domaine).
 - **Commits** au format [Conventional Commits](https://www.conventionalcommits.org/fr/v1.0.0/), **en anglais**
   (titre et corps), comme les MR, les issues, `ROADMAP.md` et les commentaires du code.
 - **Un bogue corrigé** l'est avec un test qui le reproduit (le test échoue sans le correctif).
-- **Un seul pipeline à la fois sur le runner** : sous la charge d'un autre, les mesures de charge (k6) échouent, et
-  les jobs `deployment` et `playwright`, qui partagent le disque lent du runner, ralentissent.
+- **Un seul pipeline à la fois sur les runners** : sous la charge d'un autre, les mesures de charge (k6) échouent, et
+  les jobs `deployment` et `playwright`, sensibles à la lenteur du disque, ralentissent.
 - **Jamais de secret dans le dépôt** : jetons et clés dans les variables masquées de GitLab ou dans
   `.env.local`. Gitleaks et la détection de secrets de GitLab le vérifient à chaque pipeline.
 
@@ -173,7 +173,7 @@ La planification *Build > Pipeline schedules* (6 h chaque jour, `SECURITY_SCAN=1
   l'image ou les outils, corriger sur la branche si une vérification échoue, puis fusionner. Une version majeure
   attend votre approbation sur le tableau de bord des dépendances. Elle part dans la version suivante.
 
-Pour GitHub, Docker Hub et les versions correctives automatiques de `stable`, voir la
+Pour GitHub, l'image publique et les versions correctives automatiques de `stable`, voir la
 [configuration de publication](ci.md#activer-les-publications-publiques).
 
 ## 7. Jetons
@@ -197,7 +197,7 @@ tout de suite (*Access tokens > Revoke*).
 | k6 en échec, seuils de peu dépassés | relancer le job (runner chargé) |
 | `security-gate` en échec « rapport manquant » sur une étiquette | relancer une fois les analyses terminées |
 | Job bloqué en « canceling » | `curl --request POST --header "PRIVATE-TOKEN: <jeton>" ".../api/v4/projects/56/jobs/<id>/cancel?force=true"` |
-| Disque du runner presque plein (`composer` échoue tôt) | nettoyer le runner, puis relancer le pipeline |
+| Disque d'un runner presque plein (le job s'arrête avant de récupérer le code, son journal nomme le runner) | nettoyer ce runner, puis relancer le job |
 | Pipeline de MR inutile pendant un pipeline complet | l'annuler (*Cancel*) : un seul pipeline à la fois |
 
 ## 9. Règles par domaine
@@ -303,7 +303,7 @@ Les blocs `sh` précédés d'un commentaire `<!-- ci:… -->` dans [installation
 assets/        CSS, JavaScript, Chart.js (assets/vendor/), manifeste et icônes de l'application installée (assets/pwa/)
 bin/console    console Symfony
 ci/            scripts de la CI : PHP de Surý, Composer et outils (k6, Nuclei, vacuum, SonarScanner), image CI (php/),
-               déploiement réel, archive et image de livraison, audits, publications sur GitHub et Docker Hub
+               déploiement réel, archive et image de livraison, audits, publications sur GitHub
 config/        configuration Symfony (services.yaml et packages/rate_limiter.yaml : paramètres fonctionnels)
 docker/        image de conteneur : Dockerfile, compose.yaml, point d'entrée, nginx, HTTPS sans proxy (https.sh,
                nginx-https.conf), console, modèle de patrimeter.env

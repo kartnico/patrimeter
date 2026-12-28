@@ -6,6 +6,7 @@ namespace Patrimeter\Twig;
 
 use Patrimeter\Application\Calendar;
 use Patrimeter\Application\Form\HouseholdForm;
+use Patrimeter\Application\OfName;
 use Patrimeter\Domain\AccountValue;
 use Patrimeter\Domain\Budget\BudgetGroup;
 use Patrimeter\Domain\Budget\BudgetOverview;
@@ -54,6 +55,7 @@ final class AppExtension extends AbstractExtension
             new TwigFilter('datetime_fr', fn(string $timestamp): string => $this->datetimeFr($timestamp, $this->calendar->timezone())),
             new TwigFilter('month_label', fn(Month $month): string => $month->label($this->locale())),
             new TwigFilter('month_of', fn(Month $month): string => $month->ofLabel($this->locale())),
+            new TwigFilter('name_of', fn(string $name): string => (new OfName($name))->trans($this->translator)),
             new TwigFilter('month_short', fn(Month $month): string => $month->shortLabel($this->locale())),
             new TwigFilter('month_name', fn(Month $month): string => $month->shortName($this->locale())),
             new TwigFilter('months_count', fn(float|int $months): string => $this->gauge->months((float) $months)),

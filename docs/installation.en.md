@@ -21,7 +21,7 @@ Installation from the archive of a version, on your own server. With Docker, see
 ## 2. Installing the archive
 
 Download the `patrimeter-vX.Y.Z.tar.gz` archive and its `patrimeter-vX.Y.Z.tar.gz.sha256` checksum into `/tmp`, from the
-files attached to the [latest version on GitHub](https://github.com/kartnico/patrimeter/releases/latest).
+files attached to the [latest version on GitHub](https://github.com/kartzone-org/patrimeter/releases/latest).
 
 <!-- ci:install -->
 ```sh

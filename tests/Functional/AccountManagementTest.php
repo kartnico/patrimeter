@@ -6,6 +6,7 @@ namespace Patrimeter\Tests\Functional;
 
 use Patrimeter\Domain\Account;
 use Patrimeter\Domain\Level;
+use Patrimeter\Domain\LoanMode;
 use Patrimeter\Domain\Nature;
 use Patrimeter\Infrastructure\Persistence\AccountRepository;
 use Patrimeter\Infrastructure\Persistence\StatementRepository;
@@ -31,9 +32,118 @@ final class AccountManagementTest extends FunctionalTestCase
         self::assertSelectorTextContains('.empty-state', 'Pas encore de compte.');
     }
 
-    public function testCreationFormDefaultsToToday(): void
+    /** First, what to add: a tile per kind, properties included, and every type within reach of the search. */
+    public function testAddingStartsWithAKindInEverydayWords(): void
     {
         $crawler = $this->client->request('GET', '/comptes/nouveau');
+
+        self::assertSame(
+            ['Compte courant', 'Livret', 'Assurance-vie', 'PEA, compte-titres', 'PER, épargne salariale', 'Crypto', 'Bien immobilier', 'SCPI', 'Crédit', 'Or, objets de valeur', 'Entreprise', 'Autre'],
+            $crawler->filter('.kinds .kind strong')->each(static fn($kind): string => $kind->text()),
+        );
+        self::assertSame('/comptes/nouveau?famille=livret', $crawler->filter('.kinds a:contains("Livret A, LDDS")')->attr('href'));
+        self::assertSame('/biens/nouveau?famille=scpi', $crawler->filter('.kinds a:contains("OPCI")')->attr('href'));
+        // Shown by add.js: 54 types, less the two that only "Autre" has.
+        $types = $crawler->filter('[data-kind-search][hidden] [data-kind-results] li[hidden] a');
+        self::assertCount(52, $types);
+        self::assertSame('/comptes/nouveau?famille=credit&type=credit_conso', $types->reduce(static fn($link): bool => $link->text() === 'Crédit à la consommation')->attr('href'));
+        self::assertStringContainsString('appartement', (string) $types->reduce(static fn($link): bool => $link->text() === 'Location nue')->attr('data-words'));
+
+        // An unknown kind: the tiles again.
+        $this->client->request('GET', '/comptes/nouveau?famille=inconnue');
+        self::assertSelectorExists('.kinds');
+    }
+
+    public function testAKindOnlyAsksForWhatItNeeds(): void
+    {
+        $crawler = $this->client->request('GET', '/comptes/nouveau?famille=livret');
+
+        self::assertSelectorTextContains('h1', 'Livret');
+        self::assertSelectorExists('.page-head a[href="/comptes/nouveau"]');
+        self::assertSame(['Livret A', 'LDDS', 'LEP', 'Livret jeune', 'PEL / CEL', 'Livret bancaire / compte à terme'], $crawler->filter('.type-choices label')->each(static fn($choice): string => $choice->text()));
+        self::assertCount(0, $crawler->filter('input[name="type_id"][checked]'), 'nothing chosen for the user');
+        self::assertSelectorNotExists('[name="nature"], [name="asset_id"]');
+        // Already filled in, folded.
+        self::assertSelectorExists('details.add-more:not([open]) #opened_on[value="2026-11-15"]');
+        self::assertAnySelectorTextContains('.hint', 'solde de novembre 2026');
+
+        // The type found by the search is chosen; a kind with a single type asks for none.
+        $crawler = $this->client->request('GET', '/comptes/nouveau?famille=livret&type=lep');
+        self::assertSame('LEP', $crawler->filter('input[name="type_id"][checked]')->attr('data-name'));
+        $this->client->request('GET', '/comptes/nouveau?famille=crypto&type=lep');
+        self::assertSelectorNotExists('.type-choices');
+        self::assertInputValueSame('type_id', (string) self::queryInt("SELECT id FROM account_types WHERE code = 'crypto'"));
+
+        // A property has its own form.
+        $this->client->request('GET', '/comptes/nouveau?famille=bien&type=parking');
+        self::assertResponseRedirects('/biens/nouveau?famille=bien&type=parking');
+    }
+
+    public function testAnAccountWithoutANameTakesTheOneOfItsType(): void
+    {
+        $form = $this->client->request('GET', '/comptes/nouveau?famille=bourse')->filter('main form')->form(['type_id' => (string) self::queryInt("SELECT id FROM account_types WHERE code = 'cto'"), 'initial_amount' => '1 500']);
+        $this->client->submit($form);
+
+        self::assertResponseRedirects('/comptes', Response::HTTP_SEE_OTHER);
+        $account = self::service(AccountRepository::class)->all(self::owner())[0];
+        self::assertSame('Compte-titres', $account->name, 'without what its label says in brackets');
+        self::assertSame(Level::Actions, $account->level);
+        self::assertSame(['2026-11' => 150_000], self::service(StatementRepository::class)->forAccount(self::owner(), $account->id));
+
+        // The next one has a number: no two accounts look the same in the monthly update.
+        $this->client->submit($form);
+        self::assertEqualsCanonicalizing(['Compte-titres', 'Compte-titres 2'], self::service(AccountRepository::class)->names(self::owner()));
+
+        // They follow the language chosen later, like every name given by Patrimeter; the user's own words never change.
+        self::createAccount('Voiture 2019', 'voiture');
+        $this->submit('/langue', ['locale' => 'en', '_return' => '/'], '/comptes');
+        self::assertEqualsCanonicalizing(['Securities account', 'Securities account 2', 'Voiture 2019'], self::service(AccountRepository::class)->names(self::owner()));
+        $this->submit('/langue', ['locale' => 'fr', '_return' => '/'], '/comptes');
+        self::assertEqualsCanonicalizing(['Compte-titres', 'Compte-titres 2', 'Voiture 2019'], self::service(AccountRepository::class)->names(self::owner()));
+    }
+
+    public function testAShortFormIsShownAgainWithItsErrors(): void
+    {
+        $this->submit('/comptes/nouveau', ['famille' => 'livret', 'name' => 'Livret de Léa', 'initial_amount' => 'abc', 'opened_on' => '2026-02-30'], '/comptes/nouveau?famille=livret');
+
+        self::assertResponseStatusCodeSame(Response::HTTP_UNPROCESSABLE_ENTITY);
+        self::assertSelectorTextContains('.type-choices #err-type_id', 'Choisissez un type de compte.');
+        self::assertSelectorExists('#err-initial_amount');
+        self::assertSelectorExists('details.add-more[open] #err-opened_on', 'an error is never folded');
+        self::assertInputValueSame('name', 'Livret de Léa');
+        // A name left empty stays so: the one of another type would not follow.
+        $this->submit('/comptes/nouveau', ['famille' => 'livret', 'type_id' => self::LIVRET_A, 'name' => '', 'initial_amount' => 'abc', 'opened_on' => '2026-01-01'], '/comptes/nouveau?famille=livret');
+        self::assertInputValueSame('name', '');
+        self::assertSame(0, self::queryInt('SELECT COUNT(*) FROM accounts'));
+    }
+
+    /** A loan can be tied at once to the property it pays for, if it belongs to the same user. */
+    public function testALoanIsAddedWithItsProperty(): void
+    {
+        $this->client->request('GET', '/comptes/nouveau?famille=credit');
+        self::assertSelectorNotExists('#asset_id', 'no property yet');
+
+        $house = self::createAccount('Maison', 'residence_principale');
+        $savings = self::createAccount('Livret', 'livret_a');
+        $crawler = $this->client->request('GET', '/comptes/nouveau?famille=credit');
+        self::assertSame(['Aucun', 'Maison'], $crawler->filter('#asset_id option')->each(static fn($option): string => $option->text()));
+        self::assertSelectorTextContains('label[for="initial_amount"]', 'Capital restant dû');
+
+        $loan = ['famille' => 'credit', 'name' => 'Prêt', 'type_id' => (string) self::queryInt("SELECT id FROM account_types WHERE code = 'credit_immo_rp'"), 'opened_on' => '2026-01-01', 'initial_amount' => '90 000', 'loan_mode' => 'own'];
+        foreach ([(string) $savings, '424242'] as $other) {
+            $this->submit('/comptes/nouveau', ['asset_id' => $other] + $loan, '/comptes/nouveau?famille=credit');
+            self::assertResponseStatusCodeSame(Response::HTTP_UNPROCESSABLE_ENTITY);
+            self::assertSelectorTextContains('#err-asset_id', 'Choisissez un bien.');
+        }
+        $this->submit('/comptes/nouveau', ['asset_id' => (string) $house] + $loan, '/comptes/nouveau?famille=credit');
+        self::assertResponseRedirects('/comptes', Response::HTTP_SEE_OTHER);
+        $saved = array_values(array_filter(self::service(AccountRepository::class)->all(self::owner()), static fn(Account $account): bool => $account->isLiability()))[0];
+        self::assertSame([$house, LoanMode::Own], [$saved->linkedAssetId, $saved->loanMode]);
+    }
+
+    public function testCreationFormDefaultsToToday(): void
+    {
+        $crawler = $this->client->request('GET', '/comptes/nouveau?famille=autre');
 
         self::assertSame('2026-11-15', $crawler->filter('#opened_on')->attr('value'));
         self::assertAnySelectorTextContains('.hint', 'solde de novembre 2026');
@@ -41,7 +151,7 @@ final class AccountManagementTest extends FunctionalTestCase
 
     public function testPropertiesAreNotCreatedFromTheAccountForm(): void
     {
-        $crawler = $this->client->request('GET', '/comptes/nouveau');
+        $crawler = $this->client->request('GET', '/comptes/nouveau?famille=autre');
         self::assertCount(0, $crawler->filter('#type_id option')->reduce(static fn($o): bool => str_contains($o->text(), 'Résidence principale') || $o->text() === 'SCPI'));
         self::assertSelectorExists('.hint a[href="/biens/nouveau"]');
 
@@ -64,7 +174,7 @@ final class AccountManagementTest extends FunctionalTestCase
 
     public function testTypeListBecomesATypeToFilterListWithJavaScript(): void
     {
-        $crawler = $this->client->request('GET', '/comptes/nouveau');
+        $crawler = $this->client->request('GET', '/comptes/nouveau?famille=autre');
 
         // Without JavaScript, the full list (select); app.js turns it into a filtered typing list (combobox).
         $select = $crawler->filter('select#type_id[data-combobox]');
@@ -73,14 +183,11 @@ final class AccountManagementTest extends FunctionalTestCase
         self::assertSame('Aucun type ne correspond.', $select->attr('data-status-none'));
         self::assertSelectorExists('label[for="type_id"]');
         self::assertCount(42, $crawler->filter('#type_id optgroup option'), '54 types, minus the 12 property types');
-
-        $this->client->request('GET', '/biens/nouveau');
-        self::assertSelectorExists('select#type_id[data-combobox][data-combobox-placeholder]');
     }
 
     public function testTangibleAssetsAreAlternativeTypes(): void
     {
-        $crawler = $this->client->request('GET', '/comptes/nouveau');
+        $crawler = $this->client->request('GET', '/comptes/nouveau?famille=autre');
 
         $exotic = $crawler->filter('#type_id optgroup')->reduce(static fn($group): bool => $group->attr('label') === 'Exotique');
         self::assertSame(

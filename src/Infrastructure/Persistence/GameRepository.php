@@ -15,7 +15,7 @@ use Patrimeter\Security\Vault\Vault;
  * Challenges and stars of a user (`game_settings` table). Savings rate aimed at, highest floor of the pyramid of habits ever
  * reached and best stars of each challenge hold no amount, but tell of the situation of the household: encrypted together
  * with the owner's data key (context tied to the owner). Left in clear: challenges shown or not, and the stars of the entry
- * streak, which the monthly reminder reads without the key.
+ * streak, which the entry reminder reads without the key.
  *
  * @phpstan-type Star array{stars: int, earned_on: string}
  * @phpstan-type Kept array{savings_rate_target: ?int, best_floor: ?string, stars: array<string, Star>}

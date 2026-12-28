@@ -101,11 +101,21 @@ overestimated.
 
 ## History
 
-At the bottom of the page, a chart and a table trace your net worth, as **Net total** or **By level**, over 12 months,
-2 years, 5 years or since the start.
+At the bottom of the page, a curve shows for each month:
 
-The **And tomorrow?** period extends the curve with your simulation assumptions, in today's euros, before tax, with a
-band between the low and high assumptions.
+- **Gross**: everything you own;
+- **Debts**: what you owe;
+- **Net**: the gross amount minus the debts, the only one shown if you have no loan.
+
+Move the mouse or your finger along the curve: the figures of the month appear above it. A click keeps them, then **See
+this month** opens the page of that month. With the keyboard, reach the curve with **Tab**, then read it with the arrows.
+
+An icon marks a property added or a loan ended. **1 year**, **5 years** and **All** change the period. **Monthly
+values**, below the curve, gives the same figures in a table.
+
+**And tomorrow?** extends the curve with your [simulation](simulation.md#in-the-long-term) assumptions, in today's
+euros, before tax, with a band between the low and high assumptions. Untick a one-off event (inheritance, works…) to see
+what it changes.
 
 ![History, And tomorrow? period](../captures/patrimoine-demain-ordinateur.png)
 

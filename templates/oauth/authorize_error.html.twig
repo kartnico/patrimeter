@@ -7,7 +7,7 @@
     <h1>{{ 'Autorisation impossible'|trans }}</h1>
     {% if return_url is defined %}
     {#- Known client, invalid request: the way back is shown, never taken on the user's behalf (open redirect). -#}
-    <p class="flash flash-error" role="alert">{{ icon('alert') }}{{ 'La demande de %client% n\'est pas valide : aucun accès n\'a été accordé.'|trans({'%client%': client_name}) }}</p>
+    <p class="flash flash-error" role="alert">{{ icon('alert') }}{{ 'La demande %of_client% n\'est pas valide : aucun accès n\'a été accordé.'|trans({'%of_client%': client_name|name_of}) }}</p>
     <p class="hint">{{ 'Erreur transmise à l\'application : %error%'|trans({'%error%': error}) }}</p>
     <p><a class="btn btn-block" href="{{ return_url }}">{{ 'Revenir vers %host%'|trans({'%host%': redirect_host}) }}</a></p>
     {% else %}

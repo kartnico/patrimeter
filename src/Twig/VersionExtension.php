@@ -20,7 +20,7 @@ use Twig\TwigFunction;
  */
 final class VersionExtension extends AbstractExtension
 {
-    public const string PROJECT_URL = 'https://github.com/kartnico/patrimeter';
+    public const string PROJECT_URL = 'https://github.com/kartzone-org/patrimeter';
     public const string LICENSE_URL = self::PROJECT_URL . '/blob/main/LICENSE';
     /** Year of the first version (LICENSE file). */
     public const int FIRST_YEAR = 2026;

@@ -24,12 +24,12 @@
     {%- elseif perimeter_current.key == 'compte' -%}
     {{ 'Comptes de la famille : ceux créés ici, par exemple pour les enfants.'|trans }}
     {%- elseif perimeter_current.exported -%}
-    {{ 'Données importées de %name%, en lecture seule : fichier du %date%.'|trans({'%name%': perimeter_current.name, '%date%': perimeter_current.exported|date_fr}) }}
+    {{ 'Données importées %of_name%, en lecture seule : fichier du %date%.'|trans({'%of_name%': perimeter_current.name|name_of, '%date%': perimeter_current.exported|date_fr}) }}
     {%- else -%}
-    {{ 'Données importées de %name%, en lecture seule.'|trans({'%name%': perimeter_current.name}) }}
+    {{ 'Données importées %of_name%, en lecture seule.'|trans({'%of_name%': perimeter_current.name|name_of}) }}
     {%- endif -%}
     {% for choice in perimeters|filter(choice => choice.stale) %}
-    <a class="perimeter-stale-link" href="{{ path('app_family') }}"><span aria-hidden="true">⚠ </span>{{ 'Fichier de %name% à mettre à jour'|trans({'%name%': choice.name}) }}</a>
+    <a class="perimeter-stale-link" href="{{ path('app_family') }}"><span aria-hidden="true">⚠ </span>{{ 'Fichier %of_name% à mettre à jour'|trans({'%of_name%': choice.name|name_of}) }}</a>
     {%- endfor %}
 </p>
 {% endif %}

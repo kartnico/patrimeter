@@ -31,7 +31,7 @@ final class MaintenanceSchedule implements ScheduleProviderInterface
             ->add(RecurringMessage::every('1 hour', new PurgeExpiredData()))
             // Latest published version, once a day (does nothing unless UPDATE_CHECK_URL is set).
             ->add(RecurringMessage::every('1 day', new CheckLatestVersion()))
-            // Monthly reminders to enter the balances, chosen by the users (each one once a month, on its day).
+            // Reminders to enter the balances, each one at the rhythm and from the hour that its user chose.
             ->add(RecurringMessage::every('1 hour', new SendEntryReminders()))
             // Subscriptions read again from Stripe (does nothing unless the instance charges for its access).
             ->add(RecurringMessage::every('1 hour', new RefreshSubscriptions()))

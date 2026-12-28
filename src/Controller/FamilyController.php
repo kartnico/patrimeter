@@ -8,6 +8,7 @@ use Patrimeter\Application\Calendar;
 use Patrimeter\Application\Family\FamilyPortfolio;
 use Patrimeter\Application\Family\Perimeter;
 use Patrimeter\Application\NotFound;
+use Patrimeter\Application\OfName;
 use Patrimeter\Application\Transfer\DataTransfer;
 use Patrimeter\Application\ValidationFailed;
 use Patrimeter\Http\Sentences;
@@ -99,7 +100,7 @@ final class FamilyController extends AbstractController
                 throw new ValidationFailed(['file' => 'Choisissez un fichier d\'export de Patrimeter (2 Mo au plus).']);
             }
             $member = $this->family->import($this->currentUser->id(), $id, $name, $json);
-            $this->addFlash('success', t('Données de %name% importées : elles remplacent le précédent import.', ['%name%' => $member->name]));
+            $this->addFlash('success', t('Données %of_name% importées : elles remplacent le précédent import.', ['%of_name%' => new OfName($member->name)]));
         } catch (NotFound) {
             throw $this->createNotFoundException();
         } catch (ValidationFailed $failure) {

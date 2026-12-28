@@ -3,7 +3,7 @@
 Patrimeter is free software under the [MIT](https://opensource.org/license/mit) license. It relies on the projects
 below, each with its own license. The full list of the dependencies shipped with the application, version by version,
 is in
-[THIRD-PARTY-LICENSES.md](https://github.com/kartnico/patrimeter/blob/main/THIRD-PARTY-LICENSES.md).
+[THIRD-PARTY-LICENSES.md](https://github.com/kartzone-org/patrimeter/blob/main/THIRD-PARTY-LICENSES.md).
 
 ## Platform
 
@@ -60,8 +60,7 @@ is in
 | Project | Role | License |
 |---|---|---|
 | [GitLab](https://about.gitlab.com/) | repository, CI, registry | MIT (community edition) |
-| [GitHub](https://github.com/) | public copy of the repository, documentation site (GitHub Pages), CodeQL, secret and Dependabot alerts | service |
-| [Docker Hub](https://hub.docker.com/) | public container image | service |
+| [GitHub](https://github.com/) | public copy of the repository, public container image (ghcr.io), documentation site (GitHub Pages) | service |
 | [Renovate](https://docs.renovatebot.com/) | dependency updates | AGPL-3.0 |
 | [Buildah](https://buildah.io/) | image building | Apache-2.0 |
 | [hadolint](https://github.com/hadolint/hadolint) | Dockerfile analysis | GPL-3.0 |

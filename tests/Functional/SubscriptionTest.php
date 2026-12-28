@@ -6,6 +6,7 @@ namespace Patrimeter\Tests\Functional;
 
 use Patrimeter\Application\Reminder\EntryReminders;
 use Patrimeter\Application\Settings\InstanceSettings;
+use Patrimeter\Domain\ReminderRhythm;
 use Patrimeter\Infrastructure\Persistence\AccountRepository;
 use Patrimeter\Infrastructure\Persistence\SubscriptionRepository;
 use Patrimeter\Infrastructure\Persistence\UserRepository;
@@ -682,12 +683,13 @@ final class SubscriptionTest extends FunctionalTestCase
         self::assertSame(SubscriptionStatus::Active, $subscriptions->refresh(self::owner())->status);
     }
 
-    public function testAnUnpaidUserGetsNoMonthlyReminder(): void
+    public function testAnUnpaidUserGetsNoEntryReminder(): void
     {
         $reminders = self::service(EntryReminders::class);
         self::createAccount('Livret A', 'livret_a');
-        $reminders->choose(self::owner(), 15, 'fr');
+        $reminders->choose(self::owner(), ReminderRhythm::tryFrom('date:15', 18), 'fr');
         self::charge();
+        self::clock()->modify('2026-11-15 18:00:00');
         self::assertSame(0, $reminders->sendDue());
         self::service(Subscriptions::class)->offer(self::owner(), true);
         self::assertSame(1, $reminders->sendDue());

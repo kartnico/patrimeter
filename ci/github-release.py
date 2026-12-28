@@ -25,7 +25,8 @@ def section(path, version):
     body = re.split(r'^## |^\[[^\]\n]+\]:', text[headings[0].end():], maxsplit=1, flags=re.M)[0].strip()
     if not body:
         raise ValueError(f'Empty section for {version} in {path.name}')
-    return body
+    # One line per entry: GitHub shows each line break of a release as one.
+    return re.sub(r'\n {2,}', ' ', body)
 
 
 def notes(directory, repository, tag):
@@ -93,7 +94,7 @@ def publish(directory, repository, tag, files):
 
 
 if __name__ == '__main__' and sys.argv[1] == '--notes':
-    print(notes(Path(), os.environ.get('GITHUB_REPOSITORY', 'kartnico/patrimeter'), sys.argv[2]))
+    print(notes(Path(), os.environ.get('GITHUB_REPOSITORY', 'kartzone-org/patrimeter'), sys.argv[2]))
 elif __name__ == '__main__':
     publish(Path(sys.argv[1]), os.environ['GITHUB_REPOSITORY'], os.environ['CI_COMMIT_TAG'],
             [Path(file) for file in sys.argv[2:]])

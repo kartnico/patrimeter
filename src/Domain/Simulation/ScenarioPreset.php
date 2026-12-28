@@ -18,12 +18,12 @@ enum ScenarioPreset: string
     /** No income at all from that adult, for the whole horizon. */
     case NoIncome = 'plus-de-revenu';
 
-    /** Name shown (translation key, with %name% for the adult's first name). */
+    /** Name shown (translation key, with %name% or %of_name% for the adult's first name). */
     public function label(): string
     {
         return match ($this) {
-            self::ReducedYear => 'Revenu de %name% réduit de 40 % pendant un an',
-            self::JobLoss => 'Perte d\'emploi de %name% : 60 % du revenu pendant 18 mois, puis rien pendant 6 mois',
+            self::ReducedYear => 'Revenu %of_name% réduit de 40 % pendant un an',
+            self::JobLoss => 'Perte d\'emploi %of_name% : 60 % du revenu pendant 18 mois, puis rien pendant 6 mois',
             self::NoIncome => 'Plus aucun revenu pour %name%',
         };
     }

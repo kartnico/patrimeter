@@ -5,14 +5,17 @@ declare(strict_types=1);
 namespace Patrimeter\Twig;
 
 /**
- * Frame of a chart of the Simulation pages, in the units of its viewBox: the area of its data, between an axis on the
- * left, for the amounts, and one at the bottom. The figures of a drawing shrink with it: each chart is drawn twice, for
- * a computer and, half as wide, for a phone; the style sheet shows the one made for the screen (.is-wide, .is-narrow).
+ * Frame of a chart of the Simulation pages or of the curve of the net worth, in the units of its viewBox: the area of
+ * its data, between an axis on the left, for the amounts, and one at the bottom. The figures of a drawing shrink with
+ * it: each chart is drawn twice, for a computer and, half as wide, for a phone; the style sheet shows the one made for
+ * the screen (.is-wide, .is-narrow).
  */
 final readonly class ChartFrame
 {
     /** Room below the axis, for the marks and the labels. */
     private const float FOOT = 46.0;
+    /** Room below the axis of a curve, for its dates alone. */
+    private const float CURVE_FOOT = 28.0;
 
     private function __construct(
         private string $class,
@@ -26,20 +29,39 @@ final readonly class ChartFrame
     /** @param \Closure(self): list<string> $draw elements of the drawing, in the frame given */
     public static function render(string $class, string $label, \Closure $draw): string
     {
-        $svg = '';
-        foreach ([new self('is-wide', 760.0, 86.0, 750.0, 16.0, 250.0), new self('is-narrow', 360.0, 78.0, 354.0, 16.0, 194.0)] as $frame) {
-            $svg .= sprintf(
-                '<svg class="%s %s" viewBox="0 0 %d %d" role="img" aria-label="%s">%s</svg>',
-                $class,
-                $frame->class,
-                $frame->width,
-                $frame->bottom + self::FOOT,
-                self::escape($label),
-                implode('', $draw($frame)),
-            );
-        }
+        return self::svg($class, $label, $draw, self::FOOT, new self('is-wide', 760.0, 86.0, 750.0, 16.0, 250.0), new self('is-narrow', 360.0, 78.0, 354.0, 16.0, 194.0));
+    }
 
-        return $svg;
+    /**
+     * Curve whose lines are named at their right end, and read by a script, which finds the area of the data in
+     * data-frame (left, right, top, bottom).
+     *
+     * @param \Closure(self): list<string> $draw elements of the drawing, in the frame given
+     * @param float                        $head room above the area of the data, for the marks of what happened
+     */
+    public static function curve(string $class, string $label, \Closure $draw, float $head = 0.0): string
+    {
+        return self::svg($class, $label, $draw, self::CURVE_FOOT, new self('is-wide', 760.0, 62.0, 664.0, $head + 14.0, $head + 264.0), new self('is-narrow', 360.0, 56.0, 298.0, $head + 14.0, $head + 214.0));
+    }
+
+    /** @param \Closure(self): list<string> $draw */
+    private static function svg(string $class, string $label, \Closure $draw, float $foot, self ...$frames): string
+    {
+        return implode('', array_map(static fn(self $frame): string => sprintf(
+            '<svg class="%s %s" viewBox="0 0 %d %d" role="img" aria-label="%s"%s>%s</svg>',
+            $class,
+            $frame->class,
+            $frame->width,
+            $frame->bottom + $foot,
+            self::escape($label),
+            $foot === self::CURVE_FOOT ? sprintf(' data-frame="%d %d %d %d"', $frame->left, $frame->right, $frame->top, $frame->bottom) : '',
+            implode('', $draw($frame)),
+        ), $frames));
+    }
+
+    public function isWide(): bool
+    {
+        return $this->class === 'is-wide';
     }
 
     /** Abscissa of a point, the first on the left and the last ($last) on the right. */

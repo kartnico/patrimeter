@@ -12,6 +12,8 @@ const PAGES = [
     '/saisie/scenarios/choix',
     '/comptes',
     '/comptes/nouveau',
+    '/comptes/nouveau?famille=objets',
+    '/comptes/nouveau?famille=autre',
     '/biens',
     '/biens/nouveau',
     '/objectifs',

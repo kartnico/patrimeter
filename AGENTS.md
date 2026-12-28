@@ -112,7 +112,7 @@ ou aux pages d'installation, lire leur détail :
   `type(domaine): phrase`, sans point final. Ni introduction ni détail : ils sont dans la documentation
   (`ChangelogFormatTest`).
 - **Pipeline complet** (`FULL_PIPELINE=1`) sur la branche avant de fusionner un changement de déploiement, de nginx, de
-  sécurité, de l'image ou des parcours de bout en bout ; un seul pipeline à la fois sur le runner. Nouveau job, image
+  sécurité, de l'image ou des parcours de bout en bout ; un seul pipeline à la fois sur les runners. Nouveau job, image
   CI, Renovate : [§ 9.4](docs/developpement.md#94-ci).
 - nginx, php-fpm, paquets et `.env.local` ne changent que par les pages d'installation, de sauvegarde et de mise à
   jour, dont la CI exécute les commandes : [§ 9.5](docs/developpement.md#95-commandes-de-la-documentation).
@@ -129,6 +129,13 @@ ou aux pages d'installation, lire leur détail :
 - Une branche `claude/<sujet>` par tâche, jamais de push sur `main`.
 - Ouvrir la MR : `glab mr create --fill --yes`
 - Relire le diff complet : `glab mr diff`
+- Avant de fusionner un changement qui se voit dans l'application, le pousser sur
+  la branche `preview/recette`, dès qu'il est testable :
+  `git push -o ci.skip origin <branche>:preview/recette`. Me dire quoi regarder et
+  attendre mon retour : je corrige le tir avant la fusion, pas après. Cette
+  branche ne sert qu'à cela, ne se supprime jamais et avance toujours sans se
+  réécrire (`git pull` suffit) : après un rebase, y ajouter un commit de fusion
+  qui reprend tout l'état de la version.
 - Fusionner une fois le pipeline vert :
   `glab mr merge --auto-merge --squash --remove-source-branch --yes`
 - Demander mon accord avant de fusionner si la MR touche à `.gitlab-ci.yml`,

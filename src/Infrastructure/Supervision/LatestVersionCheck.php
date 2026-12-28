@@ -25,6 +25,8 @@ final class LatestVersionCheck
     private const string NOTIFIED_FILE = 'version-signalee';
     private const string TAG = '/\A[vV]?(\d{1,4}\.\d{1,4}\.\d{1,4})\z/';
     private const float TIMEOUT_SECONDS = 10.0;
+    /** The API of GitHub answers with a redirect for a project that moved, that of GitLab for its latest Release. */
+    private const int MAX_REDIRECTS = 3;
 
     public function __construct(
         #[Autowire(service: 'patrimeter.update_check_http_client')]
@@ -94,12 +96,45 @@ final class LatestVersionCheck
         if ($this->token !== null && $this->token !== '') {
             $headers['PRIVATE-TOKEN'] = $this->token;
         }
-        $response = $this->http->request('GET', (string) $this->url, [
-            'headers' => $headers,
-            'timeout' => self::TIMEOUT_SECONDS,
-            'max_redirects' => 0,
-        ]);
-        return self::version($response->toArray()['tag_name'] ?? null);
+        $url = (string) $this->url;
+        for ($redirects = 0; $redirects <= self::MAX_REDIRECTS; ++$redirects) {
+            // Followed here: the HTTP client would also give the token to another server.
+            $response = $this->http->request('GET', $url, [
+                'headers' => $headers,
+                'timeout' => self::TIMEOUT_SECONDS,
+                'max_redirects' => 0,
+            ]);
+            $redirected = $response->getStatusCode() >= 300;
+            $next = $response->getInfo('redirect_url');
+            if (!$redirected || !is_string($next)) {
+                return self::version($response->toArray()['tag_name'] ?? null);
+            }
+            $url = self::onTheSameServer($next, $url);
+        }
+        throw new \RuntimeException('trop de redirections');
+    }
+
+    /**
+     * Address a redirect leads to, refused on any other server than the one the administrator chose.
+     *
+     * @psalm-taint-escape ssrf
+     */
+    private static function onTheSameServer(string $next, string $url): string
+    {
+        if (self::server($next) !== self::server($url)) {
+            throw new \RuntimeException('redirection refusée vers un autre serveur, ' . self::server($next));
+        }
+
+        return $next;
+    }
+
+    /** Server of an address: its scheme, its host and its port. */
+    private static function server(string $url): string
+    {
+        $parts = parse_url($url);
+        $scheme = strtolower($parts['scheme'] ?? '');
+
+        return $scheme . '://' . strtolower($parts['host'] ?? '') . ':' . ($parts['port'] ?? ($scheme === 'http' ? 80 : 443));
     }
 
     /** Version number of a tag ("v2.16.0" → "2.16.0"), or null if it is not one. */

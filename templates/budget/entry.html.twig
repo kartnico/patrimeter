@@ -66,7 +66,7 @@
             <tbody>
             {% for adult_id in household.adultIds %}
                 <tr>
-                    <th scope="row"><label for="income-{{ adult_id }}" class="ledger-name">{{ 'Revenus nets de %name%'|trans({'%name%': household.adultName(adult_id)}) }}</label></th>
+                    <th scope="row"><label for="income-{{ adult_id }}" class="ledger-name">{{ 'Revenus nets %of_name%'|trans({'%of_name%': household.adultName(adult_id)|name_of}) }}</label></th>
                     <td class="entry-cell">
                         <div class="amount-field">
                             {%- if euro_first %}<span class="amount-unit" aria-hidden="true">€</span>{% endif %}
@@ -81,7 +81,7 @@
             {#- Children of working age (16 in the year of the month): incomes of their own, added to the household's. -#}
             {% for child_id, child_income in child_incomes %}
                 <tr>
-                    <th scope="row"><label for="child-income-{{ child_id }}" class="ledger-name">{{ 'Revenus nets de %name%'|trans({'%name%': household.childName(child_id)}) }}</label></th>
+                    <th scope="row"><label for="child-income-{{ child_id }}" class="ledger-name">{{ 'Revenus nets %of_name%'|trans({'%of_name%': household.childName(child_id)|name_of}) }}</label></th>
                     <td class="entry-cell">
                         <div class="amount-field">
                             {%- if euro_first %}<span class="amount-unit" aria-hidden="true">€</span>{% endif %}
@@ -106,7 +106,7 @@
             <div class="choice budget-split-fixed">
                 <input type="radio" id="split-fixed" name="split_rule" value="fixed" data-budget-split{{ split_rule == 'fixed' ? ' checked' }}>
                 <label for="split-fixed">{{ 'Part fixée'|trans }}</label>
-                <label for="first-share" class="visually-hidden">{{ 'Part de %name% en pourcentage'|trans({'%name%': household.adultName(1)}) }}</label>
+                <label for="first-share" class="visually-hidden">{{ 'Part %of_name% en pourcentage'|trans({'%of_name%': household.adultName(1)|name_of}) }}</label>
                 <span class="budget-share-field">{{ '%name% verse'|trans({'%name%': household.adultName(1)}) }}
                     <input type="text" id="first-share" name="first_share" value="{{ first_share }}" inputmode="decimal" autocomplete="off" size="6"
                            data-budget-share{{ bf.invalid(errors, 'first_share') }}> %{{ ', %name% le reste'|trans({'%name%': household.adultName(2)}) }}</span>

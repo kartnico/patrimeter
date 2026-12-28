@@ -17,7 +17,7 @@
     </div>
     {%- if holder.choices.couple is defined %}
     <div class="field" data-holder-share{% if holder.key != 'couple' %} hidden{% endif %}>
-        <label for="holder_share">{{ 'Part de %name%'|trans({'%name%': holder.first}) }}</label>
+        <label for="holder_share">{{ 'Part %of_name%'|trans({'%of_name%': holder.first|name_of}) }}</label>
         <div class="amount-field">
             <input type="text" id="holder_share" name="holder_share" value="{{ holder.share }}" inputmode="decimal" maxlength="8" autocomplete="off"{{ f.described(errors, 'holder_share', 'holder-share-hint') }}>
             <span class="amount-unit" aria-hidden="true">%</span>

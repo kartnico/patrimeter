@@ -22,7 +22,7 @@ final class QueryCountTest extends FunctionalTestCase
         yield 'accueil' => ['/'];
         yield 'comptes' => ['/comptes'];
         yield 'saisie' => ['/saisie'];
-        yield 'patrimoine et tout son historique' => ['/?periode=tout&vue=niveaux'];
+        yield 'patrimoine et tout son historique' => ['/?periode=tout'];
         yield 'biens' => ['/biens'];
     }
 

@@ -15,7 +15,8 @@ Patrimeter suit chaque mois votre **patrimoine net**, affiché en **pyramide** (
 > **Patrimeter est un outil de suivi.** Repères indicatifs, à adapter à votre situation :
 > ce n'est pas un conseil en investissement.
 
-Tickets publics : [GitHub Issues](https://github.com/kartnico/patrimeter/issues) ; ne signalez pas les vulnérabilités publiquement.
+Tickets publics : [GitHub Issues](https://github.com/kartzone-org/patrimeter/issues) ; ne signalez pas les
+vulnérabilités publiquement.
 **Documentation d'utilisation**, en français et en anglais : <https://docs.patrimeter.fr/fr/>.
 Nouveautés : [CHANGELOG.md](CHANGELOG.md) ; feuille de route : [ROADMAP.md](ROADMAP.md) (en anglais).
 **Soutenir le projet** : [offrir un café sur Ko-fi](https://ko-fi.com/kartnico).
@@ -63,7 +64,7 @@ Deux façons, avec les prérequis en tête de chaque page :
 
 - **Avec Docker** (ou Podman) : [docs/docker.md](docs/docker.md), y compris sur un NAS Synology
   ([docs/synology.md](docs/synology.md)). HTTPS par Let's Encrypt, avec votre certificat ou derrière votre proxy inverse.
-  L'image de chaque version est publiée dans Docker Hub : `kartnico/patrimeter`.
+  L'image de chaque version est publiée sur GitHub : `ghcr.io/kartzone-org/patrimeter`.
 - **Sur Linux**, à partir de l'archive d'une version : [docs/installation.md](docs/installation.md).
 - **Mise à jour** : [docs/mise-a-jour.md](docs/mise-a-jour.md) ; **sauvegarde** : [docs/backup.md](docs/backup.md).
 - **Configuration** : variables d'environnement dans `.env.local` (ou `patrimeter.env` avec Docker), modèle commenté

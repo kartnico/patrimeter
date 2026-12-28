@@ -19,7 +19,7 @@ test('démo : compte temporaire, visite guidée, budgets dépliables, langue, ac
     await expect(page.locator('main > :first-child')).toHaveClass(/page-head/);
     // Then highlights each step's element, stops and starts again.
     await card.getByRole('button', { name: 'Suivant' }).click();
-    await expect(page.locator('.summary:not(.history-summary)')).toHaveClass(/tour-highlight/);
+    await expect(page.locator('.summary')).toHaveClass(/tour-highlight/);
     // A step of the same page: the card changes without the page loading again, and the server keeps the step.
     await page.evaluate(() => {
         window.tourPageKept = true;
@@ -28,7 +28,7 @@ test('démo : compte temporaire, visite guidée, budgets dépliables, langue, ac
     await expect(card).toContainText('La pyramide');
     await expect(card).toContainText('étape 3 sur 17');
     await expect(page.locator('.pyramid-card')).toHaveClass(/tour-highlight/);
-    await expect(page.locator('.summary:not(.history-summary)')).not.toHaveClass(/tour-highlight/);
+    await expect(page.locator('.summary')).not.toHaveClass(/tour-highlight/);
     await expect(card.getByRole('button', { name: 'Précédent' })).toBeEnabled();
     expect(await page.evaluate(() => window.tourPageKept)).toBe(true);
     await expect

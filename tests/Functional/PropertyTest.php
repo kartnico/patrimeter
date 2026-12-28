@@ -93,6 +93,32 @@ final class PropertyTest extends FunctionalTestCase
         self::assertStringContainsString('80 000,00', $this->total(), 'pyramide et total suivent les parts');
     }
 
+    public function testOnlyTheTypeAndTheValueAreNeeded(): void
+    {
+        $crawler = $this->client->request('GET', '/biens/nouveau');
+        self::assertSelectorTextContains('h1', 'Bien immobilier');
+        self::assertCount(9, $crawler->filter('.type-choices label'));
+        self::assertSame('non', $crawler->filter('input[name="financed"][checked]')->attr('value'), 'its loans on demand');
+        self::assertSelectorExists('details.add-more:not([open]) #share[value="100"]');
+
+        // Without names: those of the types; the loans count only if the property is said to have some.
+        $form = $crawler->filter('main form')->form(['type_id' => $this->type('residence_principale'), 'value' => '300 000', 'loans[0][amount]' => '100 000', 'loans[1][amount]' => '20 000', 'financed' => 'oui']);
+        $this->client->submit($form);
+        self::assertResponseRedirects('/biens', Response::HTTP_SEE_OTHER);
+        $names = static fn(): array => self::service(AccountRepository::class)->names(self::owner());
+        $home = ['Résidence principale', 'Crédit immobilier résidence principale', 'Crédit immobilier résidence principale 2'];
+        self::assertEqualsCanonicalizing($home, $names());
+        $this->client->submit($form, ['type_id' => $this->type('parking'), 'financed' => 'non']);
+        self::assertEqualsCanonicalizing([...$home, 'Parking, garage ou box'], $names());
+
+        // The other kind of property, with the type found by the search; any other kind is a property.
+        $crawler = $this->client->request('GET', '/biens/nouveau?famille=scpi&type=opci');
+        self::assertSame(['SCPI', 'OPCI', 'SIIC (foncières cotées)'], $crawler->filter('.type-choices label')->each(static fn($choice): string => $choice->text()));
+        self::assertSame('OPCI', $crawler->filter('input[name="type_id"][checked]')->attr('data-name'));
+        $this->client->request('GET', '/biens/nouveau?famille=livret');
+        self::assertSelectorTextContains('h1', 'Bien immobilier');
+    }
+
     public function testInvalidFormChangesNothingAndKeepsTheInput(): void
     {
         $this->submit('/biens/nouveau', [
@@ -109,6 +135,14 @@ final class PropertyTest extends FunctionalTestCase
         self::assertSelectorExists('#err-loans-0');
         self::assertInputValueSame('name', 'Maison');
         self::assertInputValueSame('loans[0][name]', 'Prêt');
+        self::assertSelectorExists('#financed[checked]', 'the loan and its error in sight');
+
+        // Names left empty stay so: those of another type would not follow.
+        $this->submit('/biens/nouveau', ['type_id' => $this->type('lmnp'), 'opened_on' => '2024-03-10', 'value' => '', 'financed' => 'non', 'loans' => [['name' => '', 'amount' => '10 000', 'mode' => 'own']]]);
+        self::assertInputValueSame('name', '');
+        self::assertInputValueSame('loans[0][name]', '');
+        self::assertInputValueSame('loans[0][amount]', '10 000');
+        self::assertSelectorNotExists('#financed[checked]');
         self::assertSame(0, self::queryInt('SELECT COUNT(*) FROM accounts'));
     }
 
@@ -221,7 +255,7 @@ final class PropertyTest extends FunctionalTestCase
     public function testASecondHomeIsRealEstateWithItsOwnLoanType(): void
     {
         $crawler = $this->client->request('GET', '/biens/nouveau');
-        self::assertContains('Résidence secondaire', $crawler->filter('#type_id option')->each(static fn($option): string => $option->text()));
+        self::assertContains('Résidence secondaire', $crawler->filter('.type-choices label')->each(static fn($choice): string => $choice->text()));
 
         $this->submit('/biens/nouveau', [
             'name' => 'Maison de vacances',

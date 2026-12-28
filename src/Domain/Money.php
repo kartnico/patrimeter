@@ -99,6 +99,21 @@ final class Money
         return $sign . self::withSymbol(self::groupThousands((string) $euros, $locale), $locale);
     }
 
+    /** Amount on the axis of a chart, abbreviated: "300 k€", "1,5 M€"; "€300k", "€1.5M" in English. */
+    public static function formatShort(int $cents, string $locale = 'fr'): string
+    {
+        $abs = abs($cents);
+        if ($abs < 100_000) {
+            return self::formatRounded($cents, $locale);
+        }
+        // Tenths of a thousand euros, or hundredths of a million.
+        [$unit, $digits, $rounded] = $abs < 100_000_000 ? ['k', 1, intdiv($abs + 5_000, 10_000)] : ['M', 2, intdiv($abs + 500_000, 1_000_000)];
+        $decimals = rtrim(str_pad((string) ($rounded % 10 ** $digits), $digits, '0', STR_PAD_LEFT), '0');
+        $amount = self::groupThousands((string) intdiv($rounded, 10 ** $digits), $locale) . ($decimals === '' ? '' : self::decimalSeparator($locale) . $decimals);
+
+        return ($cents < 0 ? '−' : '') . ($locale === 'en' ? '€' . $amount . $unit : $amount . self::NBSP . $unit . '€');
+    }
+
     /** Percentage: "12,3 %" in French, "12.3%" in English. */
     public static function formatPercent(?float $value, int $decimals = 1, string $locale = 'fr'): string
     {

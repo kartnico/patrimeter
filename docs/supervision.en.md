@@ -35,7 +35,7 @@ check stays in warning.
 address of the latest published version in `UPDATE_CHECK_URL`:
 
 ```text
-UPDATE_CHECK_URL=https://api.github.com/repos/kartnico/patrimeter/releases/latest
+UPDATE_CHECK_URL=https://api.github.com/repos/kartzone-org/patrimeter/releases/latest
 ```
 
 A scheduled task reads it every day. A more recent version is reported once by email to `ADMIN_EMAIL`, then by the

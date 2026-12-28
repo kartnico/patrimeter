@@ -38,7 +38,7 @@ final class FamilyTest extends FunctionalTestCase
         $this->import(null, 'Alex', self::memberExport('Livret d\'Alex', 1_000_000));
         self::assertResponseRedirects('/famille', Response::HTTP_SEE_OTHER);
         $this->client->followRedirect();
-        self::assertStringContainsString('Données de Alex importées', $this->flashes());
+        self::assertStringContainsString('Données d’Alex importées', $this->flashes());
         self::assertSelectorTextContains('section.family-member h2', 'Alex');
 
         // Family account with an account of its own (a child's): the family adds everything up.

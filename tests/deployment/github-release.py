@@ -122,6 +122,12 @@ class ReleaseTest(unittest.TestCase):
             (self.directory / name).write_text('## [1.2.3] - 2026-11-28\n\n- "ok"\n')
         self.assertEqual('## Ce qui change\n\n- "ok"\n\n## What\'s Changed\n\n- "ok"', release.notes(self.directory, REPO, TAG))
 
+    def test_an_entry_keeps_to_one_line(self):
+        """GitHub shows each line break of a release as one: the wrapping of the changelog stays out of it."""
+        for name in ('CHANGELOG.md', 'CHANGELOG.en.md'):
+            (self.directory / name).write_text('## [1.2.3] - 2026-11-28\n\n### Fixes\n\n- fix(a): one sentence\n  that goes on\n  and on\n- fix(b): "ok"\n')
+        self.assertEqual(2, release.notes(self.directory, REPO, TAG).count('- fix(a): one sentence that goes on and on\n- fix(b): "ok"'))
+
     def test_missing_translation_never_calls_api(self):
         (self.directory / 'CHANGELOG.en.md').write_text('## [1.2.30] - 2026-11-29\nLater\n')
         with patch.object(release, 'request') as api, self.assertRaises(ValueError):
@@ -200,7 +206,6 @@ test -f "$FIXTURE/api-available"
             (folder / 'test.png').touch()
         for ext in ('', '.en'):
             files.update({f'CHANGELOG{ext}.md': 'https://gitlab.internal.test/\n', f'README{ext}.md': '',
-                          f'docs/docker{ext}.md': '', f'docs/synology{ext}.md': '',
                           f'documentation/zensical{ext}.toml': ''})
         with tarfile.open(work / 'source.tar', 'w') as archive:
             for name, content in files.items():
@@ -209,8 +214,8 @@ test -f "$FIXTURE/api-available"
                 info.size = len(data)
                 archive.addfile(info, io.BytesIO(data))
         env = dict(os.environ, PATH=f'{tools}:{os.environ["PATH"]}', FIXTURE=str(work), GITHUB_REPOSITORY=REPO,
-                   GITHUB_PUBLISH_TOKEN='offline', DOCKERHUB_REPOSITORY=REPO, CI_SERVER_HOST='gitlab.internal.test',
-                   CI_COMMIT_TAG=TAG, CI_COMMIT_SHA='offline')
+                   GITHUB_PUBLISH_TOKEN='offline', CI_SERVER_HOST='gitlab.internal.test', CI_COMMIT_TAG=TAG,
+                   CI_COMMIT_SHA='offline')
         def run():
             return subprocess.run(['sh', 'ci/publish-github.sh'], cwd=work, env=env, capture_output=True, text=True)
 

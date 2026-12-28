@@ -1,91 +1,102 @@
+{#-
+    Short form of a new property and its loans, saved together: its type, its name, its value; the loans only if it has
+    any, and the rest filled in already, folded. Variables: kind (AccountKind), types (those of the kind), name, type_id,
+    opened_on, value, share, financed, loans, errors, holder, current_month.
+-#}
 {% extends 'base.html.twig' %}
+{% import '_form_macros.html.twig' as f %}
 
-{%- macro error(errors, field) -%}
-    {%- if errors[field] is defined %}<p class="field-error" id="err-{{ field|replace({'.': '-'}) }}">{{ errors[field]|trans }}</p>{% endif -%}
-{%- endmacro -%}
+{% block title %}{{ kind.label|trans }}{% endblock %}
 
-{% block title %}{{ 'Nouveau bien'|trans }}{% endblock %}
+{% block scripts %}<script src="{{ asset('js/add.js') }}" defer></script>{% endblock %}
 
 {% block body %}
-{% import _self as f %}
-<div class="page-head">
-    <h1>{{ 'Nouveau bien'|trans }}</h1>
-    <a class="btn btn-small" href="{{ path('app_properties') }}">‹ {{ 'Biens'|trans }}</a>
-</div>
-<form method="post" action="{{ path('app_property_create') }}" class="form property-form" novalidate>
+{{ include('account/_kind_head.html.twig', {kind: kind}, with_context = false) }}
+<form method="post" action="{{ path('app_property_create') }}" class="form sheet add-form property-form" novalidate data-add-form>
     <input type="hidden" name="_csrf" value="{{ csrf_token('patrimeter') }}">
-    <section class="sheet">
-        <h2>{{ 'Le bien'|trans }}</h2>
+    <input type="hidden" name="famille" value="{{ kind.value }}">
+    {{ include('account/_type_choices.html.twig', {types: types, chosen: type_id, errors: errors}, with_context = false) }}
+    <div class="form-row">
         <div class="field">
-            <label for="name">{{ 'Nom'|trans }}</label>
-            <input type="text" id="name" name="name" value="{{ name }}" maxlength="80" required placeholder="{{ 'ex. Maison de Nantes'|trans }}">
+            <label for="name">{{ 'Nom'|trans }} <span class="muted small">{{ '(optionnel)'|trans }}</span></label>
+            <input type="text" id="name" name="name" value="{{ name }}" maxlength="80" data-add-name{{ f.described(errors, 'name', 'name-hint') }}>
             {{ f.error(errors, 'name') }}
+            <p class="hint" id="name-hint">{{ 'Laissé vide, il prend le nom de son type.'|trans }}</p>
         </div>
-        <div class="form-row">
-            <div class="field">
-                <label for="type_id">{{ 'Type'|trans }}</label>
-                {#- Typing list (app.js): typing filters the types; without JavaScript, the full list. -#}
-                <select id="type_id" name="type_id" required data-combobox
-                        data-combobox-placeholder="{{ 'Filtrer : SCPI, location, résidence…'|trans }}" data-status-none="{{ 'Aucun type ne correspond.'|trans }}" data-combobox-show-all="{{ 'Afficher toute la liste'|trans }}"
-                        data-status-one="{{ '%count% type'|trans }}" data-status-many="{{ '%count% types'|trans }}">
-                    <option value="">{{ '— Choisir —'|trans }}</option>
-                    {% for type in types %}
-                    <option value="{{ type.id }}" {{ type.id ~ '' == type_id ? 'selected' }}>{{ type.label|trans({}, 'account_types') }}</option>
-                    {% endfor %}
-                </select>
-                {{ f.error(errors, 'type_id') }}
+        <div class="field">
+            <label for="value">{{ 'Valeur totale du bien'|trans }}</label>
+            <div class="amount-field">
+                <input type="text" id="value" name="value" value="{{ value }}" inputmode="decimal" autocomplete="off" required placeholder="{{ 0|money_input }}"{{ f.described(errors, 'value', 'value-hint') }}>
+                <span class="amount-unit" aria-hidden="true">€</span>
             </div>
-            <div class="field">
-                <label for="opened_on">{{ 'Date d\'acquisition'|trans }}</label>
-                <input type="date" id="opened_on" name="opened_on" value="{{ opened_on }}" required>
-                {{ f.error(errors, 'opened_on') }}
-            </div>
+            {{ f.error(errors, 'value') }}
+            <p class="hint" id="value-hint">{{ 'Valeur en %month%, pour 100 % du bien.'|trans({'%month%': current_month|month_label}) }}</p>
         </div>
-        <div class="form-row">
-            <div class="field">
-                <label for="value">{{ 'Valeur totale du bien (€)'|trans }}</label>
-                <input type="text" id="value" name="value" value="{{ value }}" inputmode="decimal" required aria-describedby="value-hint">
-                <p class="hint" id="value-hint">{{ 'Valeur en %month%, pour 100 % du bien.'|trans({'%month%': current_month|month_label}) }}</p>
-                {{ f.error(errors, 'value') }}
-            </div>
-            <div class="field">
-                <label for="share">{{ 'Votre part (%)'|trans }}</label>
-                <input type="text" id="share" name="share" value="{{ share }}" inputmode="decimal" required>
-                {{ f.error(errors, 'share') }}
-            </div>
+    </div>
+    <div class="form-row">
+        <div class="field">
+            <label for="opened_on">{{ 'Date d\'acquisition'|trans }}</label>
+            <input type="date" id="opened_on" name="opened_on" value="{{ opened_on }}" required{{ f.described(errors, 'opened_on', 'opened-hint') }}>
+            {{ f.error(errors, 'opened_on') }}
+            <p class="hint" id="opened-hint">{{ 'Il compte dans votre patrimoine à partir de ce mois.'|trans }}</p>
         </div>
-        {{ include('_holder_field.html.twig', {holder: holder, errors: errors}, with_context = false) }}
-    </section>
-    <section class="sheet">
-        <h2>{{ 'Crédits'|trans }}</h2>
-        <p class="hint">{{ 'Laissez une ligne vide si elle ne sert pas.'|trans }}</p>
+    </div>
+    {{ include('_holder_field.html.twig', {holder: holder, errors: errors}, with_context = false) }}
+    {#- The loans show for "Oui" only (app.css, without any script). -#}
+    <fieldset class="field financed">
+        <legend>{{ 'Financé par un crédit ?'|trans }}</legend>
+        <div class="flow-filter-options">
+            <label><input type="radio" name="financed" value="non"{{ financed ? '' : ' checked' }}> {{ 'Non'|trans }}</label>
+            <label><input type="radio" id="financed" name="financed" value="oui"{{ financed ? ' checked' }}> {{ 'Oui'|trans }}</label>
+        </div>
+    </fieldset>
+    <div class="financed-loans">
         <div data-loan-rows>
             {% for loan in loans %}
             <fieldset class="loan-row" data-loan-row>
                 <legend>{{ 'Crédit'|trans }} <span data-loan-number>{{ loop.index }}</span></legend>
                 <div class="form-row">
                     <div class="field">
-                        <label for="loan-name-{{ loop.index0 }}">{{ 'Nom'|trans }}</label>
-                        <input type="text" id="loan-name-{{ loop.index0 }}" name="loans[{{ loop.index0 }}][name]" value="{{ loan.name }}" maxlength="80">
+                        <label for="loan-amount-{{ loop.index0 }}">{{ 'Capital restant dû'|trans }}</label>
+                        <div class="amount-field">
+                            <input type="text" id="loan-amount-{{ loop.index0 }}" name="loans[{{ loop.index0 }}][amount]" value="{{ loan.amount }}" inputmode="decimal" autocomplete="off" placeholder="{{ 0|money_input }}">
+                            <span class="amount-unit" aria-hidden="true">€</span>
+                        </div>
                     </div>
                     <div class="field">
-                        <label for="loan-amount-{{ loop.index0 }}">{{ 'Capital restant dû (€)'|trans }}</label>
-                        <input type="text" id="loan-amount-{{ loop.index0 }}" name="loans[{{ loop.index0 }}][amount]" value="{{ loan.amount }}" inputmode="decimal">
+                        <label for="loan-name-{{ loop.index0 }}">{{ 'Nom'|trans }} <span class="muted small">{{ '(optionnel)'|trans }}</span></label>
+                        <input type="text" id="loan-name-{{ loop.index0 }}" name="loans[{{ loop.index0 }}][name]" value="{{ loan.name }}" maxlength="80">
                     </div>
                 </div>
-                <div class="field">
+                <div class="field" data-loan-mode>
                     <label for="loan-mode-{{ loop.index0 }}">{{ 'Ce montant est'|trans }}</label>
                     <select id="loan-mode-{{ loop.index0 }}" name="loans[{{ loop.index0 }}][mode]">
-                        <option value="prorata" {{ loan.mode != 'own' ? 'selected' }}>{{ 'Le total, compté selon ma part'|trans }}</option>
-                        <option value="own" {{ loan.mode == 'own' ? 'selected' }}>{{ 'Ma part, comptée telle quelle'|trans }}</option>
+                        <option value="prorata"{{ loan.mode != 'own' ? ' selected' }}>{{ 'Le total, compté selon ma part'|trans }}</option>
+                        <option value="own"{{ loan.mode == 'own' ? ' selected' }}>{{ 'Ma part, comptée telle quelle'|trans }}</option>
                     </select>
                 </div>
-                {{ f.error(errors, 'loans.' ~ loop.index0) }}
+                {%- set loan_error = errors['loans.' ~ loop.index0] ?? null %}
+                {% if loan_error %}<p class="field-error" id="err-loans-{{ loop.index0 }}">{{ loan_error|trans }}</p>{% endif %}
             </fieldset>
             {% endfor %}
         </div>
-        <p class="actions"><button type="button" class="btn btn-small" data-loan-add hidden>{{ 'Ajouter un crédit'|trans }}</button></p>
-    </section>
-    {{ include('_form_actions.html.twig', {submit: 'Créer le bien'|trans, cancel: path('app_properties')}, with_context = false) }}
+        <p class="hint" data-loan-hint>{{ 'Laissez une ligne vide si elle ne sert pas.'|trans }}</p>
+        <p class="actions"><button type="button" class="btn btn-small" data-loan-add hidden>+ {{ 'Ajouter un crédit'|trans }}</button></p>
+    </div>
+    <details class="add-more"{{ errors.share is defined or share != '100' ? ' open' }}>
+        <summary><strong>{{ 'Plus de détails'|trans }}</strong> <span class="muted small">{{ 'Votre part du bien : 100 % si vous ne changez rien'|trans }}</span></summary>
+        <div class="form-row">
+            <div class="field">
+                <label for="share">{{ 'Votre part'|trans }}</label>
+                <div class="amount-field">
+                    <input type="text" id="share" name="share" value="{{ share }}" inputmode="decimal" autocomplete="off" required{{ f.described(errors, 'share', 'share-hint') }}>
+                    <span class="amount-unit" aria-hidden="true">%</span>
+                </div>
+                {{ f.error(errors, 'share') }}
+                <p class="hint" id="share-hint">{{ 'Moins de 100 % si une partie appartient à quelqu\'un d\'autre : seule votre part compte.'|trans }}</p>
+            </div>
+        </div>
+    </details>
+    {{ include('_form_actions.html.twig', {submit: 'Ajouter le bien'|trans, cancel: path('app_properties')}, with_context = false) }}
 </form>
 {% endblock %}

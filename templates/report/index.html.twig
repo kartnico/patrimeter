@@ -23,7 +23,7 @@
         {#- Family account: net worth of the family or of a member, depending on the chosen perimeter. -#}
         <h1 id="report-title">
             {%- if perimeter and perimeter.key == 'famille' -%}{{ 'Patrimoine de la famille'|trans }}
-            {%- elseif perimeter and perimeter.name -%}{{ 'Patrimoine de %name%'|trans({'%name%': perimeter.name}) }}
+            {%- elseif perimeter and perimeter.name -%}{{ 'Patrimoine %of_name%'|trans({'%of_name%': perimeter.name|name_of}) }}
             {%- else -%}{{ 'Mon patrimoine'|trans }}
             {%- endif %} <span>· {{ month|month_label|capitalize }}</span></h1>
     </header>

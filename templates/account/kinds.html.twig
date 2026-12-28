@@ -1,0 +1,41 @@
+{#-
+    What to add to the net worth, properties and loans included: a tile per kind, in everyday words (AccountKind), then
+    the short form of that kind. A search finds a type by its name or another word (add.js); without JavaScript, the tiles
+    are enough. Variables: kinds (AccountKind), labels (code of a type => its label).
+-#}
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'Ajouter'|trans }}{% endblock %}
+
+{% block scripts %}<script src="{{ asset('js/add.js') }}" defer></script>{% endblock %}
+
+{% block body %}
+<div class="page-head">
+    <h1>{{ 'Que voulez-vous ajouter ?'|trans }}</h1>
+    <a class="btn btn-small" href="{{ path('app_accounts') }}">‹ {{ 'Comptes'|trans }}</a>
+</div>
+
+<div class="kind-search" data-kind-search hidden>
+    <label for="kind-search">{{ 'Chercher'|trans }}</label>
+    <input type="search" id="kind-search" autocomplete="off" placeholder="{{ 'Livret A, PER, voiture…'|trans }}" aria-describedby="kind-search-status">
+    <p class="hint" id="kind-search-status" role="status" data-none="{{ 'Aucun type ne correspond : choisissez Autre.'|trans }}" data-found="{{ 'Entrée ouvre la première proposition.'|trans }}"></p>
+    <ul class="kind-results" data-kind-results hidden>
+        {% for kind in kinds %}
+        {% for code in kind.types %}
+        <li hidden><a href="{{ path(kind.isProperty ? 'app_property_new' : 'app_account_new', {famille: kind.value, type: code}) }}" data-words="{{ account_type_words(kind, code)|map(words => words|trans)|join(' ') }}">{{ icon(kind.icon) }}<span>{{ account_type_label(code, labels[code]) }}</span></a></li>
+        {% endfor %}
+        {% endfor %}
+    </ul>
+</div>
+
+<ul class="kinds" data-kinds>
+    {% for kind in kinds %}
+    <li><a class="kind" href="{{ path(kind.isProperty ? 'app_property_new' : 'app_account_new', {famille: kind.value}) }}">
+        {{ icon(kind.icon) }}
+        <span><strong>{{ kind.label|trans }}</strong> <span class="kind-examples">{{ kind.examples|trans }}</span></span>
+    </a></li>
+    {% endfor %}
+</ul>
+
+<p class="muted">{{ 'Vous suivez déjà votre patrimoine dans un tableau ?'|trans }} <a href="{{ path('app_data', {_fragment: 'csv'}) }}">{{ 'Importer un fichier CSV'|trans }}</a></p>
+{% endblock %}

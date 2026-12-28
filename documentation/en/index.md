@@ -35,8 +35,9 @@ Patrimeter works on phones and computers alike, in French or English, in a light
 
 ## Where to start
 
-- **Discover**: the [quick start](demarrage-rapide.md), or **Try the demo** on the sign-in page, if your instance
-  offers it ([trying without an account](utilisation/premiere-connexion.md#trying-without-an-account)).
+- **Discover**: the [official website](https://patrimeter.fr/en/), the [quick start](demarrage-rapide.md), or **Try the
+  demo** on the sign-in page, if your instance offers it
+  ([trying without an account](utilisation/premiere-connexion.md#trying-without-an-account)).
 - **Install**: [with Docker](exploitation/docker.md), [on a Synology NAS](exploitation/synology.md) or
   [on a Linux server](exploitation/installation.md).
 - **Use**: start with the [first sign-in](utilisation/premiere-connexion.md). The

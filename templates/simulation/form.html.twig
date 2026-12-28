@@ -41,7 +41,7 @@
             <div class="field">
                 <label for="sim-nom">{{ 'Nom du scénario'|trans }}</label>
                 <input type="text" id="sim-nom" name="nom" maxlength="60" required value="{{ form.name is not empty ? form.name : (saved ? saved.name : '') }}"
-                       placeholder="{{ 'ex. Arrêt maladie de %name%'|trans({'%name%': sim_who}) }}"{% if form.errors.nom is defined %} aria-invalid="true" aria-describedby="err-nom"{% endif %}>
+                       placeholder="{{ 'ex. Arrêt maladie %of_name%'|trans({'%of_name%': sim_who|name_of}) }}"{% if form.errors.nom is defined %} aria-invalid="true" aria-describedby="err-nom"{% endif %}>
                 {%- if form.errors.nom is defined %}<p class="field-error" id="err-nom">{{ form.errors.nom|trans }}</p>{% endif %}
             </div>
 
@@ -74,7 +74,7 @@
             <fieldset class="sim-fieldset">
                 <legend>{{ 'Ensuite'|trans }}</legend>
                 {{ sim.range('ensuite', 'Revenu net par mois'|trans, fields.ensuite, 0, slider_max, 1, (fields.ensuite * 100)|money_rounded) }}
-                <p class="hint">{{ 'Le revenu de %name% après ces périodes : 0 s\'il ne revient pas.'|trans({'%name%': sim_who}) }}</p>
+                <p class="hint">{{ 'Le revenu %of_name% après ces périodes : 0 s\'il ne revient pas.'|trans({'%of_name%': sim_who|name_of}) }}</p>
             </fieldset>
 
             <fieldset class="sim-fieldset">

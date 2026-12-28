@@ -20,7 +20,7 @@ Installation à partir de l'archive d'une version, sur votre propre serveur. Ave
 ## 2. Installer l'archive
 
 Téléchargez l'archive `patrimeter-vX.Y.Z.tar.gz` et son empreinte `patrimeter-vX.Y.Z.tar.gz.sha256` dans `/tmp`, depuis
-les fichiers joints à la [dernière version sur GitHub](https://github.com/kartnico/patrimeter/releases/latest).
+les fichiers joints à la [dernière version sur GitHub](https://github.com/kartzone-org/patrimeter/releases/latest).
 
 <!-- ci:install -->
 ```sh

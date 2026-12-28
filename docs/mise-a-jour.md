@@ -14,7 +14,7 @@ un NAS Synology : [Installer sur Synology, § 5](synology.md#5-mettre-a-jour).
 ## 2. Sur Linux
 
 Téléchargez l'archive et son empreinte dans `/tmp`, depuis les fichiers joints à la
-[dernière version sur GitHub](https://github.com/kartnico/patrimeter/releases/latest), puis, en **root** :
+[dernière version sur GitHub](https://github.com/kartzone-org/patrimeter/releases/latest), puis, en **root** :
 
 <!-- ci:update -->
 ```sh

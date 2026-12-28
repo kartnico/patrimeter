@@ -93,13 +93,13 @@ final class GoalForm
         }
         $this->startMonthValue = $start === '' ? $defaultStart : Month::tryFromString($start);
         if ($this->startMonthValue === null || $this->startMonthValue->compare($latestStart) > 0 || $this->startMonthValue->monthsUntil($latestStart) > 1200) {
-            $this->errors['start_month'] = t('Choisissez un mois de départ passé, ou celui-ci (%month% au plus tard).', ['%month%' => $latestStart->toString()]);
+            $this->errors['start_month'] = t('Choisissez un mois de départ passé, ou celui-ci (%month% au plus tard).', ['%month%' => $latestStart->label($locale)]);
             $this->startMonthValue = null;
         }
         $earliest = $this->startMonthValue !== null && $this->startMonthValue->next()->compare($earliest) > 0 ? $this->startMonthValue->next() : $earliest;
         $this->targetMonthValue = Month::tryFromString($targetMonth);
         if ($this->targetMonthValue === null || $this->targetMonthValue->compare($earliest) < 0 || $earliest->monthsUntil($this->targetMonthValue) > 1200) {
-            $this->errors['target_month'] = t('Choisissez un mois à partir de %month%, dans les 100 ans.', ['%month%' => $earliest->toString()]);
+            $this->errors['target_month'] = t('Choisissez un mois à partir %of_month%, dans les 100 ans.', ['%of_month%' => $earliest->ofLabel($locale)]);
         }
         $this->scopeValue = GoalScope::tryFrom($scope);
         if ($this->scopeValue === null) {

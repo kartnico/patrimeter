@@ -27,8 +27,8 @@ use Patrimeter\Infrastructure\Persistence\SavingsGoalRepository;
 use Patrimeter\Infrastructure\Persistence\StatementRepository;
 
 /**
- * Example data of a fictitious household: a main residence held at 50 % with its loan, savings, life insurance,
- * stocks, retirement plan, SCPI and crypto-assets with a monthly history, a household budget (two adults, one
+ * Example data of a fictitious household: savings, life insurance, stocks, retirement plan, SCPI and crypto-assets with
+ * a monthly history, a main residence held at 50 % with its loan, bought two years ago, a household budget (two adults, one
  * child, amounts saved three months ago then this month) and two savings goals, one behind and one ahead. Used by the demonstration accounts (DemoAccounts) and by the
  * users of the end-to-end tests and of the screenshots (tests/e2e/seed.php). Names in French or in English.
  */
@@ -48,6 +48,9 @@ final class DemoPortfolio
         'scpi' => ['scpi', 'SCPI', 'SCPI', 1_200_000, 2_500],
         'crypto' => ['crypto', 'Cryptoactifs', 'Crypto-assets', 100_000, 800],
     ];
+
+    /** Types of the accounts opened with the main residence. */
+    private const array HOME = ['residence_principale', 'credit_immo_rp'];
 
     /** Household: first names of the two adults and of the child, in French then in English. */
     public const array HOUSEHOLD = ['fr' => ['Camille', 'Julien', 'Léa'], 'en' => ['Sam', 'Alex', 'Emma']];
@@ -75,6 +78,11 @@ final class DemoPortfolio
 
     /** Share of the main residence held by the household, in millionths. */
     private const int HOUSE_SHARE = 500_000;
+    /**
+     * Months since the main residence was bought, when the history goes further back: the household's part of its price,
+     * less its loan, was in the life insurance until then.
+     */
+    private const int HOUSE_MONTHS = 26;
 
     public function __construct(
         private readonly AccountRepository $accounts,
@@ -110,15 +118,18 @@ final class DemoPortfolio
     {
         $english = $locale === 'en';
         $current = $this->calendar->currentMonth();
-        $first = $current->addMonths(-12 * max(1, $years));
-        $this->connection->transactional(function () use ($owner, $english, $current, $first): void {
-            $ids = $this->createAccounts($owner, $english, $first);
+        $months = 12 * max(1, $years);
+        $first = $current->addMonths(-$months);
+        $bought = max(0, $months - self::HOUSE_MONTHS);
+        $this->connection->transactional(function () use ($owner, $english, $current, $first, $months, $bought): void {
+            $ids = $this->createAccounts($owner, $english, $first, $first->addMonths($bought));
             $this->createBudget($owner, $english, $current, $ids);
-            $this->shares->save($owner, $ids['house'], $first, self::HOUSE_SHARE);
-            foreach (self::ACCOUNTS as $key => [, , , $start, $step]) {
-                $month = $first;
-                for ($index = 0; $month->compare($current) < 0; ++$index, $month = $month->addMonths(1)) {
-                    $this->statements->save($owner, $ids[$key], $month, $start + $index * $step);
+            $this->shares->save($owner, $ids['house'], $first->addMonths($bought), self::HOUSE_SHARE);
+            $balance = static fn(string $key, int $index): int => self::ACCOUNTS[$key][3] + $index * self::ACCOUNTS[$key][4];
+            $down = OwnershipShares::apply($balance('house', $bought) - $balance('loan', $bought), self::HOUSE_SHARE);
+            foreach (self::ACCOUNTS as $key => [$code]) {
+                for ($index = in_array($code, self::HOME, true) ? $bought : 0; $index < $months; ++$index) {
+                    $this->statements->save($owner, $ids[$key], $first->addMonths($index), $balance($key, $index) + ($key === 'euro_fund' && $index < $bought ? $down : 0));
                 }
             }
             $this->createGoals($owner, $english, $current, $ids);
@@ -152,14 +163,14 @@ final class DemoPortfolio
     }
 
     /** @return array<string, int> account key => identifier */
-    private function createAccounts(UserId $owner, bool $english, Month $first): array
+    private function createAccounts(UserId $owner, bool $english, Month $first, Month $bought): array
     {
         $types = [];
         foreach ($this->types->all() as $type) {
             $types[$type['code']] = $type;
         }
         // array_map keeps the keys: every account of ACCOUNTS is known to have its identifier.
-        $ids = array_map(function (array $account) use ($owner, $english, $first, $types): int {
+        $ids = array_map(function (array $account) use ($owner, $english, $first, $bought, $types): int {
             [$code, $french, $englishName] = $account;
             $type = $types[$code];
 
@@ -168,7 +179,7 @@ final class DemoPortfolio
                 'type_id' => $type['id'],
                 'level_code' => $type['default_level'],
                 'nature' => $type['nature'],
-                'opened_on' => $first->toString() . '-01',
+                'opened_on' => (in_array($code, self::HOME, true) ? $bought : $first)->toString() . '-01',
             ]);
         }, self::ACCOUNTS);
         $this->accounts->linkLoan($owner, $ids['loan'], $ids['house'], LoanMode::Prorata);

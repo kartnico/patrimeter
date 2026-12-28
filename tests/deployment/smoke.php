@@ -421,13 +421,13 @@ function stepAddAccount(string $email, string $password, string $name, string $a
 {
     $browser = new Browser();
     logInWithCode($browser, $email, $password);
-    $form = $browser->get(base() . '/comptes/nouveau');
+    $form = $browser->get(base() . '/comptes/nouveau?famille=livret');
     $created = $browser->post(base() . '/comptes/nouveau', [
         '_csrf' => $form->csrf(),
+        'famille' => 'livret',
         'name' => $name,
-        'type_id' => $form->find('/<option value="(\d+)"[^>]*>\s*Livret A/', 'Type Livret A'),
+        'type_id' => $form->find('/name="type_id" value="(\d+)"[^>]*>\s*Livret A</', 'Type Livret A'),
         'level_code' => '',
-        'nature' => '',
         'opened_on' => $form->find('/name="opened_on" value="([^"]+)"/', 'Date d\'ouverture'),
         'initial_amount' => $amount,
     ]);

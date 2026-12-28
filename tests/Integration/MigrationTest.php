@@ -40,6 +40,7 @@ final class MigrationTest extends TestCase
     private const string CUSTOM_INDICATORS = 'DoctrineMigrations\Version20261124150000';
     private const string ENCRYPTED_CHALLENGES = 'DoctrineMigrations\Version20261221220000';
     private const string SUBSCRIPTIONS = 'DoctrineMigrations\Version20261223080000';
+    private const string REMINDER_RHYTHM = 'DoctrineMigrations\Version20261228110000';
     private const string USER = '01900000-0000-7000-8000-000000000001';
 
     private ?MigrationRunner $runner = null;
@@ -132,6 +133,38 @@ final class MigrationTest extends TestCase
         $runner->migrateDown(self::ENCRYPTED_CHALLENGES);
     }
 
+    public function testTheDayOfAReminderBecomesItsRhythm(): void
+    {
+        $runner = $this->runner = MigrationRunner::temporary();
+        $runner->migrateToLatest();
+        $runner->migrateDown(self::REMINDER_RHYTHM);
+        $neverSent = '01900000-0000-7000-8000-000000000002';
+        foreach ([self::USER, $neverSent] as $user) {
+            $this->insertUser($runner, $user);
+        }
+        $runner->connection->executeStatement(
+            "INSERT INTO entry_reminders (user_id, day, locale, last_sent_month, unsubscribe_hash, activity_known, active_from) VALUES (?, 10, 'en', '2026-11', 'link', 1, '2024-01'), (?, 28, 'fr', NULL, NULL, 0, NULL)",
+            [self::USER, $neverSent],
+        );
+        $before = $runner->rows('entry_reminders');
+
+        $runner->migrateToLatest();
+
+        self::assertSame([
+            ['date:10', 9, 'en', '2026-11-28 23:59', 'link', 1, '2024-01'],
+            ['date:28', 9, 'fr', '', null, 0, null],
+        ], array_map(static fn(array $row): array => [$row['rhythm'], $row['hour'], $row['locale'], $row['handled_until'], $row['unsubscribe_hash'], $row['activity_known'], $row['active_from']], $runner->rows('entry_reminders')));
+        self::assertSame([], $runner->connection->fetchAllAssociative('PRAGMA foreign_key_check'));
+
+        // Back to the former table: the dates are kept, any other rhythm becomes its default day.
+        $runner->migrateDown(self::REMINDER_RHYTHM);
+        self::assertSame($before, $runner->rows('entry_reminders'));
+        $runner->migrateToLatest();
+        $runner->connection->executeStatement("UPDATE entry_reminders SET rhythm = CASE user_id WHEN ? THEN 'weekday:1:1' ELSE 'date:last' END", [self::USER]);
+        $runner->migrateDown(self::REMINDER_RHYTHM);
+        self::assertSame([25, 25], array_column($runner->rows('entry_reminders'), 'day'));
+    }
+
     public function testAnEmptyDatabaseCanBeRolledBackAndMigratedAgain(): void
     {
         $runner = $this->runner = MigrationRunner::temporary();
@@ -151,6 +184,9 @@ final class MigrationTest extends TestCase
         self::assertStringContainsString('ciphertext', $latest['game_settings']);
         self::assertArrayNotHasKey('game_stars', $latest);
         self::assertArrayHasKey('subscriptions', $latest);
+        self::assertStringContainsString('rhythm', $latest['entry_reminders']);
+        $runner->migrateDown(self::REMINDER_RHYTHM);
+        self::assertStringNotContainsString('rhythm', $runner->normalizedSchema()['entry_reminders']);
         $runner->migrateDown(self::SUBSCRIPTIONS);
         self::assertArrayNotHasKey('subscriptions', $runner->normalizedSchema());
         $runner->migrateDown(self::ENCRYPTED_CHALLENGES);
@@ -209,7 +245,6 @@ final class MigrationTest extends TestCase
         self::assertArrayHasKey('trusted_browsers', $latest);
         $runner->migrateDown(self::TRUSTED_BROWSERS);
         self::assertArrayNotHasKey('trusted_browsers', $runner->normalizedSchema());
-        self::assertArrayHasKey('entry_reminders', $latest);
         $runner->migrateDown(self::ENTRY_REMINDERS);
         self::assertArrayNotHasKey('entry_reminders', $runner->normalizedSchema());
         self::assertStringContainsString('position', $latest['budget_categories']);

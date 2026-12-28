@@ -54,8 +54,8 @@
     <form method="post" action="{{ path('app_family_member_update', {id: member.id}) }}" enctype="multipart/form-data" class="family-drop{{ item.stale ? ' is-stale' }}">
         <input type="hidden" name="_csrf" value="{{ csrf_token('patrimeter') }}">
         <label for="fichier-{{ member.id }}">{{ item.stale
-            ? 'Fichier de %month% de %name% : choisissez-le ou déposez-le ici (JSON, 2 Mo au plus)'|trans({'%month%': current_month|month_label, '%name%': member.name})
-            : 'Fichier plus récent de %name% ? Choisissez-le ou déposez-le ici : il remplace celui-ci.'|trans({'%name%': member.name}) }}</label>
+            ? 'Fichier %of_month% %of_name% : choisissez-le ou déposez-le ici (JSON, 2 Mo au plus)'|trans({'%of_month%': current_month|month_of, '%of_name%': member.name|name_of})
+            : 'Fichier plus récent %of_name% ? Choisissez-le ou déposez-le ici : il remplace celui-ci.'|trans({'%of_name%': member.name|name_of}) }}</label>
         <input type="file" id="fichier-{{ member.id }}" name="fichier" accept="application/json,.json" required>
         <button type="submit" class="btn{{ item.stale ? ' btn-primary' : ' btn-small' }}">{{ 'Mettre à jour'|trans }}</button>
     </form>

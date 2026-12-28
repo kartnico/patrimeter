@@ -5,13 +5,18 @@ declare(strict_types=1);
 namespace Patrimeter\Controller;
 
 use Patrimeter\Application\AccountBook;
+use Patrimeter\Application\AccountKind;
 use Patrimeter\Application\Calendar;
 use Patrimeter\Application\Form\AccountForm;
 use Patrimeter\Application\Form\HolderField;
+use Patrimeter\Application\NewAccountNames;
+use Patrimeter\Application\PropertyPortfolio;
 use Patrimeter\Application\Refused;
 use Patrimeter\Application\ValidationFailed;
 use Patrimeter\Domain\Account;
+use Patrimeter\Domain\LoanMode;
 use Patrimeter\Domain\Month;
+use Patrimeter\Domain\Nature;
 use Patrimeter\Domain\UserId;
 use Patrimeter\Http\Upload;
 use Patrimeter\Infrastructure\Persistence\AccountRepository;
@@ -26,6 +31,7 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\MapUploadedFile;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Validator\Validator\ValidatorInterface;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 use function Symfony\Component\Translation\t;
 
@@ -52,6 +58,7 @@ final class AccountController extends AbstractController
         private readonly Calendar $calendar,
         private readonly CurrentUser $currentUser,
         private readonly ValidatorInterface $validator,
+        private readonly TranslatorInterface $translator,
     ) {}
 
     #[Route('/comptes', name: 'app_accounts', methods: ['GET'])]
@@ -62,11 +69,26 @@ final class AccountController extends AbstractController
         return $this->render('account/index.html.twig', $this->book->overview($this->owner(), $month) + ['month' => $month]);
     }
 
+    /**
+     * What to add, in everyday words (AccountKind), properties included; then, for the kind chosen (famille), the few
+     * fields it needs. A type can come with the address (type, from the search of the page).
+     */
     #[Route('/comptes/nouveau', name: 'app_account_new', methods: ['GET'])]
     public function create(Request $request): Response
     {
+        $kind = AccountKind::tryFrom($request->query->getString('famille'));
+        if ($kind === null) {
+            return $this->render('account/kinds.html.twig', ['kinds' => AccountKind::cases(), 'labels' => array_column($this->types->all(), 'label', 'code')]);
+        }
+        $code = $request->query->getString('type');
+        if ($kind->isProperty()) {
+            return $this->redirectToRoute('app_property_new', ['famille' => $kind->value] + ($code === '' ? [] : ['type' => $code]));
+        }
+        $types = $kind->among($this->types->all());
+        $chosen = array_values(array_filter($types, static fn(array $type): bool => count($types) === 1 || $type['code'] === $code));
+
         return $this->renderForm(null, [
-            'name' => '', 'type_id' => '', 'level_code' => '', 'nature' => '',
+            'name' => '', 'type_id' => (string) ($chosen[0]['id'] ?? ''), 'level_code' => '', 'nature' => '',
             'opened_on' => $this->calendar->today(), 'initial_amount' => '',
         ], [], $request);
     }
@@ -76,8 +98,12 @@ final class AccountController extends AbstractController
     {
         $form = $this->form($request, true);
         $holder = HolderField::read($request->request->all(), $this->budgets->household($this->owner()));
-        if (!$form->isValid() || $holder['errors'] !== []) {
-            return $this->renderForm(null, $form->raw, $form->errors + $holder['errors'], $request, Response::HTTP_UNPROCESSABLE_ENTITY);
+        // The property that a new loan pays for, among those of the owner.
+        $assetId = $request->request->getInt('asset_id');
+        $asset = $assetId === 0 ? null : $this->accounts->find($this->owner(), $assetId);
+        $errors = $form->errors + $holder['errors'] + ($assetId !== 0 && ($asset === null || !PropertyPortfolio::isProperty($asset)) ? ['asset_id' => 'Choisissez un bien.'] : []);
+        if ($errors !== []) {
+            return $this->renderForm(null, ['name' => $request->request->getString('name')] + $form->raw, $errors, $request, Response::HTTP_UNPROCESSABLE_ENTITY);
         }
         try {
             $id = $this->book->create($this->owner(), $form);
@@ -86,6 +112,9 @@ final class AccountController extends AbstractController
         }
         if ($holder['sent']) {
             $this->accounts->setHolder($this->owner(), $id, $holder['holder']);
+        }
+        if ($asset !== null && $form->data['nature'] === Nature::Liability->value) {
+            $this->accounts->linkLoan($this->owner(), $id, $asset->id, LoanMode::tryFrom($request->request->getString('loan_mode')) ?? LoanMode::Prorata);
         }
         $this->addFlash('success', t('Compte « %name% » créé.', ['%name%' => $form->data['name']]));
 
@@ -258,6 +287,11 @@ final class AccountController extends AbstractController
             $sent->has('holder_share') ? $sent->getString('holder_share') : null,
         );
         $page = $extra + ['values' => $values, 'errors' => $errors, 'holder' => $holder] + $this->book->formView($this->owner(), $account);
+        // A new account of a kind: its short form. "Autre", or an address of an older page: every type and every setting.
+        $kind = $account === null ? AccountKind::tryFrom($sent->getString('famille', $request->query->getString('famille'))) : null;
+        if ($kind !== null && $kind->types() !== [] && !$kind->isProperty()) {
+            return $this->render('account/new.html.twig', ['kind' => $kind, 'types' => $kind->among($this->types->all()), 'asset_id' => $sent->getInt('asset_id'), 'loan_mode' => $sent->getString('loan_mode')] + $page)->setStatusCode($status);
+        }
 
         return $this->render('account/form.html.twig', $page)->setStatusCode($status);
     }
@@ -268,7 +302,12 @@ final class AccountController extends AbstractController
         foreach (self::FORM_FIELDS as $field) {
             $input[$field] = $request->request->getString($field);
         }
+        $types = $this->types->all();
+        if ($withInitialAmount) {
+            $names = new NewAccountNames($this->translator, $this->accounts->names($this->owner()));
+            $input['name'] = $names->of($input['name'], array_column($types, 'label', 'id')[$input['type_id']] ?? null);
+        }
 
-        return AccountForm::validate($this->validator, $input, $this->types->all(), $withInitialAmount, $request->getLocale());
+        return AccountForm::validate($this->validator, $input, $types, $withInitialAmount, $request->getLocale());
     }
 }

@@ -8,11 +8,14 @@ use Patrimeter\Application\Calendar;
 use Patrimeter\Application\Game\Game;
 use Patrimeter\Domain\AccountActivity;
 use Patrimeter\Domain\AccountsChanged;
+use Patrimeter\Domain\Month;
+use Patrimeter\Domain\ReminderRhythm;
 use Patrimeter\Domain\UserId;
 use Patrimeter\Http\PublicUrl;
 use Patrimeter\Infrastructure\Mail\AccountMailer;
 use Patrimeter\Infrastructure\Persistence\AccountRepository;
 use Patrimeter\Infrastructure\Persistence\EntryReminderRepository;
+use Patrimeter\Infrastructure\Persistence\StatementRepository;
 use Patrimeter\Subscription\Access;
 use Patrimeter\Subscription\Subscriptions;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
@@ -24,22 +27,20 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 use function Symfony\Component\Translation\t;
 
 /**
- * Monthly email reminder to enter the balances, chosen by each user (off by default). The email holds no amount and
- * no status: outside a session, the server cannot read the data. With the challenges on, it gives the entry streak
- * and the next star within reach, worked out from the months entered (in clear) and the stars kept. It leaves on the
- * chosen day of the month from SEND_HOUR, once, only if no balance of the month is entered yet and an account is active
- * in it (span of the accounts, recorded in session at each account change). Each email carries a single-use unsubscribe
- * link, which works without signing in; only its fingerprint is kept.
+ * Email reminder to enter the balances, chosen by each user (off by default). The email holds no amount and no status:
+ * outside a session, the server cannot read the data. With the challenges on, it gives the entry streak and the next star
+ * within reach, worked out from the months entered (in clear) and the stars kept. It leaves at the rhythm of the user
+ * (ReminderRhythm: a date, the first Monday, every Monday…, from an hour of the application's time zone), only while no
+ * balance of the current month is entered and an account is active in it (span of the accounts, recorded in session at each
+ * account change). Each email carries a single-use unsubscribe link, which works without signing in; only its fingerprint
+ * is kept.
  */
 final class EntryReminders
 {
-    public const int DEFAULT_DAY = 25;
-    /** Hour (application's time zone) from which the reminder of the day leaves: never in the night. */
-    public const int SEND_HOUR = 9;
-
     public function __construct(
         private readonly EntryReminderRepository $reminders,
         private readonly AccountRepository $accounts,
+        private readonly StatementRepository $statements,
         private readonly AccountMailer $mailer,
         private readonly PublicUrl $urls,
         private readonly Calendar $calendar,
@@ -60,21 +61,37 @@ final class EntryReminders
         }
     }
 
-    /** Day of the month of the user's reminder, or null if they receive none. */
-    public function day(UserId $user): ?int
+    /** When the user is reminded, or null if they receive nothing. */
+    public function rhythm(UserId $user): ?ReminderRhythm
     {
-        return $this->reminders->find($user)['day'] ?? null;
+        return $this->reminders->find($user);
     }
 
-    /** Receives the reminder on this day (1 to 28), in this language; null: no more reminder. */
-    public function choose(UserId $user, ?int $day, string $locale): void
+    /** When the next reminder leaves, unless its month is entered by then; null without any reminder. */
+    public function next(UserId $user): ?\DateTimeImmutable
     {
-        if ($day === null) {
+        $rhythm = $this->rhythm($user);
+        if ($rhythm === null) {
+            return null;
+        }
+        $entered = array_map(static fn(Month $month): string => $month->toString(), $this->statements->months($user));
+        $time = $this->calendar->now();
+        do {
+            $time = $rhythm->nextAfter($time);
+        } while (in_array($time->format('Y-m'), $entered, true));
+
+        return $time;
+    }
+
+    /** Receives the reminder at this rhythm from now on, in this language; null: no more reminder. */
+    public function choose(UserId $user, ?ReminderRhythm $rhythm, string $locale): void
+    {
+        if ($rhythm === null) {
             $this->reminders->delete($user);
 
             return;
         }
-        $this->reminders->save($user, max(1, min(28, $day)), $locale === 'en' ? 'en' : 'fr');
+        $this->reminders->save($user, $rhythm, $locale === 'en' ? 'en' : 'fr', $this->calendar->now());
         $this->recordActivity($user);
     }
 
@@ -110,27 +127,31 @@ final class EntryReminders
     {
         $now = $this->calendar->now();
         $month = $this->calendar->currentMonth();
-        // Before SEND_HOUR, the reminders of the day wait: only those of the days before are due.
-        $day = (int) $now->format('j') - ((int) $now->format('G') < self::SEND_HOUR ? 1 : 0);
         $sent = 0;
-        foreach ($this->reminders->due($month->toString(), $day) as $due) {
+        foreach ($this->reminders->waitingFor($month->toString()) as $due) {
+            // The last time it came, if it was in this month: after a stop of the server, a single email, however late.
+            $time = $due['rhythm']?->lastUntil($now);
+            if ($time === null || !Month::fromDateTime($time)->equals($month) || $time->format(EntryReminderRepository::MOMENT) <= $due['handled_until']) {
+                continue;
+            }
             if ($this->subscriptions->access($due['user']) !== Access::Full) {
                 continue;
             }
             $token = rtrim(strtr(base64_encode(random_bytes(32)), '+/', '-_'), '=');
             $hash = self::hash($token);
-            if (!$this->reminders->claim($due['user'], $month->toString(), $hash, $this->calendar->now()->getTimestamp())) {
+            if (!$this->reminders->claim($due['user'], $time, $hash, $this->calendar->now()->getTimestamp())) {
                 continue;
             }
             try {
-                $delivered = $this->inLocale($due['locale'], fn(): bool => $this->mailer->sendNow($due['email'], t('Patrimeter : vos soldes de %month% sont à saisir', ['%month%' => $month->label($due['locale'])]), 'entry_reminder', [
+                $delivered = $this->inLocale($due['locale'], fn(): bool => $this->mailer->sendNow($due['email'], t('Patrimeter : vos soldes %of_month% sont à saisir', ['%of_month%' => $month->ofLabel($due['locale'])]), 'entry_reminder', [
                     'month' => $month->label($due['locale']),
+                    'of_month' => $month->ofLabel($due['locale']),
                     'entry_url' => $this->urls->generate('app_entry'),
                     'unsubscribe_url' => $this->urls->generate('app_reminder_unsubscribe', ['token' => $token]),
                     'streak' => $this->game->streakNudge($due['user'], $month),
                 ], $due['locale']));
                 if ($delivered) {
-                    $this->reminders->markSent($due['user'], $month->toString(), $hash);
+                    $this->reminders->markSent($due['user'], $time, $hash);
                     ++$sent;
                 }
             } finally {

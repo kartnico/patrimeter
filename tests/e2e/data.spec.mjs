@@ -41,30 +41,79 @@ test('bien immobilier : le bien et ses crédits se créent ensemble, selon la pa
     await logIn(page, seededUser(7));
     await page.goto('/biens');
     await page.getByRole('link', { name: 'Nouveau bien' }).click();
-    await page.getByLabel('Nom', { exact: true }).first().fill('Maison de test');
-    await page.getByRole('combobox', { name: 'Type' }).fill('lmnp');
-    await page.getByRole('option', { name: 'LMNP' }).click();
+    await page.getByRole('radio', { name: 'LMNP' }).check();
+    await page.locator('#name').fill('Maison de test');
     await page.getByLabel('Valeur totale du bien').fill('200 000');
+    await page.getByText('Plus de détails').click();
     await page.getByLabel('Votre part').fill('50');
-    await page.locator('#loan-name-0').fill('Prêt commun');
+    // The loans show once the user says that there is one, a single line to start with.
+    await expect(page.locator('#loan-amount-0')).toBeHidden();
+    await page.getByRole('radio', { name: 'Oui' }).check();
+    await expect(page.locator('[data-loan-row]')).toHaveCount(1);
     await page.locator('#loan-amount-0').fill('100 000');
+    await page.locator('#loan-name-0').fill('Prêt commun');
     await page.getByRole('button', { name: 'Ajouter un crédit' }).click();
-    await page.locator('#loan-name-3').fill('Prêt personnel');
-    await page.locator('#loan-amount-3').fill('10 000');
-    await page.locator('#loan-mode-3').selectOption('own');
-    await page.getByRole('button', { name: 'Créer le bien' }).click();
+    await page.locator('#loan-amount-1').fill('10 000');
+    await page.locator('#loan-name-1').fill('Prêt personnel');
+    await page.locator('#loan-mode-1').selectOption('own');
+    await page.getByRole('button', { name: 'Ajouter le bien' }).click();
 
     await expect(page).toHaveURL(/\/biens$/);
     const card = page.locator('.property').filter({ hasText: 'Maison de test' });
     await expect(card.getByText('Prêt personnel')).toBeVisible();
     expect(parseAmount(await card.locator('.property-net td').innerText())).toBe(40000);
+
+    // A loan added later is tied to it at once: how it counts shows with the property.
+    await page.goto('/comptes/nouveau?famille=credit');
+    await expect(page.getByLabel('Le montant saisi est')).toBeHidden();
+    await page.getByLabel('Bien financé').selectOption({ label: 'Maison de test' });
+    await expect(page.getByLabel('Le montant saisi est')).toBeVisible();
+});
+
+test('ajouter : on cherche avec ses mots, le formulaire court demande un montant et le nom peut rester vide', async ({
+    page,
+}) => {
+    await logIn(page, seededUser(11));
+    await page.goto('/comptes');
+    await page.getByRole('link', { name: '+ Ajouter' }).click();
+    const tiles = page.locator('[data-kinds] a');
+    await expect(tiles).toHaveCount(12);
+
+    // Without case nor accents, in the names of the types and in their other words.
+    const search = page.getByLabel('Chercher');
+    const found = page.locator('[data-kind-results] a:visible');
+    await search.fill('RESIDENCE');
+    await expect(found.first()).toHaveText('Résidence principale');
+    await search.fill('zzz');
+    await expect(found).toHaveCount(0);
+    await expect(page.getByRole('status')).toHaveText('Aucun type ne correspond : choisissez Autre.');
+    await expect(tiles.first()).toBeVisible();
+    await search.fill('ldds');
+    await expect(found).toHaveCount(1);
+    await expect(tiles.first()).toBeHidden();
+    await search.press('Enter');
+
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Livret');
+    await expect(page.getByRole('radio', { name: 'LDDS' })).toBeChecked();
+    await expect(page.locator('#name')).toHaveAttribute('placeholder', 'LDDS');
+    await page.getByRole('radio', { name: 'LEP' }).check();
+    await expect(page.locator('#name')).toHaveAttribute('placeholder', 'LEP');
+    await page.getByLabel('Solde actuel').fill('4 321,09');
+    await page.getByRole('button', { name: 'Ajouter le compte' }).click();
+
+    await expect(page).toHaveURL(/\/comptes$/);
+    const row = page
+        .locator('li, tr')
+        .filter({ has: page.getByRole('link', { name: 'LEP', exact: true }) })
+        .first();
+    expect(parseAmount(await row.innerText())).toBeCloseTo(4321.09, 2);
 });
 
 test('nouveau compte : on tape dans le type, la liste ne garde que ce qui contient le texte, sans casse ni accents', async ({
     page,
 }) => {
     await logIn(page, seededUser(10));
-    await page.goto('/comptes/nouveau');
+    await page.goto('/comptes/nouveau?famille=autre');
     const type = page.getByRole('combobox', { name: 'Type' });
     // Options of the typing list only (the other lists of the page have options too).
     const options = page.getByRole('listbox').getByRole('option');
@@ -89,38 +138,46 @@ test('nouveau compte : on tape dans le type, la liste ne garde que ce qui contie
     await expect(page.getByText('Aucun type ne correspond.').first()).toBeVisible();
     await type.press('Escape');
     await expect(type).toHaveValue(/Épargne salariale/);
-});
-
-test('nouveau bien : même liste à saisie pour les types de bien', async ({ page }) => {
-    await logIn(page, seededUser(11));
-    await page.goto('/biens/nouveau');
-    const form = page.locator('form.property-form');
-    expect((await form.boundingBox()).width).toBeLessThanOrEqual(390);
-    await page.setViewportSize({ width: 1280, height: 900 });
-    await expect.poll(async () => (await form.boundingBox()).width).toBeGreaterThan(900);
-    const type = page.getByRole('combobox', { name: 'Type' });
-    // Options of the typing list only (the other lists of the page have options too).
-    const options = page.getByRole('listbox').getByRole('option');
-
-    await type.click();
-    await expect(options).toHaveCount(12);
-    await type.fill('scpi');
-    await expect(options).toHaveCount(1);
-    await page.getByRole('option', { name: 'SCPI' }).click();
-    await expect(type).toHaveValue('SCPI');
 
     // With a choice made, a click shows the whole list again; so does the arrow of the field.
     await type.click();
-    await expect(options).toHaveCount(12);
+    await expect(options).toHaveCount(42);
     await type.press('Escape');
     await page.locator('.combobox-toggle').click();
-    await expect(options).toHaveCount(12);
+    await expect(options).toHaveCount(42);
 
-    await type.fill('RESIDENCE');
-    await expect(options).toHaveCount(2);
+    await type.fill('LIVRET');
+    const second = await options.nth(1).innerText();
     await type.press('ArrowDown');
     await type.press('Enter');
-    await expect(type).toHaveValue(/Résidence secondaire/);
+    await expect(type).toHaveValue(second);
+});
+
+test('rappel de saisie : chaque rythme ne montre que ses listes, et la page donne la date du prochain', async ({
+    page,
+}) => {
+    await logIn(page, seededUser(5));
+    await page.goto('/securite');
+    const form = page.locator('.reminder-form');
+    const shown = form.locator('select:visible');
+    await expect(form.getByRole('radio', { name: 'Jamais' })).toBeChecked();
+    await expect(shown).toHaveCount(0);
+    await form.getByRole('radio', { name: 'Chaque mois, à date fixe' }).check();
+    await expect(shown).toHaveCount(2);
+    await expect(form.getByLabel('Date', { exact: true })).toBeVisible();
+    await form.getByRole('radio', { name: 'Chaque mois, un jour de la semaine' }).check();
+    await expect(shown).toHaveCount(3);
+    await form.getByRole('radio', { name: 'Chaque semaine' }).check();
+    await expect(shown).toHaveCount(2);
+
+    await form.getByLabel('Jour', { exact: true }).selectOption({ label: 'jeudi' });
+    await form.getByLabel('Heure', { exact: true }).selectOption({ label: 'vers 20 h' });
+    await form.getByRole('button', { name: 'Enregistrer' }).click();
+    await expect(page.locator('.flash-success')).toContainText('un e-mail tous les jeudis, vers 20 h');
+    await expect(page.locator('.reminder-next')).toHaveText(
+        /^Prochain rappel : jeudi \d{2}\/\d{2}\/\d{4}, vers 20 h\.$/,
+    );
+    await expect(form.getByRole('radio', { name: 'Chaque semaine' })).toBeChecked();
 });
 
 test("saisie : les soldes d'un autre mois, choisi dans le calendrier, se copient sans être enregistrés", async ({

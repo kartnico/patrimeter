@@ -36,5 +36,5 @@ The file format is described in [Export and import](../exploitation/export.md).
 ## Resetting your portfolio
 
 To start again from scratch: **My account > Profile**, **Reset my portfolio data**. Your accounts, balances,
-properties, budgets, goals, indicators, challenges, scenarios, monthly reminder, Carbure link and family members are
+properties, budgets, goals, indicators, challenges, scenarios, entry reminder, Carbure link and family members are
 erased for good; your account and your sign-in methods are kept. First export anything you want to keep.

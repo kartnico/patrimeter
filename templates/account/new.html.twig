@@ -1,0 +1,84 @@
+{#-
+    Short form of a new account or loan of a kind (AccountKind): its type, its name and its balance; the rest is filled
+    in already, folded. Variables: kind, types (those of the kind), values, errors, holder, levels, properties (for a
+    loan), asset_id, loan_mode, current_month.
+-#}
+{% extends 'base.html.twig' %}
+{% import '_form_macros.html.twig' as f %}
+
+{%- set is_loan = types[0].nature == 'liability' -%}
+
+{% block title %}{{ kind.label|trans }}{% endblock %}
+
+{% block scripts %}<script src="{{ asset('js/add.js') }}" defer></script>{% endblock %}
+
+{% block body %}
+{{ include('account/_kind_head.html.twig', {kind: kind}, with_context = false) }}
+<form method="post" action="{{ path('app_account_create') }}" class="form sheet add-form" novalidate data-add-form>
+    <input type="hidden" name="_csrf" value="{{ csrf_token('patrimeter') }}">
+    <input type="hidden" name="famille" value="{{ kind.value }}">
+    {{ include('account/_type_choices.html.twig', {types: types, chosen: values.type_id, errors: errors}, with_context = false) }}
+    <div class="form-row">
+        <div class="field">
+            <label for="name">{{ 'Nom'|trans }} <span class="muted small">{{ '(optionnel)'|trans }}</span></label>
+            <input type="text" id="name" name="name" value="{{ values.name }}" maxlength="80" data-add-name{{ types|length == 1 ? ' placeholder="' ~ account_type_name(types[0].label) ~ '"' }}{{ f.described(errors, 'name', 'name-hint') }}>
+            {{ f.error(errors, 'name') }}
+            <p class="hint" id="name-hint">{{ 'Laissé vide, il prend le nom de son type.'|trans }}</p>
+        </div>
+        <div class="field">
+            <label for="initial_amount">{{ is_loan ? 'Capital restant dû'|trans : 'Solde actuel'|trans }} <span class="muted small">{{ '(optionnel)'|trans }}</span></label>
+            <div class="amount-field">
+                <input type="text" id="initial_amount" name="initial_amount" value="{{ values.initial_amount }}" inputmode="decimal" autocomplete="off" placeholder="{{ 0|money_input }}"{{ f.described(errors, 'initial_amount', 'amount-hint') }}>
+                <span class="amount-unit" aria-hidden="true">€</span>
+            </div>
+            {{ f.error(errors, 'initial_amount') }}
+            <p class="hint" id="amount-hint">{{ 'Enregistré comme solde %of_month%.'|trans({'%of_month%': current_month|month_of}) }}</p>
+        </div>
+    </div>
+    {% if is_loan and properties is not empty %}
+    <div class="form-row">
+        <div class="field">
+            <label for="asset_id">{{ 'Bien financé'|trans }}</label>
+            <select id="asset_id" name="asset_id"{{ f.described(errors, 'asset_id', null) }}>
+                <option value="0">{{ 'Aucun'|trans }}</option>
+                {% for property in properties %}
+                <option value="{{ property.id }}"{{ property.id == asset_id ? ' selected' }}>{{ property.name }}</option>
+                {% endfor %}
+            </select>
+            {{ f.error(errors, 'asset_id') }}
+        </div>
+        {#- For a property chosen only (app.css). -#}
+        <div class="field loan-counted">
+            <label for="loan_mode">{{ 'Le montant saisi est'|trans }}</label>
+            <select id="loan_mode" name="loan_mode">
+                <option value="prorata">{{ 'Le total, compté selon ma part'|trans }}</option>
+                <option value="own"{{ loan_mode == 'own' ? ' selected' }}>{{ 'Ma part, comptée telle quelle'|trans }}</option>
+            </select>
+        </div>
+    </div>
+    {% endif %}
+    {{ include('_holder_field.html.twig', {holder: holder, errors: errors}, with_context = false) }}
+    <details class="add-more"{{ errors.opened_on is defined or errors.level_code is defined ? ' open' }}>
+        <summary><strong>{{ 'Plus de détails'|trans }}</strong> <span class="muted small">{{ 'Date d\'ouverture, niveau de la pyramide : déjà remplis'|trans }}</span></summary>
+        <div class="form-row">
+            <div class="field">
+                <label for="opened_on">{{ 'Date d\'ouverture'|trans }}</label>
+                <input type="date" id="opened_on" name="opened_on" value="{{ values.opened_on }}" required{{ f.described(errors, 'opened_on', 'opened-hint') }}>
+                {{ f.error(errors, 'opened_on') }}
+                <p class="hint" id="opened-hint">{{ 'Il compte dans votre patrimoine à partir de ce mois.'|trans }}</p>
+            </div>
+            <div class="field">
+                <label for="level_code">{{ 'Niveau de la pyramide'|trans }}</label>
+                <select id="level_code" name="level_code"{{ f.described(errors, 'level_code', null) }}>
+                    <option value="">{{ 'Selon le type'|trans }}</option>
+                    {% for level in levels %}
+                    <option value="{{ level.value }}"{{ level.value == values.level_code ? ' selected' }}>{{ level.label|trans({}, 'levels') }}</option>
+                    {% endfor %}
+                </select>
+                {{ f.error(errors, 'level_code') }}
+            </div>
+        </div>
+    </details>
+    {{ include('_form_actions.html.twig', {submit: is_loan ? 'Ajouter le crédit'|trans : 'Ajouter le compte'|trans, cancel: path('app_accounts')}, with_context = false) }}
+</form>
+{% endblock %}

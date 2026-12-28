@@ -1,0 +1,18 @@
+{#-
+    Types of a kind, one to choose, all in sight; the only one of its kind is not asked. Its name is the one an account
+    left without a name takes (add.js shows it in the field). Variables: types, chosen (identifier), errors.
+-#}
+{% import '_form_macros.html.twig' as f %}
+{% if types|length == 1 %}
+<input type="hidden" name="type_id" value="{{ types[0].id }}">
+{% else %}
+<fieldset class="field type-choices"{{ f.described(errors, 'type_id', null) }}>
+    <legend>{{ 'Type'|trans }}</legend>
+    <div class="flow-filter-options">
+        {% for type in types %}
+        <label><input type="radio" name="type_id" value="{{ type.id }}" data-name="{{ account_type_name(type.label) }}" required{{ type.id ~ '' == chosen ? ' checked' }}> {{ account_type_label(type.code, type.label) }}</label>
+        {% endfor %}
+    </div>
+    {{ f.error(errors, 'type_id') }}
+</fieldset>
+{% endif %}

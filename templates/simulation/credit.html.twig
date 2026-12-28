@@ -28,7 +28,7 @@
     <h1>{{ 'Simulation'|trans }}</h1>
     {{ include('simulation/_tabs.html.twig', {current: 'credit'}, with_context = false) }}
 </div>
-<p class="page-intro">{{ 'Et si vous empruntiez ? À partir de votre budget de %month%, voyez ce que coûterait un crédit et la place que prendrait sa mensualité. Vos données ne sont pas modifiées.'|trans({'%month%': situation.month|month_label}) }}</p>
+<p class="page-intro">{{ 'Et si vous empruntiez ? À partir de votre budget %of_month%, voyez ce que coûterait un crédit et la place que prendrait sa mensualité. Vos données ne sont pas modifiées.'|trans({'%of_month%': situation.month|month_of}) }}</p>
 
 <section class="sim-scenarios" aria-labelledby="credit-examples-title">
     <h2 id="credit-examples-title">{{ 'Exemples à la mesure de vos revenus'|trans }}</h2>

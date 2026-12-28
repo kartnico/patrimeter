@@ -32,7 +32,7 @@ final class BudgetSankeySvgTest extends TestCase
         self::assertSame(0, self::withClass($nodes, 'is-savings'));
         self::assertSame(0, self::withClass($nodes, 'is-overrun'));
         self::assertCount(8, self::classes($doc, 'path', 'sankey-link'), '2 + 3 + 3 flux');
-        self::assertStringContainsString('Revenus de Alex <b>', html_entity_decode($svg), 'prénom échappé, puis restitué');
+        self::assertStringContainsString('Revenus d’Alex <b>', html_entity_decode($svg), 'prénom échappé, puis restitué');
         self::assertStringContainsString('Logement', $svg);
         self::assertStringNotContainsString('Vacances', $svg);
         self::assertStringContainsString('Sam · ', html_entity_decode($svg), 'catégorie propre : adulte et montant en seconde ligne');
@@ -68,7 +68,7 @@ final class BudgetSankeySvgTest extends TestCase
     {
         self::assertStringContainsString('>Revenus</tspan>', self::render(self::singleParent([])));
         $svg = self::render(self::singleParent([1 => 30_000]));
-        self::assertStringContainsString('>Revenus de Alex</tspan>', $svg);
+        self::assertStringContainsString('>Revenus d’Alex</tspan>', $svg);
         self::assertStringContainsString('data-part="member-child-1"', $svg);
     }
 

@@ -152,7 +152,7 @@ final class AdminAccessTest extends FunctionalTestCase
         self::assertSelectorTextContains('.admin-facts', 'Archive sur Linux');
         self::assertSelectorExists('.admin-config a[href="/admin/reglages#setting-SMTP_HOST"]');
         self::assertSelectorExists('.admin-config a[href="/admin/reglages#setting-ADMIN_EMAIL"]');
-        self::assertSelectorExists('[data-version-check="https://api.github.com/repos/kartnico/patrimeter/releases/latest"]');
+        self::assertSelectorExists('[data-version-check="https://api.github.com/repos/kartzone-org/patrimeter/releases/latest"]');
         self::assertStringContainsString("connect-src 'self' https://api.github.com;", (string) $this->client->getResponse()->headers->get('Content-Security-Policy'));
 
         $this->client->request('GET', '/admin/journal');

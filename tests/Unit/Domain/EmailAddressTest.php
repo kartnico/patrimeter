@@ -30,6 +30,11 @@ final class EmailAddressTest extends TestCase
         yield 'point en tête' => ['.a@example.com'];
         yield 'point en fin de partie locale' => ['a.@example.com'];
         yield 'trop longue' => [str_repeat('a', 245) . '@example.fr'];
+        // Refused here, before any library reads them (egulias/email-validator up to 4.0.5: GHSA-gqww-hx7q-rvqm, GHSA-8fc8-4g95-gg3h).
+        yield 'commande SMTP entre guillemets' => ["\"a\r\nRCPT TO:<b@example.fr>\r\n\"@example.fr"];
+        yield 'commande SMTP dans un commentaire' => ["a(\r\nRCPT TO:<b@example.fr>)@example.fr"];
+        yield 'commande SMTP dans un domaine littéral' => ["a@[\r\nRCPT TO:<b@example.fr>]"];
+        yield 'domaine fait de milliers de signes combinants' => ['a@x' . str_repeat("\u{0301}", 60000) . '.fr'];
     }
 
     #[DataProvider('invalidAddresses')]

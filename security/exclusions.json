@@ -1,4 +1,4 @@
 {
-    "description": "Exclusions de la barrière de sécurité (tools/security-gate.php). Chacune : tool, id, path facultatif, reason obligatoire, expires (AAAA-MM-JJ). Passée sa date, l'exclusion ne s'applique plus. Outils : npm-audit, trivy, semgrep, zap, nuclei, gitlab, dependency-audit (id : l'avis, path : le paquet), dependency-review (id : écosystème:paquet), github (alertes du dépôt public : id : règle, type de secret ou avis ; path : fichier ou paquet).",
+    "description": "Exclusions de la barrière de sécurité (tools/security-gate.php). Chacune : tool, id, path facultatif, reason obligatoire, expires (AAAA-MM-JJ). Passée sa date, l'exclusion ne s'applique plus. Outils : npm-audit, trivy, semgrep, zap, nuclei, gitlab, dependency-audit (id : l'avis, path : le paquet), dependency-review (id : écosystème:paquet), github (alertes du dépôt public : id : type de secret ou avis ; path : paquet).",
     "exclusions": []
 }

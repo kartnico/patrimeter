@@ -45,7 +45,7 @@ first accounts) change language too; those you wrote stay yours.
 
 **Why does the "Monthly update" menu have a red dot?**
 No balance of the current month is entered yet: the dot reminds you, and disappears as soon as you enter it. An
-email reminder is also possible ([My account, monthly reminder](securite.md#monthly-reminder)).
+email reminder is also possible ([My account, entry reminder](securite.md#entry-reminder)).
 
 **Where are my savings goals?**
 **Goals** menu to follow them; **Monthly update**, **Goals** tab, to create and change them

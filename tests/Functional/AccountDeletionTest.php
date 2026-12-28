@@ -69,7 +69,7 @@ final class AccountDeletionTest extends FunctionalTestCase
             foreach (['savings_goals', 'custom_indicators', 'carbure_links', 'simulation_scenarios', 'projection_scenarios', 'credit_scenarios'] as $table) {
                 $connection->insert($table, ['user_id' => $user->value, 'ciphertext' => 'sealed']);
             }
-            $connection->insert('entry_reminders', ['user_id' => $user->value, 'day' => 5, 'locale' => 'fr']);
+            $connection->insert('entry_reminders', ['user_id' => $user->value, 'rhythm' => 'date:5', 'hour' => 9, 'locale' => 'fr', 'handled_until' => '']);
             self::service(GameRepository::class)->saveSavingsRateTarget($user, 20);
         }
         $portfolioTables = [];

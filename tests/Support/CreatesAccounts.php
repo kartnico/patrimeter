@@ -116,7 +116,7 @@ trait CreatesAccounts
                 'precaution_months' => 3,
                 'categories' => [
                     ['name' => 'Logement', 'group' => 'needs', 'adult' => null, 'lines' => [['ref' => 10, 'name' => 'Loyer', 'child_ref' => null, 'account_ref' => null]]],
-                    ['name' => 'Épargne', 'group' => 'savings', 'adult' => null, 'lines' => [['ref' => 11, 'name' => 'Livret', 'child_ref' => 1, 'account_ref' => 1]]],
+                    ['name' => 'Épargne', 'group' => 'savings', 'adult' => null, 'lines' => [['ref' => 11, 'name' => 'Versement mensuel', 'child_ref' => 1, 'account_ref' => 1]]],
                 ],
                 'months' => [[
                     'month' => '2026-10', 'incomes' => [['adult' => 1, 'amount_cents' => $income]], 'split_rule' => 'income',

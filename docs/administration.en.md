@@ -72,7 +72,7 @@ for it, not the server: the server needs no Internet access. The browser must be
 on the computer's firewall or proxy, if needed):
 
 ```text
-https://api.github.com/repos/kartnico/patrimeter/releases/latest
+https://api.github.com/repos/kartzone-org/patrimeter/releases/latest
 ```
 
 Without access, the page says "latest version unknown"; nothing is sent but this request.

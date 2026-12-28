@@ -15,7 +15,7 @@ use Patrimeter\Security\Vault\VaultLockedException;
 use Patrimeter\Tests\Support\IntegrationTestCase;
 use Patrimeter\Tests\Support\TestUsers;
 
-/** Challenges encrypted with the key of their owner, the entry streak readable without it (monthly reminder). */
+/** Challenges encrypted with the key of their owner, the entry streak readable without it (entry reminder). */
 final class GameRepositoryTest extends IntegrationTestCase
 {
     public function testOnlyTheOwnersKeyOpensTheChallenges(): void
@@ -34,7 +34,7 @@ final class GameRepositoryTest extends IntegrationTestCase
 
         self::service(Vault::class)->reset();
         self::assertTrue($game->isEnabled($owner));
-        self::assertSame(2, $game->streakStars($owner), 'for the monthly reminder, sent without the key');
+        self::assertSame(2, $game->streakStars($owner), 'for the entry reminder, sent without the key');
         $this->expectException(VaultLockedException::class);
         $game->stars($owner);
     }

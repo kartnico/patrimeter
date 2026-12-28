@@ -135,6 +135,18 @@ final class TranslationCompletenessTest extends KernelTestCase
         self::assertSame(['CsvImport.php: Crédit appartement', 'DemoPortfolio.php: Crédit résidence'], $untranslated);
     }
 
+    /**
+     * "de" is written "d’" before a name or a month that starts with a vowel: a sentence takes the complement whole,
+     * %of_name% (name_of, OfName) or %of_month% (month_of). Only a figure or a file may follow "de" itself.
+     */
+    public function testNoSentenceForgetsTheElision(): void
+    {
+        $figures = 'amount|before|count|current|file|from|gap|inflation|min|minutes|percent|recommended|share|start|target|to|year';
+        foreach (array_keys($this->catalogue()->all('messages') + $this->catalogue()->all('validators')) as $sentence) {
+            self::assertDoesNotMatchRegularExpression("/\\b(?:de|que) %(?!(?:$figures)%)/iu", (string) $sentence);
+        }
+    }
+
     /** What nothing displays any more leaves the translations too. */
     public function testEveryTranslationIsUsed(): void
     {
@@ -174,7 +186,6 @@ final class TranslationCompletenessTest extends KernelTestCase
             ...array_map(static fn(GoalScope $scope): string => $scope->label(), GoalScope::cases()),
             ...array_merge(...array_map(static fn(CreditExample $example): array => [$example->label(), $example->rule()], CreditExample::cases())),
             ...array_column(HistoryChart::PERIODS, 0),
-            ...array_values(HistoryChart::MODES),
             ...self::journalLabels(),
             WealthDistribution::SOURCE, WealthDistribution::REFERENCE,
             WorldWealthDistribution::SOURCE, WorldWealthDistribution::REFERENCE,

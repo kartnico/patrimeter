@@ -14,8 +14,8 @@
 site_name = "Patrimeter"
 site_description = "Suivi mensuel du patrimoine net, affiché en pyramide"
 site_url = "https://docs.patrimeter.fr/fr/"
-repo_url = "https://github.com/kartnico/patrimeter"
-repo_name = "kartnico/patrimeter"
+repo_url = "https://github.com/kartzone-org/patrimeter"
+repo_name = "kartzone-org/patrimeter"
 docs_dir = "fr"
 site_dir = "site/fr"
 copyright = "Patrimeter, sous licence MIT"
@@ -64,6 +64,7 @@ nav = [
   ] },
   { "Versions" = "CHANGELOG.md" },
   { "Sécurité" = "SECURITY.md" },
+  { "Site officiel" = "https://patrimeter.fr/" },
 ]
 
 [project.extra]

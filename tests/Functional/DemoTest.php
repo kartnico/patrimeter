@@ -148,6 +148,17 @@ final class DemoTest extends FunctionalTestCase
         self::assertStringContainsString('Livret A', (string) $this->client->getResponse()->getContent());
     }
 
+    /** Anyone can open the demonstration: the address the server writes from, often that of its owner, stays out of its pages. */
+    public function testTheDemoDoesNotGiveAwayTheAddressOfTheServer(): void
+    {
+        $this->startDemo();
+        foreach (['/securite', '/securite/connexion', '/securite/agents-ia', '/famille', '/budget/carbure', '/donnees'] as $page) {
+            $this->client->request('GET', $page);
+            self::assertResponseIsSuccessful($page);
+            self::assertStringNotContainsString('patrimeter@localhost', $this->body(), $page);
+        }
+    }
+
     /** Every link shown to a demonstration opens its page: none leads to a refusal. */
     public function testEveryLinkShownInTheDemoOpens(): void
     {

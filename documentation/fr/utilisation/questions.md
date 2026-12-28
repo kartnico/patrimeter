@@ -43,7 +43,7 @@ budget, premiers comptes) changent aussi de langue ; ceux que vous avez écrits 
 
 **Pourquoi le menu « Saisie du mois » porte-t-il un point rouge ?**
 Aucun solde du mois en cours n'est encore saisi : le point vous le rappelle, et disparaît dès la saisie. Un rappel par
-e-mail est aussi possible ([Mon compte, rappel mensuel](securite.md#rappel-mensuel)).
+e-mail est aussi possible ([Mon compte, rappel de saisie](securite.md#rappel-de-saisie)).
 
 **Où sont mes objectifs d'épargne ?**
 Menu **Objectifs** pour les suivre ; **Saisie du mois**, onglet **Objectifs**, pour les créer et les modifier

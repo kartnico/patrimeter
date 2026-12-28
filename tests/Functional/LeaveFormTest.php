@@ -18,9 +18,11 @@ final class LeaveFormTest extends FunctionalTestCase
     /** @return iterable<string, array{string, string, string}> what the form is for => its page, its button, where « Annuler » leads */
     public static function forms(): iterable
     {
-        yield 'a new account' => ['/comptes/nouveau', 'Créer le compte', '/comptes'];
+        yield 'a new account' => ['/comptes/nouveau?famille=livret', 'Ajouter le compte', '/comptes'];
+        yield 'a new loan' => ['/comptes/nouveau?famille=credit', 'Ajouter le crédit', '/comptes'];
+        yield 'a new account of any type' => ['/comptes/nouveau?famille=autre', 'Créer le compte', '/comptes'];
         yield 'an account' => ['/comptes/{account}', 'Enregistrer', '/comptes'];
-        yield 'a new property' => ['/biens/nouveau', 'Créer le bien', '/biens'];
+        yield 'a new property' => ['/biens/nouveau', 'Ajouter le bien', '/biens'];
         yield 'a new goal' => ['/saisie/objectifs/nouveau', 'Créer l\'objectif', '/saisie/objectifs'];
         yield 'a new indicator' => ['/indicateurs', 'Créer l\'indicateur', '/indicateurs'];
         yield 'a new category' => ['/budget/foyer', 'Créer la catégorie', '/budget/foyer'];

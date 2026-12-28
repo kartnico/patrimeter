@@ -37,6 +37,6 @@ Le format du fichier est décrit dans [Export et import](../exploitation/export.
 ## Réinitialiser le patrimoine
 
 Pour repartir de zéro : **Mon compte > Profil**, **Réinitialiser mes données patrimoniales**. Vos comptes, soldes,
-biens, budgets, objectifs, indicateurs, défis, scénarios, rappel mensuel, lien Carbure et membres de la famille sont
+biens, budgets, objectifs, indicateurs, défis, scénarios, rappel de saisie, lien Carbure et membres de la famille sont
 effacés définitivement ; votre compte et vos moyens de connexion sont conservés. Exportez d'abord ce que vous voulez
 garder.

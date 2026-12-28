@@ -45,8 +45,8 @@ final class NavigationTest extends FunctionalTestCase
         // No assets menu: the only menu of the navigation is "More", on a phone.
         self::assertSelectorNotExists('nav.nav details:not(.nav-more)');
         $links = $crawler->filter('.page-head .page-head-links a.btn-small');
-        self::assertSame(['/comptes', '/biens', '/indicateurs'], $links->each(static fn($link): ?string => $link->attr('href')));
-        self::assertSame(['Comptes', 'Biens immobiliers', 'Indicateurs'], $links->each(static fn($link): string => $link->text()));
+        self::assertSame(['/comptes/nouveau', '/comptes', '/biens', '/indicateurs'], $links->each(static fn($link): ?string => $link->attr('href')));
+        self::assertSame(['+ Ajouter', 'Comptes', 'Biens immobiliers', 'Indicateurs'], $links->each(static fn($link): string => $link->text()));
     }
 
     public function testTopBarShowsTheCurrentMonthInItsMiddle(): void

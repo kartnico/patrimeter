@@ -14,7 +14,7 @@ Synology NAS: [Installing on Synology, § 5](synology.en.md#5-updating).
 ## 2. On Linux
 
 Download the archive and its checksum into `/tmp`, from the files attached to the
-[latest version on GitHub](https://github.com/kartnico/patrimeter/releases/latest), then, as **root**:
+[latest version on GitHub](https://github.com/kartzone-org/patrimeter/releases/latest), then, as **root**:
 
 <!-- ci:update -->
 ```sh

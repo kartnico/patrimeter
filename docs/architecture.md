@@ -47,7 +47,7 @@ flowchart LR
   membres importés, périmètres famille, membre ou ce compte, portefeuille et budget réunis), `Goals/` les objectifs
   d'épargne (`SavingsGoals` : création, modification, suivi), `Game/` les défis (`Game` mesure le mois et garde les
   meilleures étoiles, `GameView` prépare la page, `NextStar` choisit la prochaine étoile à viser), `Demo/` le mode
-  démonstration (`DemoAccounts`, `DemoPortfolio` : données d'exemple), `Reminder/` le rappel mensuel par e-mail
+  démonstration (`DemoAccounts`, `DemoPortfolio` : données d'exemple), `Reminder/` le rappel de saisie par e-mail
   (`EntryReminders`), `Supervision/` l'état servi à la supervision, `Simulation/` la page Simulation et la saisie des
   scénarios (`IncomeSimulation` : situation du foyer tirée du budget et du patrimoine du mois, scénarios prêts et
   enregistrés ; `ScenarioForm` : réglages lus dans le corps d'un formulaire POST, jamais dans l'adresse). Le calcul,
@@ -93,16 +93,18 @@ flowchart LR
   `AccountGateSubscriber`). Pas de webhook : l'état est relu chez Stripe sur la page de l'abonnement, par une tâche
   planifiée et, si elle ne tourne pas, au premier retour de l'utilisateur après la fin de la période payée.
 - **`src/Twig/`** : dessins SVG faits sur le serveur, sans bibliothèque ni style en ligne : pyramide (`PyramidSvg`),
-  flux du budget et d'un objectif (`BudgetSankeySvg`, `GoalFlowSvg`, sur le dessin commun `Flow\FlowDiagram`), jauge de
-  l'épargne de précaution (`PrecautionGaugeSvg`), projection à long terme (`ProjectionSvg`), réserves et bandes des
-  scénarios de la simulation (`SimulationSvg`), QR code du TOTP (`QrCodeSvg`) et icônes (`Icons`). Les graphiques de la
-  simulation et les flux sont dessinés deux fois, pour un ordinateur et pour un téléphone (`ChartFrame`,
-  `Flow\FlowFrame`). Objectifs (`GoalVisuals` : flux, `GoalAdvice` : ce qu'il y a à faire, `GoalFigures` : détail du
-  calcul, données de la courbe tracée par Chart.js, chargé à l'ouverture du détail), données du sélecteur de mois
-  (`MonthPicker`), formats de la langue (`AppExtension`), navigation (`NavigationExtension` ; `EntryDueExtension` met en
-  évidence la saisie du mois non faite), défis (`GameExtension`, médailles `MedalSvg`), démonstration et visite guidée
-  (`DemoExtension`), version en pied de page (`VersionExtension`) et lien vers la documentation
-  (`DocumentationExtension`). Le périmètre d'un compte famille est retenu en session (`Http\PerimeterSelection`).
+  courbe du patrimoine (`WealthCurveSvg`, points préparés par `Http\HistoryChart` ; `curve.js` lit les chiffres du mois
+  pointé), flux du budget et d'un objectif (`BudgetSankeySvg`, `GoalFlowSvg`, sur le dessin commun `Flow\FlowDiagram`),
+  jauge de l'épargne de précaution (`PrecautionGaugeSvg`), projection à long terme (`ProjectionSvg`), réserves et bandes
+  des scénarios de la simulation (`SimulationSvg`), QR code du TOTP (`QrCodeSvg`) et icônes (`Icons`). La courbe, les
+  graphiques de la simulation et les flux sont dessinés deux fois, pour un ordinateur et pour un téléphone
+  (`ChartFrame`, `Flow\FlowFrame`). Objectifs (`GoalVisuals` : flux, `GoalAdvice` : ce qu'il y a à faire,
+  `GoalFigures` : détail du calcul, données de la courbe tracée par Chart.js, chargé à l'ouverture du détail), données
+  du sélecteur de mois (`MonthPicker`), formats de la langue (`AppExtension`), navigation (`NavigationExtension` ;
+  `EntryDueExtension` met en évidence la saisie du mois non faite), défis (`GameExtension`, médailles `MedalSvg`),
+  démonstration et visite guidée (`DemoExtension`), version en pied de page (`VersionExtension`) et lien vers la
+  documentation (`DocumentationExtension`). Le périmètre d'un compte famille est retenu en session
+  (`Http\PerimeterSelection`).
 
 ## Cycle d'une requête
 
@@ -213,9 +215,11 @@ déplacée vers un autre compte ne se déchiffre pas ([encryption.md](encryption
   français. Le bouton à côté du thème affiche la langue en cours et ouvre un menu (`<details>`, utilisable sans
   JavaScript ; `app.js` le ferme au clic à côté ou avec Échap) dont chaque langue est un bouton de formulaire
   (`POST /langue`, `LocaleController`, accessible sans connexion).
-- Noms que Patrimeter écrit lui-même dans les données (budget suggéré, premiers comptes, exemples de la démonstration) :
-  enregistrés dans la langue du jour, ils suivent celle que l'on choisit ensuite (`GivenNames`, appelé par
-  `LocaleController`). Les noms saisis par l'utilisateur ne changent jamais.
+- Noms que Patrimeter écrit lui-même dans les données (budget suggéré, premiers comptes, comptes ajoutés sans nom avec
+  `NewAccountNames`, exemples de la démonstration) : enregistrés dans la langue du jour, ils suivent celle que l'on
+  choisit ensuite (`GivenNames`, appelé par `LocaleController`). Les noms saisis par l'utilisateur ne changent jamais.
+- « de » s'élide devant une voyelle (« d’Emma », « d’octobre ») : une phrase prend le complément entier, `%of_name%`
+  (`OfName`, filtre `name_of`) ou `%of_month%` (`Month::ofLabel()`, filtre `month_of`), jamais « de %name% ».
 - Textes construits en PHP : `t()` (TranslatableMessage), et `Http\Sentences` pour une suite de phrases (« Trop de
   tentatives. » puis le délai) ; ils se traduisent à l'affichage, messages flash compris. Formats des montants, des
   pourcentages, des dates et des mois selon la langue (`Money`, `Month`, filtres de `AppExtension`).
@@ -231,7 +235,7 @@ Schéma : [`migrations/`](../migrations/).
 | Table | Contenu |
 |---|---|
 | `levels` | les six niveaux de la pyramide (référentiel) |
-| `account_types` | les 38 types de comptes prédéfinis, avec niveau et nature par défaut |
+| `account_types` | les types de comptes prédéfinis, avec niveau et nature par défaut |
 | `users` | utilisateurs : e-mail, empreinte Argon2id, confirmation, secret TOTP chiffré, tampon de session |
 | `backup_codes` | empreintes HMAC des codes de secours, date d'utilisation |
 | `one_time_tokens` | jetons envoyés par e-mail : sélecteur, empreinte SHA-256 du vérificateur, expiration |
@@ -239,7 +243,7 @@ Schéma : [`migrations/`](../migrations/).
 | `user_sessions` | sessions ouvertes : adresse IP, navigateur, début, dernière activité, déconnexion (12 h après la dernière activité) |
 | `savings_goals` | objectifs d'épargne chiffrés ; leur suivi (`Domain\Goal\GoalProgress`) se calcule des relevés |
 | `custom_indicators` | indicateurs personnalisés chiffrés ; leurs valeurs (`Domain\Indicator\CustomIndicator`) se calculent des relevés |
-| `entry_reminders` | rappel mensuel de saisie choisi par l'utilisateur (jour, langue, dernier envoi) ; envoyé par les tâches planifiées |
+| `entry_reminders` | rappel de saisie choisi par l'utilisateur (rythme, heure, langue, dernier envoi) ; envoyé par les tâches planifiées |
 | `subscriptions` | mode abonnement : état de l'accès de chacun et identifiants Stripe, relus chez Stripe |
 | `demo_accounts` | comptes de démonstration (`DEMO_MODE`) et leur fin : supprimés avec leurs données à la déconnexion ou une fois expirés |
 | `key_envelopes` | enveloppes de la clé de données (mot de passe, passkey, clé de récupération) |

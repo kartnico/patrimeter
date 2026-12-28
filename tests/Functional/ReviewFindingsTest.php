@@ -173,7 +173,7 @@ final class ReviewFindingsTest extends FunctionalTestCase
         // With an account: without any, the pages stay on the current month.
         self::createAccount('Livret A', 'livret_a', '2020-01-01');
         $this->logIn();
-        foreach (['/?mois=1900-01', '/?mois=1900-03', '/saisie?mois=1900-03', '/?mois=1900-03&periode=tout&vue=niveaux'] as $path) {
+        foreach (['/?mois=1900-01', '/?mois=1900-03', '/saisie?mois=1900-03', '/?mois=1900-03&periode=tout'] as $path) {
             $this->client->request('GET', $path);
             self::assertResponseIsSuccessful($path);
         }
@@ -190,7 +190,7 @@ final class ReviewFindingsTest extends FunctionalTestCase
     public function testInvalidTextInAPropertyOrPasskeyNameIsNotAServerError(): void
     {
         $this->logIn();
-        $type = $this->client->request('GET', '/biens/nouveau')->filter('select#type_id option')->last()->attr('value');
+        $type = $this->client->request('GET', '/biens/nouveau')->filter('input[name="type_id"]')->last()->attr('value');
 
         $this->submit('/biens/nouveau', ['name' => "\xFF", 'type_id' => $type, 'opened_on' => '2025-01-01', 'value' => '1000', 'share' => '100'], '/biens/nouveau');
         self::assertResponseStatusCodeSame(Response::HTTP_UNPROCESSABLE_ENTITY);

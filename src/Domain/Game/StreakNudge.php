@@ -7,7 +7,7 @@ namespace Patrimeter\Domain\Game;
 use Patrimeter\Domain\Month;
 
 /**
- * What entering the balances of a month would bring to the entry streak: for the monthly reminder email, written from
+ * What entering the balances of a month would bring to the entry streak: for the entry reminder email, written from
  * the months entered alone (never an amount). A star is new only above the best ones already kept.
  */
 final class StreakNudge

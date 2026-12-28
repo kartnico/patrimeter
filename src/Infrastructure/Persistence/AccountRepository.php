@@ -54,6 +54,12 @@ final class AccountRepository
         });
     }
 
+    /** @return list<string> */
+    public function names(UserId $owner): array
+    {
+        return array_map(static fn(Account $account): string => $account->name, $this->all($owner));
+    }
+
     public function hasAny(UserId $owner): bool
     {
         return $this->connection->fetchOne('SELECT 1 FROM accounts WHERE user_id = ? LIMIT 1', [$owner->value]) !== false;

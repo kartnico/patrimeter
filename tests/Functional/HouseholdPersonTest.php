@@ -29,11 +29,11 @@ final class HouseholdPersonTest extends FunctionalTestCase
 
     public function testTheFormsOfferTheHouseholdsPeople(): void
     {
-        $crawler = $this->client->request('GET', '/comptes/nouveau');
+        $crawler = $this->client->request('GET', '/comptes/nouveau?famille=livret');
         self::assertSelectorNotExists('#holder', 'no household yet');
 
         $this->household();
-        $crawler = $this->client->request('GET', '/comptes/nouveau');
+        $crawler = $this->client->request('GET', '/comptes/nouveau?famille=livret');
         self::assertSame(['Camille et Sam', 'Camille', 'Sam', 'Léa'], $crawler->filter('#holder option')->each(static fn($option): string => $option->text()));
         self::assertSame('couple', $crawler->filter('#holder option[selected]')->attr('value'), 'the household by default');
         self::assertInputValueSame('holder_share', '50');
@@ -62,7 +62,7 @@ final class HouseholdPersonTest extends FunctionalTestCase
         $crawler = $this->client->request('GET', '/biens/nouveau');
         $this->client->submit($crawler->filter('main form')->form([
             'name' => 'Studio de Léa', 'type_id' => (string) self::queryInt("SELECT id FROM account_types WHERE code = 'lmnp'"),
-            'value' => '100000', 'share' => '100', 'holder' => 'enfant-1',
+            'value' => '100000', 'share' => '100', 'holder' => 'enfant-1', 'financed' => 'oui',
             'loans[0][name]' => 'Prêt du studio', 'loans[0][amount]' => '40000',
         ]));
         self::assertResponseRedirects('/biens', Response::HTTP_SEE_OTHER);

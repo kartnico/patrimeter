@@ -212,7 +212,7 @@
         {%- if result.jointAccount.fixed -%}
         {{ 'Compte joint : la répartition est fixe, %share% pour %name% ; elle ne suivra pas la baisse de revenu.'|trans({'%share%': (result.jointAccount.shareBefore / 10000)|percent(1), '%name%': sim_partner}) }}
         {%- else -%}
-        {{ 'Compte joint : réparti selon les revenus, la part de %name% passerait de %before% à %after%.'|trans({'%name%': sim_partner, '%before%': (result.jointAccount.shareBefore / 10000)|percent(1), '%after%': (result.jointAccount.shareAtWorst / 10000)|percent(1)}) }}
+        {{ 'Compte joint : réparti selon les revenus, la part %of_name% passerait de %before% à %after%.'|trans({'%of_name%': sim_partner|name_of, '%before%': (result.jointAccount.shareBefore / 10000)|percent(1), '%after%': (result.jointAccount.shareAtWorst / 10000)|percent(1)}) }}
         {%- endif %}
         <a href="{{ path('app_budget_entry') }}">{{ 'Revoir la répartition'|trans }}</a>
     </p>

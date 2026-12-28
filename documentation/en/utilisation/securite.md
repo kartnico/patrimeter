@@ -8,7 +8,7 @@ The **My account** page gathers all the settings, in tabs:
 
 | Tab | For |
 |---|---|
-| Profile | Address, password, [monthly reminder](#monthly-reminder), [language of the emails](#language-of-the-emails), [your data](donnees.md), [deleting the account](#deleting-your-account) |
+| Profile | Address, password, [entry reminder](#entry-reminder), [language of the emails](#language-of-the-emails), [your data](donnees.md), [deleting the account](#deleting-your-account) |
 | Sign-in and security | Second factor, passkeys, [open sessions](#open-sessions), [trusted browsers](#trusted-browsers), sign-in log |
 | Accounts | Your [accounts and loans](comptes.md) |
 | Real estate | Your [properties](biens.md) |
@@ -48,11 +48,20 @@ Never tick it on a shared computer.
 **Trusted browsers**, in the **Sign-in and security** tab, lists them; **Remove** removes one. Changing your password
 removes them all.
 
-## Monthly reminder
+## Entry reminder
 
-In the Profile tab, tick **Receive the reminder** and choose a day of the month. On that day, if the month has not
-been entered yet, Patrimeter sends you an email with a link to the entry. The reminder contains no amount; a link at
-the bottom of the email turns it off.
+In the Profile tab, **Entry reminder** sends you an email, with a link to the entry, if the balances of the month are not
+entered yet. Answer **When?**:
+
+| Choice | Examples |
+|---|---|
+| **Never** | no email (initial setting) |
+| **Every month, on a set date** | the 25th, the last day |
+| **Every month, on a day of the week** | the first Monday, the last Friday |
+| **Every week** | every Monday, as long as the month is not entered |
+
+Choose the time too, from 7:00 to 21:00. Once the setting is saved, **Next reminder** gives its date. The reminder contains
+no amount; a link at the bottom of the email turns it off.
 
 Add the sender's address, shown in the section, to your contacts so that the reminder does not land in spam.
 

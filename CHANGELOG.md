@@ -4,6 +4,47 @@ Toutes les évolutions notables de Patrimeter sont consignées ici, une ligne pa
 [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numérotation :
 [versionnage sémantique](https://semver.org/lang/fr/).
 
+## [4.8.0] - 2026-12-28
+
+### ⚠️ Installation
+
+- build(docker): l'image est maintenant sur GitHub : dans .env, remplacez la ligne PATRIMETER_IMAGE par
+  PATRIMETER_IMAGE=ghcr.io/kartzone-org/patrimeter:latest
+
+### 🔒 Sécurité
+
+- security(dépendances): la bibliothèque qui lit les adresses e-mail corrige deux failles, que Patrimeter arrêtait déjà
+
+### ✨ Nouveautés
+
+- feat(patrimoine): en bas de la page, l'historique devient une courbe : patrimoine net, patrimoine brut et dettes
+- feat(patrimoine): les chiffres de chaque mois se lisent au-dessus de la courbe, à la souris, au doigt ou au clavier
+- feat(patrimoine): une icône sur la courbe marque un bien ajouté ou un crédit terminé
+- feat(patrimoine): « Et demain ? » prolonge la même courbe, et chaque événement ponctuel peut s'en retirer
+- feat(comptes): « + Ajouter » demande ce que vous ajoutez, en mots de tous les jours, avec une recherche
+- feat(comptes): le formulaire ne demande que l'essentiel ; sans nom, un compte prend celui de son type
+- feat(biens): un bien ne demande ses crédits que s'il en a, et un nouveau crédit se rattache aussitôt à son bien
+- feat(rappel): le rappel de saisie se règle à date fixe, le 1er lundi du mois ou tous les lundis, à l'heure de votre choix
+- feat(démo): le foyer d'exemple achète sa résidence principale, visible sur la courbe
+- feat(docker): l'installation ne demande plus d'écrire l'adresse de l'image
+
+### 🐛 Corrections
+
+- fix(français): « de » s'élide devant une voyelle, « Revenus d’Emma » et « soldes d’octobre »
+- fix(démo): l'adresse d'envoi des e-mails du serveur ne s'y affiche plus
+- fix(versions): les notes publiées sur GitHub gardent une ligne par changement
+- fix(versions): l'annonce quotidienne d'une nouvelle version suit un dépôt déplacé, et fonctionne avec GitLab
+
+### 📚 Documentation
+
+- docs(site): un lien vers le site officiel, patrimeter.fr, dans le menu et sur la page d'accueil
+- docs(github): le code public passe dans l'organisation kartzone-org, github.com/kartzone-org/patrimeter
+
+### Autres changements
+
+- ci(runners): les contrôles se partagent entre quatre serveurs
+- ci(github): les contrôles de sécurité ne demandent rien d'activer sur GitHub, ni GitHub Actions ni CodeQL
+
 ## [4.7.0] - 2026-12-27
 
 ### 🔒 Sécurité
@@ -455,7 +496,7 @@ bleu pour ce qui vient, orange pour ce qui manque, gris pour ce qui dépasse ou 
 - **Alertes du dépôt GitHub public** relues chaque jour : analyse **CodeQL**, **détection de secrets** et alertes
   **Dependabot** de vulnérabilités et de logiciels malveillants, avec un jeton en lecture seule. CodeQL ne peut tourner
   dans le pipeline GitLab : ses conditions d'utilisation réservent l'usage automatisé gratuit au code hébergé et maintenu
-  sur GitHub.com ([CodeQL et alertes du dépôt public](docs/ci.md#codeql-et-alertes-du-depot-public)).
+  sur GitHub.com ([CodeQL et alertes du dépôt public](docs/ci.md#alertes-du-depot-public)).
 - **Secrets cherchés dans les couches de l'image publiée** (Trivy), en plus de Gitleaks et de la détection de secrets
   de GitLab sur le dépôt ; un secret trouvé bloque la publication.
 - **Inscription fermée sans envoi d'e-mails tant que des domaines sont autorisés** : sans SMTP, une inscription se
@@ -2405,34 +2446,35 @@ Première version : PHP natif, SQLite, mono-utilisateur.
 - Authentification par mot de passe unique (Argon2id), limitation des tentatives, sessions
   durcies, jeton CSRF, en-têtes de sécurité dont une CSP stricte.
 
-[4.7.0]: https://github.com/kartnico/patrimeter/compare/v4.6.0...v4.7.0
-[4.6.0]: https://github.com/kartnico/patrimeter/compare/v4.5.0...v4.6.0
-[4.5.0]: https://github.com/kartnico/patrimeter/compare/v4.4.1...v4.5.0
-[4.4.1]: https://github.com/kartnico/patrimeter/compare/v4.4.0...v4.4.1
-[4.4.0]: https://github.com/kartnico/patrimeter/compare/v4.3.0...v4.4.0
-[4.3.0]: https://github.com/kartnico/patrimeter/compare/v4.2.2...v4.3.0
-[4.2.2]: https://github.com/kartnico/patrimeter/compare/v4.2.1...v4.2.2
-[4.2.1]: https://github.com/kartnico/patrimeter/compare/v4.2.0...v4.2.1
-[4.2.0]: https://github.com/kartnico/patrimeter/compare/v4.1.0...v4.2.0
-[4.1.0]: https://github.com/kartnico/patrimeter/compare/v4.0.2...v4.1.0
-[4.0.2]: https://github.com/kartnico/patrimeter/compare/v4.0.1...v4.0.2
-[4.0.1]: https://github.com/kartnico/patrimeter/compare/v4.0.0...v4.0.1
-[4.0.0]: https://github.com/kartnico/patrimeter/compare/v3.14.0...v4.0.0
-[3.14.0]: https://github.com/kartnico/patrimeter/compare/v3.13.0...v3.14.0
-[3.13.0]: https://github.com/kartnico/patrimeter/compare/v3.12.0...v3.13.0
-[3.12.0]: https://github.com/kartnico/patrimeter/compare/v3.11.0...v3.12.0
-[3.11.0]: https://github.com/kartnico/patrimeter/compare/v3.10.1...v3.11.0
-[3.10.1]: https://github.com/kartnico/patrimeter/compare/v3.10.0...v3.10.1
-[3.10.0]: https://github.com/kartnico/patrimeter/compare/v3.9.2...v3.10.0
-[3.9.2]: https://github.com/kartnico/patrimeter/compare/v3.9.1...v3.9.2
-[3.9.1]: https://github.com/kartnico/patrimeter/compare/v3.9.0...v3.9.1
-[3.9.0]: https://github.com/kartnico/patrimeter/compare/v3.8.0...v3.9.0
-[3.8.0]: https://github.com/kartnico/patrimeter/compare/v3.7.1...v3.8.0
-[3.7.1]: https://github.com/kartnico/patrimeter/compare/v3.7.0...v3.7.1
-[3.7.0]: https://github.com/kartnico/patrimeter/compare/v3.6.0...v3.7.0
-[3.6.0]: https://github.com/kartnico/patrimeter/compare/v3.4.1...v3.6.0
+[4.8.0]: https://github.com/kartzone-org/patrimeter/compare/v4.7.0...v4.8.0
+[4.7.0]: https://github.com/kartzone-org/patrimeter/compare/v4.6.0...v4.7.0
+[4.6.0]: https://github.com/kartzone-org/patrimeter/compare/v4.5.0...v4.6.0
+[4.5.0]: https://github.com/kartzone-org/patrimeter/compare/v4.4.1...v4.5.0
+[4.4.1]: https://github.com/kartzone-org/patrimeter/compare/v4.4.0...v4.4.1
+[4.4.0]: https://github.com/kartzone-org/patrimeter/compare/v4.3.0...v4.4.0
+[4.3.0]: https://github.com/kartzone-org/patrimeter/compare/v4.2.2...v4.3.0
+[4.2.2]: https://github.com/kartzone-org/patrimeter/compare/v4.2.1...v4.2.2
+[4.2.1]: https://github.com/kartzone-org/patrimeter/compare/v4.2.0...v4.2.1
+[4.2.0]: https://github.com/kartzone-org/patrimeter/compare/v4.1.0...v4.2.0
+[4.1.0]: https://github.com/kartzone-org/patrimeter/compare/v4.0.2...v4.1.0
+[4.0.2]: https://github.com/kartzone-org/patrimeter/compare/v4.0.1...v4.0.2
+[4.0.1]: https://github.com/kartzone-org/patrimeter/compare/v4.0.0...v4.0.1
+[4.0.0]: https://github.com/kartzone-org/patrimeter/compare/v3.14.0...v4.0.0
+[3.14.0]: https://github.com/kartzone-org/patrimeter/compare/v3.13.0...v3.14.0
+[3.13.0]: https://github.com/kartzone-org/patrimeter/compare/v3.12.0...v3.13.0
+[3.12.0]: https://github.com/kartzone-org/patrimeter/compare/v3.11.0...v3.12.0
+[3.11.0]: https://github.com/kartzone-org/patrimeter/compare/v3.10.1...v3.11.0
+[3.10.1]: https://github.com/kartzone-org/patrimeter/compare/v3.10.0...v3.10.1
+[3.10.0]: https://github.com/kartzone-org/patrimeter/compare/v3.9.2...v3.10.0
+[3.9.2]: https://github.com/kartzone-org/patrimeter/compare/v3.9.1...v3.9.2
+[3.9.1]: https://github.com/kartzone-org/patrimeter/compare/v3.9.0...v3.9.1
+[3.9.0]: https://github.com/kartzone-org/patrimeter/compare/v3.8.0...v3.9.0
+[3.8.0]: https://github.com/kartzone-org/patrimeter/compare/v3.7.1...v3.8.0
+[3.7.1]: https://github.com/kartzone-org/patrimeter/compare/v3.7.0...v3.7.1
+[3.7.0]: https://github.com/kartzone-org/patrimeter/compare/v3.6.0...v3.7.0
+[3.6.0]: https://github.com/kartzone-org/patrimeter/compare/v3.4.1...v3.6.0
 [3.5.0]: https://gitlab.example.org/kartzone/patrimeter/-/releases/v3.5.0
-[3.4.1]: https://github.com/kartnico/patrimeter/tree/v3.4.1
+[3.4.1]: https://github.com/kartzone-org/patrimeter/tree/v3.4.1
 [3.4.0]: https://gitlab.example.org/kartzone/patrimeter/-/compare/v3.3.0...v3.4.0
 [3.3.0]: https://gitlab.example.org/kartzone/patrimeter/-/compare/v3.2.0...v3.3.0
 [3.2.0]: https://gitlab.example.org/kartzone/patrimeter/-/compare/v3.1.0...v3.2.0

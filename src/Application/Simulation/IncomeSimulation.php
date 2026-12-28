@@ -6,6 +6,7 @@ namespace Patrimeter\Application\Simulation;
 
 use Patrimeter\Application\Budget\HouseholdBudget;
 use Patrimeter\Application\Calendar;
+use Patrimeter\Application\OfName;
 use Patrimeter\Application\PropertyPortfolio;
 use Patrimeter\Domain\Budget\BudgetGroup;
 use Patrimeter\Domain\Budget\SplitRule;
@@ -111,10 +112,11 @@ final class IncomeSimulation
         $cards = [];
         foreach (ScenarioPreset::cases() as $preset) {
             $scenario = $preset->scenario($situation);
+            $name = $situation->name($scenario->adult);
             $cards[] = [
                 'key' => $preset->value,
                 'preset' => true,
-                'label' => t($preset->label(), ['%name%' => $situation->name($scenario->adult)]),
+                'label' => t($preset->label(), ['%name%' => $name, '%of_name%' => new OfName($name)]),
                 'scenario' => $scenario,
                 'result' => IncomeLossSimulator::simulate($situation, $scenario),
             ];

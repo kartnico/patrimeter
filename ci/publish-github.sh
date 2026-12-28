@@ -1,7 +1,7 @@
 #!/bin/sh
 # Build the public trees from the tagged source and this pipeline's screenshots, never from the runner's checkout.
 set -eu
-: "${GITHUB_PUBLISH_TOKEN:?}" "${GITHUB_REPOSITORY:?}" "${DOCKERHUB_REPOSITORY:?}"
+: "${GITHUB_PUBLISH_TOKEN:?}" "${GITHUB_REPOSITORY:?}"
 case "$GITHUB_REPOSITORY" in *[!a-zA-Z0-9_./-]*) exit 1;; esac
 printf '%s\n' "$GITHUB_REPOSITORY" | grep -Eq '^[a-zA-Z0-9][a-zA-Z0-9-]*/[a-zA-Z0-9][a-zA-Z0-9._-]*$'
 work="$PWD/.github-publish-$$"
@@ -39,21 +39,13 @@ else
     git --git-dir="$checkout" archive --format=tar "$CI_COMMIT_SHA" -- . ':(exclude).github/workflows' > "$work/source.tar"
     tar -xf "$work/source.tar" -C "$work/source"
     test "v$(cat "$work/source/VERSION")" = "$CI_COMMIT_TAG"
-    case "$DOCKERHUB_REPOSITORY" in *[!a-z0-9_./-]*) exit 1;; esac
     # Render the public coordinates only in the exported copy; the private checkout is unchanged.
     for config in "$work/source/documentation/zensical"*.toml; do
-        sed -i -e "s|https://github.com/kartnico/patrimeter|https://github.com/$GITHUB_REPOSITORY|g" \
+        sed -i -e "s|https://github.com/[A-Za-z0-9-]*/patrimeter|https://github.com/$GITHUB_REPOSITORY|g" \
             -e "s|repo_name = .*|repo_name = \"$GITHUB_REPOSITORY\"|" "$config"
     done
     # Keep the private CI badges available in GitLab documentation, not as broken images on the public landing page.
-    for file in "$work/source/README.md" "$work/source/README.en.md"; do
-        sed -i -e '/^\[!\[.*gitlab\./d' \
-            -e "s|DOCKERHUB_NAMESPACE/patrimeter|$DOCKERHUB_REPOSITORY|g" "$file"
-    done
-    for file in "$work/source/docs/docker.md" "$work/source/docs/docker.en.md" \
-        "$work/source/docs/synology.md" "$work/source/docs/synology.en.md"; do
-        sed -i "s|DOCKERHUB_NAMESPACE/patrimeter|$DOCKERHUB_REPOSITORY|g" "$file"
-    done
+    sed -i '/^\[!\[.*gitlab\./d' "$work/source/README.md" "$work/source/README.en.md"
     sh ci/prepare-public-tree.sh "$work/source"
     cp -R "$work/source" "$work/docs"
     for lang in fr en; do

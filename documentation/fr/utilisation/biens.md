@@ -6,17 +6,19 @@ pyramide. Le nom d'un bien ou d'un crédit ouvre sa fiche.
 
 ![Biens immobiliers](../captures/biens-ordinateur.png)
 
-## Créer un bien et ses crédits
+## Ajouter un bien et ses crédits
 
-Les biens se créent ici, et non avec le formulaire de compte. **Nouveau bien** crée en une fois le bien et ses
-crédits :
+**+ Nouveau bien**, sur cette page, ou **+ Ajouter** puis **Bien immobilier** ou **SCPI**, crée en une fois le bien et
+ses crédits :
 
-- **Type** : résidence principale, résidence secondaire, location meublée (LMNP) ou nue, SCPI, SCI, SIIC. Tapez
-  quelques lettres pour filtrer la liste. Une résidence secondaire compte au niveau Immobilier de la pyramide ;
+- **Type** : résidence principale, résidence secondaire, location nue ou meublée (LMNP), parking, terrain, SCI… Une
+  résidence secondaire compte au niveau Immobilier de la pyramide ;
+- **Nom**, facultatif : laissé vide, le bien prend le nom de son type ;
 - **Valeur totale du bien** : la valeur du bien entier, même si vous n'en possédez qu'une partie ;
-- **Votre part (%)** : 100 % par défaut, 50 % pour un bien à deux ;
 - **Titulaire**, dès deux personnes dans le foyer : le couple, un adulte ou un enfant ;
-- **Crédits** : le nom et le capital restant dû de chacun. **Ajouter un crédit** en ajoute un.
+- **Financé par un crédit ?** : avec **Oui**, le capital restant dû et le nom de chaque crédit. **Ajouter un crédit**
+  en ajoute un ;
+- **Plus de détails** : **Votre part**, 100 % par défaut, 50 % pour un bien à deux.
 
 ![Nouveau bien](../captures/nouveau-bien-ordinateur.png)
 

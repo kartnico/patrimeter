@@ -21,10 +21,9 @@ Téléchargez les deux fichiers de la dernière version, puis préparez la confi
 mkdir -p /srv/patrimeter-docker
 cd /srv/patrimeter-docker
 # Les deux fichiers de la dernière version, publiés sur GitHub
-curl -fsSLO https://raw.githubusercontent.com/kartnico/patrimeter/main/docker/compose.yaml
-curl -fsSLO https://raw.githubusercontent.com/kartnico/patrimeter/main/docker/patrimeter.env.example
+curl -fsSLO https://raw.githubusercontent.com/kartzone-org/patrimeter/main/docker/compose.yaml
+curl -fsSLO https://raw.githubusercontent.com/kartzone-org/patrimeter/main/docker/patrimeter.env.example
 # Configuration à partir du modèle, lisible par root seulement
-printf 'PATRIMETER_IMAGE=docker.io/kartnico/patrimeter:latest\n' > .env
 cp patrimeter.env.example patrimeter.env
 chmod 600 patrimeter.env
 # Deux secrets à recopier dans patrimeter.env : APP_SECRET, puis AUTH_SECRET_KEY
@@ -79,7 +78,7 @@ masque les jetons à usage unique des adresses, est défini dans `patrimeter-lim
 ```sh
 # Format de journal et limites de Patrimeter, dans le contexte http de nginx
 curl -fsSL -o /etc/nginx/conf.d/patrimeter-limits.conf \
-    https://raw.githubusercontent.com/kartnico/patrimeter/main/docs/nginx/patrimeter-limits.conf
+    https://raw.githubusercontent.com/kartzone-org/patrimeter/main/docs/nginx/patrimeter-limits.conf
 ```
 
 ```nginx
@@ -155,7 +154,7 @@ mise à jour.
 ```sh
 cd /srv/patrimeter-docker
 # Version précédente (exemple)
-export PATRIMETER_IMAGE=docker.io/kartnico/patrimeter:vX.Y.Z
+export PATRIMETER_IMAGE=ghcr.io/kartzone-org/patrimeter:vX.Y.Z
 # Arrêt, puis restauration de la dernière sauvegarde d'avant la mise à jour
 docker compose stop app scheduler backup
 docker compose run --rm --no-deps app sh -c \

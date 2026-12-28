@@ -20,7 +20,7 @@ les publie en HTTPS, avec un certificat Let's Encrypt. Les commandes se lancent 
 ## 2. Installer
 
 Téléchargez `compose.yaml` et `patrimeter.env.example` depuis le dossier `docker/` du dépôt GitHub public
-(<https://github.com/kartnico/patrimeter/tree/main/docker>). Avec **File Station**, créez un dossier `patrimeter`
+(<https://github.com/kartzone-org/patrimeter/tree/main/docker>). Avec **File Station**, créez un dossier `patrimeter`
 dans le dossier partagé `docker`, que Container Manager a créé, et déposez-y les deux fichiers. Réservez ce dossier
 partagé aux administrateurs : `patrimeter.env` contiendra les secrets de l'instance.
 
@@ -31,8 +31,8 @@ est ailleurs.
 ```sh
 # Dossier de l'installation, avec les deux fichiers déposés
 cd /volume1/docker/patrimeter
-# Image publiée, et port du conteneur ouvert au seul proxy inversé de DSM
-printf 'PATRIMETER_IMAGE=docker.io/kartnico/patrimeter:latest\nPATRIMETER_PORT=127.0.0.1:8080\n' > .env
+# Port du conteneur ouvert au seul proxy inversé de DSM
+printf 'PATRIMETER_PORT=127.0.0.1:8080\n' > .env
 cp patrimeter.env.example patrimeter.env
 # Deux secrets à recopier dans patrimeter.env : APP_SECRET, puis AUTH_SECRET_KEY
 openssl rand -hex 32

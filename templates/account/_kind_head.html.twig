@@ -1,0 +1,5 @@
+{#- Head of the short form of a kind (AccountKind): what is added, and the way back to the other kinds. Variable: kind. -#}
+<div class="page-head">
+    <h1 class="kind-title">{{ icon(kind.icon) }}{{ kind.label|trans }}</h1>
+    <a class="btn btn-small" href="{{ path('app_account_new') }}">‹ {{ 'Changer'|trans }}</a>
+</div>

@@ -187,21 +187,21 @@ final class ProjectionTest extends FunctionalTestCase
         self::assertSame('/simulation/long-terme', $tile->filter('a')->attr('href'));
 
         $crawler = $this->client->request('GET', '/?periode=demain');
-        self::assertSelectorTextContains('.history-controls a[aria-current="true"]', 'Et demain ?');
-        self::assertSelectorNotExists('nav[aria-label="Vue"]', 'net total only');
+        self::assertSelectorTextContains('#historique .segmented a[aria-current="true"]', 'Et demain ?');
         $history = self::plain($crawler->filter('#historique')->text());
-        self::assertStringContainsString('Dans 30 ans, en 2056, en euros d\'aujourd\'hui', $history);
+        self::assertStringContainsString('Dans 30 ans, en 2056 : ', $history);
         self::assertStringContainsString('selon les hypothèses basses ou hautes', $history);
         self::assertStringContainsString('Valeurs projetées tous les cinq ans', $history);
         self::assertStringContainsString('valeurs de départ', $history);
         self::assertStringContainsString('ce n\'est pas un conseil en investissement', $history);
-        $data = json_decode($crawler->filter('#history-data')->text(), true, 8, JSON_THROW_ON_ERROR);
-        self::assertIsArray($data);
-        self::assertIsArray($data['future_labels']);
-        self::assertIsArray($data['future']);
-        self::assertIsArray($data['future_low']);
-        self::assertCount(30, $data['future_labels']);
-        self::assertCount(count($data['future']), $data['future_low']);
+        // The past, then one point a year; each line of the projection named at its end.
+        $data = self::curve($crawler);
+        self::assertCount($data['past'] + 30, $data['points']);
+        self::assertSame('En 2056, en euros d\'aujourd\'hui', $data['points'][$data['past'] + 29][1]);
+        self::assertNull($data['points'][$data['past'] + 29][4], 'no month to open');
+        self::assertCount(1, $crawler->filter('svg.is-wide .curve-band'));
+        self::assertStringContainsString('HautesVousBasses', implode('', $crawler->filter('svg.is-wide .is-start:not(.is-name)')->each(static fn($label): string => $label->text())));
+        self::assertSelectorNotExists('[data-curve-events]', 'no one-off event in the starting values');
 
         // With a set saved: the last one, named, and the tile opens it.
         $this->submit('/saisie/scenarios/long-terme/nouveau', ['nom' => 'Prudent'] + self::SLIDERS, '/saisie/scenarios/long-terme/nouveau');
@@ -218,7 +218,46 @@ final class ProjectionTest extends FunctionalTestCase
 
         // Another month than the current one: no projection.
         $this->client->request('GET', '/?mois=2026-10&periode=demain');
-        self::assertSelectorNotExists('.history-controls a[aria-current="true"]:contains("Et demain")');
+        self::assertSelectorNotExists('#historique .segmented a[aria-current="true"]:contains("Et demain")');
+    }
+
+    /** Each one-off event can be left out of "Et demain ?", to see what it changes; the set saved does not change. */
+    public function testAnEventLeftOutOfTomorrow(): void
+    {
+        $this->submit('/saisie/scenarios/long-terme/nouveau', ['nom' => 'Avec événements', 'evt_nom' => ['Héritage', 'Travaux'], 'evt_annee' => ['2035', '2030'], 'evt_montant' => ['50 000', '-20 000'], 'evt_niveau' => ['actions', 'precaution']] + self::SLIDERS, '/saisie/scenarios/long-terme/nouveau');
+
+        $crawler = $this->client->request('GET', '/?periode=demain');
+        self::assertSame(['Travaux', 'Héritage'], $crawler->filter('svg.is-wide .curve-mark-line + .is-name')->each(static fn($label): string => $label->text()), 'in the order of the years');
+        $boxes = $crawler->filter('[data-curve-events] input[type="checkbox"]');
+        self::assertSame(['0', '1'], $boxes->each(static fn($box): string => (string) $box->attr('value')));
+        self::assertCount(2, $boxes->reduce(static fn($box): bool => $box->attr('checked') !== null));
+        $both = self::curve($crawler)['points'];
+
+        // The form without the box of the inheritance.
+        $crawler = $this->client->request('GET', '/?mois=2026-11&periode=demain&evenements=1&avec%5B%5D=1');
+        self::assertSame(['Travaux'], $crawler->filter('svg.is-wide .curve-mark-line + .is-name')->each(static fn($label): string => $label->text()));
+        self::assertCount(1, $crawler->filter('[data-curve-events] input[type="checkbox"][checked]'));
+        $without = self::curve($crawler)['points'];
+        self::assertSame($both[count($both) - 24], $without[count($without) - 24], 'unchanged before 2035');
+        self::assertNotSame($both[count($both) - 1][2], $without[count($without) - 1][2]);
+
+        // None, or anything unreadable: no event counted, and no error.
+        foreach (['evenements=1', 'evenements=1&avec=1', 'evenements=1&avec%5B%5D=7&avec%5B%5D%5Bx%5D=0'] as $query) {
+            $crawler = $this->client->request('GET', '/?periode=demain&' . $query);
+            self::assertResponseIsSuccessful($query);
+            self::assertCount(0, $crawler->filter('svg.is-wide .curve-mark-line'), $query);
+        }
+        self::assertCount(2, self::service(ProjectionScenarioRepository::class)->all(self::owner())[0]->assumptions->events);
+    }
+
+    /** @return array{past: int, points: list<array{int, string, list<string>, list<int>, ?string}>} */
+    private static function curve(\Symfony\Component\DomCrawler\Crawler $crawler): array
+    {
+        $data = json_decode($crawler->filter('[data-curve-points]')->text(null, false), true, 8, JSON_THROW_ON_ERROR);
+        self::assertIsArray($data);
+
+        /** @var array{past: int, points: list<array{int, string, list<string>, list<int>, ?string}>} $data */
+        return $data;
     }
 
     /**

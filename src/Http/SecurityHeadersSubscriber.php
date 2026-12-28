@@ -29,7 +29,7 @@ final class SecurityHeadersSubscriber implements EventSubscriberInterface
      * server itself needs no Internet access. Only this page may connect to this origin.
      */
     public const string VERSION_CHECK_ORIGIN = 'https://api.github.com';
-    public const string LATEST_RELEASE_URL = self::VERSION_CHECK_ORIGIN . '/repos/kartnico/patrimeter/releases/latest';
+    public const string LATEST_RELEASE_URL = self::VERSION_CHECK_ORIGIN . '/repos/kartzone-org/patrimeter/releases/latest';
     private const string VERSION_CHECK_ROUTE = 'app_admin';
 
     public const string PERMISSIONS_POLICY = 'camera=(), microphone=(), geolocation=(), payment=(), usb=(), publickey-credentials-get=(self), publickey-credentials-create=(self)';

@@ -98,7 +98,7 @@
                 <label for="target_month">{{ 'À atteindre en'|trans }} <span class="muted small">{{ '(AAAA-MM)'|trans }}</span></label>
                 {{ include('_month_field.html.twig', {id: 'target_month', name: 'target_month', value: values.target_month}) }}
                 {{ f.error(errors, 'target_month') }}
-                <p class="hint">{{ 'À partir de %month%.'|trans({'%month%': earliest|month_label}) }}</p>
+                <p class="hint">{{ 'À partir %of_month%.'|trans({'%of_month%': earliest|month_of}) }}</p>
             </div>
         </div>
 

@@ -36,8 +36,9 @@ Patrimeter fonctionne sur téléphone comme sur ordinateur, en français ou en a
 
 ## Par où commencer
 
-- **Découvrir** : le [démarrage rapide](demarrage-rapide.md), ou **Essayer la démo** sur la page de connexion, si
-  votre instance la propose ([essayer sans compte](utilisation/premiere-connexion.md#essayer-sans-compte)).
+- **Découvrir** : le [site officiel](https://patrimeter.fr/), le [démarrage rapide](demarrage-rapide.md), ou
+  **Essayer la démo** sur la page de connexion, si votre instance la propose
+  ([essayer sans compte](utilisation/premiere-connexion.md#essayer-sans-compte)).
 - **Installer** : [avec Docker](exploitation/docker.md), [sur un NAS Synology](exploitation/synology.md) ou
   [sur un serveur Linux](exploitation/installation.md).
 - **Utiliser** : commencez par la [première connexion](utilisation/premiere-connexion.md). Les

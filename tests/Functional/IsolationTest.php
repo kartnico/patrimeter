@@ -137,7 +137,7 @@ final class IsolationTest extends FunctionalTestCase
             foreach ($route->getMethods() as $method) {
                 if ($method === 'GET') {
                     // Wealth page with its whole history (by level); the former history page leads there.
-                    $this->client->request('GET', $path . ($name === 'app_dashboard' ? '?periode=tout&vue=niveaux' : ''));
+                    $this->client->request('GET', $path . ($name === 'app_dashboard' ? '?periode=tout' : ''));
                     if ($this->client->getResponse()->isRedirect()) {
                         $this->client->followRedirect();
                     }

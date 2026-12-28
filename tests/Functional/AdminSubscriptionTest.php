@@ -169,7 +169,7 @@ final class AdminSubscriptionTest extends FunctionalTestCase
         $this->save(['SUBSCRIPTION_ENABLED' => '1', 'SUBSCRIPTION_KEY' => 'PMT1.abc.def']);
         self::assertStringContainsString('Cette clé d\'activation n\'est pas valable', $this->state());
         $this->save(['SUBSCRIPTION_ENABLED' => '1', 'SUBSCRIPTION_KEY' => FakeStripe::activationKey('patrimoine.example.org')]);
-        self::assertStringContainsString('est celle de patrimoine.example.org, pas de localhost', $this->state());
+        self::assertStringContainsString('est faite pour patrimoine.example.org, pas pour localhost', $this->state());
         self::assertFalse(self::service(SubscriptionMode::class)->isActive());
 
         $this->save(['SUBSCRIPTION_ENABLED' => '1', 'SUBSCRIPTION_KEY' => FakeStripe::activationKey('localhost')]);

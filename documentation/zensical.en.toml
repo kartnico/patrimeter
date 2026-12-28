@@ -7,8 +7,8 @@
 site_name = "Patrimeter"
 site_description = "Monthly net worth tracking, shown as a pyramid"
 site_url = "https://docs.patrimeter.fr/en/"
-repo_url = "https://github.com/kartnico/patrimeter"
-repo_name = "kartnico/patrimeter"
+repo_url = "https://github.com/kartzone-org/patrimeter"
+repo_name = "kartzone-org/patrimeter"
 docs_dir = "en"
 site_dir = "site/en"
 copyright = "Patrimeter, under the MIT License"
@@ -57,6 +57,7 @@ nav = [
   ] },
   { "Release notes" = "CHANGELOG.md" },
   { "Security" = "SECURITY.md" },
+  { "Official website" = "https://patrimeter.fr/en/" },
 ]
 
 [project.extra]

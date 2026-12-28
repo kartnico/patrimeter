@@ -67,7 +67,7 @@ final class SubscriptionMode
             $this->isTest() => null,
             $this->value('SUBSCRIPTION_KEY') === '' => t('Saisissez votre clé d\'activation : une clé Stripe de production en demande une.'),
             $key === null => t('Cette clé d\'activation n\'est pas valable : recopiez-la en entier.'),
-            !$key->covers($this->host()) => t('Cette clé d\'activation est celle de %domain%, pas de %host% (DEFAULT_URI).', ['%domain%' => $key->domain, '%host%' => $this->host()]),
+            !$key->covers($this->host()) => t('Cette clé d\'activation est faite pour %domain%, pas pour %host% (DEFAULT_URI).', ['%domain%' => $key->domain, '%host%' => $this->host()]),
             default => null,
         };
     }

@@ -5,8 +5,8 @@
 # dependency audits (Composer, npm signatures, OSV.dev vulnerabilities and malware, review of the dependencies added).
 # Full pipeline (flows, deployment, security, load, archive): on main, on a tag, on a schedule, or started by hand
 # with FULL_PIPELINE=1.
-# Daily (schedule, SECURITY_SCAN=1): security scans, alerts of the public GitHub repository (CodeQL, secret scanning,
-# Dependabot vulnerability and malware alerts), image of the latest version rebuilt and published again.
+# Daily (schedule, SECURITY_SCAN=1): security scans, alerts of the public GitHub repository (secret scanning, Dependabot
+# vulnerability and malware alerts), image of the latest version rebuilt and published again.
 # Every day (schedule, RENOVATE=1): Renovate, merge requests updating the dependencies (renovate.json, docs/ci.md).
 # All the jobs are blocking, except the one of the next PHP version. PHP is installed from Ondřej Surý's repository
 # on Debian 13, as in production (ci/install-php.sh). Images pinned by digest, outside Docker Hub; the project's image
@@ -96,8 +96,23 @@ variables:
   # GitLab templates: no dependency nor test analysis.
   SAST_EXCLUDED_PATHS: "node_modules, vendor, var, tests, assets/vendor"
 
+# Every job, those of the GitLab templates included, runs on any runner that carries this tag, even a small one: one
+# processor, 30 GB of disk. The jobs that need several processors (a browser or a scanner beside the application, load,
+# SonarQube, mutation tests) or build images go without a tag ("tags: []"): only the large runner takes them
+# (docs/ci.md). Before the clone, a runner almost full stops its job with a clear message: otherwise, the job fails much
+# later and with no apparent link (images impossible to download, truncated artifacts, one-hour timeouts exceeded).
 default:
   interruptible: true
+  tags: [docker_executor]
+  hooks:
+    pre_get_sources_script:
+      - |
+        free_gb=$(($(df -Pk "$CI_BUILDS_DIR" | tail -n 1 | tr -s ' ' | cut -d ' ' -f 4) / 1048576))
+        echo "$CI_RUNNER_DESCRIPTION : $free_gb Go libres."
+        if [ "$free_gb" -lt "$RUNNER_MIN_FREE_GB" ]; then
+          echo "Disque presque plein, $RUNNER_MIN_FREE_GB Go exigés : purger ses images Docker (docs/ci.md, « Prérequis côté runner »)." >&2
+          exit 1
+        fi
 
 # Jobs of the full pipeline only (see the header).
 .full-pipeline:
@@ -163,12 +178,6 @@ default:
     - !reference [.full-pipeline, rules]
     - changes: [.dockerignore, docker/**/*, ci/install-php.sh, docs/nginx/**/*, docs/php-fpm/**/*]
 
-# The scans without dependencies wait for the space check of the "composer" job, without its artifact.
-.after-disk-check:
-  needs: &after-disk-check
-    - job: composer
-      artifacts: false
-
 # Debian 13 + PHP from the Surý repository (CI image: already installed, install-php.sh only selects the version, so
 # there is no apt cache to restore); Composer dependencies provided by the "composer" job.
 .php:
@@ -207,6 +216,7 @@ default:
 # Image of the PHP jobs: in every pipeline.
 ci-php-image:
   extends: .ci-image
+  tags: []
   variables:
     TARGET_IMAGE: $CI_PHP_IMAGE
     DOCKERFILE: ci/php/Dockerfile
@@ -215,6 +225,7 @@ ci-php-image:
 # Image of the Playwright jobs: in their pipelines (those of captures include those of playwright).
 ci-e2e-image:
   extends: .ci-image
+  tags: []
   rules:
     - !reference [.public-tag, rules]
     - !reference [.not-tag, rules]
@@ -264,8 +275,6 @@ composer:
     key: composer
     paths: [.cache/composer]
   before_script:
-    # Before any write: a full disk shows up here, not an hour later.
-    - sh ci/check-runner-disk.sh "$RUNNER_MIN_FREE_GB"
     # curl extension: parallel downloads of the Composer packages.
     - sh ci/install-php.sh "$PHP_VERSION" unzip "php$PHP_VERSION-curl"
     - sh ci/install-composer.sh
@@ -416,7 +425,7 @@ compose-config:
     - echo "$COMPOSE_SHA256  /usr/local/bin/docker-compose" | sha256sum -c -
     - chmod +x /usr/local/bin/docker-compose
     - cp docker/patrimeter.env.example docker/patrimeter.env
-    - PATRIMETER_IMAGE=patrimeter:ci docker-compose -f docker/compose.yaml config --quiet
+    - docker-compose -f docker/compose.yaml config --quiet
     - PATRIMETER_IMAGE=patrimeter:ci PATRIMETER_PORT=127.0.0.1:8080 docker-compose -f docker/compose.yaml config --quiet
 
 # ---------------------------------------------------------------- static-analysis
@@ -530,8 +539,10 @@ coverage:
 # the "coverage" job, against the quality gate of the server (the job fails when the gate fails). SonarQube Community
 # keeps a single branch: the analysis runs on main and in the full pipelines (or on a branch, by hand, with
 # SONARQUBE=1), never in a merge request, whose code would replace that of main. Server and token: CI variables
-# SONAR_HOST_URL and SONAR_TOKEN.
+# SONAR_HOST_URL and SONAR_TOKEN. On the large runner: Java and Node.js at once, on a single processor, sometimes never
+# finish starting.
 sonarqube:
+  tags: []
   stage: test
   rules:
     - !reference [.not-tag, rules]
@@ -572,6 +583,7 @@ vitest:
 # Mutation tests of the business code and of the encryption (infection.json5): every mutant of src/Domain and of
 # src/Infrastructure/Crypto must be killed by the tests.
 infection:
+  tags: []
   stage: test
   rules:
     - !reference [.not-tag, rules]
@@ -659,6 +671,7 @@ documentation:
 
 playwright:
   extends: .e2e
+  tags: []
   rules:
     - !reference [.not-tag, rules]
     - !reference [.not-security-scan, rules]
@@ -684,6 +697,7 @@ playwright:
 # Actually installs the application by running docs/installation.md, mise-a-jour.md and backup.md on a new Debian
 # (recommended version): nginx and php-fpm from the repository, reverse proxy and TLS, backup, restore (docs/ci.md).
 deployment:
+  tags: []
   rules:
     - !reference [.not-tag, rules]
     - !reference [.not-security-scan, rules]
@@ -691,7 +705,7 @@ deployment:
   stage: e2e
   # Installation checked on the recommended Debian and PHP versions.
   image: $RECOMMENDED_DEBIAN_IMAGE
-  needs: *after-disk-check
+  needs: []
   variables:
     PHP_VERSION: $RECOMMENDED_PHP_VERSION
   services:
@@ -718,6 +732,7 @@ deployment:
 # Screenshots of the documentation, taken on the real application (playwright.captures.config.mjs).
 captures:
   extends: .e2e
+  tags: []
   rules:
     - !reference [.public-tag, rules]
     - !reference [.not-tag, rules]
@@ -738,7 +753,7 @@ composer-audit:
     - when: on_success
   stage: security
   extends: .php
-  needs: *after-disk-check
+  needs: [ci-php-image]
   # The audit queries packagist.org: a passing network cut must not block the pipeline.
   retry:
     max: 2
@@ -758,7 +773,7 @@ gitleaks:
   image:
     name: $GITLEAKS_IMAGE
     entrypoint: [""]
-  needs: *after-disk-check
+  needs: []
   variables:
     GIT_DEPTH: "0"
   script:
@@ -804,7 +819,7 @@ npm-audit:
     - when: on_success
   stage: security
   image: $NODE_IMAGE
-  needs: *after-disk-check
+  needs: []
   cache:
     key:
       files: [package-lock.json]
@@ -827,7 +842,7 @@ semgrep:
   rules: !reference [.full-pipeline, rules]
   stage: security
   image: $PYTHON_IMAGE
-  needs: *after-disk-check
+  needs: []
   script:
     - pip install --quiet --root-user-action=ignore "semgrep==$SEMGREP_VERSION"
     - mkdir -p reports
@@ -846,7 +861,7 @@ trivy:
   image:
     name: $TRIVY_IMAGE
     entrypoint: [""]
-  needs: *after-disk-check
+  needs: []
   cache:
     key: trivy
     paths: [.cache/trivy]
@@ -862,6 +877,7 @@ trivy:
 # security gate, like the repository's.
 trivy-image:
   extends: .container-rules
+  tags: []
   stage: security
   image:
     name: $TRIVY_IMAGE
@@ -890,7 +906,7 @@ trivy-image:
 scorecard:
   stage: security
   image: $PYTHON_IMAGE
-  needs: *after-disk-check
+  needs: []
   rules:
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
   allow_failure: true
@@ -907,7 +923,7 @@ scorecard:
 # pipeline that waits for them in vain.
 semgrep-sast:
   stage: security
-  needs: *after-disk-check
+  needs: []
   allow_failure: false
   rules: !reference [.full-pipeline, rules]
   artifacts:
@@ -917,7 +933,7 @@ semgrep-sast:
 
 secret_detection:
   stage: security
-  needs: *after-disk-check
+  needs: []
   allow_failure: false
   rules: !reference [.full-pipeline, rules]
   artifacts:
@@ -927,6 +943,7 @@ secret_detection:
 
 # ZAP baseline (passive scan, without submitting forms) on an authenticated session.
 zap:
+  tags: []
   rules: !reference [.full-pipeline, rules]
   stage: security
   image:
@@ -950,6 +967,7 @@ zap:
 # Nuclei (ProjectDiscovery, pinned release, ci/install-nuclei.sh): the HTTP templates of the day against the
 # application started in the job, like ZAP; its report feeds the security gate (high or critical: blocking).
 nuclei:
+  tags: []
   rules: !reference [.full-pipeline, rules]
   stage: security
   extends: .php
@@ -975,7 +993,7 @@ nuclei:
 nuclei-production:
   stage: security
   extends: .php
-  needs: []
+  needs: [ci-php-image]
   rules:
     - if: $PRODUCTION_URL == null || $PRODUCTION_URL == ""
       when: never
@@ -990,10 +1008,9 @@ nuclei-production:
     expire_in: 90 days
     paths: [reports/]
 
-# Alerts of the public GitHub repository (GITHUB_REPOSITORY), which receives each published version: CodeQL code
-# scanning, secret scanning, Dependabot vulnerability and malware alerts (ci/github-security.py). CodeQL's terms allow
-# its automated use only on an open source codebase hosted on GitHub.com: it runs there, this job reads its results
-# with the read-only token GITHUB_SECURITY_TOKEN (docs/ci.md). On the security schedule and on demand
+# Alerts of the public GitHub repository (GITHUB_REPOSITORY), which receives each published version: secret scanning,
+# Dependabot vulnerability and malware alerts (ci/github-security.py), read with the read-only token
+# GITHUB_SECURITY_TOKEN (docs/ci.md). GitHub Actions stays off there: no CodeQL. On the security schedule and on demand
 # (GITHUB_SECURITY_SCAN=1); it fails on any malware, secret or High/Critical alert, so the email of the failed pipeline
 # warns. Never in a pipeline of main or of a tag: the alerts concern the version already published.
 github-security:
@@ -1019,6 +1036,7 @@ github-security:
 
 # Last and alone on the runner: the measurement must not depend on the disk used by the other jobs.
 k6:
+  tags: []
   rules:
     - !reference [.not-tag, rules]
     - !reference [.not-security-scan, rules]
@@ -1195,10 +1213,11 @@ release:
 # latest. docker-archive archive as an artifact, to load with docker load or podman load.
 # ("image" is a reserved word of GitLab CI: hence the job's name.)
 container-image:
+  tags: []
   stage: static-analysis
   extends: .container-rules
   image: $BUILDAH_IMAGE
-  needs: *after-disk-check
+  needs: []
   # The build downloads the Composer packages from GitHub: a passing network cut must not fail the pipeline
   # (daily security pipeline 1666, timeouts on codeload.github.com and api.github.com). The download cache of the
   # "composer" job is mounted into the build: only what it lacks is fetched.
@@ -1212,7 +1231,7 @@ container-image:
   script:
     - sh tests/deployment/public-tree.sh
     - sh tests/deployment/backup-retry.sh
-    # Docker Hub promotion script, with fake registry tools: checked in every full pipeline, before any tag.
+    # Promotion script of the public image, with fake registry tools: checked in every full pipeline, before any tag.
     - command -v jq >/dev/null || dnf install -y -q jq
     - sh tests/deployment/promote-image.sh
     - version="${CI_COMMIT_TAG:-$CI_COMMIT_SHORT_SHA}"
@@ -1264,6 +1283,7 @@ container-image:
 # Smoke test: the image really starts (GitLab service, "web" entry point: migrations, nginx, php-fpm), serves the
 # sign-in page with its security headers, and answers the monitoring. Throwaway secrets, specific to the job.
 container-smoke:
+  tags: []
   stage: test
   extends: .container-rules
   image: $BUILDAH_IMAGE
@@ -1290,8 +1310,8 @@ container-publish:
   rules:
     - !reference [.public-tag, rules]
     - if: $PUBLIC_RELEASE_ENABLED == "1" && $CI_COMMIT_REF_PROTECTED == "true" && $CI_PIPELINE_SOURCE == "schedule" && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $SECURITY_SCAN == "1"
-  environment: public/dockerhub
-  resource_group: public-dockerhub
+  environment: public/ghcr
+  resource_group: public-image
   interruptible: false
   # A passing network cut must not leave the image unpublished (daily pipeline 2211, Fedora mirror unreachable). A new
   # attempt takes up where the previous one stopped: what is already published stays (tests/deployment/promote-image.sh).

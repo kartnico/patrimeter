@@ -8,7 +8,7 @@ use Patrimeter\Application\Reminder\EntryReminders;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;
 
-/** Sends the monthly reminders due (each one once a month, on its day): every hour, a run that finds none does nothing. */
+/** Sends the reminders due, each at its own rhythm: every hour, a run that finds none does nothing. */
 #[AsMessageHandler]
 final class SendEntryRemindersHandler
 {

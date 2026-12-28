@@ -34,7 +34,7 @@ abouti, sa vérification reste en avertissement.
 indiquez dans `UPDATE_CHECK_URL` l'adresse de la dernière version publiée :
 
 ```text
-UPDATE_CHECK_URL=https://api.github.com/repos/kartnico/patrimeter/releases/latest
+UPDATE_CHECK_URL=https://api.github.com/repos/kartzone-org/patrimeter/releases/latest
 ```
 
 Une tâche planifiée la consulte chaque jour. Une version plus récente est signalée une fois par e-mail à

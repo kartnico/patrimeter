@@ -48,7 +48,7 @@ final class InstallationChecks
                 t('Envoi des e-mails (SMTP_HOST)'),
                 $smtp !== '',
                 t('Réinitialisation du mot de passe, rappels et alertes partent par %host%.', ['%host%' => $smtp]),
-                t('Aucun serveur d\'envoi : pas de mot de passe oublié par e-mail, de rappel mensuel ni d\'alerte.'),
+                t('Aucun serveur d\'envoi : pas de mot de passe oublié par e-mail, de rappel de saisie ni d\'alerte.'),
                 'SMTP_HOST',
             ),
             self::check(

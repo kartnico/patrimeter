@@ -57,6 +57,22 @@ final class PageLanguageTest extends FunctionalTestCase
         self::assertGreaterThan(50, $read);
     }
 
+    /** "de" is elided before a vowel, for people and months alike: d’Emma, d’octobre. */
+    public function testFrenchElidesBeforeANameOrAMonth(): void
+    {
+        self::clock()->modify('2026-10-15 12:00:00');
+        $this->client->setServerParameter('HTTP_ACCEPT_LANGUAGE', 'en');
+        $this->submit('/demo', [], '/connexion');
+        $this->submit('/langue', ['locale' => 'fr', '_return' => '/budget']);
+        $elided = 0;
+        foreach ($this->followEveryLink() as $path => $page) {
+            $text = html_entity_decode($this->body());
+            self::assertDoesNotMatchRegularExpression('/\b(?:de|que) (?=(?:Alex|Emma|avril|août|octobre)\b)/ui', $text, $path);
+            $elided += (int) preg_match_all('/\bd’(?=(?:Alex|Emma|octobre)\b)/u', $text);
+        }
+        self::assertGreaterThan(20, $elided);
+    }
+
     /** The names suggested to a user follow too, and nothing else changes: neither what is tied to them, nor the user's words. */
     public function testAUsersOwnNamesNeverChange(): void
     {

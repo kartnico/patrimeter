@@ -17,11 +17,13 @@ $PHP tests/e2e/seed.php "${SEED_USERS:-22}" "${SEED_YEARS:-2}" "${SEED_ENGLISH_U
 export PHP_CLI_SERVER_WORKERS="${PHP_CLI_SERVER_WORKERS:-4}"
 # Surý's php.ini (variables_order=GPCS) hides the environment from php -S: without this setting, .env wins and the
 # application runs in dev mode on another database.
-server="$PHP -d variables_order=EGPCS -S 127.0.0.1:$APP_PORT -t public tools/dev-server-router.php"
+address="127.0.0.1:$APP_PORT"
+server="$PHP -d variables_order=EGPCS -S $address -t public tools/dev-server-router.php"
 if [ "${1:-}" != "--background" ]; then
     exec $server
 fi
 
+# Ready once the address it listens on answers: DEFAULT_URI may be the one of an instance on the Internet.
 $server > var/e2e/server.log 2>&1 &
 echo $! > var/e2e/server.pid
 $PHP -r '
@@ -34,5 +36,5 @@ for ($i = 0; $i < 120; ++$i) {
 }
 fwrite(STDERR, "Application injoignable : $url\n");
 exit(1);
-' "$DEFAULT_URI/connexion"
-echo "Application prête : $DEFAULT_URI"
+' "http://$address/connexion"
+echo "Application prête : http://$address"

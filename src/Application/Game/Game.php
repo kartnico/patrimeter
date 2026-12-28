@@ -53,7 +53,7 @@ final class Game
     }
 
     /**
-     * The entry streak and what entering $month would bring, for the monthly reminder; null when the challenges are off.
+     * The entry streak and what entering $month would bring, for the entry reminder; null when the challenges are off.
      * Reads the months entered and the stars of the streak only, in clear: no session needed, no amount.
      */
     public function streakNudge(UserId $owner, Month $month): ?StreakNudge

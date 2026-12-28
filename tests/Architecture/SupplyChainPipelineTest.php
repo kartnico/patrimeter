@@ -11,8 +11,8 @@ use Symfony\Component\Yaml\Yaml;
 /**
  * Supply chain checks of the pipeline (docs/ci.md, "Chaîne d'approvisionnement"): the dependency audits are required in
  * every merge request (a merge waits for a green pipeline), block by themselves, and run again every day; secrets are
- * looked for in the repository and in the image; the alerts of the public GitHub repository (CodeQL, secret scanning,
- * Dependabot vulnerability and malware alerts) are read every day, never in a pipeline that would block a fix.
+ * looked for in the repository and in the image; the alerts of the public GitHub repository (secret scanning, Dependabot
+ * vulnerability and malware alerts) are read every day, never in a pipeline that would block a fix.
  */
 final class SupplyChainPipelineTest extends TestCase
 {
