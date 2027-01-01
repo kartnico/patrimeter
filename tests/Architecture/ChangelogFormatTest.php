@@ -43,6 +43,22 @@ final class ChangelogFormatTest extends TestCase
         }
     }
 
+    /** At the foot of both files, each version compared with the one before, on the repository that everyone can read. */
+    public function testEveryVersionLinksToItsChangesOnThePublicRepository(): void
+    {
+        foreach (['CHANGELOG.md', 'CHANGELOG.en.md'] as $file) {
+            $text = (string) file_get_contents(__DIR__ . "/../../$file");
+            preg_match_all('/^## \[([\d.]+)\]/m', $text, $matches);
+            foreach ($matches[1] as $i => $version) {
+                if (version_compare($version, '4.7.0', '<')) {
+                    break;
+                }
+                $link = sprintf('[%1$s]: https://github.com/kartzone-org/patrimeter/compare/v%2$s...v%1$s', $version, $matches[1][$i + 1] ?? '');
+                self::assertStringContainsString("\n$link\n", $text, $file);
+            }
+        }
+    }
+
     /** What the form refuses, on a changelog of the test. */
     public function testAnEntryIsOneShortLineWithItsTypeAndItsArea(): void
     {

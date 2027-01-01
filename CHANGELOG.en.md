@@ -4,6 +4,16 @@ All notable changes to Patrimeter are recorded here, one line per change since 4
 `CHANGELOG.md`). Before: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Numbering:
 [semantic versioning](https://semver.org/).
 
+## [4.9.1] - 2027-01-01
+
+### 🐛 Fixes
+
+- fix(alerts): a command mistyped on the server no longer sends a "critical error" email
+
+### 📚 Documentation
+
+- docs(versions): the comparison link of 4.9.0 leads to the public repository
+
 ## [4.9.0] - 2027-01-01
 
 ### ⚠️ Installation
@@ -2415,7 +2425,8 @@ First version: native PHP, SQLite, single user.
 - Authentication with a single password (Argon2id), limited attempts, hardened sessions, CSRF token, security
   headers including a strict CSP.
 
-[4.9.0]: https://gitlab.example.org/kartzone/patrimeter/-/compare/v4.8.0...v4.9.0
+[4.9.1]: https://github.com/kartzone-org/patrimeter/compare/v4.9.0...v4.9.1
+[4.9.0]: https://github.com/kartzone-org/patrimeter/compare/v4.8.0...v4.9.0
 [4.8.0]: https://github.com/kartzone-org/patrimeter/compare/v4.7.0...v4.8.0
 [4.7.0]: https://github.com/kartzone-org/patrimeter/compare/v4.6.0...v4.7.0
 [4.6.0]: https://github.com/kartzone-org/patrimeter/compare/v4.5.0...v4.6.0
