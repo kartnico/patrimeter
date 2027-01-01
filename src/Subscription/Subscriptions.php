@@ -6,6 +6,7 @@ namespace Patrimeter\Subscription;
 
 use Patrimeter\Application\Calendar;
 use Patrimeter\Domain\UserId;
+use Patrimeter\Domain\WithdrawalPeriod;
 use Patrimeter\Infrastructure\Persistence\SubscriptionRepository;
 use Patrimeter\Infrastructure\Supervision\Heartbeats;
 use Patrimeter\Security\User;
@@ -17,9 +18,9 @@ use function Symfony\Component\Translation\t;
 
 /**
  * Subscriptions of the users of an instance that charges for its access (SubscriptionMode). The user pays on a page of
- * Stripe and manages the subscription on another (card, invoices, cancellation); here is only kept what they may do,
- * read again from Stripe on their subscription page and by the scheduled tasks. No webhook: the instance needs no
- * address that Stripe can reach.
+ * Stripe and manages the card and the invoices on another; they stop here. Is only kept what they may do, read again from
+ * Stripe on their subscription page and by the scheduled tasks. No webhook: the instance needs no address that Stripe can
+ * reach.
  */
 final class Subscriptions implements ResetInterface
 {
@@ -40,6 +41,7 @@ final class Subscriptions implements ResetInterface
         private readonly StripeClient $stripe,
         private readonly PaymentPage $payment,
         private readonly CustomerPortal $portal,
+        private readonly ContractMails $mails,
         private readonly Calendar $calendar,
         private readonly Heartbeats $heartbeats,
         private readonly LoggerInterface $logger,
@@ -83,6 +85,21 @@ final class Subscriptions implements ResetInterface
     }
 
     /**
+     * Contracts given up in the last month, for the administrator: what was paid is to be paid back in time.
+     *
+     * @return list<array{email: string, at: string, refund_by: string, url: ?string}>
+     */
+    public function withdrawals(): array
+    {
+        return array_map(fn(array $row): array => [
+            'email' => $row['email'],
+            'at' => $row['at'],
+            'refund_by' => WithdrawalPeriod::refundBy((new \DateTimeImmutable($row['at']))->setTimezone($this->calendar->timezone()))->format('Y-m-d'),
+            'url' => $row['customer'] === null ? null : $this->mode->customerUrl($row['customer']),
+        ], $this->repository->withdrawnSince($this->calendar->timestamp(-30 * 24 * self::HOUR)));
+    }
+
+    /**
      * Opens a payment page for this user; its address at Stripe, or null if they already have access (paid in another
      * tab, offered in the meantime): nothing to pay twice.
      *
@@ -117,7 +134,7 @@ final class Subscriptions implements ResetInterface
     }
 
     /**
-     * Address, at Stripe, of the page where the user changes their card, reads their invoices or stops.
+     * Address, at Stripe, of the page where the user changes their card or reads their invoices.
      *
      * @throws StripeFailure
      */
@@ -125,7 +142,66 @@ final class Subscriptions implements ResetInterface
     {
         $current = $this->of($user);
 
-        return $current->customer === null || $current->subscription === null ? null : $this->portal->address($current->customer, $current->subscription, $page, $locale);
+        return $current->customer === null || $current->subscription === null ? null : $this->portal->address($current->customer, $page, $locale);
+    }
+
+    /** Last day, included, when the user may go back on their contract; null once it is over, or without a contract. */
+    public function withdrawalDeadline(Subscription $subscription): ?\DateTimeImmutable
+    {
+        if ($subscription->startedAt === null || !$subscription->status->isBilled()) {
+            return null;
+        }
+        $last = WithdrawalPeriod::lastDay((new \DateTimeImmutable($subscription->startedAt))->setTimezone($this->calendar->timezone()));
+
+        return $last->format('Y-m-d') < $this->calendar->today() ? null : $last;
+    }
+
+    public function mayEnd(Subscription $subscription, ContractEnd $what): bool
+    {
+        return match ($what) {
+            ContractEnd::Cancellation => $subscription->status->isBilled() && $subscription->renews,
+            ContractEnd::Withdrawal => $this->withdrawalDeadline($subscription) !== null,
+        };
+    }
+
+    /**
+     * The user stops at the end of the period, or goes back on the contract. It counts at once, whatever Stripe answers:
+     * the scheduled tasks tell it again as long as it fails.
+     *
+     * @param string $name first and last name given by the user: in the e-mails only, never kept
+     *
+     * @return bool|null whether the e-mail that confirms it has left; null if there is nothing to end (any more)
+     */
+    public function askToEnd(User $user, ContractEnd $what, string $name): ?bool
+    {
+        $current = $this->readIfPossible($user->id);
+        $now = $this->calendar->timestamp();
+        $asked = $current->withEnding(new EndingRequest($what, $now));
+        if (!$this->mayEnd($current, $what) || !$this->repository->replace($user->id, $current, $asked, $now)) {
+            return null;
+        }
+        $this->known[$user->id->value] = $asked->withCheckedAt($now);
+        $sent = $this->mails->ending($user, $asked, $name);
+        $this->readIfPossible($user->id);
+
+        return $sent;
+    }
+
+    /**
+     * The user goes on after all, before the end of the period.
+     *
+     * @throws StripeFailure
+     */
+    public function resume(UserId $user): void
+    {
+        $current = $this->refresh($user);
+        if ($current->subscription === null || $current->renews || !$current->status->isBilled()) {
+            return;
+        }
+        // Two ways for Stripe to say that it stops, according to the billing mode of the account.
+        $stopsAtPeriodEnd = $this->stripe->request('GET', 'subscriptions/' . $current->subscription)->isTrue('cancel_at_period_end');
+        $answer = $this->stripe->request('POST', 'subscriptions/' . $current->subscription, $stopsAtPeriodEnd ? ['cancel_at_period_end' => 'false'] : ['cancel_at' => '']);
+        $this->update($user, $current, self::fromStripe($answer, $current));
     }
 
     /**
@@ -135,12 +211,12 @@ final class Subscriptions implements ResetInterface
      */
     public function refresh(UserId $user): Subscription
     {
-        $current = $this->of($user);
+        $current = $this->tellStripe($user, $this->of($user));
         if ($current->checkout !== null) {
             $page = $this->read('checkout/sessions/' . $current->checkout, ['expand' => ['subscription']]);
             $paid = $page?->text('status') === 'complete' ? $page->object('subscription') : null;
             if ($paid !== null) {
-                return $this->update($user, $current, self::fromStripe($paid, $current));
+                return $this->mailed($user, $this->update($user, $current, self::fromStripe($paid, $current)));
             }
             if ($page?->text('status') !== 'open') {
                 $current = $this->update($user, $current, $current->withCheckout(null));
@@ -153,20 +229,28 @@ final class Subscriptions implements ResetInterface
         $subscription = $this->read('subscriptions/' . $current->subscription);
 
         // Unknown to Stripe: another key was entered (test mode, other account). Over, but known again if the key comes back.
-        return $this->update($user, $current, $subscription === null
+        return $this->mailed($user, $this->update($user, $current, $subscription === null
             ? $current->withStatus(SubscriptionStatus::Ended)
-            : self::fromStripe($subscription, $current, $current->checkout));
+            : self::fromStripe($subscription, $current, $current->checkout)));
     }
 
-    /** Reads again the subscriptions due (scheduled task); how many. Stripe unreachable: the next run goes on. */
+    /**
+     * Reads again the subscriptions due (scheduled task); how many. Stripe unreachable: the next run goes on. Even with the
+     * mode switched off since, Stripe is told of those that their user has ended.
+     */
     public function refreshDue(): int
     {
-        if (!$this->mode->isActive()) {
+        $active = $this->mode->isActive();
+        if (!$active && $this->mode->stripeKey() === '') {
             return 0;
         }
         $done = 0;
         $failures = 0;
-        foreach ($this->repository->due($this->calendar->timestamp(), $this->calendar->timestamp(-self::HOUR), $this->calendar->timestamp(-self::DAY), self::BATCH) as $user) {
+        $hourAgo = $this->calendar->timestamp(-self::HOUR);
+        $due = $active
+            ? $this->repository->due($this->calendar->timestamp(), $hourAgo, $this->calendar->timestamp(-self::DAY), self::BATCH)
+            : $this->repository->unfinished($hourAgo);
+        foreach ($due as $user) {
             try {
                 $this->refresh($user);
                 ++$done;
@@ -178,7 +262,7 @@ final class Subscriptions implements ResetInterface
                 }
             }
         }
-        if ($failures === 0) {
+        if ($active && $failures === 0) {
             $this->heartbeats->beat(Heartbeats::SUBSCRIPTIONS);
         }
 
@@ -280,6 +364,59 @@ final class Subscriptions implements ResetInterface
         return $this->of($user);
     }
 
+    /** The state read again from Stripe, or the one known if it does not answer. */
+    private function readIfPossible(UserId $user): Subscription
+    {
+        try {
+            return $this->refresh($user);
+        } catch (StripeFailure $failure) {
+            $this->logger->warning('Subscription not read again from Stripe: {reason}', ['reason' => $failure->getMessage()]);
+
+            return $this->of($user);
+        }
+    }
+
+    /** The e-mails that the law asks for leave as soon as the state just read calls for them. */
+    private function mailed(UserId $user, Subscription $subscription): Subscription
+    {
+        $this->mails->afterReading($user, $subscription);
+
+        return $subscription;
+    }
+
+    /**
+     * Tells Stripe what the user has asked, as long as it does not know it.
+     *
+     * @throws StripeFailure
+     */
+    private function tellStripe(UserId $user, Subscription $current): Subscription
+    {
+        $ending = $current->ending;
+        if ($ending === null || $ending->done || $current->subscription === null) {
+            return $current;
+        }
+        if ($ending->what === ContractEnd::Withdrawal) {
+            $this->end($current, charged: true);
+        } else {
+            $this->stopRenewal($current->subscription);
+        }
+
+        return $this->update($user, $current, $current->withEnding(new EndingRequest($ending->what, $ending->at, done: true)));
+    }
+
+    /** @throws StripeFailure */
+    private function stopRenewal(string $subscription): void
+    {
+        try {
+            $this->stripe->request('POST', "subscriptions/$subscription", ['cancel_at_period_end' => 'true']);
+        } catch (StripeFailure $failure) {
+            // Over there already, or unknown there: nothing will be charged.
+            if ($failure->getCode() !== 400 && !$failure->isMissing()) {
+                throw $failure;
+            }
+        }
+    }
+
     /** @throws StripeFailure */
     private function closeCheckout(Subscription $subscription): void
     {
@@ -291,9 +428,11 @@ final class Subscriptions implements ResetInterface
     /**
      * Ends a subscription at Stripe, at once, whatever its state; nothing to do if it is over there too.
      *
+     * @param bool|null $charged whether Stripe may still charge it; null: as its state says
+     *
      * @throws StripeFailure if it is still charged
      */
-    private function end(Subscription $subscription): void
+    private function end(Subscription $subscription, ?bool $charged = null): void
     {
         if ($subscription->subscription === null) {
             return;
@@ -301,7 +440,7 @@ final class Subscriptions implements ResetInterface
         try {
             $this->stripe->request('DELETE', 'subscriptions/' . $subscription->subscription);
         } catch (StripeFailure $failure) {
-            if ($subscription->status->isBilled() && !$failure->isMissing()) {
+            if (($charged ?? $subscription->status->isBilled()) && !$failure->isMissing()) {
                 throw $failure;
             }
         }
@@ -353,6 +492,8 @@ final class Subscriptions implements ResetInterface
         $renews = $status !== SubscriptionStatus::Ended && ($stop === null || ($period !== null && $stop > $period));
         $end = $renews ? $period : $stop ?? $period;
         $price = $item?->object('price');
+        $created = $data->number('created');
+        $sameContract = $data->required('id') === $current->subscription;
 
         return new Subscription(
             $status,
@@ -363,6 +504,8 @@ final class Subscriptions implements ResetInterface
             $renews,
             price: $price?->number('unit_amount'),
             period: Period::tryFrom($price?->object('recurring')?->text('interval') ?? ''),
+            startedAt: $created !== null ? gmdate('Y-m-d\TH:i:s\Z', $created) : ($sameContract ? $current->startedAt : null),
+            ending: $sameContract ? $current->ending : null,
         );
     }
 }

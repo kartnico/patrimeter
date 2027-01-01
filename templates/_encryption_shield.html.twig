@@ -1,16 +1,23 @@
 {#-
-    Reminder that the user's data is encrypted, at the top right of every page once signed in: a shield that opens how
-    (docs/encryption.md). A <details> menu like the language one: works without JavaScript; app.js closes it on an
-    outside click or with Escape.
+    Reminder that the user's data is encrypted: a shield that opens how (docs/encryption.md). At the top right of every page
+    once signed in, a <details> menu like the language one: works without JavaScript; app.js closes it on an outside click or
+    with Escape. On the sign-in page, in words, at the foot of the form (variable: in_words).
 -#}
 {%- set shield_demo = demo_end_time() is not null -%}
-<details class="info-menu shield-menu" data-dropdown>
+{%- set shield_in_words = in_words ?? false -%}
+<details class="{{ shield_in_words ? 'shield-note' : 'info-menu' }} shield-menu"{{ shield_in_words ? '' : ' data-dropdown' }}>
+    {% if shield_in_words %}
+    <summary>{{ icon('shield-check') }}{{ 'Vos données sont chiffrées'|trans }}</summary>
+    {% else %}
     <summary class="info-toggle" title="{{ 'Vos données sont chiffrées'|trans }}">
         {{ icon('shield-check') }}
         <span class="visually-hidden">{{ 'Vos données sont chiffrées'|trans }}</span>
     </summary>
-    <div class="info-panel">
+    {% endif %}
+    <div class="{{ shield_in_words ? 'shield-details' : 'info-panel' }}">
+        {% if not shield_in_words %}
         <p class="info-title">{{ icon('shield-check') }}{{ 'Vos données sont chiffrées'|trans }}</p>
+        {% endif %}
         <p>{{ 'Comptes, soldes, biens, budget, objectifs et scénarios sont chiffrés avant d\'être enregistrés, avec une clé qui n\'appartient qu\'à vous.'|trans }}</p>
         <dl class="shield-facts">
             {% if shield_demo %}

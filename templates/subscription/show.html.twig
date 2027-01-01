@@ -1,7 +1,7 @@
 {#-
     Subscription of the user (SubscriptionController): the plans on sale, or what is paid, until when, and what can be done.
     Without any access yet, the page stands alone, without the menus. Variables: subscription, access (Access), mode
-    (SubscriptionMode).
+    (SubscriptionMode), withdrawal_until (last day to go back on the contract, or null).
 -#}
 {% extends 'base.html.twig' %}
 
@@ -15,9 +15,14 @@
 {{ include('_account_tabs.html.twig') }}
 {% endif %}
 <section class="card subscription" aria-labelledby="subscription-title">
-    {%- set until = subscription.periodEnd is null ? null : subscription.periodEnd|slice(0, 10)|date_fr -%}
+    {%- set until = subscription.periodEnd is null ? null : subscription.periodEnd|local_day|date_fr -%}
+    {%- set ending = subscription.ending -%}
+    {%- set withdrawn = ending is not null and ending.what.value == 'withdrawal' -%}
     {% if state in ['none', 'ended'] %}
     <h2 id="subscription-title">{{ state == 'ended' ? 'Votre abonnement est terminé'|trans : 'Choisissez votre formule'|trans }}</h2>
+    {% if state == 'ended' and withdrawn %}
+    <p>{{ 'Vous avez renoncé à votre contrat le %date%. Si vous avez payé, vous êtes remboursé dans les quatorze jours.'|trans({'%date%': ending.at|datetime_fr}) }}</p>
+    {% endif %}
     <p>{{ access.value == 'none'
         ? 'L\'accès à Patrimeter sur %host% est payant.'|trans({'%host%': mode.host})
         : 'Vos données restent consultables et exportables. Pour les modifier, abonnez-vous.'|trans }}</p>
@@ -34,7 +39,8 @@
     {%- elseif state == 'past_due' -%}
         {{ 'Votre dernier paiement a échoué. Réglez-le, avec une autre carte si besoin, pour garder votre accès.'|trans }}
     {%- elseif not subscription.renews -%}
-        {{ 'Votre accès s\'arrête le %date%. Aucun autre paiement n\'est prévu.'|trans({'%date%': until}) }}
+        {% if ending is not null %}{{ 'Vous avez résilié le %date%.'|trans({'%date%': ending.at|datetime_fr}) }} {% endif %}
+        {{- 'Votre accès s\'arrête le %date%. Aucun autre paiement n\'est prévu.'|trans({'%date%': until}) }}
     {%- else -%}
         {{ state == 'trialing' ? 'Premier paiement le %date%.'|trans({'%date%': until}) : 'Prochain paiement le %date%.'|trans({'%date%': until}) }}
     {%- endif %}</p>
@@ -44,7 +50,7 @@
         <input type="hidden" name="_csrf" value="{{ csrf_token('patrimeter') }}">
         <div class="actions">
             {% if state != 'ended' and not subscription.renews %}
-            <button type="submit" name="page" value="" class="btn btn-primary">{{ 'Reprendre mon abonnement'|trans }}</button>
+            <button type="submit" formaction="{{ path('app_subscription_resume') }}" class="btn btn-primary">{{ 'Reprendre mon abonnement'|trans }}</button>
             {% elseif state == 'past_due' and mode.isActive %}
             {#- The home page of the portal offers to pay the late invoice at once; after a new card alone, Stripe waits for days. -#}
             <button type="submit" name="page" value="" class="btn btn-primary">{{ icon('card') }}{{ 'Payer maintenant'|trans }}</button>
@@ -55,11 +61,20 @@
             <button type="submit" name="page" value="" class="btn">{{ icon('documentation') }}{{ 'Voir mes factures'|trans }}</button>
             {% endif %}
             {% if state != 'ended' and subscription.renews %}
-            <button type="submit" name="page" value="subscription_cancel" class="btn{{ mode.isActive ? '' : ' btn-primary' }}">{{ icon('close') }}{{ 'Résilier'|trans }}</button>
+            <a class="btn{{ mode.isActive ? '' : ' btn-primary' }}" href="{{ path('app_subscription_cancel') }}">{{ icon('close') }}{{ 'Résilier mon contrat'|trans }}</a>
             {% endif %}
         </div>
-        <p class="hint">{{ 'Ces pages s\'ouvrent sur le site de Stripe.'|trans }}</p>
+        <p class="hint">{{ 'La carte et les factures s\'ouvrent sur le site de Stripe.'|trans }}</p>
     </form>
+    {% endif %}
+    {% if withdrawal_until is not null %}
+    <div class="contract-withdrawal">
+        <p>{{ 'Vous changez d\'avis ? Jusqu\'au %date% inclus, vous pouvez renoncer à votre contrat sans donner de raison. Ce que vous avez payé vous est remboursé.'|trans({'%date%': withdrawal_until|date_fr}) }}</p>
+        <p class="actions"><a class="btn" href="{{ path('app_subscription_withdraw') }}">{{ 'Renoncer au contrat ici'|trans }}</a></p>
+    </div>
+    {% endif %}
+    {% if state not in ['none', 'ended', 'free'] and mode.hasTerms %}
+    <p class="hint">{{ include('subscription/_terms_link.html.twig', {mode: mode}, with_context = false) }}</p>
     {% endif %}
     {% if mode.isTest %}
     <p class="hint">{{ state in ['none', 'ended'] ? 'Mode test, rien n\'est débité : payez avec la carte 4242 4242 4242 4242, une date future et un code quelconque.'|trans : 'Mode test : rien n\'est débité.'|trans }}</p>

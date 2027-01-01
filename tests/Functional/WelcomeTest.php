@@ -9,6 +9,7 @@ use Patrimeter\Domain\Month;
 use Patrimeter\Infrastructure\Persistence\AccountRepository;
 use Patrimeter\Infrastructure\Persistence\StatementRepository;
 use Patrimeter\Tests\Support\FunctionalTestCase;
+use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
@@ -41,8 +42,26 @@ final class WelcomeTest extends FunctionalTestCase
         self::assertResponseRedirects('/', Response::HTTP_SEE_OTHER);
         $this->client->followRedirect();
         self::assertSelectorTextContains('.onboarding-steps [aria-current="step"]', 'Premiers comptes');
+        self::assertSelectorTextContains('.welcome .mode-step.is-done', 'Votre foyer fiscal Camille');
         $this->client->request('GET', '/budget/foyer');
         self::assertInputValueSame('adult_names[1]', 'Camille');
+    }
+
+    /** The last step: the household first, and the accounts wait; once it is known, the accounts show. */
+    public function testTheFirstAccountsStartWithTheHousehold(): void
+    {
+        $crawler = $this->client->request('GET', '/');
+        self::assertSame(['Votre foyer fiscal', 'Vos comptes'], $crawler->filter('.welcome .mode-step > h3')->each(static fn(Crawler $title): string => $title->text()));
+        self::assertSame('/budget/foyer?demarrage=1', $crawler->filter('.welcome .btn-primary')->attr('href'));
+        self::assertSelectorTextSame('.welcome-skip > summary', 'Commencer sans configurer le foyer');
+        self::assertSelectorExists('.welcome-skip:not([open]) .welcome-choice[href="/bienvenue/questions"]');
+        self::assertSelectorTextContains('.welcome-family', 'deux personnes qui ont chacune leur compte Patrimeter');
+
+        $this->household();
+        $crawler = $this->client->request('GET', '/');
+        self::assertSame('Camille et Alex · 1 enfant · Modifier Votre foyer fiscal', $crawler->filter('.welcome .mode-step.is-done p')->text());
+        self::assertSelectorNotExists('.welcome-skip');
+        self::assertSelectorExists('.welcome-choice.is-default[href="/bienvenue/questions"]');
     }
 
     public function testTheOtherWaysToStartReadInEnglishWithoutTheFrenchColon(): void
@@ -200,10 +219,109 @@ final class WelcomeTest extends FunctionalTestCase
         self::assertSame(0, self::queryInt('SELECT COUNT(*) FROM accounts WHERE user_id = ?', [self::owner()->value]));
     }
 
+    /** From two people in the household, each one answers: the accounts are named after them, and they hold them. */
+    public function testEachPersonOfTheHouseholdAnswersTheQuestions(): void
+    {
+        $this->household();
+        $crawler = $this->client->request('GET', '/bienvenue/questions');
+        $people = static fn(string $code): array => $crawler->filter("select[name^=\"reponses[$code]\"]")->each(static fn(Crawler $select): string => (string) $select->attr('name'));
+        self::assertSame(['reponses[compte_courant][adulte-1]', 'reponses[compte_courant][adulte-2]', 'reponses[compte_courant][couple]', 'reponses[compte_courant][enfant-1]'], $people('compte_courant'));
+        self::assertSame(['reponses[residence_principale][couple]', 'reponses[residence_principale][adulte-1]', 'reponses[residence_principale][adulte-2]'], $people('residence_principale'), 'no child owns the home');
+        self::assertSame(['Camille', 'Alex', 'En commun', 'Zoé'], $crawler->filter('fieldset[data-question]')->first()->filter('.question-person > label')->each(static fn(Crawler $label): string => $label->text()));
+        self::assertSelectorNotExists('.question-choice');
+
+        $this->submit('/bienvenue/questions', [
+            'reponses' => ['compte_courant' => ['adulte-1' => '1000-5000', 'adulte-2' => '', 'couple' => '0-1000', 'enfant-9' => '1000-5000'], 'livret_a' => ['adulte-2' => 'exact', 'enfant-1' => 'exact'], 'residence_principale' => ['couple' => '200000-300000']],
+            'montants' => ['livret_a' => ['adulte-2' => 'beaucoup', 'enfant-1' => '150'], 'compte_courant' => ['adulte-2' => '90']],
+        ], '/bienvenue/questions');
+        self::assertResponseStatusCodeSame(Response::HTTP_UNPROCESSABLE_ENTITY);
+        self::assertSelectorExists('#exact-livret_a-adulte-2[aria-invalid="true"][aria-describedby="err-livret_a-adulte-2"]');
+        self::assertSelectorExists('#answer-compte_courant-adulte-1 option[value="1000-5000"][selected]');
+        self::assertInputValueSame('montants[livret_a][enfant-1]', '150');
+        self::assertCount(1, $this->client->getCrawler()->filter('fieldset[data-question-error]'));
+
+        $this->submit('/bienvenue/questions', [
+            'reponses' => ['compte_courant' => ['adulte-1' => '1000-5000', 'couple' => '0-1000'], 'livret_a' => ['adulte-2' => 'exact', 'enfant-1' => 'exact'], 'residence_principale' => ['couple' => '200000-300000']],
+            'montants' => ['livret_a' => ['adulte-2' => '2 000', 'enfant-1' => '150'], 'compte_courant' => ['adulte-2' => '90']],
+        ], '/bienvenue/questions');
+        self::assertResponseRedirects('/', Response::HTTP_SEE_OTHER);
+        self::assertSame([
+            'Compte courant' => 'couple', 'Compte courant · Alex' => 'adulte-2', 'Compte courant · Camille' => 'adulte-1',
+            'Livrets · Alex' => 'adulte-2', 'Livrets · Zoé' => 'enfant-1', 'Résidence principale' => 'couple',
+        ], $this->heldAccounts());
+
+        // The names given by Patrimeter follow the language, the first names stay.
+        $this->submit('/langue', ['locale' => 'en', '_return' => '/'], '/');
+        self::assertArrayHasKey('Current account · Camille', $this->heldAccounts());
+        self::assertArrayHasKey('Savings accounts · Zoé', $this->heldAccounts());
+    }
+
+    /** One adult alone: no owner to ask for, as without any household. */
+    public function testAPersonAloneIsNotAskedWhoseTheAccountsAre(): void
+    {
+        $this->submit('/budget/foyer', ['adults' => '1', 'adult_names' => [1 => 'Camille'], 'adult_years' => [1 => '1985'], 'children_count' => '0', 'precaution_months' => '3'], '/budget/foyer');
+        $this->client->request('GET', '/bienvenue/questions');
+        self::assertSelectorNotExists('.question-person');
+        $this->client->request('GET', '/bienvenue/express');
+        self::assertSelectorNotExists('.starter-holder');
+    }
+
+    public function testEachAccountOfThePyramidHasItsOwnerAndThereCanBeSeveralOfAType(): void
+    {
+        $this->household();
+        $crawler = $this->client->request('GET', '/bienvenue/niveau/precaution');
+        self::assertSame(['En commun', 'Camille', 'Alex', 'Zoé'], $crawler->filter('#holder-livret_a option')->each(static fn(Crawler $option): string => $option->text()));
+        self::assertSame('adulte-1', $crawler->filter('#holder-livret_a option[selected]')->attr('value'), 'a Livret A is one person\'s');
+        self::assertSame('couple', $crawler->filter('#holder-compte_courant option[selected]')->attr('value'));
+
+        $rows = [
+            'livret_a' => ['name' => 'Livret A', 'holder' => 'adulte-1', 'amount' => '100'],
+            'livret_a.2' => ['name' => 'Livret A', 'holder' => 'adulte-2', 'amount' => '200'],
+            'livret_a.3' => ['name' => 'Livret A', 'holder' => 'adulte-2', 'amount' => '300'],
+            'livret_a.4' => ['name' => 'Cagnotte', 'holder' => 'enfant-1', 'amount' => 'beaucoup'],
+            'compte_courant' => ['name' => 'Compte courant', 'holder' => 'inconnu', 'amount' => '400'],
+            'livret_a.1' => ['name' => 'Jamais', 'amount' => '1'],
+        ];
+        $this->submit('/bienvenue/comptes', ['niveau' => 'precaution', 'comptes' => $rows], '/bienvenue/niveau/precaution');
+        self::assertResponseStatusCodeSame(Response::HTTP_UNPROCESSABLE_ENTITY);
+        self::assertSelectorExists('#amount-livret_a-4[aria-invalid="true"][aria-describedby="err-livret_a-4"]');
+        self::assertCount(4, $this->client->getCrawler()->filter('[data-starter-type="livret_a"] .starter-row'), 'what was typed stays');
+        self::assertSame('enfant-1', $this->client->getCrawler()->filter('#holder-livret_a-4 option[selected]')->attr('value'));
+
+        $rows['livret_a.4']['amount'] = '50';
+        $this->submit('/bienvenue/comptes', ['niveau' => 'precaution', 'comptes' => $rows], '/bienvenue/niveau/precaution');
+        self::assertResponseRedirects('/bienvenue/pyramide', Response::HTTP_SEE_OTHER);
+        self::assertSame([
+            'Cagnotte' => 'enfant-1', 'Compte courant' => null, 'Livret A · Alex' => 'adulte-2', 'Livret A · Alex 2' => 'adulte-2', 'Livret A · Camille' => 'adulte-1',
+        ], $this->heldAccounts());
+    }
+
     public function testAnUnknownLevelIsNotFound(): void
     {
         $this->client->request('GET', '/bienvenue/niveau/lune');
 
         self::assertResponseStatusCodeSame(Response::HTTP_NOT_FOUND);
+    }
+
+    /** A couple, Camille and Alex, and their child, Zoé. */
+    private function household(): void
+    {
+        $this->submit('/budget/foyer', [
+            'adults' => '2', 'adult_names' => [1 => 'Camille', 2 => 'Alex'], 'adult_years' => [1 => '1985', 2 => '1987'],
+            'children_count' => '1', 'child_names' => ['Zoé'], 'child_years' => ['2015'], 'precaution_months' => '3', 'demarrage' => '1',
+        ], '/budget/foyer');
+        self::assertResponseRedirects('/', Response::HTTP_SEE_OTHER);
+    }
+
+    /** @return array<string, ?string> key of the holder by name of the account, in the order of the names */
+    private function heldAccounts(): array
+    {
+        $held = [];
+        foreach (self::service(AccountRepository::class)->all(self::owner()) as $account) {
+            $held[$account->name] = $account->holder?->key;
+        }
+        ksort($held);
+
+        return $held;
     }
 }

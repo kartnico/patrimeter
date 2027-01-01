@@ -1,7 +1,7 @@
 # Choix techniques
 
 Toutes les briques de Patrimeter, avec les alternatives envisagées et la raison de chaque choix.
-Versions au 14/12/2026 (v4.0.0). Le fonctionnement d'ensemble est décrit dans
+Versions à la 4.9.0. Le fonctionnement d'ensemble est décrit dans
 [architecture.md](architecture.md), avec l'état des bonnes pratiques de Symfony.
 
 Contraintes qui guident presque tous ces choix :
@@ -24,7 +24,7 @@ Contraintes qui guident presque tous ces choix :
 | Source des paquets PHP | Dépôt d'Ondřej Surý (packages.sury.org) | Paquets de Debian (souvent en retard sur PHP), images Docker `php:*` officielles, compilation | Versions récentes et correctifs de sécurité rapides, mêmes paquets en production et en CI ; images officielles exclues par choix du projet |
 | Serveur web | nginx + php-fpm (pool dédié, socket Unix) | Apache + mod_php, Caddy, FrankenPHP, RoadRunner | Couple standard, documenté et éprouvé sur Debian ; le pool isole l'application (`open_basedir`, fonctions d'exécution coupées) |
 | HTTPS | Au choix : proxy inverse existant, certificat de l'administrateur, ou Let's Encrypt (uacme dans l'image, Certbot sur un serveur) | Caddy ou Traefik livrés avec l'image, Certbot dans l'image, module ACME de nginx | Obligatoire : WebAuthn n'existe pas sans lui. Qui a déjà un proxy le garde ; les autres publient sans rien installer de plus. Le certificat vit dans un conteneur à part, qui ne voit jamais les données. uacme est un petit paquet Debian (en C, sans Python) qui renouvelle à la date conseillée par le serveur |
-| Services de fond | Unités systemd (tâches planifiées, sauvegarde, alertes) | cron, supervisord, conteneurs à part | systemd est déjà là : redémarrage automatique, minuteurs rattrapés après un arrêt, `OnFailure=` pour alerter |
+| Services de fond | Sur Linux, unités systemd (tâches planifiées, sauvegarde, alertes) ; en conteneur, un conteneur par service, de la même image | cron, supervisord | systemd est déjà là : redémarrage automatique, minuteurs rattrapés après un arrêt, `OnFailure=` pour alerter ; un conteneur par processus se surveille et redémarre seul |
 | Cache du code | OPcache : 256 Mo, dates des fichiers non vérifiées, sans préchargement | Réglages par défaut de Debian, préchargement (`opcache.preload`) | Recommandations de performance de Symfony ; chaque procédure de mise à jour redémarre php-fpm ; le préchargement fausse les appels de fonctions avec la liste `disable_functions` du pool |
 
 ## Framework et composants
@@ -44,6 +44,7 @@ Contraintes qui guident presque tous ces choix :
 | Journaux et alertes | Monolog : fichiers quotidiens gardés 14 jours, e-mail sur erreur critique (dédoublonné) | Sentry, Prometheus et Alertmanager, syslog | Aucun service supplémentaire à héberger ; une alerte par e-mail suffit pour quelques utilisateurs |
 | Métriques | Format texte de Prometheus sur `/sante/metriques`, écrit sans bibliothèque | SDK OpenTelemetry | Aucune dépendance hors de Symfony ; le collecteur OpenTelemetry lit ce format nativement (récepteur `prometheus`), comme la plupart des outils |
 | Client HTTP | HttpClient de Symfony (`NoPrivateNetworkHttpClient`) | Guzzle, curl direct | Natif ; interdit les adresses privées, utile contre les requêtes forgées vers l'intérieur |
+| Abonnement (facultatif) | Pages de paiement et portail de Stripe, appelés par HttpClient ; état relu, sans webhook | stripe/stripe-php, Paddle, paiement dans la page | Aucune carte ne passe par le serveur ; quelques appels ne justifient pas une bibliothèque ; l'instance n'a pas à être joignable |
 | Identifiants | UUID v7 (symfony/uid) pour les utilisateurs | Entiers auto-incrémentés, UUID v4 | Non devinables, connus avant l'insertion (le chiffrement lie chaque donnée à sa ligne), triés dans le temps |
 
 ## Données
@@ -100,10 +101,11 @@ Contraintes qui guident presque tous ces choix :
 | Non-régression | Résultats de la v1 figés comme référence | Tests écrits à nouveau | Mêmes chiffres que la v1, prouvés à chaque exécution |
 | Analyse statique | PHPStan niveau max avec règles strictes, plus une règle du projet (SQL hors des dépôts) ; Psalm 7 pour l'analyse de propagation (injections) | Un seul des deux, Phan | PHPStan pour les types ; Psalm pour suivre les données non fiables jusqu'au SQL et au HTML |
 | Style | PHP-CS-Fixer, PER Coding Style 3.0 | PHP_CodeSniffer, style Symfony | Norme du PHP-FIG la plus récente ; correction automatique |
-| Parcours de bout en bout | Playwright 1.65 (authentificateur WebAuthn virtuel), Mailpit pour les e-mails | Symfony Panther, Cypress, Selenium | Navigateurs réels, authentificateur virtuel avec PRF ; Node limité aux outils de test |
+| Parcours de bout en bout | Playwright 1.66 (authentificateur WebAuthn virtuel), Mailpit pour les e-mails | Symfony Panther, Cypress, Selenium | Navigateurs réels, authentificateur virtuel avec PRF ; Node limité aux outils de test |
 | Charge | k6 (20 utilisateurs, 10 ans d'historique) | JMeter, Gatling, Locust | Scénarios en JavaScript, seuils p95 bloquants, binaire unique |
 | HTML et CSS | Nu Html Checker (vnu) sur les pages rendues par les tests | Validation à la main | Validité W3C de tous les écrans, à chaque pipeline |
-| Sécurité | `composer audit`, `npm audit`, Gitleaks, Semgrep, Trivy, modèles SAST et Secret Detection de GitLab, ZAP authentifié ; barrière avec exclusions justifiées et datées | SonarQube, Snyk, Dependabot | Outils libres qui tournent sur le runner, sans service externe ; aucune alerte grave ne passe sans justification écrite |
+| Sécurité | `composer audit`, `npm audit`, audit OSV.dev, Gitleaks, Semgrep, Trivy, modèles SAST et Secret Detection de GitLab, ZAP authentifié, Nuclei ; barrière avec exclusions justifiées et datées | Snyk, CodeQL, Dependabot | Outils libres qui tournent sur les runners ; aucune alerte grave ne passe sans justification écrite |
+| Qualité du code | SonarQube Community, sur un serveur du projet, barrière « Sonar way » | SonarCloud, Code Climate | Le code ne part pas chez un tiers ; un nouveau défaut ou un doublon arrête le pipeline complet |
 | Couverture | pcov, seuils par dossier | Xdebug | Plus rapide ; seuils plus hauts pour le domaine, la sécurité et le chiffrement |
 
 ## Intégration continue et livraison
@@ -111,11 +113,11 @@ Contraintes qui guident presque tous ces choix :
 | Besoin | Retenu | Alternatives | Pourquoi ce choix |
 |---|---|---|---|
 | CI | GitLab CI sur le runner de l'utilisateur (Docker) | GitHub Actions, Jenkins, Woodpecker | Dépôt déjà sur le GitLab de l'utilisateur ; aucune donnée ne sort |
-| Pipelines | Rapide sur les branches et MR (environ 15 min) ; complet sur `main`, les étiquettes et à la demande | Tout à chaque push | Le runner est partagé et son disque est lent : le complet (environ 70 min) est réservé à ce qui est livré |
-| Images | Debian minimale (miroir public.ecr.aws), outils sur ghcr.io, épinglées par empreinte | Docker Hub, étiquettes flottantes | Pas de limite de téléchargement de Docker Hub ; une image compromise ne peut pas se substituer (cas de Trivy en mars 2026) |
+| Pipelines | Rapide sur les branches et MR (environ 10 min) ; complet sur `main` et à la demande (environ 40 min) | Tout à chaque push | Quatre runners, partagés avec d'autres projets : le complet est réservé à ce qui est livré |
+| Images de la CI | Debian minimale (miroir public.ecr.aws), outils sur ghcr.io, épinglées par empreinte | Docker Hub, étiquettes flottantes | Pas de limite de téléchargement de Docker Hub ; une image compromise ne peut pas se substituer (cas de Trivy en mars 2026) |
 | Documentation testée | Le job `deployment` exécute `installation.md` et `backup.md` sur un Debian neuf | Documentation relue à la main | La procédure d'installation, de sauvegarde, de restauration et de mise à jour ne peut pas se périmer sans que la CI échoue |
-| Livraison | Archive construite par la CI (job `release`), versions étiquetées, Releases GitLab et GitHub | `git pull` et Composer sur le serveur | Serveur sans Composer ni accès à Packagist |
-| Versions | Versionnage sémantique, CHANGELOG au format Keep a Changelog, messages Conventional Commits | Numéros libres | Chaque version annonce ses étapes manuelles ; historique lisible |
+| Livraison | Archive construite par la CI (job `release`) et image publiée sur ghcr.io, reconstruite chaque jour ; versions étiquetées, Releases GitLab et GitHub | `git pull` et Composer sur le serveur, Docker Hub | Serveur sans Composer ni accès à Packagist ; l'image reçoit les correctifs de Debian sans attendre une version |
+| Versions | Versionnage sémantique, messages Conventional Commits, CHANGELOG à rubriques fixes et une ligne par changement, comme [Carbure](https://github.com/carbure-org/Carbure/releases) | Numéros libres, Keep a Changelog | Chaque version annonce d'abord ce que l'installation demande ; se lit d'un coup d'œil |
 
 ## Exploitation
 

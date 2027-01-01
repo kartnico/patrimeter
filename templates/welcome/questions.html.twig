@@ -1,7 +1,14 @@
 {% extends 'base.html.twig' %}
 
-{#- Simple questions for beginners: one question per account type, answered by "no", a range or an exact amount. Without
-    JavaScript every question shows; app.js shows them one at a time. -#}
+{%- macro range_label(range) -%}
+    {{ range.from == 0
+        ? 'moins de %to%'|trans({'%to%': (range.to * 100)|money_rounded})
+        : 'de %from% à %to%'|trans({'%from%': (range.from * 100)|money_rounded, '%to%': (range.to * 100)|money_rounded}) }}
+{%- endmacro -%}
+
+{#- Simple questions for beginners: one question per account type, answered by "no", a range or an exact amount, by each
+    person of the household if there are several. Without JavaScript every question shows; app.js shows them one at a
+    time. -#}
 {% block title %}{{ 'Questions simples'|trans }}{% endblock %}
 
 {% block body %}
@@ -20,20 +27,21 @@
     <p class="questions-progress" data-questions-progress hidden></p>
     {#- Euro symbol on the language's side, as in the monthly entry. -#}
     {% set euro_first = app.request.locale == 'en' %}
+    {% import _self as q %}
     {% for question in questions %}
     {%- set q_code = question.code -%}
-    {%- set q_given = answers[q_code] is defined and answers[q_code] is not iterable ? answers[q_code] : '' -%}
-    {%- set q_typed = amounts[q_code] is defined and amounts[q_code] is not iterable ? amounts[q_code] : '' -%}
-    {%- set q_error = errors[q_code] ?? null -%}
-    <fieldset class="question" data-question{% if q_error %} data-question-error{% endif %}>
+    {%- set q_errors = errors|filter((message, key) => key == q_code or key starts with q_code ~ '.') -%}
+    <fieldset class="question" data-question{% if q_errors is not empty %} data-question-error{% endif %}>
         <legend>{{ question.question|trans }}</legend>
+        {% if question.people is empty %}
+        {%- set q_given = answers[q_code] is defined and answers[q_code] is not iterable ? answers[q_code] : '' -%}
+        {%- set q_typed = amounts[q_code] is defined and amounts[q_code] is not iterable ? amounts[q_code] : '' -%}
+        {%- set q_error = errors[q_code] ?? null %}
         <div class="question-choices">
             <label class="question-choice"><input type="radio" name="reponses[{{ q_code }}]" value=""{% if q_given == '' and q_typed == '' %} checked{% endif %}> {{ 'Non, ou je ne sais pas'|trans }}</label>
             {% for range in question.ranges %}
             <label class="question-choice"><input type="radio" name="reponses[{{ q_code }}]" value="{{ range.key }}"{% if q_given == range.key %} checked{% endif %}>
-                {{ range.from == 0
-                    ? 'moins de %to%'|trans({'%to%': (range.to * 100)|money_rounded})
-                    : 'de %from% à %to%'|trans({'%from%': (range.from * 100)|money_rounded, '%to%': (range.to * 100)|money_rounded}) }}</label>
+                {{ q.range_label(range) }}</label>
             {% endfor %}
             <label class="question-choice"><input type="radio" name="reponses[{{ q_code }}]" value="{{ exact }}" data-question-exact{% if q_given == exact or (q_given == '' and q_typed != '') %} checked{% endif %}> {{ 'Montant exact'|trans }}</label>
             <div class="amount-field question-amount">
@@ -45,6 +53,37 @@
             </div>
         </div>
         {% if q_error %}<p class="field-error" id="err-{{ q_code }}">{{ q_error|trans }}</p>{% endif %}
+        {% else %}
+        {#- Household: a list for each person, then the amount if it is exact (hidden otherwise, app.css). -#}
+        <div class="question-people">
+            {% for person_key, person_name in question.people %}
+            {%- set q_id = q_code ~ '-' ~ person_key -%}
+            {%- set q_given = answers[q_code][person_key] ?? '' -%}
+            {%- set q_given = q_given is iterable ? '' : q_given -%}
+            {%- set q_typed = amounts[q_code][person_key] ?? '' -%}
+            {%- set q_typed = q_typed is iterable ? '' : q_typed -%}
+            {%- set q_error = errors[q_code ~ '.' ~ person_key] ?? null %}
+            <div class="question-person">
+                <label for="answer-{{ q_id }}"{% if person_name is not null %} translate="no"{% endif %}>{{ person_name ?? 'En commun'|trans }}</label>
+                <select id="answer-{{ q_id }}" name="reponses[{{ q_code }}][{{ person_key }}]">
+                    <option value="">{{ 'Non, ou je ne sais pas'|trans }}</option>
+                    {% for range in question.ranges %}
+                    <option value="{{ range.key }}"{% if q_given == range.key %} selected{% endif %}>{{ q.range_label(range) }}</option>
+                    {% endfor %}
+                    <option value="{{ exact }}"{% if q_given == exact or (q_given == '' and q_typed != '') %} selected{% endif %}>{{ 'Montant exact'|trans }}</option>
+                </select>
+                <div class="amount-field question-amount">
+                    <label class="visually-hidden" for="exact-{{ q_id }}">{{ person_name is null ? 'Montant exact, en commun'|trans : 'Montant exact, %name%'|trans({'%name%': person_name}) }}</label>
+                    {%- if euro_first %}<span class="amount-unit" aria-hidden="true">€</span>{% endif %}
+                    <input type="text" id="exact-{{ q_id }}" name="montants[{{ q_code }}][{{ person_key }}]" value="{{ q_typed }}" inputmode="decimal" autocomplete="off"
+                        {%- if q_error %} aria-invalid="true" aria-describedby="err-{{ q_id }}"{% endif %}>
+                    {%- if not euro_first %}<span class="amount-unit" aria-hidden="true">€</span>{% endif %}
+                </div>
+                {% if q_error %}<p class="field-error" id="err-{{ q_id }}">{{ q_error|trans }}</p>{% endif %}
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
         <details class="question-why">
             <summary>{{ 'Pourquoi cette question ?'|trans }}</summary>
             <p>{{ question.why|trans }}</p>

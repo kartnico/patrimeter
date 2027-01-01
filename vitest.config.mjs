@@ -4,7 +4,7 @@ import { defineConfig } from 'vitest/config';
 export default defineConfig({
     test: {
         environment: 'jsdom',
-        include: ['tests/js/**/*.test.mjs'],
+        include: ['tests/js/**/*.test.{js,mjs}'],
         reporters: ['default', 'junit'],
         outputFile: { junit: 'reports/js-junit.xml' },
     },

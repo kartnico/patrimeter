@@ -41,6 +41,7 @@ final class MigrationTest extends TestCase
     private const string ENCRYPTED_CHALLENGES = 'DoctrineMigrations\Version20261221220000';
     private const string SUBSCRIPTIONS = 'DoctrineMigrations\Version20261223080000';
     private const string REMINDER_RHYTHM = 'DoctrineMigrations\Version20261228110000';
+    private const string CONTRACTS = 'DoctrineMigrations\Version20270101150000';
     private const string USER = '01900000-0000-7000-8000-000000000001';
 
     private ?MigrationRunner $runner = null;
@@ -165,6 +166,29 @@ final class MigrationTest extends TestCase
         self::assertSame([25, 25], array_column($runner->rows('entry_reminders'), 'day'));
     }
 
+    /** Contracts made before the version that confirms them by e-mail: nothing leaves for them after the update. */
+    public function testAContractAlreadyRunningIsNotConfirmedAgain(): void
+    {
+        $runner = $this->runner = MigrationRunner::temporary();
+        $runner->migrateToLatest();
+        $runner->migrateDown(self::CONTRACTS);
+        $invited = '01900000-0000-7000-8000-000000000002';
+        foreach ([self::USER, $invited] as $user) {
+            $this->insertUser($runner, $user);
+        }
+        $runner->connection->executeStatement(
+            "INSERT INTO subscriptions (user_id, status, customer, subscription, period_end, checked_at) VALUES (?, 'active', 'cus_1', 'sub_1', '2026-12-15T12:00:00Z', '2026-11-15T11:00:00Z'), (?, 'free', NULL, NULL, NULL, '2026-11-15T11:00:00Z')",
+            [self::USER, $invited],
+        );
+        $before = $runner->rows('subscriptions');
+
+        $runner->migrateToLatest();
+
+        self::assertSame(['2026-11-15T11:00:00Z', null], array_column($runner->rows('subscriptions'), 'confirmed_at'));
+        $runner->migrateDown(self::CONTRACTS);
+        self::assertSame($before, $runner->rows('subscriptions'));
+    }
+
     public function testAnEmptyDatabaseCanBeRolledBackAndMigratedAgain(): void
     {
         $runner = $this->runner = MigrationRunner::temporary();
@@ -185,6 +209,9 @@ final class MigrationTest extends TestCase
         self::assertArrayNotHasKey('game_stars', $latest);
         self::assertArrayHasKey('subscriptions', $latest);
         self::assertStringContainsString('rhythm', $latest['entry_reminders']);
+        self::assertStringContainsString('renewal_told', $latest['subscriptions']);
+        $runner->migrateDown(self::CONTRACTS);
+        self::assertStringNotContainsString('renewal_told', $runner->normalizedSchema()['subscriptions']);
         $runner->migrateDown(self::REMINDER_RHYTHM);
         self::assertStringNotContainsString('rhythm', $runner->normalizedSchema()['entry_reminders']);
         $runner->migrateDown(self::SUBSCRIPTIONS);

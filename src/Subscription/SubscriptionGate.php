@@ -27,7 +27,7 @@ use function Symfony\Component\Translation\t;
 final class SubscriptionGate implements EventSubscriberInterface
 {
     /** Pages open without a subscription. */
-    private const string OPEN = '/\Aapp_(subscription|security|passkey|totp|vault|recovery_key|access_token_revoke|data_export|data_reset|reminder_unsubscribe|password|logout|theme|locale|csp)/';
+    private const string OPEN = '/\Aapp_(subscription|terms|security|passkey|totp|vault|recovery_key|access_token_revoke|data_export|data_reset|reminder_unsubscribe|password|logout|theme|locale|csp)/';
 
     /** After AccountGateSubscriber (6), whose steps come first. */
     private const int PRIORITY = 5;

@@ -26,8 +26,8 @@ What's new: [CHANGELOG.en.md](CHANGELOG.en.md); roadmap: [ROADMAP.md](ROADMAP.md
 - **Monthly net worth**: accounts, loans and real estate, pyramid, history, report to share as a picture, with or
   without the amounts; for the whole household or one person's part.
 - **Quick monthly update**: a single form, "=" for an unchanged balance, last balance carried over.
-- **Guided first steps**: build your pyramid level by level, enter everything on one page, or answer a few simple
-  questions.
+- **Guided first steps**: describe your household, then answer a few simple questions, build your pyramid level by
+  level or enter everything on one page; each account has its owner.
 - **Household budget**: with or without a joint account, 50/30/20 rule, emergency savings; savings goals (an amount,
   months of spending or financial independence) and trends.
 - **Challenges and stars** for good habits, can be turned off.
@@ -41,8 +41,8 @@ What's new: [CHANGELOG.en.md](CHANGELOG.en.md); roadmap: [ROADMAP.md](ROADMAP.md
 - **Administration**: a separate administration account, without any portfolio, created with a setup code; it
   manages the users (creation with an activation link, suspension, deletion) and the settings from the browser, or
   from the command line.
-- **Subscription mode**, optional: charge for access to your instance, on your Stripe account
-  ([documentation](docs/abonnement.en.md)).
+- **Subscription mode**, optional: charge for access to your instance, on your Stripe account, with the steps that the
+  French consumer code asks for ([documentation](docs/abonnement.en.md)).
 - **And also**: family account, link with [Carbure](https://github.com/carbure-org/Carbure), REST API and MCP service,
   export and import, demo mode.
 - Interface in French and in English, designed for the phone (sidebar on a computer), can be installed as an app, light

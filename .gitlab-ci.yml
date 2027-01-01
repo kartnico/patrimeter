@@ -57,9 +57,9 @@ variables:
   MAILPIT_IMAGE: "ghcr.io/axllent/mailpit:v1.35.1@sha256:1f1a10999bb1ff72519f4d2693b1e08d878dd90f3beeb6abb5ecf1889f960721"
   # Trivy: never the compromised versions 0.69.4 to 0.69.6.
   TRIVY_IMAGE: "ghcr.io/aquasecurity/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36"
-  ZAP_IMAGE: "ghcr.io/zaproxy/zaproxy:2.17.1@sha256:d0fa70b1d435b883ed66ab97f8b50a5406dc75e9fbaeef80a8884293c8f9437c"
+  ZAP_IMAGE: "ghcr.io/zaproxy/zaproxy:2.17.1@sha256:fe2488fefce791fb4cb8588a19b0a3b055f50c66fb6fb729e0f91e3a2c9d88d8"
   # Analysis of the Dockerfiles (job « hadolint ») and validation of docker/compose.yaml (job « compose-config »).
-  HADOLINT_IMAGE: "ghcr.io/hadolint/hadolint:v2.17.0-debian@sha256:60a367c4f6679361127a2ab02bf783bbcea8f08bc6abc244416824423861c92b"
+  HADOLINT_IMAGE: "ghcr.io/hadolint/hadolint:v2.20.0-debian@sha256:e80362ee79847a065ac8055b4142aaaf6cc49e1105bef45ffc0347c69fc2bacb"
   # renovate: datasource=docker depName=docker/compose-bin
   COMPOSE_VERSION: "v5.8.1"
   COMPOSE_SHA256: "cf2713394ca63900da5d00e0be12045634cea93a504e1ab2f2ae24eed7f2d359"
@@ -76,7 +76,7 @@ variables:
   # fuse-overlayfs of its storage.conf, which fails without privileges (probe pipelines 1804 and 1806).
   BUILDAH_IMAGE: "quay.io/buildah/stable:v1.46.1-immutable@sha256:12132e724a8a5c7e6970c3fced03f3db6c8077d9afa08803df274df4cf3de846"
   # renovate: datasource=pypi depName=semgrep
-  SEMGREP_VERSION: "1.189.0"
+  SEMGREP_VERSION: "1.190.0"
   # OpenSSF Scorecard (scorecard job): release pinned by its version and the SHA-256 of its Linux archive.
   # renovate: datasource=docker depName=ghcr.io/ossf/scorecard extractVersion=^v(?<version>.+)$
   SCORECARD_VERSION: "5.7.0"
@@ -84,10 +84,10 @@ variables:
   # Deployed instance scanned by Nuclei on the security schedule and on demand (job "nuclei-production", docs/ci.md); empty: no scan.
   PRODUCTION_URL: "https://patrimeter.example.org"
   # Renovate (job "renovate", daily schedule with RENOVATE=1, renovate.json): pinned image.
-  RENOVATE_IMAGE: "ghcr.io/renovatebot/renovate:45.50.0-full@sha256:0b67b5758b94c71ebee4ca75ba3962b325cef0d68df519b729100c05196b9c8d"
+  RENOVATE_IMAGE: "ghcr.io/renovatebot/renovate:45.60.8-full@sha256:74b1f78d96ebdbb3067d79e35d83651cd3fbbb5d1773984e6fb31ef60179878b"
   # Generator of the user documentation (documentation/, published by GitHub Pages).
   # renovate: datasource=pypi depName=zensical
-  ZENSICAL_VERSION: "0.1.6"
+  ZENSICAL_VERSION: "0.1.7"
   # PHP version of the tools (style, analysis, coverage); the tests cover 8.3 to 8.5.
   PHP_VERSION: "8.4"
   COMPOSER_CACHE_DIR: "$CI_PROJECT_DIR/.cache/composer"

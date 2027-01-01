@@ -1,4 +1,5 @@
 import { randomBytes } from 'node:crypto';
+import { check } from './support/accessibility.mjs';
 import {
     confirmRecoveryKey,
     expect,
@@ -49,6 +50,34 @@ test("inscription, confirmation de l'adresse, TOTP, clé de récupération puis 
     const welcomeTitle = page.getByRole('heading', { name: 'Dessinons votre pyramide' });
     await expect(welcomeTitle).toBeVisible();
     expect(await welcomeTitle.evaluate((title) => getComputedStyle(title, '::before').width)).toBe('4px');
+
+    // The household first, then the accounts: each person answers, and holds the accounts created.
+    await check(page, 'premiers comptes, sans foyer');
+    await page.getByRole('link', { name: 'Configurer mon foyer fiscal' }).click();
+    await page.getByLabel("Nombre d'adultes").selectOption('2');
+    for (const [adult, name, year] of [
+        ['premier', 'Camille', 1985],
+        ['second', 'Alex', 1987],
+    ]) {
+        await page.getByLabel(`Prénom du ${adult} adulte`).fill(name);
+        await page.locator(`[name="adult_years[${adult === 'premier' ? 1 : 2}]"]`).evaluate((input, value) => {
+            input.value = value;
+        }, year);
+    }
+    await page.getByRole('button', { name: 'Créer le budget' }).click();
+    await expect(page.getByText('Camille et Alex')).toBeVisible();
+    await page.getByRole('link', { name: /Répondre à quelques questions/ }).click();
+    await check(page, 'questions simples, à deux');
+    const question = page.locator('[data-question]:not([hidden])');
+    await question.getByLabel('Camille', { exact: true }).selectOption('Montant exact');
+    await question.getByLabel('Montant exact, Camille').fill('1 250');
+    await question.getByLabel('En commun', { exact: true }).selectOption({ index: 1 });
+    for (let question = 1; question < 7; question += 1) {
+        await page.getByRole('button', { name: 'Suivant' }).click();
+    }
+    await page.getByRole('button', { name: 'Créer mes comptes' }).click();
+    await page.goto('/comptes');
+    await expect(page.getByRole('link', { name: 'Compte courant · Camille' })).toBeVisible();
 
     await logOut(page);
     await logIn(page, email, password, secret);

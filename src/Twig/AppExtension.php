@@ -53,6 +53,7 @@ final class AppExtension extends AbstractExtension
             new TwigFilter('sign_class', self::signClass(...)),
             new TwigFilter('date_fr', fn(?string $date): string => self::dateFr($date, $this->locale())),
             new TwigFilter('datetime_fr', fn(string $timestamp): string => $this->datetimeFr($timestamp, $this->calendar->timezone())),
+            new TwigFilter('local_day', $this->localDay(...)),
             new TwigFilter('month_label', fn(Month $month): string => $month->label($this->locale())),
             new TwigFilter('month_of', fn(Month $month): string => $month->ofLabel($this->locale())),
             new TwigFilter('name_of', fn(string $name): string => (new OfName($name))->trans($this->translator)),
@@ -136,6 +137,12 @@ final class AppExtension extends AbstractExtension
     private function locale(): string
     {
         return $this->translator->getLocale() === LocalePreference::ENGLISH ? LocalePreference::ENGLISH : LocalePreference::FRENCH;
+    }
+
+    /** Day (YYYY-MM-DD), in the time zone of the application, of a UTC timestamp of the database. */
+    public function localDay(string $timestamp): string
+    {
+        return (new \DateTimeImmutable($timestamp))->setTimezone($this->calendar->timezone())->format('Y-m-d');
     }
 
     /** UTC timestamp of the database (YYYY-MM-DDTHH:MM:SSZ) in local time: "15/11/2026 à 12:00", "15 Nov 2026, 12:00". */

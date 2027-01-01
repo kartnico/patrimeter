@@ -1,0 +1,2 @@
+{#- Way to the terms of sale: their text on this instance, otherwise the address given. Variable: mode (SubscriptionMode). -#}
+{% if mode.hasTerms %}<a href="{{ mode.terms(app.request.locale) is not null ? path('app_terms') : mode.termsUrl }}">{{ 'Lire les conditions de vente'|trans }}</a>{% endif %}

@@ -62,8 +62,8 @@ Patrimeter vous demande ensuite comment vous suivez votre patrimoine :
 - **Un compte pour tout le foyer fiscal** : vous saisissez ensemble vos biens, vos comptes et vos crédits.
   **Configurer mon foyer fiscal** décrit le foyer (adultes, enfants, compte commun) et prépare le
   [budget du foyer](budget.md).
-- **Un compte Famille pour réunir des comptes distincts** : chacun garde son propre compte, et un
-  [compte famille](famille.md) réunit leurs données.
+- **Un compte Famille pour réunir des comptes distincts** : pour deux personnes qui ont chacune leur compte Patrimeter.
+  Un [compte famille](famille.md) réunit leurs données.
 
 ## Menus
 
@@ -78,14 +78,23 @@ Patrimeter vous demande ensuite comment vous suivez votre patrimoine :
 ## Premiers comptes
 
 Tant que vous n'avez aucun compte, la page **Patrimoine** vous propose de dessiner votre pyramide
-(**Dessinons votre pyramide**) :
+(**Dessinons votre pyramide**), en deux étapes : **Votre foyer fiscal**, si vous ne l'avez pas encore configuré, puis
+**Vos comptes**. Patrimeter peut ainsi vous demander à qui est chaque compte. Pour vous en passer, ouvrez **Commencer
+sans configurer le foyer**.
+
+Choisissez ensuite comment créer vos comptes :
 
 - **Répondre à quelques questions** (recommandé) : une question à la fois, en mots simples (« Avez-vous de l'argent de
-  côté, disponible tout de suite ? »), avec une réponse par tranche ou un montant exact. **Créer mes comptes** crée
-  ensuite les comptes correspondants.
-- **Construire ma pyramide** : niveau par niveau, vous indiquez le solde de chaque compte que vous avez.
+  côté, disponible tout de suite ? »), avec une réponse par tranche ou un montant exact. Dans un foyer de plusieurs
+  personnes, chacun a sa ligne, et un couple en a une **En commun**. **Créer mes comptes** crée ensuite les comptes
+  correspondants.
+- **Construire ma pyramide** : niveau par niveau, vous indiquez le solde de chaque compte que vous avez, et son
+  titulaire. **Un autre** ajoute un compte du même type, par exemple le Livret A de votre conjoint.
 - **Autres façons de commencer** : **Saisie express** sur une seule page, [import d'un fichier CSV](import-csv.md),
   ou création compte par compte ([comptes et crédits](comptes.md)).
+
+Les comptes d'une seule personne portent son prénom : « Livret A · Camille ». Vous pouvez changer ces noms et les
+titulaires ensuite, dans [Comptes](comptes.md).
 
 Propriétaire d'un logement ou d'un bien locatif ? **Créer un bien immobilier** l'ajoute, avec votre part et ses
 crédits ([biens immobiliers](biens.md)).

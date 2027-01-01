@@ -17,8 +17,9 @@ $PHP tests/e2e/seed.php "${SEED_USERS:-22}" "${SEED_YEARS:-2}" "${SEED_ENGLISH_U
 export PHP_CLI_SERVER_WORKERS="${PHP_CLI_SERVER_WORKERS:-4}"
 # Surý's php.ini (variables_order=GPCS) hides the environment from php -S: without this setting, .env wins and the
 # application runs in dev mode on another database.
+# PHP's version stays hidden, as in production (docs/php-fpm/patrimeter.conf): the scanners judge what a visitor sees.
 address="127.0.0.1:$APP_PORT"
-server="$PHP -d variables_order=EGPCS -S $address -t public tools/dev-server-router.php"
+server="$PHP -d variables_order=EGPCS -d expose_php=Off -S $address -t public tools/dev-server-router.php"
 if [ "${1:-}" != "--background" ]; then
     exec $server
 fi

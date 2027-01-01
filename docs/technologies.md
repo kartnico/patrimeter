@@ -22,7 +22,7 @@ version, est dans
 
 | Projet | Rôle | Licence |
 |---|---|---|
-| [Symfony](https://symfony.com/) 7.4 LTS | framework : routes, formulaires, sécurité, e-mails, tâches planifiées, traductions… | MIT |
+| [Symfony](https://symfony.com/) 7.4 LTS | framework : routes, sécurité, validation, e-mails, tâches planifiées, traductions… | MIT |
 | [Twig](https://twig.symfony.com/) | gabarits des pages | BSD-3-Clause |
 | [Doctrine DBAL et Migrations](https://www.doctrine-project.org/) | accès à la base et migrations | MIT |
 | [Monolog](https://github.com/Seldaek/monolog) | journaux | MIT |

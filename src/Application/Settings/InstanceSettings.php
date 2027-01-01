@@ -29,7 +29,8 @@ final class InstanceSettings implements ResetInterface
 {
     /**
      * Settings of the interface, by group, in the order of the page. Types: bool, text, secret, host, port,
-     * encryption, email, optional_email, domains, origins, url, price, days. Labels in French (translation keys).
+     * encryption, email, optional_email, domains, origins, url, price, days, long_text. Labels in French (translation
+     * keys).
      *
      * @var array<string, array{group: string, type: string, label: string}>
      */
@@ -58,6 +59,8 @@ final class InstanceSettings implements ResetInterface
         'SUBSCRIPTION_PRICE_MONTH' => ['group' => 'subscription', 'type' => 'price', 'label' => 'Prix par mois, en euros'],
         'SUBSCRIPTION_PRICE_YEAR' => ['group' => 'subscription', 'type' => 'price', 'label' => 'Prix par an, en euros'],
         'SUBSCRIPTION_TRIAL_DAYS' => ['group' => 'subscription', 'type' => 'days', 'label' => 'Jours d\'essai gratuit'],
+        'SUBSCRIPTION_TERMS' => ['group' => 'subscription', 'type' => 'long_text', 'label' => 'Texte de vos conditions de vente'],
+        'SUBSCRIPTION_TERMS_EN' => ['group' => 'subscription', 'type' => 'long_text', 'label' => 'Le même texte, en anglais (facultatif)'],
         'SUBSCRIPTION_TERMS_URL' => ['group' => 'subscription', 'type' => 'url', 'label' => 'Adresse de vos conditions de vente'],
         'SUBSCRIPTION_KEY' => ['group' => 'subscription', 'type' => 'text', 'label' => 'Clé d\'activation du mode abonnement'],
     ];
@@ -75,6 +78,9 @@ final class InstanceSettings implements ResetInterface
     private const array SMTP_DESTINATION = ['SMTP_HOST', 'SMTP_PORT', 'SMTP_ENCRYPTION', 'SMTP_USER'];
 
     private const int MAX_LENGTH = 500;
+    private const int MAX_LONG_TEXT = 60_000;
+    /** What the page of the status shows of a long text. */
+    private const int EXCERPT = 60;
     /** Longest free trial Stripe accepts. */
     private const int MAX_TRIAL_DAYS = 730;
 
@@ -157,6 +163,7 @@ final class InstanceSettings implements ResetInterface
                 'value' => match ($definition['type']) {
                     'secret' => '',
                     'bool' => ($name === 'SMTP_ENABLED' ? $this->smtpEnabled() : filter_var($value, FILTER_VALIDATE_BOOL)) ? 'true' : 'false',
+                    'long_text' => mb_strimwidth(strtr($value, "\n", ' '), 0, self::EXCERPT, '…'),
                     default => $value,
                 },
                 'masked' => $secret && $value !== '',
@@ -304,6 +311,11 @@ final class InstanceSettings implements ResetInterface
     /** Normalized value, or null if the typed text does not fit the type. Empty is allowed where the setting can be. */
     public static function normalize(string $type, string $typed): ?string
     {
+        if ($type === 'long_text') {
+            $text = trim(str_replace(["\r\n", "\r"], "\n", $typed));
+
+            return mb_strlen($text) > self::MAX_LONG_TEXT || preg_match('/[^\P{Cc}\n\t]/u', $text) !== 0 ? null : $text;
+        }
         $value = trim($typed);
         if (mb_strlen($value) > self::MAX_LENGTH || preg_match('/[\x00-\x1F\x7F]/', $value) === 1) {
             return null;
@@ -403,6 +415,7 @@ final class InstanceSettings implements ResetInterface
             'url' => t('Adresse invalide : une adresse https://, ou vide.'),
             'price' => t('Prix invalide : par exemple 3 ou 2,50, ou vide.'),
             'days' => t('Nombre de jours invalide : de 0 à 730, ou vide.'),
+            'long_text' => t('Texte invalide : 60 000 caractères au plus, sans mise en forme.'),
             default => t('Valeur invalide.'),
         };
     }

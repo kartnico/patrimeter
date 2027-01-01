@@ -22,7 +22,7 @@ is in
 
 | Project | Role | License |
 |---|---|---|
-| [Symfony](https://symfony.com/) 7.4 LTS | framework: routes, forms, security, emails, scheduled tasks, translations… | MIT |
+| [Symfony](https://symfony.com/) 7.4 LTS | framework: routes, security, validation, emails, scheduled tasks, translations… | MIT |
 | [Twig](https://twig.symfony.com/) | page templates | BSD-3-Clause |
 | [Doctrine DBAL and Migrations](https://www.doctrine-project.org/) | database access and migrations | MIT |
 | [Monolog](https://github.com/Seldaek/monolog) | logs | MIT |

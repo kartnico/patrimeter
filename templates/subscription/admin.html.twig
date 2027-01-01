@@ -1,7 +1,8 @@
 {#-
     Subscription mode, in the administration: whether it runs and for how many users, then its settings, one step each, in
     the order they are needed. Variables: mode (SubscriptionMode), values (settings, the Stripe key aside), key_removable,
-    counts (accounts by state), late (subscriptions not read again from Stripe for hours).
+    counts (accounts by state), late (subscriptions not read again from Stripe for hours), mails (whether e-mails leave),
+    withdrawals (contracts given up lately: email, at, refund_by, url).
 -#}
 {% extends 'admin/_layout.html.twig' %}
 
@@ -42,11 +43,27 @@
     {% if late %}
     <p class="flash flash-error">{{ icon('alert') }}{{ 'Les abonnements ne sont pas relus chez Stripe depuis plus de deux heures. Vérifiez que les tâches planifiées tournent, puis la clé Stripe.'|trans }}</p>
     {% endif %}
+    {% if mode_state in ['test', 'live'] and not mails %}
+    <p class="flash flash-error">{{ icon('alert') }}{{ 'Les e-mails ne partent pas : vos abonnés ne reçoivent ni leur contrat ni les confirmations que la loi demande.'|trans }} <a href="{{ path('app_admin_settings', {_fragment: 'settings-mail'}) }}">{{ 'Régler l\'envoi des e-mails'|trans }}</a></p>
+    {% endif %}
+    {% if mode_state == 'live' and mode.terms(app.request.locale) is null %}
+    <p class="flash flash-error">{{ icon('alert') }}{{ 'Collez le texte de vos conditions de vente, à l\'étape 3 : la loi demande de l\'envoyer en entier à chaque abonné.'|trans }}</p>
+    {% endif %}
+    {% if withdrawals is not empty %}
+    <h3>{{ 'Rétractations des 30 derniers jours'|trans }}</h3>
+    <p class="small">{{ 'Ces abonnés ont renoncé à leur contrat. S\'ils ont payé, remboursez-les dans Stripe avant la date indiquée.'|trans }}</p>
+    <ul class="mode-withdrawals">
+        {% for withdrawal in withdrawals %}
+        <li><span translate="no">{{ withdrawal.email }}</span> · {{ 'rembourser avant le %date%'|trans({'%date%': withdrawal.refund_by|date_fr}) }}
+            {%- if withdrawal.url is not null %} · <a href="{{ withdrawal.url }}">{{ 'Ouvrir dans Stripe'|trans }}<span class="visually-hidden"> {{ withdrawal.email }}</span></a>{% endif %}</li>
+        {% endfor %}
+    </ul>
+    {% endif %}
     {% if mode.stripeKey != '' %}
     <form method="post" action="{{ path('app_admin_subscription_test') }}">
         <input type="hidden" name="_csrf" value="{{ csrf_token('patrimeter') }}">
         <p class="actions"><button type="submit" class="btn">{{ 'Vérifier Stripe'|trans }}</button></p>
-        <p class="hint">{{ 'Ouvre puis referme une page de paiement, sans rien prélever, et prépare le portail où vos utilisateurs résilient.'|trans }}</p>
+        <p class="hint">{{ 'Ouvre puis referme une page de paiement, sans rien prélever, et prépare le portail où vos utilisateurs changent de carte et lisent leurs factures.'|trans }}</p>
     </form>
     {% endif %}
 </section>
@@ -85,12 +102,19 @@
             </div>
             <p class="hint" id="mode-prices-hint">{{ 'Laissez vide ce que vous ne proposez pas. Un nouveau prix vaut pour les prochains abonnés : les autres gardent le leur.'|trans }}</p>
         </li>
-        <li class="mode-step{{ mode.termsUrl is not null ? ' is-done' }}">
+        <li class="mode-step{{ mode.terms(app.request.locale) is not null ? ' is-done' }}">
             <h2>{{ 'Vos conditions de vente'|trans }}</h2>
+            <p class="hint" id="mode-terms-hint">{{ 'Vos utilisateurs les lisent et les acceptent avant de payer, puis les reçoivent en entier par e-mail. Finissez par le formulaire de rétractation. Facultatif pour un essai.'|trans }}
+                {% if mode_docs is not null %}<a href="{{ mode_docs }}{{ app.request.locale == 'en' ? '#4-your-terms-of-sale' : '#4-vos-conditions-de-vente' }}">{{ 'Ce qu\'elles doivent contenir'|trans }}</a>{% endif %}</p>
+            {% for name, label in {SUBSCRIPTION_TERMS: 'Texte de vos conditions de vente'|trans, SUBSCRIPTION_TERMS_EN: 'Le même texte, en anglais (facultatif)'|trans} %}
             <div class="field">
-                <label for="setting-SUBSCRIPTION_TERMS_URL">{{ 'Adresse de vos conditions de vente'|trans }}</label>
-                <input type="url" id="setting-SUBSCRIPTION_TERMS_URL" name="settings[SUBSCRIPTION_TERMS_URL]" value="{{ values.SUBSCRIPTION_TERMS_URL }}" maxlength="500" spellcheck="false" placeholder="https://…" aria-describedby="mode-terms-hint">
-                <p class="hint" id="mode-terms-hint">{{ 'Vos utilisateurs les acceptent avant de payer. Facultatif pour un essai.'|trans }}</p>
+                <label for="setting-{{ name }}">{{ label }}</label>
+                <textarea id="setting-{{ name }}" name="settings[{{ name }}]" rows="8" maxlength="60000" class="long-text" aria-describedby="mode-terms-hint">{{ values[name] }}</textarea>
+            </div>
+            {% endfor %}
+            <div class="field">
+                <label for="setting-SUBSCRIPTION_TERMS_URL">{{ 'Sans ce texte, adresse d\'une page qui les présente'|trans }}</label>
+                <input type="url" id="setting-SUBSCRIPTION_TERMS_URL" name="settings[SUBSCRIPTION_TERMS_URL]" value="{{ values.SUBSCRIPTION_TERMS_URL }}" maxlength="500" spellcheck="false" placeholder="https://…">
             </div>
         </li>
         <li class="mode-step{{ mode_key is not null and mode_key.covers(mode.host) ? ' is-done' }}">

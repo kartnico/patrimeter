@@ -1,0 +1,60 @@
+{#-
+    Stopping the subscription, or going back on the contract (ContractController): the name of the subscriber, then a summary
+    to check, then the confirmation. Variables: withdrawal (going back on it), route, subscription, deadline (last day to go
+    back), host, email, name, checked (the summary), wrong (name to correct).
+-#}
+{% extends 'base.html.twig' %}
+
+{%- set end_title = withdrawal ? 'Renoncer au contrat'|trans : 'Résilier mon contrat'|trans -%}
+{%- set end_day = subscription.periodEnd is null ? null : subscription.periodEnd|local_day -%}
+{% block title %}{{ end_title }}{% endblock %}
+
+{% block body %}
+<div class="page-head"><h1>{{ end_title }}</h1></div>
+<section class="sheet" aria-labelledby="end-title">
+    <h2 id="end-title">{{ checked ? 'Vérifiez, puis confirmez'|trans : (withdrawal ? 'Vous changez d\'avis'|trans : 'Vous arrêtez votre abonnement'|trans) }}</h2>
+    {% if withdrawal %}
+    <p class="sheet-lead">{{ 'Vous pouvez renoncer à votre contrat jusqu\'au %date% inclus, sans donner de raison. L\'abonnement s\'arrête tout de suite, et ce que vous avez payé vous est remboursé.'|trans({'%date%': deadline|date_fr}) }}</p>
+    {% else %}
+    <p class="sheet-lead">{{ 'Votre accès reste ouvert jusqu\'à la fin de la période payée ou de l\'essai. Plus rien n\'est prélevé ensuite.'|trans }}</p>
+    {% endif %}
+    <p class="hint">{{ 'Vos données ne sont pas effacées : vous pourrez toujours les lire et les exporter.'|trans }}</p>
+    <dl class="contract-facts">
+        <dt>{{ 'Contrat'|trans }}</dt>
+        <dd>{{ 'Accès à Patrimeter sur %host%'|trans({'%host%': host}) }}{% if subscription.startedAt is not null %}{{ ', depuis le %date%'|trans({'%date%': subscription.startedAt|local_day|date_fr}) }}{% endif %}</dd>
+        <dt>{{ 'Référence'|trans }}</dt>
+        <dd translate="no">{{ subscription.subscription }}</dd>
+        <dt>{{ 'Fin du contrat'|trans }}</dt>
+        <dd>{{ withdrawal or end_day is null ? 'tout de suite'|trans : 'le %date%'|trans({'%date%': end_day|date_fr}) }}</dd>
+        {% if email is not null %}
+        <dt>{{ 'Confirmation envoyée à'|trans }}</dt>
+        <dd translate="no">{{ email }}</dd>
+        {% endif %}
+        {% if checked %}
+        <dt>{{ 'Nom et prénom'|trans }}</dt>
+        <dd translate="no">{{ name }}</dd>
+        {% endif %}
+    </dl>
+    <form method="post" action="{{ path(route) }}" class="form" novalidate>
+        <input type="hidden" name="_csrf" value="{{ csrf_token('patrimeter') }}">
+        {% if checked %}
+        <input type="hidden" name="name" value="{{ name }}">
+        <div class="actions">
+            <button type="submit" name="step" value="confirm" class="btn btn-primary">{{ withdrawal ? 'Confirmer la rétractation'|trans : 'Notifier la résiliation'|trans }}</button>
+            <button type="submit" name="step" value="edit" class="btn">{{ 'Modifier'|trans }}</button>
+            <a class="btn" href="{{ path('app_subscription') }}">{{ 'Garder mon abonnement'|trans }}</a>
+        </div>
+        {% else %}
+        <div class="field">
+            <label for="end-name">{{ 'Nom et prénom'|trans }}</label>
+            <input type="text" id="end-name" name="name" value="{{ name }}" maxlength="80" required autocomplete="name"{% if wrong %} aria-invalid="true" aria-describedby="err-end-name"{% endif %}>
+            {% if wrong %}<p class="field-error" id="err-end-name">{{ 'Indiquez votre nom et votre prénom.'|trans }}</p>{% endif %}
+        </div>
+        <div class="actions">
+            <button type="submit" name="step" value="check" class="btn btn-primary">{{ 'Continuer'|trans }}</button>
+            <a class="btn" href="{{ path('app_subscription') }}">{{ 'Garder mon abonnement'|trans }}</a>
+        </div>
+        {% endif %}
+    </form>
+</section>
+{% endblock %}

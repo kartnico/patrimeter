@@ -26,8 +26,8 @@ Nouveautés : [CHANGELOG.md](CHANGELOG.md) ; feuille de route : [ROADMAP.md](ROA
 - **Patrimoine net mensuel** : comptes, crédits et biens immobiliers, pyramide, historique, rapport à partager en
   image, avec ou sans les montants ; pour tout le foyer ou la part d'une personne.
 - **Saisie du mois rapide** : un seul formulaire, « = » pour un solde inchangé, dernier solde reporté.
-- **Premiers pas guidés** : construire sa pyramide niveau par niveau, tout saisir sur une page, ou répondre à
-  quelques questions simples.
+- **Premiers pas guidés** : décrire son foyer, puis répondre à quelques questions simples, construire sa pyramide
+  niveau par niveau ou tout saisir sur une page ; chaque compte a son titulaire.
 - **Budget du foyer** : avec ou sans compte commun, règle 50/30/20, épargne de précaution ; objectifs d'épargne
   (montant, mois de dépenses ou indépendance financière) et tendances.
 - **Défis et étoiles** pour les bonnes habitudes, désactivables.
@@ -41,8 +41,8 @@ Nouveautés : [CHANGELOG.md](CHANGELOG.md) ; feuille de route : [ROADMAP.md](ROA
 - **Administration** : un compte d'administration distinct, sans patrimoine, créé avec un code d'installation ; il
   gère les utilisateurs (création par lien d'activation, suspension, suppression) et les réglages depuis le
   navigateur, ou en ligne de commande.
-- **Mode abonnement**, facultatif : faire payer l'accès à votre instance, sur votre compte Stripe
-  ([documentation](docs/abonnement.md)).
+- **Mode abonnement**, facultatif : faire payer l'accès à votre instance, sur votre compte Stripe, avec les étapes que le
+  code de la consommation demande ([documentation](docs/abonnement.md)).
 - **Et aussi** : compte famille, lien avec [Carbure](https://github.com/carbure-org/Carbure), API REST et service MCP,
   export et import, mode démonstration.
 - Interface en français et en anglais, pensée pour le téléphone (barre latérale sur ordinateur), installable comme une

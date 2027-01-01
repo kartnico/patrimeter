@@ -121,14 +121,14 @@ final class WelcomeController extends AbstractController
     }
 
     /**
-     * @param array<array-key, mixed> $answers answers given, by type code
-     * @param array<array-key, mixed> $amounts exact amounts typed, by type code
-     * @param array<string, string>   $errors  by type code
+     * @param array<array-key, mixed> $answers answers given, by type code (and by person if there are several)
+     * @param array<array-key, mixed> $amounts exact amounts typed, in the same way
+     * @param array<string, string>   $errors  by type code, then ".person"
      */
     private function renderQuestions(array $answers, array $amounts, array $errors, int $status = Response::HTTP_OK): Response
     {
         return $this->render('welcome/questions.html.twig', [
-            'questions' => $this->questions->questions(),
+            'questions' => $this->questions->questions($this->currentUser->id()),
             'answers' => $answers,
             'amounts' => $amounts,
             'errors' => $errors,
@@ -138,15 +138,18 @@ final class WelcomeController extends AbstractController
     }
 
     /**
-     * @param array<array-key, mixed> $values what was typed, by type code
-     * @param array<string, string>   $errors by type code
+     * @param array<array-key, mixed> $values what was typed, by key of the row (StarterAccounts)
+     * @param array<string, string>   $errors by key of the row
      */
     private function renderForm(?Level $level, array $values, array $errors, int $status = Response::HTTP_OK): Response
     {
+        $owners = $this->starters->holders($this->currentUser->id());
+
         return $this->render('welcome/accounts.html.twig', [
             'level' => $level,
             'groups' => $this->starters->byLevel($level),
-            'values' => $values,
+            'rows' => StarterAccounts::rows($values, $owners),
+            'owners' => $owners,
             'errors' => $errors,
             'month' => $this->calendar->currentMonth(),
         ], new Response(status: $status));

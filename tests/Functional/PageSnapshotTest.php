@@ -26,6 +26,8 @@ use Patrimeter\Infrastructure\Persistence\StatementRepository;
 use Patrimeter\Infrastructure\Persistence\SubscriptionRepository;
 use Patrimeter\Security\Api\ApiResource;
 use Patrimeter\Security\Vault\Vault;
+use Patrimeter\Subscription\ContractEnd;
+use Patrimeter\Subscription\EndingRequest;
 use Patrimeter\Subscription\Subscription;
 use Patrimeter\Subscription\SubscriptionStatus;
 use Patrimeter\Tests\Support\FakeCarbure;
@@ -148,27 +150,64 @@ final class PageSnapshotTest extends FunctionalTestCase
         $this->saveSnapshot('securite-agents-ia-en-ligne');
     }
 
-    /** Instance that charges for its access: registration with its price, subscription in each state, way back from Stripe. */
+    /**
+     * Instance that charges for its access: registration with its price, terms of sale, subscription in each state, the two
+     * ways out of it, way back from Stripe.
+     */
     public function testSubscriptionPagesRender(): void
     {
-        foreach (['SUBSCRIPTION_ENABLED' => '1', 'STRIPE_SECRET_KEY' => FakeStripe::TEST_KEY, 'SUBSCRIPTION_PRICE_MONTH' => '3', 'SUBSCRIPTION_PRICE_YEAR' => '30', 'SUBSCRIPTION_TRIAL_DAYS' => '14', 'SUBSCRIPTION_TERMS_URL' => 'https://example.org/cgv'] as $name => $value) {
+        foreach (['SUBSCRIPTION_ENABLED' => '1', 'STRIPE_SECRET_KEY' => FakeStripe::TEST_KEY, 'SUBSCRIPTION_PRICE_MONTH' => '3', 'SUBSCRIPTION_PRICE_YEAR' => '30', 'SUBSCRIPTION_TRIAL_DAYS' => '14', 'SUBSCRIPTION_TERMS' => "Qui vend\n\nKARTZONE & Cie", 'SUBSCRIPTION_TERMS_EN' => "Who sells\n\nKARTZONE & Cie"] as $name => $value) {
             self::service(InstanceSettings::class)->save($name, $value);
         }
-        foreach (['inscription-payante' => '/inscription', 'abonnement-retour' => '/securite/abonnement/retour'] as $name => $path) {
+        foreach (['inscription-payante' => '/inscription', 'conditions-de-vente' => '/inscription/conditions', 'abonnement-retour' => '/securite/abonnement/retour'] as $name => $path) {
             $this->client->request('GET', $path);
             self::assertResponseIsSuccessful();
             $this->saveSnapshot($name);
         }
         $this->logIn();
         foreach (SubscriptionStatus::cases() as $status) {
-            self::service(SubscriptionRepository::class)->save(self::owner(), new Subscription($status, 'cus_1', periodEnd: '2026-12-15T12:00:00Z'), '2026-11-15T11:00:00Z');
+            self::service(SubscriptionRepository::class)->save(self::owner(), new Subscription($status, 'cus_1', periodEnd: '2026-12-15T12:00:00Z', startedAt: '2026-11-15T11:00:00Z'), '2026-11-15T11:00:00Z');
             $this->client->request('GET', '/securite/abonnement');
             self::assertResponseIsSuccessful();
             $this->saveSnapshot("abonnement-$status->value");
+            if ($status !== SubscriptionStatus::Trialing) {
+                continue;
+            }
+            foreach (['resilier', 'renoncer'] as $page) {
+                foreach (['' => null, '-erreur' => '', '-recapitulatif' => 'Camille Martin'] as $step => $name) {
+                    if ($name === null) {
+                        $this->client->request('GET', "/securite/abonnement/$page");
+                    } else {
+                        $this->submit("/securite/abonnement/$page", ['step' => 'check', 'name' => $name], '/securite/abonnement');
+                    }
+                    $this->saveSnapshot("abonnement-$page$step");
+                }
+            }
         }
         $this->client->request('GET', '/');
         self::assertSelectorExists('.flash-error a[href="/securite/abonnement"]');
         $this->saveSnapshot('tableau-de-bord-abonnement-termine');
+    }
+
+    /** First accounts of a couple and their child: the start page, the questions asked of each one, the owner of each account. */
+    public function testWelcomePagesOfAHouseholdRender(): void
+    {
+        $this->logIn();
+        $this->client->request('GET', '/');
+        $this->saveSnapshot('bienvenue-sans-foyer');
+        $this->submit('/budget/foyer', [
+            'adults' => '2', 'adult_names' => [1 => 'Camille', 2 => 'Alex'], 'adult_years' => [1 => '1985', 2 => '1987'],
+            'children_count' => '1', 'child_names' => ['Tom'], 'child_years' => ['2015'], 'precaution_months' => '3', 'demarrage' => '1',
+        ], '/budget/foyer');
+        foreach (['accueil' => '/', 'questions' => '/bienvenue/questions', 'niveau' => '/bienvenue/niveau/precaution', 'express' => '/bienvenue/express'] as $name => $path) {
+            $this->client->request('GET', $path);
+            self::assertResponseIsSuccessful();
+            $this->saveSnapshot("bienvenue-foyer-$name");
+        }
+        $this->submit('/bienvenue/questions', ['reponses' => ['livret_a' => ['adulte-1' => 'exact']]], '/bienvenue/questions');
+        $this->saveSnapshot('bienvenue-foyer-questions-erreur');
+        $this->submit('/bienvenue/comptes', ['comptes' => ['livret_a' => ['name' => 'Livret A', 'amount' => '1'], 'livret_a.2' => ['name' => 'Livret A', 'amount' => 'beaucoup']]], '/bienvenue/express');
+        $this->saveSnapshot('bienvenue-foyer-express-erreur');
     }
 
     /** Administration: first start, sign-in, then each page, the actions on the users locked and unlocked. */
@@ -194,12 +233,13 @@ final class PageSnapshotTest extends FunctionalTestCase
         $this->saveSnapshot('admin-utilisateurs-deverrouilles');
 
         // Mode running, with subscribers in each state.
-        foreach (['SUBSCRIPTION_ENABLED' => '1', 'STRIPE_SECRET_KEY' => FakeStripe::TEST_KEY, 'SUBSCRIPTION_PRICE_MONTH' => '3'] as $name => $value) {
+        foreach (['SUBSCRIPTION_ENABLED' => '1', 'STRIPE_SECRET_KEY' => FakeStripe::LIVE_KEY, 'SUBSCRIPTION_KEY' => FakeStripe::activationKey('localhost'), 'SUBSCRIPTION_PRICE_MONTH' => '3'] as $name => $value) {
             self::service(InstanceSettings::class)->save($name, $value);
         }
-        self::service(SubscriptionRepository::class)->save(self::owner(), new Subscription(SubscriptionStatus::PastDue, 'cus_1', 'sub_1'), '2026-11-15T11:00:00Z');
+        self::service(SubscriptionRepository::class)->save(self::owner(), new Subscription(SubscriptionStatus::Ended, 'cus_1', 'sub_1', ending: new EndingRequest(ContractEnd::Withdrawal, '2026-11-15T11:00:00Z')), '2026-11-15T11:00:00Z');
         $this->client->request('GET', '/admin/reglages/abonnement');
         self::assertSelectorExists('.mode-counts');
+        self::assertSelectorExists('.mode-withdrawals');
         $this->saveSnapshot('admin-abonnement-en-service');
     }
 

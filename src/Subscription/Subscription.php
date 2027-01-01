@@ -22,20 +22,32 @@ final readonly class Subscription
         /** What each period costs, in cents: known right after a reading at Stripe, never kept here. */
         public ?int $price = null,
         public ?Period $period = null,
+        /** When the contract was made (UTC timestamp). */
+        public ?string $startedAt = null,
+        /** What the user asked last about this contract. */
+        public ?EndingRequest $ending = null,
     ) {}
 
     public function withStatus(SubscriptionStatus $status): self
     {
-        return new self($status, $this->customer, $this->subscription, $this->checkout, $this->periodEnd, $this->renews, $this->checkedAt);
+        return new self($status, $this->customer, $this->subscription, $this->checkout, $this->periodEnd, $this->renews, $this->checkedAt, startedAt: $this->startedAt, ending: $this->ending);
     }
 
     public function withCheckout(?string $checkout): self
     {
-        return new self($this->status, $this->customer, $this->subscription, $checkout, $this->periodEnd, $this->renews, $this->checkedAt);
+        return new self($this->status, $this->customer, $this->subscription, $checkout, $this->periodEnd, $this->renews, $this->checkedAt, startedAt: $this->startedAt, ending: $this->ending);
     }
 
     public function withCheckedAt(string $checkedAt): self
     {
-        return new self($this->status, $this->customer, $this->subscription, $this->checkout, $this->periodEnd, $this->renews, $checkedAt, $this->price, $this->period);
+        return new self($this->status, $this->customer, $this->subscription, $this->checkout, $this->periodEnd, $this->renews, $checkedAt, $this->price, $this->period, $this->startedAt, $this->ending);
+    }
+
+    /** No further payment, whatever is asked; going back on the contract also ends the access at once. */
+    public function withEnding(EndingRequest $ending): self
+    {
+        $status = $ending->what === ContractEnd::Withdrawal ? SubscriptionStatus::Ended : $this->status;
+
+        return new self($status, $this->customer, $this->subscription, $this->checkout, $this->periodEnd, false, $this->checkedAt, $this->price, $this->period, $this->startedAt, $ending);
     }
 }

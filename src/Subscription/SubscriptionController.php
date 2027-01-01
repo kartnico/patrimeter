@@ -45,7 +45,12 @@ final class SubscriptionController extends AbstractController
             }
         }
 
-        return $this->render('subscription/show.html.twig', ['subscription' => $subscription, 'access' => $this->subscriptions->access($user->id), 'mode' => $this->mode]);
+        return $this->render('subscription/show.html.twig', [
+            'subscription' => $subscription,
+            'access' => $this->subscriptions->access($user->id),
+            'mode' => $this->mode,
+            'withdrawal_until' => $this->subscriptions->withdrawalDeadline($subscription)?->format('Y-m-d'),
+        ]);
     }
 
     #[Route('/securite/abonnement/payer', name: 'app_subscription_pay', methods: ['POST'])]
@@ -55,7 +60,7 @@ final class SubscriptionController extends AbstractController
             throw $this->createNotFoundException();
         }
         $period = Period::tryFrom($request->request->getString('period'));
-        if ($period === null || $this->mode->price($period) === null || ($this->mode->termsUrl() !== null && $request->request->getString('terms') !== '1')) {
+        if ($period === null || $this->mode->price($period) === null || ($this->mode->hasTerms() && $request->request->getString('terms') !== '1')) {
             $this->addFlash('error', t('Choisissez une formule et acceptez les conditions de vente.'));
 
             return $this->redirectToRoute('app_subscription', status: Response::HTTP_SEE_OTHER);

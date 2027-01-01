@@ -15,7 +15,7 @@ The **My account** page gathers all the settings, in tabs:
 | Tax household and categories | The household and the categories of the [budget](budget.md) |
 | Carbure | The link with [Carbure](carbure.md) |
 | AI agents | The tokens and applications of the [API and the MCP service](api.md) |
-| Subscription | Your subscription, if the administrator [charges for access](../exploitation/abonnement.md): next payment, card, invoices, cancellation |
+| Subscription | Your subscription, if the administrator [charges for access](../exploitation/abonnement.md): next payment, card, invoices, cancellation, withdrawal |
 
 ![My account page, Profile tab](../captures/securite-ordinateur.png)
 
@@ -29,8 +29,8 @@ An email warns you of every security change. If you did not make it, the email s
 ## Your encrypted data
 
 Your accounts, balances, properties, budget, goals and scenarios are encrypted with a key that belongs only to you,
-locked by your password. The shield at the top right of every page says so; a click on it details what is protected.
-The technical details are in [Encryption](../exploitation/encryption.md).
+locked by your password. The shield says so, on the sign-in page then at the top right of every page; a click on it
+details what is protected. The technical details are in [Encryption](../exploitation/encryption.md).
 
 ## Open sessions
 

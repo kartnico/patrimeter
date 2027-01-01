@@ -68,11 +68,11 @@ final class SubscriptionTest extends FunctionalTestCase
         self::assertSelectorNotExists('nav.nav', 'no menu before the subscription');
         self::assertSame([], $this->stripe->calls(), 'nothing to ask Stripe about a user who never paid');
 
-        $this->client->submit($page->selectButton('Commencer l\'essai gratuit')->form(['period' => 'year']));
+        $this->client->submit($page->selectButton('S\'abonner avec obligation de paiement')->form(['period' => 'year']));
         self::assertStringContainsString('acceptez les conditions de vente', $this->followedFlashes());
 
         $page = $this->client->getCrawler();
-        $this->client->submit($page->selectButton('Commencer l\'essai gratuit')->form(['period' => 'year', 'terms' => '1']));
+        $this->client->submit($page->selectButton('S\'abonner avec obligation de paiement')->form(['period' => 'year', 'terms' => '1']));
         self::assertResponseIsSuccessful();
         self::assertSelectorExists('meta[http-equiv="refresh"][content="0; url=https://checkout.stripe.com/c/pay/cs_test_1"]');
         $sent = $this->stripe->requests[0]['parameters'];
@@ -81,6 +81,8 @@ final class SubscriptionTest extends FunctionalTestCase
         self::assertIsArray($sent['line_items']);
         self::assertSame([['quantity' => '1', 'price_data' => ['currency' => 'eur', 'unit_amount' => '3000', 'recurring' => ['interval' => 'year'], 'product_data' => ['name' => 'Patrimeter']]]], $sent['line_items']);
         self::assertSame('http://localhost/securite/abonnement/retour', $sent['success_url']);
+        // Beside the button of Stripe, whose words are its own: what the order commits to.
+        self::assertSame(['submit' => ['message' => "Commande avec obligation de paiement : 30,00\u{A0}€ par an, jusqu'à ce que vous résiliiez. Les 14 premiers jours sont gratuits : si vous arrêtez avant leur fin, vous ne payez rien."]], $sent['custom_text']);
 
         // Not paid yet: still nothing but this page.
         $this->client->request('GET', '/');
@@ -117,7 +119,7 @@ final class SubscriptionTest extends FunctionalTestCase
         // Paid in another tab: the button of the first one leads back to the subscription.
         $page = $this->client->request('GET', '/securite/abonnement');
         $this->stripe->pay();
-        $this->client->submit($page->selectButton('Continuer vers le paiement')->form());
+        $this->client->submit($page->selectButton('S\'abonner avec obligation de paiement')->form());
         self::assertResponseRedirects('/securite/abonnement');
         self::assertCount(2, $this->stripe->checkouts);
     }
@@ -134,7 +136,7 @@ final class SubscriptionTest extends FunctionalTestCase
             }
         };
         $page = $this->client->request('GET', '/securite/abonnement');
-        $this->client->submit($page->selectButton('Continuer vers le paiement')->form());
+        $this->client->submit($page->selectButton('S\'abonner avec obligation de paiement')->form());
         self::assertResponseRedirects('/securite/abonnement');
         self::assertCount(1, $this->stripe->checkouts);
     }
@@ -147,7 +149,7 @@ final class SubscriptionTest extends FunctionalTestCase
         $this->pay();
         $this->stripe->failing = ['POST checkout/sessions/cs_test_1/expire'];
         $page = $this->client->request('GET', '/securite/abonnement');
-        $this->client->submit($page->selectButton('Continuer vers le paiement')->form());
+        $this->client->submit($page->selectButton('S\'abonner avec obligation de paiement')->form());
         self::assertStringContainsString('Le service de paiement ne répond pas', $this->followedFlashes());
         self::assertCount(1, $this->stripe->checkouts);
     }
@@ -171,8 +173,10 @@ final class SubscriptionTest extends FunctionalTestCase
         $this->logIn();
         $this->submit('/langue', ['locale' => 'en', '_return' => '/securite/abonnement'], '/securite/abonnement');
         $page = $this->client->request('GET', '/securite/abonnement');
-        $this->client->submit($page->selectButton('Continue to payment')->form());
-        self::assertSame('en', $this->stripe->requests[0]['parameters']['locale'] ?? null);
+        $this->client->submit($page->selectButton('Subscribe with obligation to pay')->form());
+        $sent = $this->stripe->requests[0]['parameters'];
+        self::assertSame('en', $sent['locale'] ?? null);
+        self::assertSame(['submit' => ['message' => 'Order with obligation to pay: €3.00 a month, until you cancel.']], $sent['custom_text'] ?? null);
     }
 
     public function testOnceOverTheDataCanStillBeReadAndExportedButNotChanged(): void
@@ -193,7 +197,7 @@ final class SubscriptionTest extends FunctionalTestCase
         $this->client->request('GET', '/securite/abonnement');
         self::assertSelectorTextContains('.subscription', 'Votre accès s\'arrête le 15/12/2026');
         self::assertSelectorTextContains('.subscription', 'Reprendre mon abonnement');
-        self::assertSelectorNotExists('button[value="subscription_cancel"]');
+        self::assertSelectorNotExists('a[href="/securite/abonnement/resilier"]');
 
         $this->stripe->subscriptions[$subscription]['status'] = 'canceled';
         $page = $this->client->request('GET', '/securite/abonnement');
@@ -228,7 +232,7 @@ final class SubscriptionTest extends FunctionalTestCase
 
         // Straight to the late invoice: after a new card alone, Stripe tries again days later only.
         $crawler = $this->client->request('GET', '/securite/abonnement');
-        self::assertSame(['Payer maintenant', 'Résilier'], $crawler->filter('.subscription .actions button')->each(static fn(Crawler $button): string => $button->text()));
+        self::assertSame(['Payer maintenant', 'Résilier mon contrat'], $crawler->filter('.subscription form .actions .btn')->each(static fn(Crawler $button): string => $button->text()));
         self::assertSame('https://billing.stripe.com/p/session/home', $this->portal('Payer maintenant'));
     }
 
@@ -246,32 +250,24 @@ final class SubscriptionTest extends FunctionalTestCase
         }
     }
 
-    /** One button for each thing to do, straight to its page of Stripe, then back here. */
-    public function testCardInvoicesAndCancellationEachHaveTheirButton(): void
+    /** One button for the card and one for the invoices, straight to its page of Stripe, then back here. */
+    public function testTheCardAndTheInvoicesEachHaveTheirButton(): void
     {
         self::charge();
         $this->logIn();
         $this->pay();
         $this->stripe->pay();
         self::assertSame('https://billing.stripe.com/p/session/home', $this->portal('Voir mes factures'));
-        self::assertSame('https://billing.stripe.com/p/session/subscription_cancel', $this->portal('Résilier'));
+        self::assertSame('https://billing.stripe.com/p/session/payment_method_update', $this->portal('Changer de carte'));
         $asked = end($this->stripe->requests)['parameters'] ?? [];
         self::assertSame('fr', $asked['locale'] ?? null);
         self::assertSame([
-            'subscription_cancel' => ['subscription' => 'sub_1'], 'type' => 'subscription_cancel',
+            'type' => 'payment_method_update',
             'after_completion' => ['type' => 'redirect', 'redirect' => ['return_url' => 'http://localhost/securite/abonnement/retour']],
         ], $asked['flow_data'] ?? null);
-
-        // Stopped in another tab since the page was shown: the portal opens all the same, on its home page.
-        $this->stripe->meanwhile = function (string $path): void {
-            if ($path === 'billing_portal/sessions') {
-                $this->stripe->subscriptions['sub_1'] = ['cancel_at_period_end' => true] + $this->stripe->subscriptions['sub_1'];
-            }
-        };
-        self::assertSame('https://billing.stripe.com/p/session/home', $this->portal('Résilier'));
     }
 
-    /** The portal that Stripe makes by itself lets a user put the subscription on hold: never the one opened here. */
+    /** The portal that Stripe makes by itself lets a user put the subscription on hold, or stop it without any e-mail: never the one opened here. */
     public function testThePortalOffersNothingMoreThanThePage(): void
     {
         self::charge();
@@ -281,7 +277,7 @@ final class SubscriptionTest extends FunctionalTestCase
         $this->portal('Voir mes factures');
         $asked = end($this->stripe->requests)['parameters'] ?? [];
         self::assertSame('bpc_1', $asked['configuration'] ?? null);
-        self::assertSame(['payment_method_update', 'invoice_history', 'subscription_cancel'], array_keys((array) ($this->stripe->portals[1]['features'] ?? [])));
+        self::assertSame(['payment_method_update', 'invoice_history'], array_keys((array) ($this->stripe->portals[1]['features'] ?? [])));
 
         // Made once, whoever opens it.
         $this->portal('Changer de carte');
@@ -412,7 +408,8 @@ final class SubscriptionTest extends FunctionalTestCase
         $this->client->request('GET', '/securite');
         self::assertSelectorExists('.account-tabs a[href="/securite/abonnement"]');
         self::assertSelectorNotExists('.flash');
-        self::assertSame('https://billing.stripe.com/p/session/subscription_cancel', $this->portal('Résilier'));
+        $this->client->request('GET', '/securite/abonnement/resilier');
+        self::assertResponseIsSuccessful();
         $this->client->request('GET', '/securite/abonnement');
         self::assertSelectorTextContains('.subscription', 'L\'accès est devenu gratuit, mais votre abonnement court toujours');
 

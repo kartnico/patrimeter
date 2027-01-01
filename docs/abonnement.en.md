@@ -14,6 +14,8 @@ The page that opens follows five steps, ticks those that are done and says what 
 - An instance in `https://`, with registration open and the scheduled tasks running
   ([Linux](installation.en.md#7-services), [Docker](docker.en.md#4-starting)).
 - A Stripe account.
+- The [sending of emails](reglages.en.md#5-in-the-administration) set up: your subscribers receive their contract and their
+  confirmations by email.
 - For real payments, an **activation key**: bought once on
   [patrimeter.fr](https://patrimeter.fr/en/activation.html), it is valid for the exact address of one instance
   (`DEFAULT_URI`) and never expires.
@@ -30,11 +32,11 @@ on, in **live mode**.
    *Checkout Sessions*, *Customer portal*, *Customers*, *Prices*, *Products* and *Subscriptions*, nothing else.
 2. **Declined payments**: by default, Stripe tries them again for two weeks, then cancels the subscription. Keep this
    setting (**Billing > Revenue recovery > Retries**): otherwise, a user who no longer pays keeps their access.
-3. **Emails**: in the **Billing** settings, let Stripe tell your customers about a declined payment, the end of a trial
-   or a renewal. Patrimeter does not send these messages.
+3. **Emails**: in the **Billing** settings, let Stripe tell your customers about a declined payment and the end of a
+   trial. Patrimeter does not send these two messages; it sends [the others](#7-the-emails-sent).
 
-Nothing else to set: Patrimeter itself prepares, at Stripe, the portal where your users change their card, read their
-invoices and cancel.
+Nothing else to set: Patrimeter itself prepares, at Stripe, the portal where your users change their card and read their
+invoices.
 
 ## 3. Trying it, without paying
 
@@ -47,15 +49,53 @@ invoices and cancel.
 
 No activation key is asked for with a test key.
 
-## 4. Moving to real payments
+## 4. Your terms of sale
+
+Paste their text in step 3 of the **Subscription** page, without formatting, in French and if possible in English. Your
+users read and accept them before paying, then receive them in full by email: in France, a mere link is not enough.
+
+They say at least:
+
+- who sells: name, address, phone number and email address;
+- what is sold, the price, the free trial, the duration and the renewal;
+- how to cancel, and how to withdraw from the contract within fourteen days;
+- what becomes of personal data;
+- the legal warranties, and your consumer mediator.
+
+End with the withdrawal form, whose model is set by the
+[French consumer code](https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000045418600):
+
+```text
+(Veuillez compléter et renvoyer le présent formulaire uniquement si vous
+souhaitez vous rétracter du contrat.)
+
+À l'attention de [votre nom, votre adresse et votre adresse e-mail] :
+
+Je/nous (*) vous notifie/notifions (*) par la présente ma/notre (*)
+rétractation du contrat portant sur la vente du bien (*)/pour la prestation de
+services (*) ci-dessous :
+
+Commandé le (*)/reçu le (*) :
+Nom du (des) consommateur(s) :
+Adresse du (des) consommateur(s) :
+Signature du (des) consommateur(s) (uniquement en cas de notification du présent
+formulaire sur papier) :
+Date :
+
+(*) Rayez la mention inutile.
+```
+
+These texts are entered in the administration only. Without them, **address of a page** shows your terms before the
+payment, but the email only gives their link.
+
+## 5. Moving to real payments
 
 1. Activate your Stripe account and make the settings of [§ 2](#2-setting-up-stripe) again in live mode.
-2. On the **Subscription** page, replace the Stripe key, paste your activation key and give the address of your terms of
-   sale: they must then be accepted before paying.
+2. On the **Subscription** page, replace the Stripe key, paste your activation key and check your terms of sale.
 
 The trial subscriptions stop there. The accounts that exist when the mode first starts keep a free access.
 
-## 5. What your users see
+## 6. What your users see
 
 | Situation | Access |
 |---|---|
@@ -66,10 +106,28 @@ The trial subscriptions stop there. The accounts that exist when the mode first 
 | Free access | everything, with nothing to pay |
 
 In **My account**, the **Subscription** tab says what each user pays and the date of the next payment, with three buttons:
-**Change card**, **See my invoices** and **Cancel the subscription**. After a declined payment, **Pay now** leads to the
-late invoice. The API and the AI agents follow the same rule.
+**Change card**, **See my invoices** and **Cancel my contract**. After a declined payment, **Pay now** leads to the late
+invoice. The API and the AI agents follow the same rule.
 
-## 6. Day to day
+- **Cancel my contract**: the user gives their name, checks a summary, then confirms. They keep their access until the end
+  of the period paid or of the trial, and can resume their subscription until then.
+- **Withdraw from the contract here**: the link shows during the fourteen days that follow the subscription, until the next
+  working day if the last one is a Saturday, a Sunday or a public holiday. The subscription stops at once.
+
+These requests count right away. If Stripe does not answer, Patrimeter repeats them every hour.
+
+## 7. The emails sent
+
+| When | What Patrimeter sends |
+|---|---|
+| On subscribing | the contract: price, dates, right to withdraw and the whole terms of sale |
+| 45 days before a yearly renewal | the last day to refuse the renewal, in a frame |
+| On cancelling | the confirmation, with the day of the end |
+| On withdrawing | the receipt, with the date and time; and for you, at the `ADMIN_EMAIL` address, whom to refund |
+
+A contract or a renewal notice that could not leave is tried again every day.
+
+## 8. Day to day
 
 - **Keep track**: the **Subscription** page counts the subscribers, the trials, the late payments and the free accesses.
 - **Give free access** to someone, or withdraw it: **Users** page, **Actions** menu.
@@ -77,19 +135,22 @@ late invoice. The API and the AI agents follow the same rule.
 - **Deleting an account** ends its subscription; Stripe keeps its invoices. **Suspending** it does not: do it in Stripe.
 - **Stopping the mode** makes access free, but Stripe goes on charging: also end the subscriptions in Stripe. Your
   subscribers keep the **Subscription** tab to cancel by themselves.
-- **Refund** someone or find an invoice: in Stripe.
+- **Refund a withdrawal**: the **Subscription** page lists those of the last 30 days, with the deadline and the link to
+  Stripe. During the free trial, there is nothing to refund.
+- **Refund** anyone else or find an invoice: in Stripe.
 
 Patrimeter reads each subscription again at least once a day. Stripe does not need to reach your server.
 
 Stripe receives the user's email address, a technical identifier and the plan chosen. Never their net worth. Patrimeter
 does not see the cards.
 
-## 7. Your obligations
+## 9. Your obligations
 
-You sell a service and hold other people's data: terms of sale, online cancellation, invoices, taxes, protection of
-personal data. Patrimeter and Stripe help you, but compliance is up to you: get advice.
+Patrimeter follows the steps that the French consumer code asks for to sell a subscription online to private individuals:
+order, confirmation, withdrawal, cancellation and renewal. The rest is up to you: the content of your terms, a consumer
+mediator, refunds, invoices, taxes and the protection of personal data. Get advice, above all if you sell outside France.
 
-## 8. If something goes wrong
+## 10. If something goes wrong
 
 The **Subscription** page says what is missing; meanwhile, access stays free.
 
@@ -98,6 +159,7 @@ The **Subscription** page says what is missing; meanwhile, access stays free.
 - **"Stripe refused the request"**: its answer follows. It often names the permission that the key lacks.
 - **"The payment service does not answer"**, for a user: **Check Stripe** says why; the details are in the application's
   [logs](supervision.en.md).
+- **"Emails do not leave"**: set up their sending in the administration; the contracts that are waiting then leave.
 - **"The subscriptions have not been read again"**: the scheduled tasks are not running, or the Stripe key is no longer
   valid.
 - **Mode switched on by the environment file** (`SUBSCRIPTION_ENABLED`): the accounts already created then get no free

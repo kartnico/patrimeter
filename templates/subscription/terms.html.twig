@@ -1,0 +1,11 @@
+{#- Terms of sale given by the administrator, as they wrote them. Variable: terms (text, and its language). -#}
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'Conditions de vente'|trans }}{% endblock %}
+
+{% block body %}
+<div class="page-head"><h1>{{ 'Conditions de vente'|trans }}</h1></div>
+<section class="card" aria-label="{{ 'Conditions de vente'|trans }}">
+    <div class="plain-text"{% if terms.locale != app.request.locale %} lang="{{ terms.locale }}"{% endif %}>{{ terms.text }}</div>
+</section>
+{% endblock %}

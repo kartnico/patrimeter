@@ -1,0 +1,17 @@
+{#- Notice before a yearly renewal, with the last day to refuse it in a frame that stands out (French consumer code,
+    L. 215-1). Variables: host, subscription, period_end, deadline, cancel_url. -#}
+{{ 'Bonjour,'|trans }}
+
+{{ 'Votre abonnement annuel à Patrimeter, sur %host%, se renouvelle le %date% pour un an, à %price%.'|trans({'%host%': host, '%date%': period_end|date_fr, '%price%': subscription.price|money}) }}
+
+{{ deadline }}
+
+{{ 'Vous continuez ? Vous n\'avez rien à faire.'|trans }}
+
+{{ 'Vous ne voulez pas renouveler ? Résiliez avant cette date, en ligne et sans frais :'|trans }}
+{{ cancel_url }}
+
+{{ 'Référence : %reference%'|trans({'%reference%': subscription.subscription}) }}
+
+-- 
+Patrimeter

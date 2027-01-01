@@ -4,8 +4,8 @@
 # Usage: sh ci/install-vacuum.sh
 set -eu
 
-version=0.43.0
-sha256=dda7f381ad4429b0a788b888e646989554246c0116e93b7cf577b1ed1e8864c5
+version=0.43.2
+sha256=254ddc2bdf7a410d5db4956dcbba5c916bf14d6897d9788938de6d7ea2f8e2e9
 archive="/tmp/vacuum_${version}_linux_x86_64.tar.gz"
 
 php -r '

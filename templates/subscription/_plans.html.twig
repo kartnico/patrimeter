@@ -22,9 +22,11 @@
     {% if plans_trial > 0 %}
     <p class="plans-trial">{{ icon('calendar-check') }}{{ 'Le premier jour est gratuit.|Les %count% premiers jours sont gratuits : si vous arrêtez avant leur fin, vous ne payez rien.'|trans({'%count%': plans_trial}) }}</p>
     {% endif %}
-    {% if mode.termsUrl is not null %}
-    <label class="plans-terms"><input type="checkbox" name="terms" value="1" required> <span>{{ 'J\'accepte les conditions de vente.'|trans }} <a href="{{ mode.termsUrl }}">{{ 'Les lire'|trans }}</a></span></label>
+    <p class="hint">{{ 'L\'abonnement se renouvelle à la fin de chaque période. Vous l\'arrêtez en ligne quand vous voulez, et il court jusqu\'à la fin de la période payée.'|trans }}</p>
+    {% if mode.hasTerms %}
+    <label class="plans-terms"><input type="checkbox" name="terms" value="1" required> <span>{{ 'J\'accepte les conditions de vente et je demande que l\'accès commence tout de suite.'|trans }} {{ include('subscription/_terms_link.html.twig', {mode: mode}, with_context = false) }}</span></label>
     {% endif %}
-    <button type="submit" class="btn btn-primary btn-block">{{ plans_trial > 0 ? 'Commencer l\'essai gratuit'|trans : 'Continuer vers le paiement'|trans }}</button>
+    {#- The words of the button are those of the law (French consumer code, L. 221-14), free trial or not. -#}
+    <button type="submit" class="btn btn-primary btn-block">{{ 'S\'abonner avec obligation de paiement'|trans }}</button>
     <p class="hint">{{ 'Le paiement se fait sur le site de Stripe. Patrimeter ne voit pas votre carte, et Stripe ne reçoit que votre adresse e-mail : jamais vos données patrimoniales.'|trans }}</p>
 </form>

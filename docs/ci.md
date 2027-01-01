@@ -7,7 +7,7 @@ version de PHP (8.6), qui prévient sans bloquer, une fois par jour.
 
 | Pipeline | Quand | Jobs | Durée |
 |---|---|---|---|
-| Rapide | branches et merge requests | `ci-php-image`, `composer`, `php-lint`, `coding-style`, `symfony-lint`, `phpstan`, `psalm`, `phpunit`, `coverage`, `w3c`, `documentation`, `gitleaks`, et les audits de dépendances obligatoires : `composer-audit`, `npm-audit`, `dependency-audit` ([chaîne d'approvisionnement](#chaine-dapprovisionnement)) | 15 min environ |
+| Rapide | branches et merge requests | `ci-php-image`, `composer`, `php-lint`, `coding-style`, `symfony-lint`, `phpstan`, `psalm`, `phpunit`, `coverage`, `w3c`, `documentation`, `gitleaks`, et les audits de dépendances obligatoires : `composer-audit`, `npm-audit`, `dependency-audit` ([chaîne d'approvisionnement](#chaine-dapprovisionnement)) | 10 min environ |
 | Complet | `main`, `stable` ou `FULL_PIPELINE=1` | tous, plus `captures`, `release` et `container-image` | 40 min environ |
 | Étiquette | étiquette `vX.Y.Z` | `ci-php-image`, `composer`, l'image et son smoke test, les analyses de sécurité, la barrière, le rapport, `release` et `container-publish` | 30 min environ |
 | Sécurité | planification quotidienne (`SECURITY_SCAN=1`) | analyses de sécurité, alertes du dépôt GitHub public (`github-security`), barrière et rapport, `coverage` et `scorecard` (badges), `phpunit-next` | voir plus bas |
@@ -497,6 +497,17 @@ n'entrent pas dans la note. Scorecard 5.7 ne sait pas chercher les vulnérabilit
 extrait (`--local`) et recalcule la note avec les poids de Scorecard (testé hors ligne par
 [`tests/deployment/scorecard.py`](../tests/deployment/scorecard.py)).
 
+Ce qui retient la note, et ce qui la fait monter :
+
+| Contrôle | Ce que Scorecard regarde |
+|---|---|
+| Maintained | 0 tant que le projet GitLab a moins de 90 jours (jusqu'au 5 février 2027), puis l'activité des 90 derniers jours |
+| Code-Review | les MR approuvées sur GitLab (bouton **Approuver**) par quelqu'un d'autre que leur auteur |
+| Branch-Protection | plafonné à 4 : les approbations obligatoires et les propriétaires de code ne sont pas dans GitLab gratuit |
+| CII-Best-Practices | une inscription sur [bestpractices.dev](https://www.bestpractices.dev/fr), questionnaire à remplir |
+| Fuzzing | un test par propriétés (fast-check) dans un fichier `.js` : `tests/js/amount.property.test.js`, à ne pas renommer en `.mjs` |
+| Vulnerabilities | toute dépendance verrouillée qui porte une faille connue, outils de développement compris |
+
 ## SonarQube
 
 Le job `sonarqube` envoie le code à [SonarQube](https://www.sonarsource.com/products/sonarqube/) et attend son verdict
@@ -539,6 +550,9 @@ Site Zensical bilingue publié sur GitHub Pages depuis les étiquettes protégé
 - **Couleurs et titres de patrimeter.fr** : une seule feuille de style, `documentation/theme.css`, copiée dans les deux
   sites par `prepare.sh`. Elle ne règle que les variables prévues par Zensical (`extra_css`, palette `custom`) : rien
   d'autre n'est redéfini. Contrastes vérifiés dans les deux thèmes par `ColorAccessibilityTest`.
+- **Version du raccourci GitHub** : Zensical la demande une fois, puis la garde pendant toute la vie de l'onglet. Un petit
+  script, `documentation/github.js`, chargé dans l'en-tête par `documentation/overrides/main.html`, la fait redemander
+  au bout d'une heure (`tests/js/documentation.test.mjs`).
 - **Markdown vérifié** dans le pipeline rapide (job `js-css-lint`, `make js`) : markdownlint
   ([`.markdownlint-cli2.jsonc`](../.markdownlint-cli2.jsonc)) sur les fichiers suivis du dépôt, `docs/` et
   `documentation/`, réglé pour Zensical (listes imbriquées à 4 espaces, encadrés et onglets, tableaux compacts,

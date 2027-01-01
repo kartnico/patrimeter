@@ -72,7 +72,7 @@ final class AppExtensionTest extends TestCase
         $extension = self::extension('fr');
 
         self::assertSame(
-            ['money', 'money_rounded', 'money_input', 'percent', 'sign_class', 'date_fr', 'datetime_fr', 'month_label', 'month_of', 'name_of', 'month_short', 'month_name', 'months_count'],
+            ['money', 'money_rounded', 'money_input', 'percent', 'sign_class', 'date_fr', 'datetime_fr', 'local_day', 'month_label', 'month_of', 'name_of', 'month_short', 'month_name', 'months_count'],
             array_map(static fn(TwigFilter $f): string => $f->getName(), $extension->getFilters()),
         );
         self::assertSame(

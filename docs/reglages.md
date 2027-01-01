@@ -92,7 +92,7 @@ docker compose exec app patrimeter-console app:alert 'Essai'
 | `ADMIN_SHORTCUT` | `false` | raccourci vers l'administration dans le menu **Mon compte** de chaque utilisateur |
 | `SUBSCRIPTION_ENABLED` | `false` | [faire payer l'accès](abonnement.md) à l'instance |
 | `STRIPE_SECRET_KEY`, `SUBSCRIPTION_KEY` | vide | clé de votre compte Stripe, clé d'activation de ce mode |
-| `SUBSCRIPTION_PRICE_MONTH`, `SUBSCRIPTION_PRICE_YEAR`, `SUBSCRIPTION_TRIAL_DAYS`, `SUBSCRIPTION_TERMS_URL` | vide | prix en euros, jours d'essai gratuit, adresse de vos conditions de vente |
+| `SUBSCRIPTION_PRICE_MONTH`, `SUBSCRIPTION_PRICE_YEAR`, `SUBSCRIPTION_TRIAL_DAYS`, `SUBSCRIPTION_TERMS_URL` | vide | prix en euros, jours d'essai gratuit, adresse de vos conditions de vente ([leur texte](abonnement.md#4-vos-conditions-de-vente) se saisit dans l'administration) |
 | `UPDATE_CHECK_URL`, `UPDATE_CHECK_TOKEN` | vide | vérification quotidienne des nouvelles versions ([supervision](supervision.md)) |
 
 ## 4. À ne pas changer

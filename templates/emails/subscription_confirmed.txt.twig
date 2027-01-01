@@ -1,0 +1,40 @@
+{#- Confirmation of the contract, with the whole terms of sale: an address alone is not enough for a consumer (French
+    consumer code, L. 221-13). Variables: host, subscription, contract_day, period_end, withdrawal_until, terms, terms_url,
+    cancel_url, withdraw_url. -#}
+{%- set monthly = subscription.period.value == 'month' -%}
+{{ 'Bonjour,'|trans }}
+
+{{ 'Votre abonnement à Patrimeter est confirmé. Gardez cet e-mail : il contient votre contrat.'|trans }}
+
+{{ 'Contrat : accès à Patrimeter sur %host%'|trans({'%host%': host}) }}
+{% if contract_day is not null -%}
+{{ 'Conclu le : %date%'|trans({'%date%': contract_day|date_fr}) }}
+{% endif -%}
+{{ 'Référence : %reference%'|trans({'%reference%': subscription.subscription}) }}
+{{ monthly ? 'Prix : %price% par mois'|trans({'%price%': subscription.price|money}) : 'Prix : %price% par an'|trans({'%price%': subscription.price|money}) }}
+{% if period_end is not null -%}
+{{ subscription.status.value == 'trialing' ? 'Premier paiement : le %date%, à la fin de l\'essai gratuit'|trans({'%date%': period_end|date_fr}) : 'Prochain paiement : le %date%'|trans({'%date%': period_end|date_fr}) }}
+{% endif -%}
+{{ monthly ? 'Durée : payé chaque mois, jusqu\'à ce que vous résiliiez'|trans : 'Durée : un an, renouvelé jusqu\'à ce que vous résiliiez'|trans }}
+
+{% if withdrawal_until is not null -%}
+{{ 'Vous changez d\'avis ? Jusqu\'au %date% inclus, renoncez à ce contrat sans donner de raison, et vous êtes remboursé :'|trans({'%date%': withdrawal_until|date_fr}) }}
+{{ withdraw_url }}
+
+{% endif -%}
+{{ 'Vous voulez arrêter plus tard ? Résiliez quand vous voulez, en ligne :'|trans }}
+{{ cancel_url }}
+
+{% if terms is not null -%}
+============================================================
+{{ 'Conditions de vente'|trans }}
+============================================================
+
+{{ terms.text }}
+
+{% elseif terms_url is not null -%}
+{{ 'Conditions de vente : %url%'|trans({'%url%': terms_url}) }}
+
+{% endif -%}
+-- 
+Patrimeter

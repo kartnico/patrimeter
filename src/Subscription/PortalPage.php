@@ -9,5 +9,4 @@ enum PortalPage: string
 {
     case Home = '';
     case Card = 'payment_method_update';
-    case Cancel = 'subscription_cancel';
 }

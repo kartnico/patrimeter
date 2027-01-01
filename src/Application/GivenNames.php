@@ -72,18 +72,24 @@ final class GivenNames
     }
 
     /**
-     * Name of an account in the language chosen, with its number if it has one (NewAccountNames); null for a name of the
-     * user's own.
+     * Name of an account in the language chosen, with its number or the person who holds it if it has one (NewAccountNames);
+     * null for a name of the user's own.
      *
      * @param array<string, string> $names dictionary of the names given by Patrimeter
      */
     private static function accountName(string $name, array $names): ?string
     {
-        if (isset($names[$name]) || preg_match('/^(.+)( (?:[2-9]|[1-9]\d))$/u', $name, $parts) !== 1) {
-            return $names[$name] ?? null;
+        if (isset($names[$name])) {
+            return $names[$name];
+        }
+        $held = explode(NewAccountNames::HELD_BY, $name, 2);
+        if (isset($held[1], $names[$held[0]])) {
+            return $names[$held[0]] . NewAccountNames::HELD_BY . $held[1];
         }
 
-        return isset($names[$parts[1]]) ? AccountKind::nameOf($names[$parts[1]]) . $parts[2] : null;
+        return preg_match('/^(.+)( (?:[2-9]|[1-9]\d))$/u', $name, $parts) === 1 && isset($names[$parts[1]])
+            ? AccountKind::nameOf($names[$parts[1]]) . $parts[2]
+            : null;
     }
 
     /** @return list<Pair> names of the accounts created without one: the label of their type, in full (welcome pages) or not (NewAccountNames) */

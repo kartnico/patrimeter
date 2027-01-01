@@ -246,6 +246,8 @@ Le compte d'administration est distinct des utilisateurs et n'a pas de patrimoin
   tâche qui écrit à un utilisateur ou travaille pour lui vérifie `Subscriptions::access()`. Les tests parlent à
   `Support\FakeStripe`. Un nouvel appel ou un nouveau champ se vérifie dans la
   [description OpenAPI de Stripe](https://github.com/stripe/openapi), à la version de l'API fixée par `StripeClient`.
+  Les mots des boutons, les étapes et les e-mails suivent le code de la consommation (articles cités dans le code,
+  `ContractTest`) : ne les changer qu'après l'avoir relu.
 - **Clé d'activation** : Ed25519, vérifiée sans réseau avec la clé publique de `config/services.yaml`. Le format est partagé
   avec le site, qui vend les clés : `ActivationKeyTest` en garde un exemple, à ne pas changer. La clé qui signe reste hors
   du dépôt ; `php tools/activation-key.php <fichier> <domaine>` crée une clé à la main.

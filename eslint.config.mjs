@@ -32,8 +32,8 @@ export default [
         },
     },
     {
-        // Root of the online documentation (language choice): classic browser script.
-        files: ['documentation/racine/*.js'],
+        // Online documentation (language choice, GitHub shortcut): classic browser scripts.
+        files: ['documentation/**/*.js'],
         languageOptions: { ecmaVersion: 2022, sourceType: 'script', globals: { ...globals.browser } },
     },
     {

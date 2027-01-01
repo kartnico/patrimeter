@@ -4,6 +4,51 @@ Toutes les évolutions notables de Patrimeter sont consignées ici, une ligne pa
 [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numérotation :
 [versionnage sémantique](https://semver.org/lang/fr/).
 
+## [4.9.0] - 2027-01-01
+
+### ⚠️ Installation
+
+- feat(abonnement): si vous faites payer l'accès, collez le texte de vos conditions de vente dans l'administration : il
+  part avec chaque contrat
+
+### 🔒 Sécurité
+
+- security(passkeys): une fausse passkey, envoyée sans compte, ne peut plus occuper le serveur ni épuiser sa mémoire
+
+### ✨ Nouveautés
+
+- feat(démarrage): le foyer fiscal passe en premier, puis les comptes
+- feat(démarrage): les questions simples se posent à chaque personne du foyer, et en commun pour un couple
+- feat(démarrage): chaque compte a son titulaire, et « Un autre » en ajoute un du même type
+- feat(démarrage): le compte famille dit qu'il est fait pour deux personnes qui ont chacune leur compte Patrimeter
+- feat(connexion): un bouclier rappelle que vos données sont chiffrées, et dit comment
+- feat(abonnement): le contrat arrive par e-mail, avec les conditions de vente en entier
+- feat(abonnement): un abonné peut renoncer à son contrat en ligne pendant quatorze jours, et en reçoit la confirmation
+- feat(abonnement): la résiliation se fait dans Patrimeter, avec un récapitulatif puis un e-mail qui donne la date de fin
+- feat(abonnement): un e-mail prévient 45 jours avant un renouvellement annuel
+- feat(abonnement): le bouton de commande dit que l'on s'engage à payer
+- feat(abonnement): les conditions de vente se lisent avant de s'inscrire
+
+### 🐛 Corrections
+
+- fix(démarrage): sur une tablette, les montants ne passent plus par-dessus le nom des niveaux de la pyramide
+- fix(documentation): le raccourci GitHub affiche la dernière version, même dans un onglet resté ouvert
+
+### 📚 Documentation
+
+- docs(abonnement): ce que doivent contenir les conditions de vente, les e-mails envoyés et ce qui reste au vendeur
+- docs(technique): les choix techniques suivent ce qui a changé depuis la 4.0.0
+
+### 📦 Dépendances
+
+- build(php): cbor-php 3.5.2, otphp 11.6.1, cose-lib 4.9.1, aes-key-wrap 7.0.2 et symfony/clock 7.4.28
+- build(outils): Playwright 1.66, ESLint 10.17, jsdom 31.3, Hadolint 2.20, Semgrep 1.190, Zensical 0.1.7 et vacuum 0.43
+
+### Autres changements
+
+- test(saisie): n'importe quel texte est essayé dans un montant, en français et en anglais
+- ci(sécurité): le serveur analysé cache la version de PHP, comme en production
+
 ## [4.8.0] - 2026-12-28
 
 ### ⚠️ Installation
@@ -2446,6 +2491,7 @@ Première version : PHP natif, SQLite, mono-utilisateur.
 - Authentification par mot de passe unique (Argon2id), limitation des tentatives, sessions
   durcies, jeton CSRF, en-têtes de sécurité dont une CSP stricte.
 
+[4.9.0]: https://gitlab.example.org/kartzone/patrimeter/-/compare/v4.8.0...v4.9.0
 [4.8.0]: https://github.com/kartzone-org/patrimeter/compare/v4.7.0...v4.8.0
 [4.7.0]: https://github.com/kartzone-org/patrimeter/compare/v4.6.0...v4.7.0
 [4.6.0]: https://github.com/kartzone-org/patrimeter/compare/v4.5.0...v4.6.0

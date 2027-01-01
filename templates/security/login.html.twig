@@ -34,6 +34,7 @@
     {% if documentation_on_login() %}
     <p class="login-alt"><a href="{{ documentation_url() }}" rel="help">{{ 'Documentation d\'utilisation'|trans }}</a></p>
     {% endif %}
+    {{ include('_encryption_shield.html.twig', {in_words: true}) }}
 </section>
 {%- set demo_lifetime = demo_minutes() -%}
 {% if demo_lifetime is not null %}

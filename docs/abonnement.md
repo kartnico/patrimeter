@@ -14,6 +14,8 @@ page qui s'ouvre suit cinq étapes, coche celles qui sont faites et dit ce qui m
 - Une instance en `https://`, avec les inscriptions ouvertes et les tâches planifiées en service
   ([Linux](installation.md#7-services), [Docker](docker.md#4-demarrer)).
 - Un compte Stripe.
+- L'[envoi des e-mails](reglages.md#5-dans-ladministration) réglé : vos abonnés reçoivent leur contrat et leurs
+  confirmations par e-mail.
 - Pour de vrais paiements, une **clé d'activation** : elle s'achète une fois sur
   [patrimeter.fr](https://patrimeter.fr/activation.html), vaut pour l'adresse exacte d'une instance (`DEFAULT_URI`) et
   ne périme jamais.
@@ -30,11 +32,11 @@ tard, en **mode production**.
    *Subscriptions*, et rien d'autre.
 2. **Les paiements refusés** : par défaut, Stripe les représente pendant deux semaines, puis annule l'abonnement. Gardez
    ce réglage (**Billing > Recouvrement de revenus > Relances**) : sinon, un utilisateur qui ne paie plus garde son accès.
-3. **Les e-mails** : dans les paramètres de **Billing**, laissez Stripe prévenir vos clients d'un paiement refusé, d'une
-   fin d'essai ou d'un renouvellement. Patrimeter n'envoie pas ces messages.
+3. **Les e-mails** : dans les paramètres de **Billing**, laissez Stripe prévenir vos clients d'un paiement refusé et de
+   la fin d'un essai. Patrimeter n'envoie pas ces deux messages ; il envoie [les autres](#7-les-e-mails-envoyes).
 
-Rien d'autre à régler : Patrimeter prépare lui-même, chez Stripe, le portail où vos utilisateurs changent de carte,
-lisent leurs factures et résilient.
+Rien d'autre à régler : Patrimeter prépare lui-même, chez Stripe, le portail où vos utilisateurs changent de carte et
+lisent leurs factures.
 
 ## 3. Essayer, sans payer
 
@@ -47,15 +49,55 @@ lisent leurs factures et résilient.
 
 Aucune clé d'activation n'est demandée avec une clé de test.
 
-## 4. Passer aux vrais paiements
+## 4. Vos conditions de vente
+
+Collez leur texte à l'étape 3 de la page **Abonnement**, sans mise en forme, en français et si possible en anglais. Vos
+utilisateurs les lisent et les acceptent avant de payer, puis les reçoivent en entier par e-mail : en France, un simple
+lien ne suffit pas.
+
+Elles disent au moins :
+
+- qui vend : nom, adresse, téléphone et adresse e-mail ;
+- ce qui est vendu, le prix, l'essai gratuit, la durée et le renouvellement ;
+- comment résilier, et comment renoncer au contrat dans les quatorze jours ;
+- ce que deviennent les données personnelles ;
+- les garanties légales, et votre médiateur de la consommation.
+
+Finissez par le formulaire de rétractation, dont le modèle est fixé par le
+[code de la consommation](https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000045418600) :
+
+```text
+(Veuillez compléter et renvoyer le présent formulaire uniquement si vous
+souhaitez vous rétracter du contrat.)
+
+À l'attention de [votre nom, votre adresse et votre adresse e-mail] :
+
+Je/nous (*) vous notifie/notifions (*) par la présente ma/notre (*)
+rétractation du contrat portant sur la vente du bien (*)/pour la prestation de
+services (*) ci-dessous :
+
+Commandé le (*)/reçu le (*) :
+Nom du (des) consommateur(s) :
+Adresse du (des) consommateur(s) :
+Signature du (des) consommateur(s) (uniquement en cas de notification du présent
+formulaire sur papier) :
+Date :
+
+(*) Rayez la mention inutile.
+```
+
+Ces textes se saisissent dans l'administration seulement. Sans eux, **Adresse d'une page** montre vos conditions avant le
+paiement, mais l'e-mail n'en donne que le lien.
+
+## 5. Passer aux vrais paiements
 
 1. Activez votre compte Stripe et refaites les réglages du [§ 2](#2-regler-stripe) en mode production.
-2. Sur la page **Abonnement**, remplacez la clé Stripe, collez votre clé d'activation et indiquez l'adresse de vos
-   conditions de vente : elles sont alors à accepter avant de payer.
+2. Sur la page **Abonnement**, remplacez la clé Stripe, collez votre clé d'activation et vérifiez vos conditions de
+   vente.
 
 Les abonnements d'essai s'arrêtent là. Les comptes qui existent au premier démarrage du mode gardent un accès offert.
 
-## 5. Ce que voient vos utilisateurs
+## 6. Ce que voient vos utilisateurs
 
 | Situation | Accès |
 |---|---|
@@ -66,10 +108,28 @@ Les abonnements d'essai s'arrêtent là. Les comptes qui existent au premier dé
 | Accès offert | tout, sans rien payer |
 
 Dans **Mon compte**, l'onglet **Abonnement** dit ce que chacun paie et la date du prochain paiement, avec trois
-boutons : **Changer de carte**, **Voir mes factures** et **Résilier**. Après un paiement refusé, **Payer maintenant** mène
-à la facture en retard. L'API et les agents IA suivent la même règle.
+boutons : **Changer de carte**, **Voir mes factures** et **Résilier mon contrat**. Après un paiement refusé, **Payer
+maintenant** mène à la facture en retard. L'API et les agents IA suivent la même règle.
 
-## 6. Au quotidien
+- **Résilier mon contrat** : l'utilisateur donne son nom, vérifie un récapitulatif, puis confirme. Il garde son accès
+  jusqu'à la fin de la période payée ou de l'essai, et peut reprendre son abonnement d'ici là.
+- **Renoncer au contrat ici** : le lien est visible pendant les quatorze jours qui suivent l'abonnement, jusqu'au jour
+  ouvrable suivant si le dernier tombe un samedi, un dimanche ou un jour férié. L'abonnement s'arrête aussitôt.
+
+Ces demandes comptent tout de suite. Si Stripe ne répond pas, Patrimeter les lui répète toutes les heures.
+
+## 7. Les e-mails envoyés
+
+| Quand | Ce que Patrimeter envoie |
+|---|---|
+| À l'abonnement | le contrat : prix, dates, droit de renoncer et conditions de vente en entier |
+| 45 jours avant un renouvellement annuel | la date limite pour ne pas renouveler, dans un encadré |
+| À la résiliation | la confirmation, avec la date de fin |
+| À la rétractation | l'accusé de réception, avec la date et l'heure ; et pour vous, à l'adresse `ADMIN_EMAIL`, qui rembourser |
+
+Un contrat ou un rappel de renouvellement qui n'a pas pu partir est retenté chaque jour.
+
+## 8. Au quotidien
 
 - **Suivre** : la page **Abonnement** compte les abonnés, les essais, les paiements en retard et les accès offerts.
 - **Offrir l'accès** à quelqu'un, ou le retirer : page **Utilisateurs**, menu **Actions**.
@@ -78,20 +138,23 @@ boutons : **Changer de carte**, **Voir mes factures** et **Résilier**. Après u
   dans Stripe.
 - **Arrêter le mode** rend l'accès gratuit, mais Stripe continue de prélever : arrêtez aussi les abonnements chez Stripe.
   Vos abonnés gardent l'onglet **Abonnement** pour résilier eux-mêmes.
-- **Rembourser** ou retrouver une facture : dans Stripe.
+- **Rembourser une rétractation** : la page **Abonnement** liste celles des 30 derniers jours, avec la date limite et le
+  lien vers Stripe. Pendant l'essai gratuit, il n'y a rien à rembourser.
+- **Rembourser** quelqu'un d'autre ou retrouver une facture : dans Stripe.
 
 Patrimeter relit chaque abonnement au moins une fois par jour. Stripe n'a pas besoin de joindre votre serveur.
 
 Stripe reçoit l'adresse e-mail de l'utilisateur, un identifiant technique et la formule choisie. Jamais son patrimoine.
 Patrimeter ne voit pas les cartes.
 
-## 7. Vos obligations
+## 9. Vos obligations
 
-Vous vendez un service et gardez les données d'autrui : conditions de vente, résiliation en ligne, factures, taxes,
-protection des données personnelles. Patrimeter et Stripe vous aident, mais la conformité vous revient : faites-vous
-conseiller.
+Patrimeter suit les étapes que le code de la consommation français demande pour vendre un abonnement en ligne à des
+particuliers : commande, confirmation, rétractation, résiliation et renouvellement. Le reste vous revient : le contenu de
+vos conditions, un médiateur de la consommation, les remboursements, les factures, les taxes et la protection des données
+personnelles. Faites-vous conseiller, surtout si vous vendez hors de France.
 
-## 8. En cas de problème
+## 10. En cas de problème
 
 La page **Abonnement** dit ce qui manque ; en attendant, l'accès reste gratuit.
 
@@ -100,6 +163,7 @@ La page **Abonnement** dit ce qui manque ; en attendant, l'accès reste gratuit.
 - **« Stripe refuse la demande »** : sa réponse suit, en anglais. Elle nomme souvent l'autorisation qui manque à la clé.
 - **« Le service de paiement ne répond pas »**, chez un utilisateur : **Vérifier Stripe** dit pourquoi ; le détail est dans
   les [journaux](supervision.md) de l'application.
+- **« Les e-mails ne partent pas »** : réglez leur envoi dans l'administration ; les contrats en attente partent ensuite.
 - **« Les abonnements ne sont pas relus »** : les tâches planifiées ne tournent pas, ou la clé Stripe ne vaut plus.
 - **Mode activé par le fichier d'environnement** (`SUBSCRIPTION_ENABLED`) : les comptes déjà créés n'ont alors pas d'accès
   offert et passent en lecture seule. Offrez-leur l'accès depuis la page **Utilisateurs**.

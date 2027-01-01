@@ -38,9 +38,15 @@ final class EncryptionShieldTest extends FunctionalTestCase
         self::assertSame(['Compte de démonstration', 'Votre clé', 'Le chiffrement', 'Sur le serveur', 'Clés perdues'], self::facts($shield));
     }
 
-    public function testNoShieldBeforeSigningIn(): void
+    /** On the sign-in page, in words at the foot of the form; nowhere else before signing in. */
+    public function testTheSignInPageSaysItInWords(): void
     {
-        self::assertCount(0, $this->client->request('GET', '/connexion')->filter('.shield-menu'));
+        $shield = $this->client->request('GET', '/connexion')->filter('.login-card .shield-menu');
+        self::assertCount(1, $shield);
+        self::assertSame('Vos données sont chiffrées', $shield->filter('summary')->text());
+        self::assertCount(1, $shield->filter('summary .icon'));
+        self::assertSame(['Votre clé', 'Le chiffrement', 'Sur le serveur', 'Clés perdues'], self::facts($shield));
+        self::assertCount(0, $this->client->request('GET', '/inscription')->filter('.shield-menu'));
     }
 
     /** @return list<string> */

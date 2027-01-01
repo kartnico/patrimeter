@@ -22,7 +22,7 @@ final class RouteCatalog
         'app_passkey_login_options', 'app_passkey_login', 'app_demo_start',
         'app_reminder_unsubscribe', 'app_reminder_unsubscribe_confirm',
         'app_setup', 'app_setup_submit', 'app_setup_totp', 'app_setup_totp_submit', 'app_activation', 'app_activation_submit',
-        'app_subscription_return',
+        'app_subscription_return', 'app_terms',
     ];
 
     /** Reachable by everyone, but refused without a valid CSRF token. */
@@ -42,7 +42,7 @@ final class RouteCatalog
         'app_welcome_scope', 'app_data_reset', 'app_data', 'app_data_export', 'app_data_import', 'app_data_import_csv', 'app_data_csv_model', 'app_demo_tour', 'app_reminder_save',
         'app_security_email_locale', 'app_challenges_settings',
         'app_security_api_reference', 'app_security_api_description', 'app_security_api_description_en',
-        'app_subscription', 'app_subscription_pay', 'app_subscription_manage',
+        'app_subscription', 'app_subscription_pay', 'app_subscription_manage', 'app_subscription_cancel', 'app_subscription_withdraw', 'app_subscription_resume',
     ];
 
     /**

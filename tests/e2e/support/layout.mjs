@@ -43,3 +43,23 @@ export const brokenWords = (locator) =>
         }
         return [...found];
     });
+
+// Texts of one line (an item of a list, a row) that cover each other, by pairs.
+export const coveredTexts = (locator) =>
+    locator.evaluateAll((lines) => {
+        const boxes = (node) => {
+            const range = document.createRange();
+            range.selectNodeContents(node);
+            return [...range.getClientRects()];
+        };
+        const meet = (a, b) =>
+            a.right - b.left > 1 && b.right - a.left > 1 && a.bottom - b.top > 1 && b.bottom - a.top > 1;
+        return lines.flatMap((line) =>
+            [...line.children].flatMap((first, rank, all) =>
+                all
+                    .slice(rank + 1)
+                    .filter((second) => boxes(first).some((a) => boxes(second).some((b) => meet(a, b))))
+                    .map((second) => `${first.innerText} / ${second.innerText}`),
+            ),
+        );
+    });

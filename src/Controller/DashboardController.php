@@ -111,6 +111,7 @@ final class DashboardController extends AbstractController
             ],
             'history_change' => $change !== null && $change['variation'] !== null ? $change : null,
             'has_accounts' => $portfolio->accounts !== [],
+            'household' => $people['household'],
             // The user's custom indicators this month, from the net worth computed above (own wealth only).
             'indicators' => $whole ? $this->indicators->valuesIn($owner, $snapshot, $previous) : [],
             // Guidance while the user has not both a property and another account (an account or a loan).

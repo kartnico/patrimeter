@@ -1,0 +1,21 @@
+{#- To the seller: a subscriber has gone back on the contract, and what was paid is to be paid back (French consumer code,
+    L. 221-24). Variables: host, subscription, contract_day, name, account, asked_at, refund_by, customer_url. -#}
+{{ 'Bonjour,'|trans }}
+
+{{ 'Sur %host%, un abonné a renoncé à son contrat, dans le délai de rétractation. Patrimeter arrête son abonnement.'|trans({'%host%': host}) }}
+
+{{ 'Compte : %email%'|trans({'%email%': account}) }}
+{{ 'Nom : %name%'|trans({'%name%': name}) }}
+{% if contract_day is not null -%}
+{{ 'Contrat conclu le : %date%'|trans({'%date%': contract_day|date_fr}) }}
+{% endif -%}
+{{ 'Référence : %reference%'|trans({'%reference%': subscription.subscription}) }}
+{{ 'Rétractation envoyée le : %date%'|trans({'%date%': asked_at|datetime_fr}) }}
+
+{{ 'À faire au plus tard le %date% : s\'il a payé, remboursez tout dans Stripe. Pendant l\'essai gratuit, il n\'y a rien à rembourser.'|trans({'%date%': refund_by|date_fr}) }}
+{% if customer_url is not null -%}
+{{ customer_url }}
+{% endif %}
+
+-- 
+Patrimeter

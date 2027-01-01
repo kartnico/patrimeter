@@ -65,19 +65,21 @@ final class FakeStripe
             $method === 'POST' && $path === 'billing_portal/configurations' => $this->savePortal($parameters),
             $path === 'billing_portal/configurations' => self::json(['object' => 'list', 'data' => $this->portals]),
             preg_match('~\Acheckout/sessions/(\w+)(/expire)?\z~', $path, $match) === 1 => $this->checkout($match[1], isset($match[2])),
+            $method === 'POST' && preg_match('~\Asubscriptions/(\w+)\z~', $path, $match) === 1 => $this->change($match[1], $parameters),
             preg_match('~\Asubscriptions/(\w+)\z~', $path, $match) === 1 => $this->subscription($match[1], $method === 'DELETE'),
             default => self::json(['object' => 'list', 'data' => []]),
         };
     }
 
     /** The user pays on the page opened last: a subscription starts, in this state, until this date. */
-    public function pay(string $status = 'active', string $until = '2026-12-15T12:00:00Z'): string
+    public function pay(string $status = 'active', string $until = '2026-12-15T12:00:00Z', string $interval = 'month', string $since = '2026-11-15T11:00:00Z'): string
     {
         $checkout = (string) array_key_last($this->checkouts);
         $id = 'sub_' . (count($this->subscriptions) + 1);
         $this->subscriptions[$id] = [
-            'id' => $id, 'customer' => 'cus_1', 'status' => $status, 'cancel_at_period_end' => false, 'cancel_at' => null, 'ended_at' => null,
-            'items' => ['data' => [['current_period_end' => (new \DateTimeImmutable($until))->getTimestamp(), 'price' => ['unit_amount' => 300, 'recurring' => ['interval' => 'month']]]]],
+            'id' => $id, 'customer' => 'cus_1', 'status' => $status, 'created' => (new \DateTimeImmutable($since))->getTimestamp(),
+            'cancel_at_period_end' => false, 'cancel_at' => null, 'ended_at' => null,
+            'items' => ['data' => [['current_period_end' => (new \DateTimeImmutable($until))->getTimestamp(), 'price' => ['unit_amount' => $interval === 'year' ? 3000 : 300, 'recurring' => ['interval' => $interval]]]]],
         ];
         $this->checkouts[$checkout] = ['status' => 'complete', 'subscription' => $id] + $this->checkouts[$checkout];
 
@@ -132,11 +134,9 @@ final class FakeStripe
     {
         $flow = is_array($parameters['flow_data'] ?? null) ? $parameters['flow_data'] : [];
         $page = is_string($flow['type'] ?? null) ? $flow['type'] : 'home';
-        $stopped = array_filter($this->subscriptions, static fn(array $subscription): bool => $subscription['cancel_at_period_end'] === true);
 
         return match (true) {
             !in_array($parameters['configuration'] ?? 'bpc_default', array_column($this->portals, 'id'), true) => self::error(404, 'No such configuration', 'resource_missing'),
-            $page === 'subscription_cancel' && $stopped !== [] => self::error(400, 'The subscription is already set to be canceled at period end.'),
             default => self::json(['id' => 'bps_1', 'url' => "https://billing.stripe.com/p/session/$page"]),
         };
     }
@@ -147,6 +147,24 @@ final class FakeStripe
         $this->portals[] = ['id' => 'bpc_' . count($this->portals), 'is_default' => false, 'features' => $parameters['features'] ?? [], 'metadata' => $parameters['metadata'] ?? []];
 
         return self::json($this->portals[array_key_last($this->portals)]);
+    }
+
+    /** @param array<mixed> $parameters whether the subscription stops at the end of the period, or its day of end */
+    private function change(string $id, array $parameters): ResponseInterface
+    {
+        if (!isset($this->subscriptions[$id])) {
+            return self::error(404, "No such subscription: '$id'", 'resource_missing');
+        }
+        if ($this->subscriptions[$id]['status'] === 'canceled') {
+            return self::error(400, 'A canceled subscription can only update its cancellation_details and metadata.');
+        }
+        $changes = isset($parameters['cancel_at']) ? ['cancel_at' => $parameters['cancel_at'] === '' ? null : $parameters['cancel_at']] : [];
+        if (isset($parameters['cancel_at_period_end'])) {
+            $changes['cancel_at_period_end'] = $parameters['cancel_at_period_end'] === 'true';
+        }
+        $this->subscriptions[$id] = $changes + $this->subscriptions[$id];
+
+        return self::json($this->subscriptions[$id]);
     }
 
     private function subscription(string $id, bool $cancel): ResponseInterface

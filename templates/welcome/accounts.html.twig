@@ -16,9 +16,9 @@
     {{ 'Indiquez ce que vous avez aujourd\'hui sur chaque compte. Laissez vide ce que vous n\'avez pas : tout sera créé en une fois.'|trans }}
     {%- endif -%}
 </p>
-<p class="muted small">{{ 'Un montant approximatif suffit, vous l\'affinerez plus tard. Pour un crédit, indiquez ce qu\'il reste à rembourser. Plusieurs comptes du même type ? Ajoutez les autres ensuite dans Comptes.'|trans }}</p>
+<p class="muted small">{{ 'Un montant approximatif suffit, vous l\'affinerez plus tard. Pour un crédit, indiquez ce qu\'il reste à rembourser. Plusieurs comptes du même type ? Ajoutez-les avec « Un autre », ou plus tard dans Comptes.'|trans }}</p>
 
-<form method="post" action="{{ path('app_welcome_accounts') }}" class="card starter-form" novalidate>
+<form method="post" action="{{ path('app_welcome_accounts') }}" class="card starter-form" novalidate data-starter-form>
     <input type="hidden" name="_csrf" value="{{ csrf_token('patrimeter') }}">
     {% if level %}<input type="hidden" name="niveau" value="{{ level.value }}">{% endif %}
     {#- Euro symbol on the language's side, as in the monthly entry. -#}
@@ -28,20 +28,34 @@
         <legend><span class="level-dot" aria-hidden="true"></span>{{ group.level.label|trans({}, 'levels') }}</legend>
         {% for type in group.types %}
         {%- set type_label = type.label|trans({}, 'account_types') -%}
-        {%- set typed = values[type.code] is defined and values[type.code] is iterable ? values[type.code] : {} -%}
-        {%- set row_error = errors[type.code] ?? null -%}
-        <div class="starter-row">
-            <p class="starter-type" id="type-{{ type.code }}">{{ type_label }}{% if type.nature == 'liability' %} <span class="muted small">{{ 'capital restant dû'|trans }}</span>{% endif %}</p>
-            <label class="visually-hidden" for="name-{{ type.code }}">{{ 'Nom du compte « %type% »'|trans({'%type%': type_label}) }}</label>
-            <input type="text" class="starter-name" id="name-{{ type.code }}" name="comptes[{{ type.code }}][name]" value="{{ typed.name ?? type_label }}" maxlength="80" autocomplete="off">
-            <label class="visually-hidden" for="amount-{{ type.code }}">{{ 'Solde de « %type% » en %month%'|trans({'%type%': type_label, '%month%': month|month_label}) }}</label>
-            <div class="amount-field starter-amount">
-                {%- if euro_first %}<span class="amount-unit" aria-hidden="true">€</span>{% endif %}
-                <input type="text" id="amount-{{ type.code }}" name="comptes[{{ type.code }}][amount]" value="{{ typed.amount ?? '' }}" inputmode="decimal" autocomplete="off"
-                    {%- if row_error %} aria-invalid="true" aria-describedby="err-{{ type.code }}"{% endif %}>
-                {%- if not euro_first %}<span class="amount-unit" aria-hidden="true">€</span>{% endif %}
+        <div class="starter-type-rows" data-starter-type="{{ type.code }}">
+            <p class="starter-type">{{ type_label }}{% if type.nature == 'liability' %} <span class="muted small">{{ 'capital restant dû'|trans }}</span>{% endif %}</p>
+            {% for row in rows[type.code] %}
+            {%- set row_id = row.key|replace({'.': '-'}) -%}
+            {%- set row_error = errors[row.key] ?? null %}
+            <div class="starter-row{{ owners is not empty ? ' has-owner' }}" data-starter-row>
+                <label class="visually-hidden" for="name-{{ row_id }}">{{ 'Nom du compte « %type% »'|trans({'%type%': type_label}) }}</label>
+                <input type="text" class="starter-name" id="name-{{ row_id }}" name="comptes[{{ row.key }}][name]" value="{{ row.name ?? type_label }}" maxlength="80" autocomplete="off" data-starter-name="{{ type_label }}">
+                {% if owners is not empty %}
+                <label class="visually-hidden" for="holder-{{ row_id }}">{{ 'Titulaire de « %type% »'|trans({'%type%': type_label}) }}</label>
+                <select class="starter-holder" id="holder-{{ row_id }}" name="comptes[{{ row.key }}][holder]">
+                    {% for owner_key, owner_name in owners %}
+                    <option value="{{ owner_key }}"{% if owner_key == row.holder %} selected{% endif %}{% if owner_name is not null %} translate="no"{% endif %}>{{ owner_name ?? 'En commun'|trans }}</option>
+                    {% endfor %}
+                </select>
+                {% endif %}
+                <label class="visually-hidden" for="amount-{{ row_id }}">{{ 'Solde de « %type% » en %month%'|trans({'%type%': type_label, '%month%': month|month_label}) }}</label>
+                <div class="amount-field starter-amount">
+                    {%- if euro_first %}<span class="amount-unit" aria-hidden="true">€</span>{% endif %}
+                    <input type="text" id="amount-{{ row_id }}" name="comptes[{{ row.key }}][amount]" value="{{ row.amount }}" inputmode="decimal" autocomplete="off"
+                        {%- if row_error %} aria-invalid="true" aria-describedby="err-{{ row_id }}"{% endif %}>
+                    {%- if not euro_first %}<span class="amount-unit" aria-hidden="true">€</span>{% endif %}
+                </div>
+                {% if row_error %}<p class="field-error" id="err-{{ row_id }}">{{ row_error|trans }}</p>{% endif %}
             </div>
-            {% if row_error %}<p class="field-error" id="err-{{ type.code }}">{{ row_error|trans }}</p>{% endif %}
+            {% endfor %}
+            {#- One more of this type: app.js copies the last row, for the next person of the household. -#}
+            <button type="button" class="btn btn-small starter-add" data-starter-add hidden>+ {{ 'Un autre'|trans }}<span class="visually-hidden"> : {{ type_label }}</span></button>
         </div>
         {% endfor %}
     </fieldset>

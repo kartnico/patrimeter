@@ -1,0 +1,20 @@
+{#- Receipt of a cancellation: the day of the end and what it changes (French consumer code, L. 215-1-1). Variables: host,
+    subscription, contract_day, period_end, name, asked_at, subscription_url. -#}
+{{ 'Bonjour,'|trans }}
+
+{{ 'Nous avons bien reçu votre résiliation, envoyée le %date%.'|trans({'%date%': asked_at|datetime_fr}) }}
+
+{{ 'Contrat : accès à Patrimeter sur %host%'|trans({'%host%': host}) }}
+{{ 'Référence : %reference%'|trans({'%reference%': subscription.subscription}) }}
+{{ 'Nom : %name%'|trans({'%name%': name}) }}
+{% if period_end is not null -%}
+{{ 'Fin du contrat : %date%'|trans({'%date%': period_end|date_fr}) }}
+{% endif %}
+
+{{ 'Votre accès reste ouvert jusqu\'à cette date, et plus rien n\'est prélevé ensuite. Vos données restent là : vous pourrez toujours les lire et les exporter.'|trans }}
+
+{{ 'Vous voulez continuer ? Reprenez votre abonnement avant cette date :'|trans }}
+{{ subscription_url }}
+
+-- 
+Patrimeter

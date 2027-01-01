@@ -15,7 +15,7 @@ La page **Mon compte** réunit tous les réglages, en onglets :
 | Foyer fiscal et catégories | Le foyer et les catégories du [budget](budget.md) |
 | Carbure | Le lien avec [Carbure](carbure.md) |
 | Agents IA | Les jetons et applications de l'[API et du service MCP](api.md) |
-| Abonnement | Votre abonnement, si l'administrateur [fait payer l'accès](../exploitation/abonnement.md) : prochain paiement, carte, factures, résiliation |
+| Abonnement | Votre abonnement, si l'administrateur [fait payer l'accès](../exploitation/abonnement.md) : prochain paiement, carte, factures, résiliation, rétractation |
 
 ![Page Mon compte, onglet Profil](../captures/securite-ordinateur.png)
 
@@ -29,8 +29,9 @@ Un e-mail vous prévient de chaque changement de sécurité. Si vous n'en êtes 
 ## Vos données chiffrées
 
 Vos comptes, soldes, biens, budget, objectifs et scénarios sont chiffrés avec une clé qui n'appartient qu'à vous,
-verrouillée par votre mot de passe. Le bouclier en haut à droite de chaque page le rappelle ; un clic dessus détaille
-ce qui est protégé. Le détail technique est dans [Chiffrement](../exploitation/encryption.md).
+verrouillée par votre mot de passe. Le bouclier le rappelle, sur la page de connexion puis en haut à droite de chaque
+page ; un clic dessus détaille ce qui est protégé. Le détail technique est dans
+[Chiffrement](../exploitation/encryption.md).
 
 ## Sessions ouvertes
 

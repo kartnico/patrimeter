@@ -66,7 +66,7 @@ final class HolderField
     }
 
     /** @return array<string, ?string> the couple first (no name), then each person; empty under two people */
-    private static function choices(?Household $household): array
+    public static function choices(?Household $household): array
     {
         $people = $household === null ? [] : Holder::people($household);
         if ($household === null || count($people) < 2) {

@@ -1,7 +1,7 @@
 // Layout: no page of the application is wider than the screen, from a phone to a large computer screen, and the tiles of
 // the wealth summary stay inside their card. A block wider than the screen (the budget flows) scrolls in its own frame.
 import { expect, installsFromItsMenus, logIn, seededUser, test } from './support/helpers.mjs';
-import { brokenWords, overflows } from './support/layout.mjs';
+import { brokenWords, coveredTexts, overflows } from './support/layout.mjs';
 
 const PAGES = [
     '/',
@@ -83,6 +83,13 @@ test('premier démarrage : les cinq étapes sur une ligne, aucun mot coupé, du 
         for (const step of await steps.all()) {
             expect.soft(await brokenWords(step), `mots coupés, ${width} px`).toEqual([]);
         }
+    }
+
+    // First accounts, level by level: no amount over the name of its level.
+    await page.goto('/bienvenue/pyramide');
+    for (const width of WIDTHS) {
+        await page.setViewportSize({ width, height: 900 });
+        expect.soft(await coveredTexts(page.locator('.welcome-levels li')), `pyramide, ${width} px`).toEqual([]);
     }
 });
 

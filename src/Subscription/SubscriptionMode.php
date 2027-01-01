@@ -25,6 +25,7 @@ final class SubscriptionMode
     /** Where an activation key is sold, by language of the interface. */
     public const array KEY_SHOP = ['fr' => 'https://patrimeter.fr/activation.html', 'en' => 'https://patrimeter.fr/en/activation.html'];
 
+    private const string DASHBOARD = 'https://dashboard.stripe.com/';
     private const string STRIPE_KEY = '/\A[sr]k_(test|live)_[A-Za-z0-9_]{8,250}\z/';
 
     public function __construct(
@@ -151,6 +152,34 @@ final class SubscriptionMode
         $url = $this->value('SUBSCRIPTION_TERMS_URL');
 
         return $url === '' ? null : $url;
+    }
+
+    /**
+     * Whole text of the terms of sale, in this language or else in the other one; null if the administrator has given none.
+     *
+     * @return array{text: string, locale: string}|null
+     */
+    public function terms(string $locale): ?array
+    {
+        $texts = ['fr' => $this->value('SUBSCRIPTION_TERMS'), 'en' => $this->value('SUBSCRIPTION_TERMS_EN')];
+        foreach ($locale === 'en' ? ['en', 'fr'] : ['fr', 'en'] as $language) {
+            if ($texts[$language] !== '') {
+                return ['text' => $texts[$language], 'locale' => $language];
+            }
+        }
+
+        return null;
+    }
+
+    public function hasTerms(): bool
+    {
+        return $this->termsUrl() !== null || $this->terms('fr') !== null;
+    }
+
+    /** Page of a customer on the site of Stripe, for the administrator. */
+    public function customerUrl(string $customer): string
+    {
+        return self::DASHBOARD . ($this->isTest() ? 'test/' : '') . 'customers/' . rawurlencode($customer);
     }
 
     private function value(string $name): string

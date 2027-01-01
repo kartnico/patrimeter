@@ -146,6 +146,58 @@ test('un compte repris d’un mois suivant (champ caché advance[] avant le mont
     expect(total()).toBe(`2${NNBSP}976,12${NBSP}€`);
 });
 
+describe('first accounts', () => {
+    const page = (holder = '') =>
+        `<form data-starter-form><div data-starter-type="livret_a">
+            <div class="starter-row" data-starter-row>
+                <label for="name-livret_a">Nom</label>
+                <input id="name-livret_a" name="comptes[livret_a][name]" value="Cagnotte" data-starter-name="Livret A">
+                ${holder}
+                <label for="amount-livret_a">Solde</label>
+                <input id="amount-livret_a" name="comptes[livret_a][amount]" value="12" aria-invalid="true" aria-describedby="err-livret_a">
+                <p class="field-error" id="err-livret_a">Montant illisible</p>
+            </div>
+            <button type="button" data-starter-add hidden>+ Un autre</button>
+        </div></form>`;
+    const owners = `<label for="holder-livret_a">Titulaire</label>
+        <select id="holder-livret_a" name="comptes[livret_a][holder]"><option value="couple">En commun</option>
+            <option value="adulte-1" selected>Camille</option><option value="adulte-2">Alex</option></select>`;
+
+    test('"Un autre" adds a row of the same type, empty, for the next person, and goes there', () => {
+        start(page(owners));
+        const add = document.querySelector('[data-starter-add]');
+        expect(add.hidden).toBe(false);
+        add.click();
+        add.click();
+
+        const rows = [...document.querySelectorAll('[data-starter-row]')];
+        expect(rows).toHaveLength(3);
+        expect(
+            [...rows[1].querySelectorAll('input, select')].map((field) => [field.name, field.id, field.value]),
+        ).toEqual([
+            ['comptes[livret_a.2][name]', 'name-livret_a-2', 'Livret A'],
+            ['comptes[livret_a.2][holder]', 'holder-livret_a-2', 'adulte-2'],
+            ['comptes[livret_a.2][amount]', 'amount-livret_a-2', ''],
+        ]);
+        expect(rows[2].querySelector('select').value).toBe('couple');
+        expect(rows[2].querySelector('input[aria-invalid], .field-error')).toBeNull();
+        expect([...rows[2].querySelectorAll('label')].map((label) => label.control?.name)).toEqual([
+            'comptes[livret_a.3][name]',
+            'comptes[livret_a.3][holder]',
+            'comptes[livret_a.3][amount]',
+        ]);
+        expect(document.activeElement).toBe(rows[2].querySelector('select'));
+        // The first row keeps what was typed.
+        expect(rows[0].querySelector('input').value).toBe('Cagnotte');
+    });
+
+    test('without any household, straight to the balance', () => {
+        start(page());
+        document.querySelector('[data-starter-add]').click();
+        expect(document.activeElement.name).toBe('comptes[livret_a.2][amount]');
+    });
+});
+
 describe('liste à saisie', () => {
     const page = () =>
         start(`<label for="type_id">Type</label>

@@ -91,7 +91,10 @@ flowchart LR
   (`SubscriptionMode`, `ActivationKey`), appels à Stripe (`StripeClient`) et ses deux pages (`PaymentPage`,
   `CustomerPortal`), état de chacun (`Subscriptions`) et accès qui en découle (`SubscriptionGate`, après
   `AccountGateSubscriber`). Pas de webhook : l'état est relu chez Stripe sur la page de l'abonnement, par une tâche
-  planifiée et, si elle ne tourne pas, au premier retour de l'utilisateur après la fin de la période payée.
+  planifiée et, si elle ne tourne pas, au premier retour de l'utilisateur après la fin de la période payée. Résilier et
+  renoncer au contrat se font ici (`ContractController`), pas sur le portail de Stripe : la demande compte tout de suite
+  (`EndingRequest`), puis est répétée à Stripe jusqu'à sa réponse. `ContractMails` envoie les e-mails que le code de la
+  consommation demande, `Domain\WithdrawalPeriod` compte le délai de rétractation.
 - **`src/Twig/`** : dessins SVG faits sur le serveur, sans bibliothèque ni style en ligne : pyramide (`PyramidSvg`),
   courbe du patrimoine (`WealthCurveSvg`, points préparés par `Http\HistoryChart` ; `curve.js` lit les chiffres du mois
   pointé), flux du budget et d'un objectif (`BudgetSankeySvg`, `GoalFlowSvg`, sur le dessin commun `Flow\FlowDiagram`),
@@ -244,7 +247,7 @@ Schéma : [`migrations/`](../migrations/).
 | `savings_goals` | objectifs d'épargne chiffrés ; leur suivi (`Domain\Goal\GoalProgress`) se calcule des relevés |
 | `custom_indicators` | indicateurs personnalisés chiffrés ; leurs valeurs (`Domain\Indicator\CustomIndicator`) se calculent des relevés |
 | `entry_reminders` | rappel de saisie choisi par l'utilisateur (rythme, heure, langue, dernier envoi) ; envoyé par les tâches planifiées |
-| `subscriptions` | mode abonnement : état de l'accès de chacun et identifiants Stripe, relus chez Stripe |
+| `subscriptions` | mode abonnement : état de l'accès de chacun et identifiants Stripe, relus chez Stripe ; date du contrat, e-mails obligatoires partis, résiliation ou rétractation demandée |
 | `demo_accounts` | comptes de démonstration (`DEMO_MODE`) et leur fin : supprimés avec leurs données à la déconnexion ou une fois expirés |
 | `key_envelopes` | enveloppes de la clé de données (mot de passe, passkey, clé de récupération) |
 | `webauthn_credentials` | passkeys et clés de sécurité : clé publique, compteur, usage |

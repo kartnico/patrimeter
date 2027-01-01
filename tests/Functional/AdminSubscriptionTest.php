@@ -196,7 +196,6 @@ final class AdminSubscriptionTest extends FunctionalTestCase
         // Its own portal is made at Stripe, once: nothing to set there, and nothing more than what the pages offer.
         self::assertSame([
             'payment_method_update' => ['enabled' => 'true'], 'invoice_history' => ['enabled' => 'true'],
-            'subscription_cancel' => ['enabled' => 'true', 'mode' => 'at_period_end'],
         ], $stripe->portals[1]['features'] ?? null);
         $this->check();
         self::assertCount(2, $stripe->portals);

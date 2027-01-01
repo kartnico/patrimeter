@@ -199,6 +199,7 @@
 
         document.querySelectorAll('form[data-entry-form]').forEach(initEntryForm);
         document.querySelectorAll('form[data-questions]').forEach(initQuestions);
+        document.querySelectorAll('form[data-starter-form]').forEach(initStarterForm);
         document.querySelectorAll('form[data-budget-form]').forEach(initBudgetForm);
         document.querySelectorAll('form[data-credit-form]').forEach(initCreditForm);
         document.querySelectorAll('select[data-holder-select]').forEach(initHolderField);
@@ -998,6 +999,41 @@
     }
 
     /**
+     * First accounts: "Un autre" adds a row of the same type under the last one, with the name given by default, no
+     * balance, and the next person of the household as its owner. Its key is that of StarterAccounts: "livret_a.2".
+     */
+    function initStarterForm(form) {
+        form.querySelectorAll('[data-starter-type]').forEach((group) => {
+            const button = group.querySelector('[data-starter-add]');
+            button.hidden = false;
+            button.addEventListener('click', () => {
+                const rows = group.querySelectorAll('[data-starter-row]');
+                const last = rows[rows.length - 1];
+                const row = last.cloneNode(true);
+                const key = `${group.dataset.starterType}.${rows.length + 1}`;
+                const suffix = key.replace('.', '-');
+                row.querySelectorAll('.field-error').forEach((error) => error.remove());
+                row.querySelectorAll('label').forEach((label) => {
+                    label.htmlFor = `${label.htmlFor.split('-')[0]}-${suffix}`;
+                });
+                row.querySelectorAll('input, select').forEach((field) => {
+                    field.id = `${field.id.split('-')[0]}-${suffix}`;
+                    field.name = field.name.replace(/^comptes\[[^\]]+\]/, `comptes[${key}]`);
+                    field.removeAttribute('aria-invalid');
+                    field.removeAttribute('aria-describedby');
+                    field.value = field.dataset.starterName || '';
+                });
+                const holder = row.querySelector('select');
+                if (holder) {
+                    holder.selectedIndex = (last.querySelector('select').selectedIndex + 1) % holder.options.length;
+                }
+                last.after(row);
+                (holder || row.querySelector(`[name="comptes[${key}][amount]"]`)).focus();
+            });
+        });
+    }
+
+    /**
      * Simple questions for beginners: one question at a time (all of them without JavaScript), with its number, Back
      * and Next; the first question with an error comes first. Typing an exact amount selects "Exact amount".
      */
@@ -1024,7 +1060,8 @@
             submit.hidden = index !== questions.length - 1;
             if (focus) {
                 const target =
-                    questions[index].querySelector('input:checked') || questions[index].querySelector('input');
+                    questions[index].querySelector('input:checked') ||
+                    questions[index].querySelector('input:not([hidden]), select');
                 target.focus();
             }
         };

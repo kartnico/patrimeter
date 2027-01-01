@@ -1,0 +1,20 @@
+{#- Receipt of a withdrawal: what was declared, with its date and time (French consumer code, D. 221-5). Variables: host,
+    subscription, contract_day, name, account, asked_at, refund_by. -#}
+{{ 'Bonjour,'|trans }}
+
+{{ 'Nous avons bien reçu votre rétractation, envoyée le %date%. Vous avez déclaré :'|trans({'%date%': asked_at|datetime_fr}) }}
+
+{{ 'Je renonce à mon contrat d\'accès à Patrimeter sur %host%.'|trans({'%host%': host}) }}
+{{ 'Nom : %name%'|trans({'%name%': name}) }}
+{% if contract_day is not null -%}
+{{ 'Contrat conclu le : %date%'|trans({'%date%': contract_day|date_fr}) }}
+{% endif -%}
+{{ 'Référence : %reference%'|trans({'%reference%': subscription.subscription}) }}
+{{ 'Accusé de réception envoyé à : %email%'|trans({'%email%': account}) }}
+
+{{ 'Votre abonnement est arrêté. Si vous avez payé, vous êtes remboursé au plus tard le %date%, par le même moyen de paiement.'|trans({'%date%': refund_by|date_fr}) }}
+
+{{ 'Vos données restent là : vous pouvez toujours les lire et les exporter.'|trans }}
+
+-- 
+Patrimeter

@@ -67,6 +67,8 @@ alternate = [
 ]
 
 [project.theme]
+# One script in the head (documentation/github.js, copied by prepare.sh): the version shown by the GitHub shortcut.
+custom_dir = "overrides"
 # System fonts: no request to Google Fonts, which would give every reader's address to Google.
 font = false
 language = "en"

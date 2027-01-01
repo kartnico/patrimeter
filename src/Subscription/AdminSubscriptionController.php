@@ -47,6 +47,8 @@ final class AdminSubscriptionController extends AbstractController
             'key_removable' => $this->settings->override('STRIPE_SECRET_KEY') !== null,
             'counts' => $this->mode->isActive() ? array_count_values(array_map(static fn(SubscriptionStatus $status): string => $status->value, $this->subscriptions->statuses())) : [],
             'late' => $this->mode->isActive() && $calendar->now()->getTimestamp() - ($heartbeats->last(Heartbeats::SUBSCRIPTIONS) ?? 0) > HealthReport::MAINTENANCE_MAX_AGE,
+            'mails' => ($this->settings->value('MAIL_FROM') ?? '') !== '',
+            'withdrawals' => $this->subscriptions->withdrawals(),
         ]);
     }
 

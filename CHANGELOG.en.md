@@ -4,6 +4,51 @@ All notable changes to Patrimeter are recorded here, one line per change since 4
 `CHANGELOG.md`). Before: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Numbering:
 [semantic versioning](https://semver.org/).
 
+## [4.9.0] - 2027-01-01
+
+### ⚠️ Installation
+
+- feat(subscription): if you charge for access, paste the text of your terms of sale in the administration: it leaves
+  with each contract
+
+### 🔒 Security
+
+- security(passkeys): a false passkey, sent without an account, can no longer keep the server busy nor exhaust its memory
+
+### ✨ Features
+
+- feat(start): the tax household comes first, then the accounts
+- feat(start): the simple questions are asked of each person of the household, and jointly for a couple
+- feat(start): each account has its owner, and "Another" adds one of the same type
+- feat(start): the family account says it is for two people who each have their own Patrimeter account
+- feat(sign-in): a shield reminds you that your data is encrypted, and says how
+- feat(subscription): the contract arrives by email, with the whole terms of sale
+- feat(subscription): a subscriber can withdraw from the contract online for fourteen days, and gets the confirmation
+- feat(subscription): cancelling is done in Patrimeter, with a summary then an email that gives the day of the end
+- feat(subscription): an email gives notice 45 days before a yearly renewal
+- feat(subscription): the order button says that one commits to pay
+- feat(subscription): the terms of sale can be read before registering
+
+### 🐛 Fixes
+
+- fix(start): on a tablet, the amounts no longer cover the names of the levels of the pyramid
+- fix(documentation): the GitHub shortcut shows the latest version, even in a tab left open
+
+### 📚 Documentation
+
+- docs(subscription): what the terms of sale must contain, the emails sent and what is left to the seller
+- docs(technical): the technical choices follow what has changed since 4.0.0
+
+### 📦 Dependencies
+
+- build(php): cbor-php 3.5.2, otphp 11.6.1, cose-lib 4.9.1, aes-key-wrap 7.0.2 and symfony/clock 7.4.28
+- build(tools): Playwright 1.66, ESLint 10.17, jsdom 31.3, Hadolint 2.20, Semgrep 1.190, Zensical 0.1.7 and vacuum 0.43
+
+### Other changes
+
+- test(entry): any text at all is tried in an amount, in French and in English
+- ci(security): the server that is scanned hides the version of PHP, as in production
+
 ## [4.8.0] - 2026-12-28
 
 ### ⚠️ Installation
@@ -2370,6 +2415,7 @@ First version: native PHP, SQLite, single user.
 - Authentication with a single password (Argon2id), limited attempts, hardened sessions, CSRF token, security
   headers including a strict CSP.
 
+[4.9.0]: https://gitlab.example.org/kartzone/patrimeter/-/compare/v4.8.0...v4.9.0
 [4.8.0]: https://github.com/kartzone-org/patrimeter/compare/v4.7.0...v4.8.0
 [4.7.0]: https://github.com/kartzone-org/patrimeter/compare/v4.6.0...v4.7.0
 [4.6.0]: https://github.com/kartzone-org/patrimeter/compare/v4.5.0...v4.6.0

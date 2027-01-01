@@ -60,7 +60,7 @@ Patrimeter then asks how you track your net worth:
 - **One account for the whole tax household**: you enter your properties, accounts and loans together.
   **Set up my tax household** describes the household (adults, children, joint account) and prepares the
   [household budget](budget.md).
-- **A Family account to combine separate accounts**: each person keeps their own account, and a
+- **A Family account to combine separate accounts**: for two people who each have their own Patrimeter account. A
   [family account](famille.md) brings their data together.
 
 ## Menus
@@ -74,14 +74,22 @@ Patrimeter then asks how you track your net worth:
 
 ## First accounts
 
-As long as you have no account, the **Net worth** page offers to draw your pyramid (**Let's draw your pyramid**):
+As long as you have no account, the **Net worth** page offers to draw your pyramid (**Let's draw your pyramid**), in two
+steps: **Your tax household**, if you have not set it up yet, then **Your accounts**. Patrimeter can then ask you whose
+each account is. To do without it, open **Start without setting up the household**.
+
+Then choose how to create your accounts:
 
 - **Answer a few questions** (recommended): one question at a time, in plain words ("Do you have money set aside,
-  available right away?"), answered with a range or an exact amount. **Create my accounts** then creates the matching
-  accounts.
-- **Build my pyramid**: level by level, you enter the balance of each account you have.
+  available right away?"), answered with a range or an exact amount. In a household of several people, each one has a
+  line, and a couple has one **Jointly**. **Create my accounts** then creates the matching accounts.
+- **Build my pyramid**: level by level, you enter the balance of each account you have, and its owner. **Another** adds
+  an account of the same type, such as your partner's Livret A.
 - **Other ways to start**: **Express entry** on a single page, [importing a CSV file](import-csv.md), or creating
   account by account ([accounts and loans](comptes.md)).
+
+The accounts of a single person bear their first name: "Livret A · Camille". You can change these names and the owners
+later, in [Accounts](comptes.md).
 
 Do you own a home or a rental property? **Create a property** adds it, with your share and its loans
 ([real estate](biens.md)).

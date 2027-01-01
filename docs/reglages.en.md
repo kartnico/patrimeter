@@ -92,7 +92,7 @@ docker compose exec app patrimeter-console app:alert 'Test'
 | `ADMIN_SHORTCUT` | `false` | shortcut to the administration in the **My account** menu of every user |
 | `SUBSCRIPTION_ENABLED` | `false` | [charging for access](abonnement.en.md) to the instance |
 | `STRIPE_SECRET_KEY`, `SUBSCRIPTION_KEY` | empty | key of your Stripe account, activation key of this mode |
-| `SUBSCRIPTION_PRICE_MONTH`, `SUBSCRIPTION_PRICE_YEAR`, `SUBSCRIPTION_TRIAL_DAYS`, `SUBSCRIPTION_TERMS_URL` | empty | prices in euros, days of free trial, address of your terms of sale |
+| `SUBSCRIPTION_PRICE_MONTH`, `SUBSCRIPTION_PRICE_YEAR`, `SUBSCRIPTION_TRIAL_DAYS`, `SUBSCRIPTION_TERMS_URL` | empty | prices in euros, days of free trial, address of your terms of sale ([their text](abonnement.en.md#4-your-terms-of-sale) is entered in the administration) |
 | `UPDATE_CHECK_URL`, `UPDATE_CHECK_TOKEN` | empty | daily check for new versions ([monitoring](supervision.en.md)) |
 
 ## 4. Not to change
