@@ -9,7 +9,7 @@
     <ol>
         {% for onboarding_label in onboarding_labels %}
         {% if loop.index < current %}
-        <li class="is-done"><span><span aria-hidden="true">✓ </span>{{ onboarding_label }}<span class="visually-hidden"> ({{ 'fait'|trans }})</span></span></li>
+        <li class="is-done"><span><span class="onboarding-steps-tick" aria-hidden="true">✓ </span>{{ onboarding_label }}<span class="visually-hidden"> ({{ 'fait'|trans }})</span></span></li>
         {% elseif loop.index == current %}
         <li class="is-current" aria-current="step">{{ onboarding_label }}</li>
         {% else %}

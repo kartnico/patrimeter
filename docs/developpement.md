@@ -36,6 +36,12 @@ indexés avant chaque commit, message au format Conventional Commits.
 clé française, traduction dans `translations/messages.en.yaml`. Nouvelle route : la classer dans
 `tests/Support/RouteCatalog.php`. Nouvelle table : une migration en SQL explicite, avec `down()`.
 
+Pour relire un écran avec Claude Code : `/checklist-design audit`, suivi de la page ou d'une capture. Ce skill de
+[Checklist Design](https://www.checklist.design) (version 3.2.6, licence MIT) compare l'écran à l'une de ses listes :
+connexion, tableau de bord, formulaire, page d'erreur… Il ne contient que du texte, dans
+`.claude/skills/checklist-design/`, et ne part ni dans l'archive ni dans l'image. Pour le mettre à jour, recopier le
+dossier `skills/checklist-design` de [son dépôt](https://github.com/Checklist-Design/skills), après l'avoir relu.
+
 ## 3. Une branche, une merge request
 
 ```sh
@@ -222,6 +228,8 @@ Le détail des règles que [AGENTS.md](https://gitlab.example.org/kartzone/patri
   `PageSnapshotTest` relit chaque page en français puis en anglais ; `DocumentationTranslationTest`, la documentation.
   Ils cherchent (`Support\PageLanguage`) tout texte de l'autre langue, sa ponctuation et ses montants. Un nom saisi par
   un test s'ajoute aux noms de ce test, un nom propre français à `PageLanguage::PROPER_NOUNS`.
+- Le navigateur des tests (`Support\ReadingBrowser`) lit les espaces insécables devant une ponctuation comme des espaces
+  ordinaires : un test compare la phrase telle qu'on la lit. Les montants gardent les leurs.
 - Captures de la documentation d'utilisation : `tests/e2e/captures/captures.spec.mjs`, prises dans chaque langue sur
   les données de `tests/e2e/seed.php` (comptes aux noms anglais pour l'anglais), refaites à chaque pipeline de `main`.
 - Après un changement de gabarit, vider `var/cache/test` avant de relancer les tests hors mode debug. Le cache de
@@ -244,7 +252,8 @@ Le compte d'administration est distinct des utilisateurs et n'a pas de patrimoin
 - **Mode abonnement** (`src/Subscription/`, [documentation](abonnement.md)) : rien ne change tant que
   `SubscriptionMode::isActive()` est faux. Une nouvelle page suit la règle de `SubscriptionGate` sans rien ajouter ; une
   tâche qui écrit à un utilisateur ou travaille pour lui vérifie `Subscriptions::access()`. Les tests parlent à
-  `Support\FakeStripe`. Un nouvel appel ou un nouveau champ se vérifie dans la
+  `Support\FakeStripe`. Chaque page de paiement dit qui encaisse (`managed_payments`), car un compte Stripe peut confier
+  l'encaissement à Stripe par défaut. Un nouvel appel ou un nouveau champ se vérifie dans la
   [description OpenAPI de Stripe](https://github.com/stripe/openapi), à la version de l'API fixée par `StripeClient`.
   Les mots des boutons, les étapes et les e-mails suivent le code de la consommation (articles cités dans le code,
   `ContractTest`) : ne les changer qu'après l'avoir relu.

@@ -12,11 +12,17 @@
         <input type="hidden" name="_csrf" value="{{ csrf_token('patrimeter') }}">
         <div class="field">
             <label for="password">{{ 'Nouveau mot de passe'|trans }}</label>
-            <input type="password" id="password" name="password" autocomplete="new-password" minlength="{{ min_length }}" required aria-describedby="password-meter">
+            <div class="password-field">
+                <input type="password" spellcheck="false" id="password" name="password" autocomplete="new-password" minlength="{{ min_length }}" required aria-describedby="password-meter">
+                {{ include('_password_toggle.html.twig', {field: 'password'}, with_context = false) }}
+            </div>
         </div>
         <div class="field">
             <label for="password_confirmation">{{ 'Confirmation'|trans }}</label>
-            <input type="password" id="password_confirmation" name="password_confirmation" autocomplete="new-password" required>
+            <div class="password-field">
+                <input type="password" spellcheck="false" id="password_confirmation" name="password_confirmation" autocomplete="new-password" required>
+                {{ include('_password_toggle.html.twig', {field: 'password_confirmation'}, with_context = false) }}
+            </div>
             {{ include('_password_meter.html.twig', {input_id: 'password', confirm_id: 'password_confirmation', min_length: min_length}) }}
         </div>
         <div class="field">

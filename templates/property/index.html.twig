@@ -6,12 +6,15 @@
 {{ include('_account_tabs.html.twig') }}
 <div class="tab-head">
     <h2>{{ 'Biens immobiliers'|trans }}</h2>
-    <a class="btn btn-primary" href="{{ path('app_property_new') }}">+ {{ 'Nouveau bien'|trans }}</a>
+    {% if lines is not empty %}<a class="btn btn-primary" href="{{ path('app_property_new') }}">+ {{ 'Nouveau bien'|trans }}</a>{% endif %}
 </div>
 
 {% if lines is empty %}
 <div class="card empty-state">
-    <p>{{ 'Pas encore de bien. Créez un bien et ses crédits en une seule fois.'|trans }}</p>
+    <span class="empty-icon">{{ icon('property') }}</span>
+    <h2>{{ 'Pas encore de bien'|trans }}</h2>
+    <p>{{ 'Créez un bien et ses crédits en une seule fois.'|trans }}</p>
+    <a class="btn btn-primary" href="{{ path('app_property_new') }}">+ {{ 'Nouveau bien'|trans }}</a>
 </div>
 {% else %}
 <p class="sheet-lead">{{ 'Valeur de chaque bien %of_month%, votre part et ses crédits. La pyramide retient la valeur nette. Touchez un bien ou un crédit pour voir son historique.'|trans({'%of_month%': month|month_of}) }}</p>

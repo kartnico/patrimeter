@@ -66,7 +66,7 @@ final class SimulationTest extends FunctionalTestCase
         self::assertResponseIsSuccessful();
         $cards = $crawler->filter('.sim-card');
         self::assertCount(3, $cards, 'three ready-made scenarios, about the main earner');
-        self::assertStringContainsString('Revenu de Camille réduit de 40 % pendant un an', $cards->eq(0)->text());
+        self::assertStringContainsString("Revenu de Camille réduit de 40\u{A0}% pendant un an", $cards->eq(0)->text());
         self::assertSame('true', $cards->eq(0)->attr('aria-current'), 'the first one is shown by default');
         self::assertStringContainsString('Critique', $cards->eq(2)->text());
         // The strip of a card: a neutral track, and in red only the months nothing covers (no shades of the reserves).
@@ -77,7 +77,7 @@ final class SimulationTest extends FunctionalTestCase
         // Time markers: a notch at the end of the first and second years, the three years written under the strip.
         self::assertCount(2, $cards->eq(0)->filter('.sim-strip .sim-tick'));
         self::assertSame(['1 an', '2 ans', '3 ans'], $cards->eq(0)->filter('.sim-years span')->each(static fn($year): string => $year->text()));
-        self::assertSelectorTextContains('.sim-selected-title', 'Revenu de Camille réduit de 40 % pendant un an');
+        self::assertSelectorTextContains('.sim-selected-title', "Revenu de Camille réduit de 40\u{A0}% pendant un an");
         self::assertSelectorTextContains('#sim-outlook-title', 'Situation couverte');
         self::assertSelectorExists('svg.sim-chart.is-wide[role="img"][aria-label]');
         self::assertSame('0 0 360 240', $crawler->filter('svg.sim-chart.is-narrow[role="img"][aria-label]')->attr('viewBox'), 'readable on a phone');

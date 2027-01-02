@@ -12,6 +12,6 @@
         <li>{{ 'Adresse déjà inscrite : l\'e-mail vous le signale, sans rien modifier. Connectez-vous avec votre mot de passe habituel.'|trans }}</li>
     </ul>
     <p class="hint">{{ 'Rien reçu après quelques minutes ? Vérifiez l\'adresse et le dossier des indésirables, puis recommencez l\'inscription.'|trans }}</p>
-    <p class="login-alt"><a href="{{ path('app_login') }}">{{ 'Retour à la connexion'|trans }}</a></p>
+    <p class="login-alt"><a href="{{ path('app_login') }}">{{ 'Retour à la connexion'|trans }}</a> · <a href="{{ path('app_register') }}">{{ 'Recommencer l\'inscription'|trans }}</a></p>
 </section>
 {% endblock %}

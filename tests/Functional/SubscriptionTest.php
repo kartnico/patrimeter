@@ -82,7 +82,8 @@ final class SubscriptionTest extends FunctionalTestCase
         self::assertSame([['quantity' => '1', 'price_data' => ['currency' => 'eur', 'unit_amount' => '3000', 'recurring' => ['interval' => 'year'], 'product_data' => ['name' => 'Patrimeter']]]], $sent['line_items']);
         self::assertSame('http://localhost/securite/abonnement/retour', $sent['success_url']);
         // Beside the button of Stripe, whose words are its own: what the order commits to.
-        self::assertSame(['submit' => ['message' => "Commande avec obligation de paiement : 30,00\u{A0}€ par an, jusqu'à ce que vous résiliiez. Les 14 premiers jours sont gratuits : si vous arrêtez avant leur fin, vous ne payez rien."]], $sent['custom_text']);
+        self::assertSame(['submit' => ['message' => "Commande avec obligation de paiement\u{A0}: 30,00\u{A0}€ par an, jusqu'à ce que vous résiliiez. Les 14 premiers jours sont gratuits\u{A0}: si vous arrêtez avant leur fin, vous ne payez rien."]], $sent['custom_text']);
+        self::assertSame(['enabled' => 'false'], $sent['managed_payments'], 'the seller collects, whatever the default of their Stripe account');
 
         // Not paid yet: still nothing but this page.
         $this->client->request('GET', '/');
@@ -165,6 +166,38 @@ final class SubscriptionTest extends FunctionalTestCase
         self::assertNull($subscriptions->refresh(self::owner())->checkout);
         self::clock()->sleep(2 * 3600);
         self::assertSame(0, $subscriptions->refreshDue());
+    }
+
+    /**
+     * Regression of 2027-01-02: on an account where Stripe collects in its own name by default (Managed Payments), no payment
+     * page opened. The administrator chooses, and each page says it.
+     */
+    public function testTheAdministratorChoosesWhoCollectsThePayments(): void
+    {
+        $this->stripe->managedByDefault = true;
+        self::charge();
+        $this->logIn();
+        $this->client->request('GET', '/securite/abonnement');
+        self::assertStringNotContainsString('LINK.COM', $this->body());
+        $this->pay();
+        self::assertSelectorExists('meta[http-equiv="refresh"][content*="checkout.stripe.com"]', 'you collect');
+
+        self::charge(['STRIPE_MANAGED_PAYMENTS' => '1']);
+        $this->client->request('GET', '/securite/abonnement');
+        self::assertSelectorTextContains('.subscription', 'votre relevé bancaire affiche LINK.COM. Conditions de Link');
+        $this->pay();
+        self::assertSelectorExists('meta[http-equiv="refresh"][content*="checkout.stripe.com"]', 'Stripe collects');
+        $sent = array_column($this->stripe->requests, 'parameters');
+        $sent = $sent === [] ? [] : $sent[count($sent) - 1];
+        self::assertSame(['enabled' => 'true'], $sent['managed_payments'] ?? null);
+        self::assertSame([['quantity' => '1', 'price_data' => [
+            'currency' => 'eur', 'unit_amount' => '300', 'recurring' => ['interval' => 'month'],
+            'product_data' => ['name' => 'Patrimeter', 'tax_code' => 'txcd_10103000'], 'tax_behavior' => 'inclusive',
+        ]]], $sent['line_items'] ?? null, 'the VAT is taken from the price announced');
+
+        $this->stripe->pay();
+        $this->client->request('GET', '/securite/abonnement');
+        self::assertEmailTextBodyContains(self::getMailerMessage() ?? throw new \LogicException('No e-mail.'), "Encaissement\u{A0}: par Link");
     }
 
     public function testStripeSpeaksTheLanguageOfTheUser(): void

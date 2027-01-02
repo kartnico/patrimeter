@@ -18,7 +18,10 @@
         </div>
         <div class="field">
             <label for="password">{{ 'Mot de passe'|trans }}</label>
-            <input type="password" id="password" name="password" autocomplete="current-password" required{% if last_login %} autofocus{% endif %}>
+            <div class="password-field">
+                <input type="password" spellcheck="false" id="password" name="password" autocomplete="current-password" required{% if last_login %} autofocus{% endif %}>
+                {{ include('_password_toggle.html.twig', {field: 'password'}, with_context = false) }}
+            </div>
         </div>
         <button type="submit" class="btn btn-admin btn-block">{{ 'Se connecter'|trans }}</button>
     </form>

@@ -147,6 +147,7 @@ final class ProjectionTest extends FunctionalTestCase
         $this->client->request('GET', '/saisie/scenarios/long-terme/nouveau');
         self::assertSelectorExists('label[for="lt-pension-age-1"]');
         self::assertSelectorExists('#lt-evt-nom-0');
+        self::assertSelectorExists('#lt-evt-montant-0:not([inputmode])', 'an expense is negative, and the number pad of an iPhone has no minus sign');
 
         $fields = ['pension_age' => [1 => '64'], 'pension' => [1 => '500'], 'evt_nom' => ['Héritage', ''], 'evt_annee' => ['2030', ''], 'evt_montant' => ['50 000', ''], 'evt_niveau' => ['actions', 'precaution']] + self::SLIDERS;
         $this->submit('/saisie/scenarios/long-terme/resultat', $fields, '/saisie/scenarios/long-terme/nouveau');

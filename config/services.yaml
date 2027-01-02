@@ -83,6 +83,13 @@ when@test:
         app.subscription.public_key: 'iojj3XQJ8ZX9UtstPLpdcspnCb8dlBIb83SIAbQPb1w='
 
     services:
+        # Browser of the functional tests: it reads the spaces of the French punctuation as a person does.
+        test.client:
+            class: Patrimeter\Tests\Support\ReadingBrowser
+            arguments: ['@kernel', '%test.client.parameters%', '@test.client.history', '@test.client.cookiejar']
+            shared: false
+            public: true
+
         # Metadata documents: simulated answers (tests/Support/ClientMetadataResponses), without network.
         patrimeter.client_metadata_http_client:
             class: Symfony\Component\HttpClient\MockHttpClient

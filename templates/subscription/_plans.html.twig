@@ -19,6 +19,7 @@
         </label>
         {% endfor %}
     </fieldset>
+    <p class="plans-trial">{{ icon('check') }}{{ 'Tout est compris : patrimoine, budget, objectifs et simulations, pour tout votre foyer.'|trans }}</p>
     {% if plans_trial > 0 %}
     <p class="plans-trial">{{ icon('calendar-check') }}{{ 'Le premier jour est gratuit.|Les %count% premiers jours sont gratuits : si vous arrêtez avant leur fin, vous ne payez rien.'|trans({'%count%': plans_trial}) }}</p>
     {% endif %}
@@ -29,4 +30,7 @@
     {#- The words of the button are those of the law (French consumer code, L. 221-14), free trial or not. -#}
     <button type="submit" class="btn btn-primary btn-block">{{ 'S\'abonner avec obligation de paiement'|trans }}</button>
     <p class="hint">{{ 'Le paiement se fait sur le site de Stripe. Patrimeter ne voit pas votre carte, et Stripe ne reçoit que votre adresse e-mail : jamais vos données patrimoniales.'|trans }}</p>
+    {% if mode.isManaged %}
+    <p class="hint">{{ 'Stripe encaisse en son nom, sous sa marque Link : vos reçus viennent de Link, et votre relevé bancaire affiche LINK.COM.'|trans }} <a href="{{ app.request.locale == 'en' ? 'https://link.com/terms' : 'https://link.com/fr/terms' }}" rel="noreferrer">{{ 'Conditions de Link'|trans }}</a></p>
+    {% endif %}
 </form>

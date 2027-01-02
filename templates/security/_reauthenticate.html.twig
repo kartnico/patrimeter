@@ -13,7 +13,10 @@
     <label for="reauth_username" hidden>{{ 'Adresse e-mail'|trans }}</label>
     <input type="text" id="reauth_username" name="username" value="{{ user.email }}" autocomplete="username" hidden>
     <label for="reauth_password">{{ password_label }}</label>
-    <input type="password" id="reauth_password" name="password" autocomplete="current-password" required>
+    <div class="password-field">
+        <input type="password" spellcheck="false" id="reauth_password" name="password" autocomplete="current-password" required>
+        {{ include('_password_toggle.html.twig', {field: 'reauth_password'}, with_context = false) }}
+    </div>
     <p class="actions"><button type="submit" class="btn">{{ 'Confirmer mon identité'|trans }}</button></p>
 </form>
 {% endif %}

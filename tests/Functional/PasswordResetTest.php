@@ -29,6 +29,30 @@ final class PasswordResetTest extends FunctionalTestCase
         self::assertEmailCount(1);
     }
 
+    public function testTheAddressTypedIsRecalledWhereverItHelps(): void
+    {
+        // A sign-in that has just failed: no need to type the address again.
+        $this->submitPassword(self::EMAIL, 'pas le bon mot de passe');
+        $this->client->request('GET', '/mot-de-passe-oublie');
+        self::assertInputValueSame('email', self::EMAIL);
+
+        // The page that says where to look: a typing mistake shows there, and only there.
+        $this->submit('/mot-de-passe-oublie', ['email' => 'propriaitaire@example.test'], '/mot-de-passe-oublie');
+        $this->client->followRedirect();
+        self::assertSelectorTextContains('.login-card', 'Si propriaitaire@example.test correspond à un compte');
+        self::assertSelectorTextContains('.login-alt', 'Demander un autre lien');
+        $this->client->request('GET', '/mot-de-passe-oublie/envoye');
+        self::assertSelectorTextContains('.login-card', 'Si cette adresse correspond à un compte');
+    }
+
+    public function testALoginIsNotTakenForAnAddress(): void
+    {
+        $this->submitPassword('camille', 'pas le bon mot de passe');
+        $this->client->request('GET', '/mot-de-passe-oublie');
+
+        self::assertInputValueSame('email', '', 'nothing can be sent to a login');
+    }
+
     public function testUnconfirmedAddressReceivesNothing(): void
     {
         TestUsers::create(static::getContainer(), 'nouveau@example.test', verified: false, totp: false);

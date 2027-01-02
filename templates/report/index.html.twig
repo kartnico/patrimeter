@@ -12,6 +12,7 @@
 {% block body %}
 {% if not snapshot.hasData %}
 <div class="card empty-state">
+    <span class="empty-icon">{{ icon('calendar') }}</span>
     <h1>{{ 'Rapport %of_month%'|trans({'%of_month%': month|month_of}) }}</h1>
     <p>{{ 'Aucun solde connu pour %month%.'|trans({'%month%': month|month_label}) }}</p>
     <a class="btn" href="{{ path('app_dashboard', {mois: month.toString}) }}">{{ 'Retour au patrimoine'|trans }}</a>

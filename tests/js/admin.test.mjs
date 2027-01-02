@@ -91,3 +91,22 @@ test('the action on the accounts ticked counts them, and "Tout cocher" ticks the
     expect([a.checked, b.checked, c.checked]).toEqual([true, true, false]);
     expect(submit.textContent).toBe('Appliquer (2)');
 });
+
+test('the code is asked for with the Stripe key only, before the page leaves', () => {
+    document.body.innerHTML = `<form><input type="password" name="settings[STRIPE_SECRET_KEY]"><input name="code">
+        <button type="submit">Save the key</button><button type="submit" name="remove_stripe_key" value="1">Remove</button></form>`;
+    const form = document.querySelector('form');
+    const [save, remove] = form.querySelectorAll('button');
+    form.addEventListener('submit', (event) => event.preventDefault());
+    window.PatrimeterAdmin.watchKey(form);
+    save.click();
+    expect(form.elements.code.required).toBe(false);
+    form.querySelector('[type="password"]').value = 'rk_test_1';
+    save.click();
+    expect(form.elements.code.required).toBe(true);
+    form.querySelector('[type="password"]').value = '';
+    remove.click();
+    expect(form.elements.code.required).toBe(true);
+    save.click();
+    expect(form.elements.code.required).toBe(false);
+});

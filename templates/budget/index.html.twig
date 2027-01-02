@@ -24,7 +24,8 @@
 
 {% if overview is null %}
 <div class="card empty-state">
-    <p>{{ 'Aucun budget en %month%.'|trans({'%month%': month|month_label}) }}</p>
+    <span class="empty-icon">{{ icon('budget') }}</span>
+    <h2>{{ 'Aucun budget en %month%'|trans({'%month%': month|month_label}) }}</h2>
     {% if view.firstMonth %}
     <p class="muted">{{ 'Votre budget commence en %month%.'|trans({'%month%': view.firstMonth|month_label}) }}
         <a href="{{ path('app_budget', {mois: view.firstMonth.toString}) }}">{{ 'Voir ce mois-là'|trans }}</a></p>

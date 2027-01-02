@@ -9,6 +9,7 @@
     {% if not open %}
     <p class="flash flash-error" role="alert">{{ icon('alert') }}{{ 'Les inscriptions sont fermées sur ce serveur. Demandez un compte à son administrateur.'|trans }}</p>
     {% else %}
+    <p class="login-intro">{{ 'Votre patrimoine, votre budget et vos objectifs au même endroit, chiffrés avec votre mot de passe.'|trans }}</p>
     {% if subscription_mode() is not null %}{{ include('subscription/_offer.html.twig', {mode: subscription_mode()}, with_context = false) }}{% endif %}
     <form method="post" action="{{ path('app_register_submit') }}" class="form" novalidate>
         <input type="hidden" name="_csrf" value="{{ csrf_token('patrimeter') }}">
@@ -37,16 +38,22 @@
 
         <div class="field">
             <label for="password">{{ 'Mot de passe'|trans }}</label>
-            <input type="password" id="password" name="password" autocomplete="new-password" minlength="{{ min_length }}" required
+            <div class="password-field">
+                <input type="password" spellcheck="false" id="password" name="password" autocomplete="new-password" minlength="{{ min_length }}" required
                    {{- f.described(errors, 'password', 'password-meter') }}>
+                {{ include('_password_toggle.html.twig', {field: 'password'}, with_context = false) }}
+            </div>
             {{ f.error(errors, 'password') }}
             {{ include('_password_meter.html.twig', {input_id: 'password', confirm_id: 'password_confirmation', email_input_id: 'email', min_length: min_length}) }}
         </div>
 
         <div class="field">
             <label for="password_confirmation">{{ 'Confirmation du mot de passe'|trans }}</label>
-            <input type="password" id="password_confirmation" name="password_confirmation" autocomplete="new-password" required
+            <div class="password-field">
+                <input type="password" spellcheck="false" id="password_confirmation" name="password_confirmation" autocomplete="new-password" required
                    {{- f.described(errors, 'password_confirmation', null) }}>
+                {{ include('_password_toggle.html.twig', {field: 'password_confirmation'}, with_context = false) }}
+            </div>
             {{ f.error(errors, 'password_confirmation') }}
         </div>
 

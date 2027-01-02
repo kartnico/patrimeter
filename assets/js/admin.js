@@ -50,6 +50,19 @@
         update();
     };
 
+    // Subscription: the code goes with the Stripe key, to add it, replace it or remove it. The browser asks for it before the
+    // page leaves: a key typed is never lost for want of a code.
+    const watchKey = (form) => {
+        const key = form.querySelector('[name="settings[STRIPE_SECRET_KEY]"]');
+        const code = form.querySelector('[name="code"]');
+        form.addEventListener('click', ({ target }) => {
+            const button = target.closest('button[type="submit"]');
+            if (button) {
+                code.required = button.name === 'remove_stripe_key' || key.value !== '';
+            }
+        });
+    };
+
     const TIMEOUT = 8000;
 
     // "v3.14.0" or "3.14.0" -> [3, 14, 0]; null for anything else.
@@ -62,7 +75,8 @@
     const compare = (a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2];
 
     document.addEventListener('DOMContentLoaded', () => {
-        document.querySelectorAll('.settings-group form[action]').forEach(watchPending);
+        document.querySelectorAll('.settings-group form[action], form.settings-group').forEach(watchPending);
+        document.querySelectorAll('form:has([name="settings[STRIPE_SECRET_KEY]"])').forEach(watchKey);
         const bulk = document.getElementById('bulk-users');
         if (bulk) {
             watchBulk(bulk);
@@ -113,5 +127,5 @@
             .finally(() => window.clearTimeout(timer));
     });
     // Pure part, exposed for the unit tests (tests/js/admin.test.mjs).
-    window.PatrimeterAdmin = { changed, watchPending, watchBulk };
+    window.PatrimeterAdmin = { changed, watchPending, watchBulk, watchKey };
 })();

@@ -1,20 +1,25 @@
-{#- Generic error page (production): never a technical detail. -#}
+{#-
+    Error page (production): what happened in plain words, why, and the way on; never a technical detail. The number, small,
+    for whoever helps. An unknown address is answered before the user is recognised: its link suits everybody.
+-#}
 {% extends 'base.html.twig' %}
 
-{% set messages = {
-    400: 'Le formulaire a expiré ou est invalide. Rechargez la page et réessayez.'|trans,
-    403: 'Accès refusé.'|trans,
-    404: 'Page introuvable.'|trans,
-    405: 'Méthode non autorisée.'|trans,
-    429: 'Trop de requêtes. Réessayez dans quelques instants.'|trans,
-} %}
+{%- set error = {
+    400: {icon: 'hourglass', title: 'Formulaire expiré'|trans, text: 'Le formulaire a expiré ou est invalide. Rechargez la page et réessayez.'|trans},
+    403: {icon: 'lock', title: 'Accès refusé'|trans, text: 'Cette page n\'est pas ouverte à votre compte.'|trans},
+    404: {icon: 'search', title: 'Page introuvable'|trans, text: 'L\'adresse est inexacte, ou ce que vous cherchez n\'existe plus.'|trans},
+    405: {icon: 'info', title: 'Cette adresse ne s\'ouvre pas seule'|trans, text: 'Elle sert à enregistrer un formulaire. Reprenez depuis la page qui le contient.'|trans},
+    429: {icon: 'hourglass', title: 'Trop de demandes'|trans, text: 'Patientez quelques instants, puis réessayez.'|trans},
+}[status_code] ?? {icon: 'alert', title: 'Une erreur est survenue'|trans, text: 'Ce n\'est pas de votre fait. Réessayez dans quelques instants ; si l\'erreur revient, prévenez l\'administrateur de ce serveur.'|trans} -%}
 
-{% block title %}{{ 'Erreur'|trans }}{% endblock %}
+{% block title %}{{ error.title }}{% endblock %}
 
 {% block body %}
-<section class="card">
-    <h1>{{ 'Erreur %code%'|trans({'%code%': status_code}) }}</h1>
-    <p>{{ messages[status_code] ?? 'Une erreur interne est survenue.'|trans }}</p>
-    <p><a href="{{ path('app_dashboard') }}">{{ 'Retour au patrimoine'|trans }}</a></p>
+<section class="card empty-state error-page">
+    <span class="empty-icon">{{ icon(error.icon) }}</span>
+    <h1>{{ error.title }}</h1>
+    <p>{{ error.text }}</p>
+    <p class="actions actions-center"><a class="btn btn-primary" href="{{ path('app_dashboard') }}">{{ app.user ? 'Retour au patrimoine'|trans : 'Aller à l\'accueil'|trans }}</a></p>
+    <p class="muted small">{{ 'Erreur %code%'|trans({'%code%': status_code}) }}</p>
 </section>
 {% endblock %}

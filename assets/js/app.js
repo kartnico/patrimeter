@@ -212,7 +212,27 @@
         document.querySelectorAll('select[data-household-count]').forEach(initHouseholdCount);
         document.querySelectorAll('[data-month-field]').forEach(initMonthField);
         document.querySelectorAll('[data-password-meter]').forEach(initPasswordMeter);
+        document.querySelectorAll('.password-toggle').forEach(initPasswordToggle);
     });
+
+    /**
+     * Shows the password being typed, or hides it again (_password_toggle.html.twig). It always leaves hidden: the browser
+     * then offers to save it, and the page kept by the "back" button does not show it.
+     */
+    function initPasswordToggle(button) {
+        const field = document.getElementById(button.getAttribute('aria-controls'));
+        const show = (shown) => {
+            field.type = shown ? 'text' : 'password';
+            button.setAttribute('aria-pressed', String(shown));
+        };
+        button.hidden = false;
+        button.addEventListener('click', () => {
+            show(field.type === 'password');
+            field.focus();
+        });
+        field.form.addEventListener('submit', () => show(false));
+        window.addEventListener('pagehide', () => show(false));
+    }
 
     /**
      * Strength of a password, from 0 (very weak) to 4 (very strong): same estimate as the server

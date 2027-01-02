@@ -29,7 +29,7 @@
         {% for type in group.types %}
         {%- set type_label = type.label|trans({}, 'account_types') -%}
         <div class="starter-type-rows" data-starter-type="{{ type.code }}">
-            <p class="starter-type">{{ type_label }}{% if type.nature == 'liability' %} <span class="muted small">{{ 'capital restant dû'|trans }}</span>{% endif %}</p>
+            <p class="starter-type">{{ type_label }}{% if type.nature == 'liability' %} <span class="muted small starter-owed">{{ 'capital restant dû'|trans }}</span>{% endif %}</p>
             {% for row in rows[type.code] %}
             {%- set row_id = row.key|replace({'.': '-'}) -%}
             {%- set row_error = errors[row.key] ?? null %}

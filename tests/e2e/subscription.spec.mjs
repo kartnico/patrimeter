@@ -15,7 +15,7 @@ test('retour de Stripe : le cookie de session, absent en venant d’un autre sit
     await page.getByRole('link', { name: 'Retour' }).click();
     await page.waitForURL('**/securite/abonnement');
     // Still signed in: the page is unknown (this instance is free), instead of the sign-in page.
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Erreur 404');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Page introuvable');
     await page.goto('/');
     await expect(page).toHaveURL(`${baseURL}/`);
 });

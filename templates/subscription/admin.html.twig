@@ -71,24 +71,32 @@
 <form method="post" action="{{ path('app_admin_subscription_save') }}" class="card settings-group form" aria-label="{{ 'Réglages de l\'abonnement'|trans }}">
     <input type="hidden" name="_csrf" value="{{ csrf_token('patrimeter') }}">
     <ol class="mode-steps">
+        {#- The key and its code, then their own buttons: the code only lasts thirty seconds. Everything typed below is saved too. -#}
         <li class="mode-step{{ mode.isStripeKeyValid ? ' is-done' }}">
             <h2>{{ 'Votre compte Stripe'|trans }}</h2>
+            {%- set mode_has_key = mode.stripeKey != '' -%}
+            {% if mode.isStripeKeyValid %}
+            <p class="mode-key-state">{{ mode.isTest ? 'Clé de test enregistrée : aucun paiement n\'est réel.'|trans : 'Clé de production enregistrée : les paiements sont réels.'|trans }}</p>
+            {% endif %}
             <div class="field">
-                <label for="setting-STRIPE_SECRET_KEY">{{ 'Clé secrète de votre compte Stripe'|trans }}</label>
-                <input type="password" id="setting-STRIPE_SECRET_KEY" name="settings[STRIPE_SECRET_KEY]" autocomplete="new-password" maxlength="500" spellcheck="false" placeholder="{{ mode.stripeKey != '' ? 'Enregistrée'|trans : 'rk_…' }}" aria-describedby="mode-stripe-hint">
-                <p class="hint" id="mode-stripe-hint">
-                    {%- if mode.isStripeKeyValid -%}
-                    {{ mode.isTest ? 'Clé de test enregistrée : laissez vide pour la garder.'|trans : 'Clé de production enregistrée : laissez vide pour la garder.'|trans }}
-                    {%- else -%}
-                    {{ 'Dans Stripe : Développeurs, Clés API, Créer une clé secrète. Avec une clé de test, tout s\'essaie sans payer.'|trans }}
-                    {%- endif %}</p>
+                <label for="setting-STRIPE_SECRET_KEY">{{ mode_has_key ? 'Nouvelle clé secrète'|trans : 'Clé secrète de votre compte Stripe'|trans }}</label>
+                <input type="password" id="setting-STRIPE_SECRET_KEY" name="settings[STRIPE_SECRET_KEY]" autocomplete="new-password" maxlength="500" spellcheck="false" placeholder="rk_…" aria-describedby="mode-stripe-hint">
+                <p class="hint" id="mode-stripe-hint">{{ mode_has_key
+                    ? 'Seulement pour remplacer la clé actuelle, qui reste en place tant que ce champ est vide.'|trans
+                    : 'Dans Stripe : Développeurs, Clés API, Créer une clé secrète. Avec une clé de test, tout s\'essaie sans payer.'|trans }}</p>
             </div>
             <div class="field">
                 <label for="mode-code">{{ 'Code de votre application d\'authentification'|trans }}</label>
                 <input type="text" id="mode-code" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 ]{6,7}" maxlength="7" aria-describedby="mode-code-hint">
-                <p class="hint" id="mode-code-hint">{{ 'Seulement pour changer la clé : c\'est son compte qui reçoit les paiements.'|trans }}</p>
+                <p class="hint" id="mode-code-hint">{{ 'Demandé pour ajouter, remplacer ou retirer la clé : elle désigne le compte qui reçoit les paiements. Les autres réglages s\'enregistrent sans code.'|trans }}</p>
             </div>
-            {% if key_removable %}<button type="submit" form="remove-stripe-key" class="btn btn-small">{{ 'Retirer la clé'|trans }}</button>{% endif %}
+            <div class="actions">
+                <button type="submit" class="btn">{{ mode_has_key ? 'Remplacer la clé'|trans : 'Enregistrer la clé'|trans }}</button>
+                {% if key_removable %}<button type="submit" name="remove_stripe_key" value="1" class="btn btn-danger">{{ 'Retirer la clé'|trans }}</button>{% endif %}
+            </div>
+            {% if mode_has_key and not key_removable %}
+            <p class="hint">{{ 'Cette clé vient de l\'environnement du serveur : c\'est là qu\'elle se retire.'|trans }}</p>
+            {% endif %}
         </li>
         <li class="mode-step{{ mode.prices is not empty ? ' is-done' }}">
             <h2>{{ 'Vos prix'|trans }}</h2>
@@ -101,6 +109,16 @@
                 {% endfor %}
             </div>
             <p class="hint" id="mode-prices-hint">{{ 'Laissez vide ce que vous ne proposez pas. Un nouveau prix vaut pour les prochains abonnés : les autres gardent le leur.'|trans }}</p>
+            {#- Stripe's « Managed Payments »: it collects in its own name, and the administrator stays the seller all the same. -#}
+            <fieldset class="mode-collector" id="setting-STRIPE_MANAGED_PAYMENTS" aria-describedby="mode-collector-hint">
+                <legend>{{ 'Qui encaisse ?'|trans }}</legend>
+                <label class="mode-option"><input type="radio" name="settings[STRIPE_MANAGED_PAYMENTS]" value="0"{% if not mode.isManaged %} checked{% endif %}>
+                    <span><strong>{{ 'Vous'|trans }}</strong> {{ 'Vos abonnés voient votre nom public. La TVA, les litiges et les remboursements sont à votre charge.'|trans }}</span></label>
+                <label class="mode-option"><input type="radio" name="settings[STRIPE_MANAGED_PAYMENTS]" value="1"{% if mode.isManaged %} checked{% endif %}>
+                    <span><strong>{{ 'Stripe, en son nom (Managed Payments)'|trans }}</strong> {{ 'Vos abonnés voient Link, la marque de Stripe, avec votre nom public. Stripe prend la TVA sur vos prix, traite les litiges et peut rembourser sans votre accord. Ses frais sont plus élevés.'|trans }}</span></label>
+            </fieldset>
+            <p class="hint" id="mode-collector-hint">{{ 'Dans les deux cas, vous restez le vendeur : vos conditions de vente, votre identité et votre médiateur restent obligatoires. Un changement vaut pour les prochains abonnés.'|trans }}
+                {% if mode_docs is not null %}<a href="{{ mode_docs }}{{ app.request.locale == 'en' ? '#who-collects-the-payments' : '#qui-encaisse' }}">{{ 'Comparer les deux'|trans }}</a>{% endif %}</p>
         </li>
         <li class="mode-step{{ mode.terms(app.request.locale) is not null ? ' is-done' }}">
             <h2>{{ 'Vos conditions de vente'|trans }}</h2>
@@ -143,9 +161,4 @@
         <span class="settings-pending">{{ icon('warning') }}{{ 'Modification à enregistrer'|trans }}</span>
     </div>
 </form>
-{% if key_removable %}
-<form method="post" action="{{ path('app_admin_setting_restore', {name: 'STRIPE_SECRET_KEY'}) }}" id="remove-stripe-key" hidden>
-    <input type="hidden" name="_csrf" value="{{ csrf_token('patrimeter') }}">
-</form>
-{% endif %}
 {% endblock %}

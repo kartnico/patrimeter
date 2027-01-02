@@ -30,6 +30,9 @@ final class FakeStripe
     /** @var list<array<string, mixed>> settings of the customer portal: at first, those that Stripe makes by itself */
     public array $portals = [['id' => 'bpc_default', 'is_default' => true, 'features' => ['subscription_cancel' => ['enabled' => 'true'], 'subscription_pause' => ['enabled' => 'true']], 'metadata' => []]];
 
+    /** Account where Stripe collects in its own name (Managed Payments) unless a payment page says otherwise. */
+    public bool $managedByDefault = false;
+
     /** @var list<string> customers deleted by the administrator */
     public array $deleted = [];
 
@@ -60,7 +63,7 @@ final class FakeStripe
         return match (true) {
             !in_array('Authorization: Bearer ' . self::TEST_KEY, $headers, true) && !in_array('Authorization: Bearer ' . self::LIVE_KEY, $headers, true) => self::error(401, 'Invalid API Key provided'),
             $customer !== null && in_array($customer, $this->deleted, true) => self::error(400, "No such customer: '$customer'", 'resource_missing'),
-            $method === 'POST' && $path === 'checkout/sessions' => $this->openCheckout(),
+            $method === 'POST' && $path === 'checkout/sessions' => $this->openCheckout($parameters),
             $method === 'POST' && $path === 'billing_portal/sessions' => $this->portal($parameters),
             $method === 'POST' && $path === 'billing_portal/configurations' => $this->savePortal($parameters),
             $path === 'billing_portal/configurations' => self::json(['object' => 'list', 'data' => $this->portals]),
@@ -105,8 +108,23 @@ final class FakeStripe
         return $text . '.' . $encode(sodium_crypto_sign_detached($text, $secret));
     }
 
-    private function openCheckout(): ResponseInterface
+    /**
+     * With « Managed Payments », Stripe refuses a sentence beside its button and wants the tax category of what is sold (answers
+     * of the real one, in test mode, on 2027-01-02).
+     *
+     * @param array<mixed> $parameters
+     */
+    private function openCheckout(array $parameters): ResponseInterface
     {
+        $choice = is_array($parameters['managed_payments'] ?? null) ? $parameters['managed_payments']['enabled'] ?? null : null;
+        if ($choice === 'true' || ($choice === null && $this->managedByDefault)) {
+            if (isset($parameters['custom_text'])) {
+                return self::error(400, $choice === 'true' ? 'You cannot use custom_text with Managed Payments.' : 'custom_text cannot be used with Managed Payments, which is enabled by default on your account.');
+            }
+            if (!str_contains((string) json_encode($parameters['line_items'] ?? []), '"tax_code":"txcd_')) {
+                return self::error(400, 'Invalid line_items[0]: the product tax code is missing.');
+            }
+        }
         $id = 'cs_test_' . (count($this->checkouts) + 1);
         $this->checkouts[$id] = ['id' => $id, 'status' => 'open', 'subscription' => null, 'url' => "https://checkout.stripe.com/c/pay/$id"];
 

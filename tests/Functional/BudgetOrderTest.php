@@ -25,8 +25,9 @@ final class BudgetOrderTest extends FunctionalTestCase
         $this->logIn();
 
         $crawler = $this->client->request('GET', '/budget/foyer');
-        self::assertCount(0, $crawler->filter('form[action="/budget/categories/' . $ids['category'] . '/deplacer"] button[value="haut"]'), 'first: nothing above');
-        self::assertCount(1, $crawler->filter('button[aria-label="Descendre Logement"]'));
+        $move = $crawler->filter('form[action="/budget/categories/' . $ids['category'] . '/deplacer"]');
+        self::assertCount(1, $move->filter('button[value="haut"][disabled]'), 'first: nothing above, the button keeps its place');
+        self::assertCount(1, $move->filter('button[aria-label="Descendre Logement"]:not([disabled])'));
 
         $this->submit('/budget/categories/' . $leisure . '/deplacer', ['sens' => 'haut'], '/budget/foyer');
         self::assertResponseRedirects('/budget/foyer#categories-title', Response::HTTP_SEE_OTHER);

@@ -30,15 +30,17 @@
 {% set copy_possible = has_any_account and (account_count > 0 or month.compare(current_month) < 0) %}
 {% if account_count == 0 %}
 <div class="card empty-state">
+    <span class="empty-icon">{{ icon('accounts') }}</span>
     {% if has_any_account %}
-    <p>{{ 'Aucun compte ouvert en %month%.'|trans({'%month%': month|month_label}) }}</p>
+    <h2>{{ 'Aucun compte ouvert en %month%'|trans({'%month%': month|month_label}) }}</h2>
     {% else %}
-    <p>{{ 'Pas encore de compte. Créez vos comptes et vos biens, puis revenez ici chaque mois pour mettre à jour leurs soldes.'|trans }}</p>
+    <h2>{{ 'Pas encore de compte'|trans }}</h2>
+    <p>{{ 'Créez vos comptes et vos biens, puis revenez ici chaque mois pour mettre à jour leurs soldes.'|trans }}</p>
     {% endif %}
     {% if copy_possible %}
     <p class="muted">{{ 'Vos comptes ont été ouverts plus tard ? Copiez ci-dessous les soldes d\'un mois suivant pour les reprendre en %month%.'|trans({'%month%': month|month_label}) }}</p>
     {% endif %}
-    <p class="actions">
+    <p class="actions actions-center">
         <a class="btn btn-primary" href="{{ path('app_account_new') }}">{{ 'Créer un compte'|trans }}</a>
         <a class="btn" href="{{ path('app_property_new') }}">{{ 'Créer un bien immobilier'|trans }}</a>
     </p>

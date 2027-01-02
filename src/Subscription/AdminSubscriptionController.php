@@ -16,6 +16,7 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Contracts\Translation\TranslatableInterface;
 
 use function Symfony\Component\Translation\t;
 
@@ -56,10 +57,16 @@ final class AdminSubscriptionController extends AbstractController
     public function save(Request $request, AdminJournal $journal, AdminConfirmation $confirmation): Response
     {
         $before = $this->mode->isActive();
+        // The payments go to the account of this key: a session left open is not enough to add it, replace it or remove it.
+        if ($request->request->has('remove_stripe_key')) {
+            return $this->removeKey($request, $journal, $confirmation, $before);
+        }
         $typed = $request->request->all('settings');
-        // The payments go to the account of this key: a session left open is not enough to change it.
-        if (!in_array($typed['STRIPE_SECRET_KEY'] ?? '', ['', $this->mode->stripeKey()], true) && !$this->confirms($request, $confirmation)) {
+        $refused = false;
+        if (!in_array($typed['STRIPE_SECRET_KEY'] ?? '', ['', $this->mode->stripeKey()], true)
+            && !$this->confirms($request, $confirmation, t('La clé Stripe n\'a pas été enregistrée : le code de votre application d\'authentification manque, est incorrect ou a déjà servi.'))) {
             unset($typed['STRIPE_SECRET_KEY']);
+            $refused = true;
         }
         $result = $this->settings->saveGroup(SubscriptionMode::SETTINGS, $typed, $journal);
         foreach ($result['errors'] as $error) {
@@ -71,6 +78,8 @@ final class AdminSubscriptionController extends AbstractController
             if ($this->mode->isActive()) {
                 $this->say($this->check->run($request->getLocale()));
             }
+        } elseif (!$refused && $result['errors'] === []) {
+            $this->addFlash('info', t('Rien à enregistrer : aucun réglage n\'a changé.'));
         }
 
         return $this->redirectToRoute('app_admin_subscription', status: Response::HTTP_SEE_OTHER);
@@ -84,13 +93,27 @@ final class AdminSubscriptionController extends AbstractController
         return $this->redirectToRoute('app_admin_subscription', status: Response::HTTP_SEE_OTHER);
     }
 
-    /** The admin's authenticator app has given the code typed beside the Stripe key; otherwise, why the key stays. */
-    private function confirms(Request $request, AdminConfirmation $confirmation): bool
+    /** Only a key saved in the administration: one that comes from the environment is removed there. */
+    private function removeKey(Request $request, AdminJournal $journal, AdminConfirmation $confirmation, bool $before): Response
+    {
+        if ($this->settings->override('STRIPE_SECRET_KEY') !== null
+            && $this->confirms($request, $confirmation, t('La clé Stripe n\'a pas été retirée : le code de votre application d\'authentification manque, est incorrect ou a déjà servi.'))) {
+            $this->settings->restore('STRIPE_SECRET_KEY');
+            $journal->record(AdminJournal::SETTING_RESET, 'STRIPE_SECRET_KEY');
+            $this->addFlash('success', t('Clé Stripe retirée. Supprimez-la aussi chez Stripe, dans Clés API : elle ne servira plus à personne.'));
+            $this->say(...$this->subscriptions->modeChanged($before));
+        }
+
+        return $this->redirectToRoute('app_admin_subscription', status: Response::HTTP_SEE_OTHER);
+    }
+
+    /** The admin's authenticator app has given the code typed beside the Stripe key; otherwise, why nothing was done. */
+    private function confirms(Request $request, AdminConfirmation $confirmation, TranslatableInterface $refusal): bool
     {
         $admin = $this->getUser();
         $wait = $admin instanceof AdminUser ? $confirmation->refusal($request, $admin, $request->request->getString('code')) : 0;
         if ($wait !== null) {
-            $this->say(['type' => 'error', 'message' => t('La clé Stripe n\'a pas été changée : le code de votre application d\'authentification manque, est incorrect ou a déjà servi.')]);
+            $this->say(['type' => 'error', 'message' => $refusal]);
             if ($wait > 0) {
                 $this->say(['type' => 'error', 'message' => RetryDelay::sentence($wait)]);
             }
@@ -99,7 +122,7 @@ final class AdminSubscriptionController extends AbstractController
         return $wait === null;
     }
 
-    /** @param array{type: string, message: \Symfony\Contracts\Translation\TranslatableInterface} ...$messages */
+    /** @param array{type: string, message: TranslatableInterface} ...$messages */
     private function say(array ...$messages): void
     {
         foreach ($messages as $message) {

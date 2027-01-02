@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Patrimeter\Controller;
 
 use Patrimeter\Application\PasswordReset;
+use Patrimeter\Domain\EmailAddress;
 use Patrimeter\Domain\PasswordPolicy;
 use Patrimeter\Http\Sentences;
 use Patrimeter\Infrastructure\Mail\MailDelivery;
@@ -26,6 +27,7 @@ use function Symfony\Component\Translation\t;
 final class PasswordResetController extends AbstractController
 {
     private const string TOKEN = '[A-Za-z0-9_-]{22}\.[A-Za-z0-9_-]{43}';
+    private const string SENT_TO = 'password_reset.sent_to';
 
     public function __construct(
         private readonly PasswordReset $reset,
@@ -33,13 +35,16 @@ final class PasswordResetController extends AbstractController
     ) {}
 
     #[Route('/mot-de-passe-oublie', name: 'app_password_forgot', methods: ['GET'])]
-    public function form(): Response
+    public function form(Request $request): Response
     {
         if (!$this->mail->isConfigured()) {
             return $this->render('password_reset/unavailable.html.twig');
         }
 
-        return $this->render('password_reset/request.html.twig', ['error' => null]);
+        // The address of the sign-in that has just failed; an account may also have a login, which receives no e-mail.
+        $typed = PasswordLoginAuthenticator::lastTyped($request);
+
+        return $this->render('password_reset/request.html.twig', ['error' => null, 'email' => EmailAddress::isEmail($typed) ? $typed : '']);
     }
 
     #[Route('/mot-de-passe-oublie', name: 'app_password_forgot_submit', methods: ['POST'])]
@@ -51,21 +56,29 @@ final class PasswordResetController extends AbstractController
         $ip = PasswordLoginAuthenticator::clientIp($request);
         $wait = $throttle->passwordResetRetryAfter($ip);
         if ($wait > 0) {
-            $response = $this->render('password_reset/request.html.twig', ['error' => Sentences::of(t('Trop de demandes.'), RetryDelay::sentence($wait))], new Response(status: Response::HTTP_TOO_MANY_REQUESTS));
+            $response = $this->render('password_reset/request.html.twig', ['error' => Sentences::of(t('Trop de demandes.'), RetryDelay::sentence($wait)), 'email' => $request->request->getString('email')], new Response(status: Response::HTTP_TOO_MANY_REQUESTS));
             $response->headers->set('Retry-After', (string) $wait);
 
             return $response;
         }
         $throttle->recordPasswordResetRequest($ip);
-        $this->reset->request($request->request->getString('email'));
+        $email = trim($request->request->getString('email'));
+        $this->reset->request($email);
+        // Recalled on the next page, where a typing mistake shows; the answer is the same with or without an account.
+        $request->getSession()->set(self::SENT_TO, mb_substr($email, 0, 254));
 
         return $this->redirectToRoute('app_password_forgot_sent', status: Response::HTTP_SEE_OTHER);
     }
 
     #[Route('/mot-de-passe-oublie/envoye', name: 'app_password_forgot_sent', methods: ['GET'])]
-    public function sent(): Response
+    public function sent(Request $request): Response
     {
-        return $this->render('password_reset/sent.html.twig');
+        return $this->render('password_reset/sent.html.twig', ['email' => self::text($request->getSession()->remove(self::SENT_TO))]);
+    }
+
+    private static function text(mixed $value): string
+    {
+        return is_string($value) ? $value : '';
     }
 
     #[Route('/mot-de-passe-oublie/{token}', name: 'app_password_reset', requirements: ['token' => self::TOKEN], methods: ['GET'])]

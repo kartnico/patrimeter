@@ -17,7 +17,10 @@
         <label for="email">{{ 'Identifiant ou adresse e-mail'|trans }}</label>
         <input type="text" id="email" name="email" value="{{ last_email }}" autocomplete="username" maxlength="254" required autocapitalize="none" spellcheck="false"{% if not last_email %} autofocus{% endif %}>
         <label for="password">{{ 'Mot de passe'|trans }}</label>
-        <input type="password" id="password" name="password" autocomplete="current-password" required{% if last_email %} autofocus{% endif %}>
+        <div class="password-field">
+            <input type="password" spellcheck="false" id="password" name="password" autocomplete="current-password" required{% if last_email %} autofocus{% endif %}>
+            {{ include('_password_toggle.html.twig', {field: 'password'}, with_context = false) }}
+        </div>
         <button type="submit" class="btn btn-primary btn-block">{{ 'Se connecter'|trans }}</button>
     </form>
     <p class="login-alt"><a href="{{ path('app_password_forgot') }}">{{ 'Mot de passe oublié ?'|trans }}</a></p>

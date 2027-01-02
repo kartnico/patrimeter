@@ -14,11 +14,11 @@ In **Monthly update**, **Goals** tab, **New goal** creates a goal. Its name open
 - **Name**: "Down payment for the house", "Emergency fund"…;
 - **Target**:
     - **an amount**;
-    - **months of budget spending**, for example 3 months for an emergency fund;
+    - **months of spending** of your budget, for example 3 months for an emergency fund;
     - **financial independence** ([see below](#financial-independence));
 - **Start month**: this month, or a past month for a goal already started;
 - **To reach by**: the month aimed at;
-- **What the goal measures**: **net worth**, **net worth without the main residence**, **one level of the pyramid** or
+- **What the goal measures**: **net worth**, the same **net, main residence excluded**, **one level of the pyramid** or
   **chosen accounts** (a ticked loan counts as a minus).
 
 With a target in months of spending or financial independence, the amount to reach follows the spending of your

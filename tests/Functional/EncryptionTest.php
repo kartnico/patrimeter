@@ -82,6 +82,19 @@ final class EncryptionTest extends FunctionalTestCase
         self::assertSame(1, self::queryInt("SELECT COUNT(*) FROM auth_events WHERE type = 'vault_unlocked'"));
     }
 
+    /** Password forgotten in front of locked data: another one is chosen from the sign-in page, where this leads. */
+    public function testAForgottenPasswordHasAWayOutOfTheUnlockingPage(): void
+    {
+        $this->logIn();
+        $this->client->getCookieJar()->expire(Vault::COOKIE);
+        $page = $this->client->request('GET', '/deverrouiller');
+        $this->client->submit($page->selectButton('Revenir à la connexion')->form());
+
+        self::assertResponseRedirects('/connexion', Response::HTTP_SEE_OTHER);
+        $this->client->followRedirect();
+        self::assertSelectorExists('a[href^="/mot-de-passe-oublie"]');
+    }
+
     public function testACookieFromAnotherSessionDoesNotOpenTheVault(): void
     {
         $this->logIn();

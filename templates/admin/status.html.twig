@@ -30,7 +30,7 @@
 <section class="card" aria-labelledby="admin-config-title">
     <h2 id="admin-config-title">{{ 'Configuration actuelle'|trans }}</h2>
     <div class="table-scroll" tabindex="0" role="region" aria-labelledby="admin-config-title">
-        <table class="table admin-config">
+        <table class="table admin-config table-fold">
             <thead><tr><th scope="col">{{ 'Variable d\'environnement'|trans }}</th><th scope="col">{{ 'Valeur configurée'|trans }}</th><th scope="col">{{ 'Origine'|trans }}</th><th scope="col">{{ 'Actions'|trans }}</th></tr></thead>
             <tbody>
             {% for name, setting in configuration %}

@@ -93,6 +93,11 @@ const renderGoalChart = (canvas, data) => {
     const locale = data.locale === 'en' ? 'en-GB' : 'fr-FR';
     const currency = new Intl.NumberFormat(locale, { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 });
     const compact = new Intl.NumberFormat(locale, { notation: 'compact', maximumFractionDigits: 1 });
+    // "€300k", "300 k€", "0 €": as the charts drawn by the server write them (Money::formatShort).
+    const short = (value) => {
+        const amount = compact.format(value);
+        return data.locale === 'en' ? `€${amount}` : amount + (/\p{L}$/u.test(amount) ? '€' : '\u00a0€');
+    };
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const primary = cssVar('--primary');
     const muted = cssVar('--muted');
@@ -149,8 +154,7 @@ const renderGoalChart = (canvas, data) => {
                     ticks: {
                         color: muted,
                         maxTicksLimit: 5,
-                        callback: (value) =>
-                            data.locale === 'en' ? `€${compact.format(value)}` : `${compact.format(value)} €`,
+                        callback: short,
                     },
                     grid: { color: withAlpha(cssVar('--border'), 0.7) },
                     border: { display: false },

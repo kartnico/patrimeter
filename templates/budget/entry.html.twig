@@ -108,8 +108,8 @@
                 <label for="split-fixed">{{ 'Part fixée'|trans }}</label>
                 <label for="first-share" class="visually-hidden">{{ 'Part %of_name% en pourcentage'|trans({'%of_name%': household.adultName(1)|name_of}) }}</label>
                 <span class="budget-share-field">{{ '%name% verse'|trans({'%name%': household.adultName(1)}) }}
-                    <input type="text" id="first-share" name="first_share" value="{{ first_share }}" inputmode="decimal" autocomplete="off" size="6"
-                           data-budget-share{{ bf.invalid(errors, 'first_share') }}> %{{ ', %name% le reste'|trans({'%name%': household.adultName(2)}) }}</span>
+                    <span class="budget-share-percent"><input type="text" id="first-share" name="first_share" value="{{ first_share }}" inputmode="decimal" autocomplete="off" size="6"
+                           data-budget-share{{ bf.invalid(errors, 'first_share') }}> %{{ ', %name% le reste'|trans({'%name%': household.adultName(2)}) }}</span></span>
             </div>
             {{ bf.error(errors, 'first_share') }}
         </fieldset>

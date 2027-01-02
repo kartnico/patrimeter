@@ -4,6 +4,40 @@ Toutes les évolutions notables de Patrimeter sont consignées ici, une ligne pa
 [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numérotation :
 [versionnage sémantique](https://semver.org/lang/fr/).
 
+## [4.9.2] - 2027-01-02
+
+### ✨ Nouveautés
+
+- feat(abonnement): choisissez qui encaisse : vous, ou Stripe en son nom (Managed Payments), avec la TVA et les litiges
+
+### 🐛 Corrections
+
+- fix(abonnement): la page de paiement s'ouvre aussi si votre compte Stripe active Managed Payments par défaut
+- fix(abonnement): la clé Stripe s'ajoute, se remplace ou se retire avec ses propres boutons, à côté du code demandé
+- fix(connexion): l'œil, dans un champ de mot de passe, montre ce que vous tapez
+- fix(connexion): « Mot de passe oublié ? » reprend l'adresse déjà tapée, la rappelle après l'envoi et propose un autre
+  lien
+- fix(connexion): sur un téléphone, l'application d'authentification reçoit la clé d'un appui, sans QR code
+- fix(connexion): la page qui déverrouille vos données a une sortie en cas de mot de passe oublié
+- fix(téléphone): « Connexion et sécurité » tient dans l'écran, et ses tableaux se lisent en blocs
+- fix(téléphone): les boutons qui ordonnent le budget restent à leur place et se touchent sans se tromper
+- fix(écrans): les choix d'une liste ne sont plus coupés, au téléphone comme à l'ordinateur
+- fix(simulation): sur un iPhone, une dépense à venir peut s'écrire avec son signe moins
+- fix(français): une ligne ne commence plus par une ponctuation
+- fix(écrans): une page encore vide dit clairement ce qui manque et quoi faire
+- fix(écrans): une page d'erreur dit en mots simples ce qui s'est passé et où aller
+- fix(comptes): la fiche d'un compte commence par son dernier solde connu
+- fix(abonnement): les conditions de vente restent à un clic de chaque page, et les formules disent que tout est compris
+- fix(graphiques): les axes écrivent tous les montants de la même façon, « 300 k€ »
+
+### 📚 Documentation
+
+- docs(connexion): le mot de passe affiché, l'application sur le même téléphone et l'e-mail qui n'arrive pas
+
+### Autres changements
+
+- chore(outils): le skill Checklist Design relit un écran de Patrimeter avec Claude Code
+
 ## [4.9.1] - 2027-01-01
 
 ### 🐛 Corrections
@@ -2501,6 +2535,7 @@ Première version : PHP natif, SQLite, mono-utilisateur.
 - Authentification par mot de passe unique (Argon2id), limitation des tentatives, sessions
   durcies, jeton CSRF, en-têtes de sécurité dont une CSP stricte.
 
+[4.9.2]: https://github.com/kartzone-org/patrimeter/compare/v4.9.1...v4.9.2
 [4.9.1]: https://github.com/kartzone-org/patrimeter/compare/v4.9.0...v4.9.1
 [4.9.0]: https://github.com/kartzone-org/patrimeter/compare/v4.8.0...v4.9.0
 [4.8.0]: https://github.com/kartzone-org/patrimeter/compare/v4.7.0...v4.8.0

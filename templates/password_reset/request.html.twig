@@ -11,7 +11,7 @@
     <form method="post" action="{{ path('app_password_forgot_submit') }}" class="form">
         <input type="hidden" name="_csrf" value="{{ csrf_token('patrimeter') }}">
         <label for="email">{{ 'Adresse e-mail du compte'|trans }}</label>
-        <input type="email" id="email" name="email" autocomplete="username" maxlength="254" required autofocus>
+        <input type="email" id="email" name="email" value="{{ email }}" autocomplete="username" maxlength="254" required autofocus>
         <button type="submit" class="btn btn-primary btn-block">{{ 'Recevoir un lien'|trans }}</button>
     </form>
     <p class="login-alt"><a href="{{ path('app_login') }}">{{ 'Retour à la connexion'|trans }}</a></p>

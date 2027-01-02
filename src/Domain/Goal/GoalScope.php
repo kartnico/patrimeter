@@ -20,7 +20,7 @@ enum GoalScope: string
     {
         return match ($this) {
             self::NetWorth => 'Patrimoine net',
-            self::NetWorthWithoutResidence => 'Patrimoine net hors résidence principale',
+            self::NetWorthWithoutResidence => 'Net hors résidence principale',
             self::Level => 'Un niveau de la pyramide',
             self::Accounts => 'Des comptes choisis',
         };

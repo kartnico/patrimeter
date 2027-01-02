@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Patrimeter\Http;
 
+use Patrimeter\Translation\FrenchSpacing;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Yaml\Yaml;
 use Symfony\Contracts\Translation\TranslatorInterface;
@@ -54,7 +55,7 @@ final class ApiReference
      */
     public function of(string $locale, string $origin): array
     {
-        $spec = self::map(Yaml::parseFile($this->file($locale)));
+        $spec = self::map(Yaml::parse(FrenchSpacing::of((string) file_get_contents($this->file($locale)), $locale)));
         $words = $this->words($locale);
         $info = self::map($spec['info'] ?? null);
         $components = self::map($spec['components'] ?? null);

@@ -168,7 +168,8 @@
 </header>
 {% endblock %}
 <main class="main" id="contenu">
-{%- set layout_subscription = subscription_mode() is null ? null : user_subscription() -%}
+{%- set layout_mode = subscription_mode() -%}
+{%- set layout_subscription = layout_mode is null ? null : user_subscription() -%}
 {% if layout_subscription is not null and app.current_route != 'app_subscription' %}{{ include('subscription/_notice.html.twig', {subscription: layout_subscription, access: layout_access}, with_context = false) }}{% endif %}
 {% for type, messages in app.flashes %}
 {% for message in messages %}
@@ -177,7 +178,8 @@
 {% endfor %}
 {% block body %}{% endblock %}
 {% if layout_tour is not null and layout_tour.here %}{% include '_demo_tour.html.twig' with {tour: layout_tour} only %}{% endif %}
-<footer class="app-footer"><p><a href="{{ app_project_url() }}">Patrimeter</a> © {{ app_copyright_years() }} · <a href="{{ app_license_url() }}">{{ 'Logiciel libre sous licence MIT'|trans }}</a>{% if app_version_visible() %}<span class="app-version"> · {{ 'version %version%'|trans({'%version%': app_version()}) }}</span>{% endif %}{% if app.current_route in ['app_dashboard', 'app_login'] %} · <a href="{{ path('app_admin') }}">{{ 'Administration'|trans }}</a>{% endif %}</p></footer>
+<footer class="app-footer"><p><a href="{{ app_project_url() }}">Patrimeter</a> © {{ app_copyright_years() }} · <a href="{{ app_license_url() }}">{{ 'Logiciel libre sous licence MIT'|trans }}</a>{% if app_version_visible() %}<span class="app-version"> · {{ 'version %version%'|trans({'%version%': app_version()}) }}</span>{% endif %}{#- Terms of sale of an instance that charges for its access: always within reach. -#}
+{% if layout_mode is not null and layout_mode.hasTerms %} · <a href="{{ layout_mode.terms(app.request.locale) is not null ? path('app_terms') : layout_mode.termsUrl }}">{{ 'Conditions de vente'|trans }}</a>{% endif %}{% if app.current_route in ['app_dashboard', 'app_login'] %} · <a href="{{ path('app_admin') }}">{{ 'Administration'|trans }}</a>{% endif %}</p></footer>
 </main>
 </body>
 </html>

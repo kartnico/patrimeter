@@ -59,7 +59,7 @@ final class BudgetSankeySvgTest extends TestCase
 
         self::assertSame([
             ['key' => 'needs', 'label' => 'Besoins', 'categories' => [['name' => 'Logement', 'cents' => 150_000], ['name' => 'Courses', 'cents' => 40_000]]],
-            ['key' => 'wants', 'label' => 'Envies', 'categories' => [['name' => 'Loisirs de Sam · Sam', 'cents' => 50_000]]],
+            ['key' => 'wants', 'label' => 'Envies', 'categories' => [['name' => "Loisirs de Sam\u{A0}· Sam", 'cents' => 50_000]]],
         ], (new BudgetSankeySvg(new IdentityTranslator()))->groups($overview), 'a group without spending is left out');
     }
 

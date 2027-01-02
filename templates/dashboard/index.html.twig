@@ -50,7 +50,8 @@
 
 {% if not has_accounts and not own %}
 <div class="card empty-state">
-    <p>{{ 'Aucun compte dans ce périmètre.'|trans }}</p>
+    <span class="empty-icon">{{ icon('family') }}</span>
+    <h2>{{ 'Aucun compte dans ce périmètre'|trans }}</h2>
     <a class="btn" href="{{ path('app_family') }}">{{ 'Membres de la famille'|trans }}</a>
 </div>
 {% elseif not has_accounts %}
@@ -129,7 +130,8 @@
 {% if not has_accounts %}
 {% elseif not snapshot.hasData %}
 <div class="card empty-state">
-    <p>{{ 'Aucun solde connu pour %month%.'|trans({'%month%': month|month_label}) }}</p>
+    <span class="empty-icon">{{ icon('calendar') }}</span>
+    <h2>{{ 'Aucun solde connu pour %month%'|trans({'%month%': month|month_label}) }}</h2>
     {% if first_month %}
     <p class="muted">{{ 'Vos données commencent en %month%.'|trans({'%month%': first_month|month_label}) }}</p>
     <div class="actions actions-center">

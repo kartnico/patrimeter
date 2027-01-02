@@ -7,6 +7,7 @@ namespace Patrimeter\Tests\Functional;
 use Patrimeter\Domain\Account;
 use Patrimeter\Domain\Level;
 use Patrimeter\Domain\LoanMode;
+use Patrimeter\Domain\Month;
 use Patrimeter\Domain\Nature;
 use Patrimeter\Infrastructure\Persistence\AccountRepository;
 use Patrimeter\Infrastructure\Persistence\StatementRepository;
@@ -29,7 +30,8 @@ final class AccountManagementTest extends FunctionalTestCase
         $this->client->request('GET', '/comptes');
 
         self::assertResponseIsSuccessful();
-        self::assertSelectorTextContains('.empty-state', 'Pas encore de compte.');
+        self::assertSelectorTextSame('.empty-state h2', 'Pas encore de compte');
+        self::assertCount(1, $this->client->getCrawler()->filter('a.btn-primary[href="/comptes/nouveau"]'), 'one way forward, in the middle of the page');
     }
 
     /** First, what to add: a tile per kind, properties included, and every type within reach of the search. */
@@ -315,6 +317,19 @@ final class AccountManagementTest extends FunctionalTestCase
 
         $this->submit("/comptes/$id/releves/2025-06/supprimer");
         self::assertArrayNotHasKey('2025-06', self::service(StatementRepository::class)->forAccount(self::owner(), $id));
+    }
+
+    /** What one comes to see: the last balance known and its month; nothing before the first one. */
+    public function testAnAccountStartsWithItsLastKnownBalance(): void
+    {
+        $id = self::createAccount('Crédit auto', 'credit_conso');
+        $this->client->request('GET', "/comptes/$id");
+        self::assertSelectorNotExists('.account-balance');
+
+        self::service(StatementRepository::class)->save(self::owner(), $id, Month::fromString('2026-09'), 500000);
+        self::service(StatementRepository::class)->save(self::owner(), $id, Month::fromString('2026-10'), 480000);
+        $this->client->request('GET', "/comptes/$id");
+        self::assertSelectorTextSame('.account-balance', "−4\u{202F}800,00\u{A0}€ solde d’octobre 2026", 'a debt, as on the other pages');
     }
 
     public function testStatementValidation(): void

@@ -133,7 +133,7 @@ final class BudgetSankeySvg
             $categories = array_values(array_filter(self::sortedCategories($overview), static fn(BudgetCategory $category): bool => $category->group === $group));
             if ($categories !== []) {
                 $groups[] = ['key' => $group->value, 'label' => $group->label(), 'categories' => array_map(static fn(BudgetCategory $category): array => [
-                    'name' => $category->name . ($category->adult === null ? '' : ' · ' . $overview->household->adultName($category->adult)),
+                    'name' => $category->name . ($category->adult === null ? '' : "\u{A0}· " . $overview->household->adultName($category->adult)),
                     'cents' => $overview->categoryTotal($category->id),
                 ], $categories)];
             }

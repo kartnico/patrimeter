@@ -13,8 +13,10 @@ use Patrimeter\Subscription\Subscriptions;
 use Patrimeter\Subscription\SubscriptionStatus;
 use Patrimeter\Tests\Support\FakeStripe;
 use Patrimeter\Tests\Support\FunctionalTestCase;
+use Patrimeter\Tests\Support\ReadingBrowser;
 use Patrimeter\Tests\Support\TestAdmin;
 use Symfony\Bridge\Twig\Mime\TemplatedEmail;
+use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
@@ -47,6 +49,7 @@ final class ContractTest extends FunctionalTestCase
         self::assertResponseIsSuccessful();
         self::assertSame("CONDITIONS DE VENTE\n\n1. Qui vend <KARTZONE>", $this->client->getCrawler()->filter('.plain-text')->text(normalizeWhitespace: false));
         self::assertSelectorNotExists('.plain-text[lang]');
+        self::assertSelectorTextSame('.page-head a[href="/inscription"]', '‹ Créer un compte', 'back to where they are read');
 
         // No English text: the French one, said to be in French; then the English one.
         $this->submit('/langue', ['locale' => 'en', '_return' => '/connexion'], '/connexion');
@@ -55,6 +58,26 @@ final class ContractTest extends FunctionalTestCase
         self::assertNull(self::service(InstanceSettings::class)->save('SUBSCRIPTION_TERMS_EN', 'TERMS OF SALE'));
         $this->client->request('GET', '/inscription/conditions');
         self::assertSelectorTextSame('.plain-text', 'TERMS OF SALE');
+    }
+
+    /** At the foot of every page, signed in or not, as long as the instance sells something and says on what terms. */
+    public function testTheTermsAreWithinReachOfEveryPage(): void
+    {
+        $terms = fn(string $path): array => $this->client->request('GET', $path)->filter('.app-footer a')->reduce(static fn(Crawler $link): bool => $link->text() === 'Conditions de vente')->extract(['href']);
+        self::assertSame([], $terms('/connexion'), 'nothing is sold');
+        self::charge();
+        self::assertSame([], $terms('/connexion'), 'no terms yet');
+        self::charge(['SUBSCRIPTION_TERMS_URL' => 'https://example.org/cgv']);
+        self::assertSame(['https://example.org/cgv'], $terms('/connexion'));
+
+        self::charge(['SUBSCRIPTION_TERMS' => self::TERMS]);
+        foreach (['/connexion', '/inscription', '/mot-de-passe-oublie'] as $path) {
+            self::assertSame(['/inscription/conditions'], $terms($path), $path);
+        }
+        $this->logIn();
+        self::assertSame(['/inscription/conditions'], $terms(self::PAGE));
+        $this->client->request('GET', '/inscription/conditions');
+        self::assertSelectorTextSame('.page-head a[href="' . self::PAGE . '"]', '‹ Abonnement');
     }
 
     public function testTheOrderAsksToAcceptTheTermsAndSaysItMustBePaid(): void
@@ -410,7 +433,7 @@ final class ContractTest extends FunctionalTestCase
         $emails = [];
         foreach (self::getMailerMessages() as $message) {
             self::assertInstanceOf(TemplatedEmail::class, $message);
-            $emails[$message->getTo()[0]->getAddress()] = ['subject' => (string) $message->getSubject(), 'body' => (string) $message->getTextBody()];
+            $emails[$message->getTo()[0]->getAddress()] = ['subject' => (string) $message->getSubject(), 'body' => ReadingBrowser::plain((string) $message->getTextBody())];
         }
 
         return $emails;
@@ -433,7 +456,7 @@ final class ContractTest extends FunctionalTestCase
         $texts = [];
         foreach (self::getMailerMessages() as $message) {
             if ($message instanceof TemplatedEmail && $message->getSubject() === $subject) {
-                $texts[] = (string) $message->getTextBody();
+                $texts[] = ReadingBrowser::plain((string) $message->getTextBody());
             }
         }
 

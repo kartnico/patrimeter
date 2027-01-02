@@ -180,7 +180,7 @@ final class PasswordLoginAuthenticator extends AbstractAuthenticator implements 
     {
         $response = new Response($this->twig->render('security/login.html.twig', [
             'error' => $error,
-            'last_email' => self::text($request->getSession()->get(self::LAST_EMAIL)),
+            'last_email' => self::lastTyped($request),
             'registration_open' => $this->registration->isOpen(),
         ]), $status);
         if ($retryAfter > 0) {
@@ -188,6 +188,12 @@ final class PasswordLoginAuthenticator extends AbstractAuthenticator implements 
         }
 
         return $response;
+    }
+
+    /** What was typed at the last sign-in that failed, in this session. */
+    public static function lastTyped(Request $request): string
+    {
+        return self::text($request->getSession()->get(self::LAST_EMAIL));
     }
 
     private static function text(mixed $value): string

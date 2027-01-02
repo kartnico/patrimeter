@@ -106,8 +106,8 @@ Only the type, the success, the IP address, the browser and the date are recorde
   hash). Server without outbound access or service unreachable: it is skipped, and only the entropy is checked.
 - **Subscription mode** ([documentation](docs/abonnement.en.md)), off by default: the user's email address goes to Stripe,
   where they pay; neither their net worth nor their card goes from one to the other. The Stripe key is encrypted in the
-  database and never shown again: give it as few permissions as possible. The requests to Stripe are limited for each
-  user.
+  database and never shown again: give it as few permissions as possible. Adding it, replacing it or removing it asks for
+  a code of the authenticator app. The requests to Stripe are limited for each user.
 - **Without HTTPS**, the password, the code and the session cookie travel in clear on the network. Behind a reverse
   proxy, the last hop to the server remains HTTP: keep it to a trusted network, and restrict it to the proxy's
   address (`allow` in the virtual host).

@@ -13,6 +13,9 @@ use function Symfony\Component\Translation\t;
 /** Payment page of Stripe (Checkout), where a subscription starts. */
 final class PaymentPage
 {
+    /** Tax category of the access, which Stripe asks for to work out the VAT: software online, for personal use. */
+    private const string TAX_CODE = 'txcd_10103000';
+
     public function __construct(
         private readonly StripeClient $stripe,
         private readonly SubscriptionMode $mode,
@@ -33,6 +36,7 @@ final class PaymentPage
     {
         $back = $this->urls->generate('app_subscription_return');
         $price = $this->mode->price($period) ?? throw new \InvalidArgumentException('Period not on sale.');
+        $managed = $this->mode->isManaged();
         $page = $this->stripe->request('POST', 'checkout/sessions', $buyer + [
             'mode' => 'subscription',
             'line_items' => [[
@@ -41,14 +45,18 @@ final class PaymentPage
                     'currency' => 'eur',
                     'unit_amount' => $price,
                     'recurring' => ['interval' => $period->value],
-                    'product_data' => ['name' => 'Patrimeter'],
-                ],
+                    'product_data' => ['name' => 'Patrimeter'] + ($managed ? ['tax_code' => self::TAX_CODE] : []),
+                    // The price announced is the one paid: Stripe takes the VAT from it instead of adding it.
+                ] + ($managed ? ['tax_behavior' => 'inclusive'] : []),
             ]],
             'locale' => $locale === 'en' ? 'en' : 'fr',
             'success_url' => $back,
             'cancel_url' => $back,
-            'custom_text' => ['submit' => ['message' => $this->commitment($period, $price, $trialDays, $locale)]],
-        ] + ($trialDays > 0 ? ['subscription_data' => ['trial_period_days' => $trialDays]] : []));
+            // Always said: an account of Stripe may have it on by default.
+            'managed_payments' => ['enabled' => $managed ? 'true' : 'false'],
+            // Stripe allows no sentence of ours on its own page: the button that leads there already says it.
+        ] + ($managed ? [] : ['custom_text' => ['submit' => ['message' => $this->commitment($period, $price, $trialDays, $locale)]]])
+          + ($trialDays > 0 ? ['subscription_data' => ['trial_period_days' => $trialDays]] : []));
 
         return ['id' => $page->required('id'), 'address' => $page->address()];
     }

@@ -38,7 +38,7 @@
             <label for="kind">{{ 'Cible'|trans }}</label>
             <select id="kind" name="kind">
                 <option value="amount"{{ values.kind not in ['spending', 'independence'] ? ' selected' }}>{{ 'Un montant'|trans }}</option>
-                <option value="spending"{{ values.kind == 'spending' ? ' selected' }}>{{ 'Des mois de dépenses du budget'|trans }}</option>
+                <option value="spending"{{ values.kind == 'spending' ? ' selected' }}>{{ 'Des mois de dépenses'|trans }}</option>
                 <option value="independence"{{ values.kind == 'independence' ? ' selected' }}>{{ 'L\'indépendance financière'|trans }}</option>
             </select>
             <p class="hint" data-goal-when="kind" data-goal-value="independence">{{ 'Le capital dont les retraits couvriraient vos dépenses : les dépenses annuelles du budget divisées par le taux de retrait. Elle suit votre budget chaque mois.'|trans }}</p>
@@ -89,13 +89,13 @@
 
         <div class="form-row">
             <div class="field">
-                <label for="start_month">{{ 'Mois de départ'|trans }} <span class="muted small">{{ '(AAAA-MM)'|trans }}</span></label>
+                <label for="start_month">{{ 'Mois de départ'|trans }} <span class="muted small typed-format">{{ '(AAAA-MM)'|trans }}</span></label>
                 {{ include('_month_field.html.twig', {id: 'start_month', name: 'start_month', value: values.start_month}) }}
                 {{ f.error(errors, 'start_month') }}
                 <p class="hint">{{ 'La valeur mesurée ce mois-là est le point de départ ; %month% au plus tard.'|trans({'%month%': latest_start|month_label}) }}</p>
             </div>
             <div class="field">
-                <label for="target_month">{{ 'À atteindre en'|trans }} <span class="muted small">{{ '(AAAA-MM)'|trans }}</span></label>
+                <label for="target_month">{{ 'À atteindre en'|trans }} <span class="muted small typed-format">{{ '(AAAA-MM)'|trans }}</span></label>
                 {{ include('_month_field.html.twig', {id: 'target_month', name: 'target_month', value: values.target_month}) }}
                 {{ f.error(errors, 'target_month') }}
                 <p class="hint">{{ 'À partir %of_month%.'|trans({'%of_month%': earliest|month_of}) }}</p>
@@ -126,7 +126,7 @@
         <fieldset class="field goal-accounts" data-goal-when="scope" data-goal-value="accounts">
             <legend>{{ 'Comptes'|trans }} <span class="muted small goal-condition">{{ '(si l\'objectif mesure des comptes choisis)'|trans }}</span></legend>
             {% for account in accounts %}
-            <label class="choice"><input type="checkbox" name="accounts[]" value="{{ account.id }}"{{ (account.id ~ '') in values.accounts ? ' checked' }}> {{ account.name }} <span class="muted small">· {{ account.level.label|trans({}, 'levels') }}</span></label>
+            <label class="choice"><input type="checkbox" name="accounts[]" value="{{ account.id }}"{{ (account.id ~ '') in values.accounts ? ' checked' }}> <span>{{ account.name }}&nbsp;<span class="muted small">· {{ account.level.label|trans({}, 'levels') }}</span></span></label>
             {% else %}
             <p class="muted small">{{ 'Aucun compte pour l\'instant.'|trans }}</p>
             {% endfor %}

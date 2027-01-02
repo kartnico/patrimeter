@@ -15,8 +15,9 @@ again, and reminds you when everything will be erased.
 ## Creating your account
 
 1. On the sign-in page, click **Create an account**.
-2. Enter your email address and a password of at least 12 characters: a phrase of several words works well. A bar
-   shows its strength; a password that is too weak, or found in a known data breach, is refused.
+2. Enter your email address and a password of at least 12 characters: a phrase of several words works well. The eye
+   shows what you type, a bar tells how strong it is; a password that is too weak, or found in a known data breach, is
+   refused.
 3. Open the confirmation email and follow its link within 24 hours. Without confirmation, the registration is
    erased: just start again.
 
@@ -36,7 +37,8 @@ Special cases:
 The first sign-in guides you through five steps, shown at the top of the screen.
 
 First, set up an **authenticator app** (Google Authenticator, Proton Authenticator, 1Password…): scan the QR code,
-enter the 6-digit code shown, then **Enable and see my backup codes**.
+enter the 6-digit code shown, then **Enable and see my backup codes**. If the app is on this same phone, **Open the
+app** hands it the key; you can also **Copy the key**, then paste it into the app.
 
 Patrimeter then shows **ten backup codes**. Each one works only once and replaces your phone if you lose it. Keep them
 somewhere safe: **Copy the codes** or **Print**.

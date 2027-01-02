@@ -56,6 +56,7 @@ final class InstanceSettings implements ResetInterface
         'ADMIN_SHORTCUT' => ['group' => 'display', 'type' => 'bool', 'label' => 'Raccourci vers l\'administration dans le menu Mon compte'],
         'SUBSCRIPTION_ENABLED' => ['group' => 'subscription', 'type' => 'bool', 'label' => 'Faire payer l\'accès à cette instance'],
         'STRIPE_SECRET_KEY' => ['group' => 'subscription', 'type' => 'secret', 'label' => 'Clé secrète de votre compte Stripe'],
+        'STRIPE_MANAGED_PAYMENTS' => ['group' => 'subscription', 'type' => 'bool', 'label' => 'Encaissement par Stripe, en son nom (Managed Payments)'],
         'SUBSCRIPTION_PRICE_MONTH' => ['group' => 'subscription', 'type' => 'price', 'label' => 'Prix par mois, en euros'],
         'SUBSCRIPTION_PRICE_YEAR' => ['group' => 'subscription', 'type' => 'price', 'label' => 'Prix par an, en euros'],
         'SUBSCRIPTION_TRIAL_DAYS' => ['group' => 'subscription', 'type' => 'days', 'label' => 'Jours d\'essai gratuit'],
@@ -237,7 +238,8 @@ final class InstanceSettings implements ResetInterface
                 continue;
             }
             $current = $this->override($name) ?? self::environment($name);
-            if ($name === 'SMTP_PASSWORD' || $current === null || $value !== self::normalize($type, $current)) {
+            // A field left empty where nothing was set is no change.
+            if ($name === 'SMTP_PASSWORD' || $value !== ($current === null ? '' : self::normalize($type, $current))) {
                 $changes[$name] = $value;
             }
         }
@@ -280,10 +282,14 @@ final class InstanceSettings implements ResetInterface
         $this->overrides = null;
     }
 
-    public function restoreAll(AdminJournal $journal): void
+    /** Every value back to the environment's, but those of the group left out. */
+    public function restoreAll(AdminJournal $journal, string $except): void
     {
-        $this->connection->transactional(function () use ($journal): void {
+        $this->connection->transactional(function () use ($journal, $except): void {
             foreach (array_keys($this->repository->all()) as $name) {
+                if ((self::DEFINITIONS[$name]['group'] ?? null) === $except) {
+                    continue;
+                }
                 $this->repository->delete($name);
                 if ($name !== self::SMTP_BINDING) {
                     $journal->record(AdminJournal::SETTING_RESET, $name);

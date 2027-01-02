@@ -43,8 +43,9 @@ Good to know:
 
 ## Monthly balances
 
-An account's page lists its balances month by month. **Add or correct the balance** corrects a past month. For the
-current month, the [monthly update](saisie.md) is quicker: every account on a single screen.
+An account's page starts with its last known balance, and lists the others month by month. **Add or correct the
+balance** corrects a past month. For the current month, the [monthly update](saisie.md) is quicker: every account on a
+single screen.
 
 ### Reading a bank statement
 

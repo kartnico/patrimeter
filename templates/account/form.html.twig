@@ -22,9 +22,14 @@
 
 {% if not is_new %}
 <p class="sheet-lead">
-    {{- account.typeLabel|trans({}, 'account_types') }} · {{ account.level.label|trans({}, 'levels') }} ·
-    {{ account.isLiability ? 'passif'|trans : 'actif'|trans }} · {{ 'ouvert le %date%'|trans({'%date%': account.openedOn|date_fr}) -}}
+    {{- account.typeLabel|trans({}, 'account_types') }}&nbsp;· {{ account.level.label|trans({}, 'levels') }}&nbsp;·
+    {{ account.isLiability ? 'passif'|trans : 'actif'|trans }}&nbsp;· {{ 'ouvert le %date%'|trans({'%date%': account.openedOn|date_fr}) -}}
 </p>
+{#- What one comes to see: the last balance known, its month beside it. The whole value of a property, before the share. -#}
+{%- set last_statement = statements|first -%}
+{% if last_statement %}
+<p class="account-balance"><strong class="{{ account.isLiability ? 'liability' }}">{{ account.signed(last_statement.cents)|money }}</strong> <span class="muted">{{ 'solde %of_month%'|trans({'%of_month%': last_statement.month|month_of}) }}</span></p>
+{% endif %}
 {% endif %}
 
 {% if not is_new and account.isArchived %}
@@ -84,7 +89,7 @@
                 <label for="nature">{{ 'Nature'|trans }}</label>
                 <select id="nature" name="nature" data-nature-select{{ f.invalid(errors, 'nature') }}>
                     <option value="">{{ 'Selon le type'|trans }}</option>
-                    <option value="asset" {{ values.nature == 'asset' ? 'selected' }}>{{ 'Actif (compte, placement, bien)'|trans }}</option>
+                    <option value="asset" {{ values.nature == 'asset' ? 'selected' }}>{{ 'Actif (compte, bien)'|trans }}</option>
                     <option value="liability" {{ values.nature == 'liability' ? 'selected' }}>{{ 'Passif (crédit, dette)'|trans }}</option>
                 </select>
                 {{ f.error(errors, 'nature') }}
@@ -132,7 +137,7 @@
         <input type="hidden" name="_csrf" value="{{ csrf_token('patrimeter') }}">
         <div class="form-row">
             <div class="field">
-                <label for="st-mois">{{ 'Mois'|trans }} <span class="muted small">{{ '(AAAA-MM)'|trans }}</span></label>
+                <label for="st-mois">{{ 'Mois'|trans }} <span class="muted small typed-format">{{ '(AAAA-MM)'|trans }}</span></label>
                 {{ include('_month_field.html.twig', {id: 'st-mois', name: 'mois', value: proposal ? proposal.month : current_month}) }}
             </div>
             <div class="field">
@@ -195,7 +200,7 @@
         <input type="hidden" name="_csrf" value="{{ csrf_token('patrimeter') }}">
         <div class="form-row">
             <div class="field">
-                <label for="share-month">{{ 'À partir de'|trans }} <span class="muted small">{{ '(AAAA-MM)'|trans }}</span></label>
+                <label for="share-month">{{ 'À partir de'|trans }} <span class="muted small typed-format">{{ '(AAAA-MM)'|trans }}</span></label>
                 {{ include('_month_field.html.twig', {id: 'share-month', name: 'mois', value: current_month}) }}
             </div>
             <div class="field">

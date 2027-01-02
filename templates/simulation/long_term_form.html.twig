@@ -93,6 +93,7 @@
 
             <fieldset class="sim-fieldset">
                 <legend>{{ 'Événements ponctuels'|trans }}</legend>
+                <p class="hint" id="lt-events-hint">{{ 'Héritage, achat, travaux… en euros d\'aujourd\'hui, à la fin de l\'année indiquée. Un montant négatif est une dépense.'|trans }}</p>
                 {%- set lt_events = lt_assumptions.events -%}
                 {%- set lt_rows = min(10, lt_events|length + 2) -%}
                 {% for lt_row in 0..(lt_rows - 1) %}
@@ -107,8 +108,9 @@
                         <input type="text" id="lt-evt-annee-{{ lt_row }}" name="evt_annee[{{ lt_row }}]" inputmode="numeric" maxlength="4" autocomplete="off" value="{{ lt_event ? lt_event.year : '' }}">
                     </div>
                     <div class="field">
-                        <label for="lt-evt-montant-{{ lt_row }}">{{ 'Montant (négatif : dépense)'|trans }}</label>
-                        <input type="text" id="lt-evt-montant-{{ lt_row }}" name="evt_montant[{{ lt_row }}]" inputmode="numeric" autocomplete="off" value="{{ lt_event ? (lt_event.amountCents / 100)|round : '' }}">
+                        <label for="lt-evt-montant-{{ lt_row }}">{{ 'Montant'|trans }}</label>
+                        {#- The whole keyboard: the number pad of an iPhone has no minus sign. -#}
+                        <input type="text" id="lt-evt-montant-{{ lt_row }}" name="evt_montant[{{ lt_row }}]" autocomplete="off" aria-describedby="lt-events-hint" value="{{ lt_event ? (lt_event.amountCents / 100)|round : '' }}">
                     </div>
                     <div class="field">
                         <label for="lt-evt-niveau-{{ lt_row }}">{{ 'Niveau'|trans }}</label>
@@ -119,7 +121,7 @@
                     {%- if errors['event.' ~ lt_row] is defined %}<p class="field-error" id="err-event-{{ lt_row }}">{{ errors['event.' ~ lt_row]|trans }}</p>{% endif %}
                 </div>
                 {% endfor %}
-                <p class="hint">{{ 'Héritage, achat, travaux… en euros d\'aujourd\'hui, à la fin de l\'année indiquée. Enregistrez pour ajouter une ligne (dix au plus).'|trans }}</p>
+                <p class="hint">{{ 'Enregistrez pour ajouter une ligne (dix au plus).'|trans }}</p>
             </fieldset>
 
             <div class="field">

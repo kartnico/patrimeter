@@ -35,16 +35,22 @@
 
         <div class="field">
             <label for="password">{{ 'Mot de passe'|trans }}</label>
-            <input type="password" id="password" name="password" autocomplete="new-password" minlength="{{ min_length }}" required
+            <div class="password-field">
+                <input type="password" spellcheck="false" id="password" name="password" autocomplete="new-password" minlength="{{ min_length }}" required
                    {{- f.described(errors, 'password', 'password-meter') }}>
+                {{ include('_password_toggle.html.twig', {field: 'password'}, with_context = false) }}
+            </div>
             {{ f.error(errors, 'password') }}
             {{ include('_password_meter.html.twig', {input_id: 'password', confirm_id: 'password_confirmation', email_input_id: 'login', min_length: min_length}) }}
         </div>
 
         <div class="field">
             <label for="password_confirmation">{{ 'Confirmation du mot de passe'|trans }}</label>
-            <input type="password" id="password_confirmation" name="password_confirmation" autocomplete="new-password" required
+            <div class="password-field">
+                <input type="password" spellcheck="false" id="password_confirmation" name="password_confirmation" autocomplete="new-password" required
                    {{- f.described(errors, 'password_confirmation', null) }}>
+                {{ include('_password_toggle.html.twig', {field: 'password_confirmation'}, with_context = false) }}
+            </div>
             {{ f.error(errors, 'password_confirmation') }}
         </div>
 

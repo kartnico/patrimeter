@@ -8,7 +8,7 @@
 {% block body %}
 <div class="page-head">
     <h1>{{ 'Objectifs d\'épargne'|trans }} <span class="muted">{{ month|month_label|capitalize }}</span></h1>
-    <a class="btn btn-small" href="{{ path('app_goal_entry') }}">{{ overviews is empty ? 'Voir vos objectifs'|trans : 'Gérer les objectifs'|trans }}</a>
+    {% if overviews is not empty %}<a class="btn btn-small" href="{{ path('app_goal_entry') }}">{{ 'Gérer les objectifs'|trans }}</a>{% endif %}
 </div>
 
 {#-
@@ -35,7 +35,9 @@
 </section>
 {% else %}
 <div class="card empty-state">
-    <p>{{ 'Pas encore d\'objectif. Fixez un montant et une date, pour tout votre patrimoine, un niveau ou quelques comptes : Patrimeter vous dira chaque mois si vous êtes sur la bonne voie.'|trans }}</p>
+    <span class="empty-icon">{{ icon('goal') }}</span>
+    <h2>{{ 'Pas encore d\'objectif'|trans }}</h2>
+    <p>{{ 'Fixez un montant et une date, pour tout votre patrimoine, un niveau ou quelques comptes : Patrimeter vous dira chaque mois si vous êtes sur la bonne voie.'|trans }}</p>
     <a class="btn btn-primary" href="{{ path('app_goal_new') }}">+ {{ 'Nouvel objectif'|trans }}</a>
 </div>
 {% endfor %}

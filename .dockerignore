@@ -15,6 +15,7 @@ image
 documentation
 tests
 .githooks
+.claude
 playwright*.config.mjs
 package.json
 package-lock.json

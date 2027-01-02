@@ -1,6 +1,6 @@
 {#- Confirmation of the contract, with the whole terms of sale: an address alone is not enough for a consumer (French
-    consumer code, L. 221-13). Variables: host, subscription, contract_day, period_end, withdrawal_until, terms, terms_url,
-    cancel_url, withdraw_url. -#}
+    consumer code, L. 221-13). Variables: host, subscription, contract_day, period_end, withdrawal_until, managed (Stripe
+    collects in its own name), terms, terms_url, cancel_url, withdraw_url. -#}
 {%- set monthly = subscription.period.value == 'month' -%}
 {{ 'Bonjour,'|trans }}
 
@@ -16,6 +16,9 @@
 {{ subscription.status.value == 'trialing' ? 'Premier paiement : le %date%, à la fin de l\'essai gratuit'|trans({'%date%': period_end|date_fr}) : 'Prochain paiement : le %date%'|trans({'%date%': period_end|date_fr}) }}
 {% endif -%}
 {{ monthly ? 'Durée : payé chaque mois, jusqu\'à ce que vous résiliiez'|trans : 'Durée : un an, renouvelé jusqu\'à ce que vous résiliiez'|trans }}
+{% if managed -%}
+{{ 'Encaissement : par Link, la marque de Stripe, qui envoie les reçus ; votre relevé bancaire affiche LINK.COM'|trans }}
+{% endif %}
 
 {% if withdrawal_until is not null -%}
 {{ 'Vous changez d\'avis ? Jusqu\'au %date% inclus, renoncez à ce contrat sans donner de raison, et vous êtes remboursé :'|trans({'%date%': withdrawal_until|date_fr}) }}

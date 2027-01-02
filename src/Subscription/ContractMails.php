@@ -110,6 +110,7 @@ final class ContractMails
             'contract_day' => $contract?->format('Y-m-d'),
             'period_end' => $subscription->periodEnd === null ? null : $this->day($subscription->periodEnd)->format('Y-m-d'),
             'withdrawal_until' => $contract === null ? null : WithdrawalPeriod::lastDay($contract)->format('Y-m-d'),
+            'managed' => $this->mode->isManaged(),
             'terms' => $this->mode->terms($locale),
             'terms_url' => $this->mode->termsUrl(),
             'subscription_url' => $this->urls->generate('app_subscription'),

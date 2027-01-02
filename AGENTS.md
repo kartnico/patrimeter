@@ -40,9 +40,10 @@ ou aux pages d'installation, lire leur détail :
 - **Jamais deux langues sur une page**, même quand on change de langue en cours de route. Un nom que Patrimeter écrit
   lui-même dans les données (catégorie suggérée, premier compte, exemple de la démonstration) s'ajoute à `GivenNames`, qui
   lui fait suivre la langue choisie ; les mots de l'utilisateur ne changent jamais. Ponctuation, guillemets, montants et
-  pourcentages passent par le traducteur et les filtres (`money`, `percent`), jamais par le gabarit. Passage dans une autre
-  langue : attribut `lang` ; identifiant : `translate="no"`. Les robots `PageLanguageTest` et `PageSnapshotTest` relisent
-  chaque page dans les deux langues : on corrige la page, jamais le robot.
+  pourcentages passent par le traducteur et les filtres (`money`, `percent`), jamais par le gabarit ; le traducteur met
+  lui-même les espaces insécables du français. Passage dans une autre langue : attribut `lang` ; identifiant :
+  `translate="no"`. Les robots `PageLanguageTest` et `PageSnapshotTest` relisent chaque page dans les deux langues : on
+  corrige la page, jamais le robot.
 - **Secrets** uniquement dans l'environnement (`.env.local`), jamais dans le dépôt ni dans les journaux. **Jamais de
   secret dans git** : ni dans un fichier suivi (même supprimé ensuite, il reste dans l'historique), ni dans un message
   de commit, d'étiquette ou de merge request, ni dans une URL que git garde (`git clone`, `git remote add` et

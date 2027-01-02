@@ -16,7 +16,8 @@ relance, et rappelle l'heure à laquelle tout sera effacé.
 
 1. Sur la page de connexion, cliquez sur **Créer un compte**.
 2. Saisissez votre adresse e-mail et un mot de passe d'au moins 12 caractères : une phrase de plusieurs mots convient
-   bien. Une barre indique sa robustesse ; un mot de passe trop faible, ou présent dans une fuite connue, est refusé.
+   bien. L'œil montre ce que vous tapez, une barre en indique la robustesse ; un mot de passe trop faible, ou présent
+   dans une fuite connue, est refusé.
 3. Ouvrez l'e-mail de confirmation et suivez son lien dans les 24 heures. Sans confirmation, l'inscription est
    effacée : il suffit de recommencer.
 
@@ -37,7 +38,8 @@ La première connexion vous guide en cinq étapes, rappelées en haut de l'écra
 
 D'abord, configurez une **application d'authentification** (Google Authenticator, Proton Authenticator,
 1Password…) : scannez le QR code, saisissez le code à 6 chiffres affiché, puis **Activer et voir mes codes de
-secours**.
+secours**. Si l'application est sur ce même téléphone, **Ouvrir l'application** lui transmet la clé ; vous pouvez aussi
+**Copier la clé**, puis la coller dans l'application.
 
 Patrimeter affiche alors **dix codes de secours**. Chacun ne sert qu'une fois et remplace votre téléphone si vous le
 perdez. Rangez-les en lieu sûr : **Copier les codes** ou **Imprimer**.

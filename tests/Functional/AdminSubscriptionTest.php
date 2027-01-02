@@ -64,22 +64,22 @@ final class AdminSubscriptionTest extends FunctionalTestCase
     }
 
     /**
-     * The payments go to the account of this key: a session of the administration left open, or stolen, cannot change it
-     * without a new code of the authenticator app. The other settings are saved all the same.
+     * The payments go to the account of this key: a session of the administration left open, or stolen, cannot add it nor
+     * replace it without a new code of the authenticator app. The other settings are saved all the same.
      */
     public function testANewStripeKeyAsksForACode(): void
     {
         $this->charge();
         foreach (['', '000000'] as $code) {
             $this->save(['SUBSCRIPTION_ENABLED' => '1', 'STRIPE_SECRET_KEY' => 'rk_test' . '_of_another_account', 'SUBSCRIPTION_PRICE_YEAR' => '20'], $code);
-            self::assertStringContainsString('La clé Stripe n\'a pas été changée', $this->flashes(), $code);
+            self::assertStringContainsString('La clé Stripe n\'a pas été enregistrée', $this->flashes(), $code);
             self::assertSame(FakeStripe::TEST_KEY, self::service(SubscriptionMode::class)->stripeKey(), $code);
         }
         self::assertSame(['month' => 300, 'year' => 2000], self::service(SubscriptionMode::class)->prices());
 
         // The key already saved, typed again, changes nothing: no code.
         $this->save(['SUBSCRIPTION_ENABLED' => '1', 'STRIPE_SECRET_KEY' => FakeStripe::TEST_KEY, 'SUBSCRIPTION_PRICE_YEAR' => '30'], '');
-        self::assertStringNotContainsString('n\'a pas été changée', $this->flashes());
+        self::assertStringNotContainsString('n\'a pas été enregistrée', $this->flashes());
 
         // Attempts are limited, then even the right code waits.
         for ($attempt = 0; $attempt < 5; ++$attempt) {
@@ -88,6 +88,59 @@ final class AdminSubscriptionTest extends FunctionalTestCase
         self::assertStringContainsString('Réessayez dans', $this->flashes());
         $this->save(['STRIPE_SECRET_KEY' => FakeStripe::LIVE_KEY]);
         self::assertSame(FakeStripe::TEST_KEY, self::service(SubscriptionMode::class)->stripeKey());
+    }
+
+    /** The page says it beside the field: a code to add the key, to replace it and to remove it, and for nothing else. */
+    public function testTheKeyIsRemovedWithACodeOnly(): void
+    {
+        $page = $this->client->request('GET', self::PAGE);
+        self::assertSelectorTextContains('#mode-code-hint', 'Demandé pour ajouter, remplacer ou retirer la clé');
+        self::assertCount(1, $page->selectButton('Enregistrer la clé'));
+        self::assertCount(0, $page->selectButton('Retirer la clé'));
+        $this->charge();
+        $page = $this->client->request('GET', self::PAGE);
+        self::assertSelectorTextSame('.mode-key-state', 'Clé de test enregistrée : aucun paiement n\'est réel.');
+        self::assertCount(1, $page->selectButton('Remplacer la clé'));
+
+        foreach (['', '000000'] as $code) {
+            $this->remove($code);
+            self::assertStringContainsString('La clé Stripe n\'a pas été retirée', $this->flashes(), $code);
+            self::assertSame(FakeStripe::TEST_KEY, self::service(SubscriptionMode::class)->stripeKey(), $code);
+        }
+        // The general settings have no other way to it.
+        $this->submit('/admin/reglages/STRIPE_SECRET_KEY/environnement', [], self::PAGE);
+        self::assertResponseStatusCodeSame(404);
+        $this->client->submit($this->client->request('GET', '/admin/reglages')->filter('#restore-all-settings button[type="submit"]')->form());
+        self::service(InstanceSettings::class)->reset();
+        self::assertTrue(self::service(SubscriptionMode::class)->isActive());
+
+        $this->remove();
+        self::assertStringContainsString('Clé Stripe retirée. Supprimez-la aussi chez Stripe', $this->flashes());
+        self::assertSame('', self::service(SubscriptionMode::class)->stripeKey());
+        self::assertSelectorNotExists('.mode-key-state');
+    }
+
+    public function testNothingToSaveIsSaid(): void
+    {
+        $this->charge();
+        $this->client->submit($this->client->request('GET', self::PAGE)->selectButton('Remplacer la clé')->form());
+        $this->client->followRedirect();
+        self::assertSame('Rien à enregistrer : aucun réglage n\'a changé.', trim($this->flashes()));
+    }
+
+    /** You by default, as before the choice existed; checked at once with Stripe, which may refuse it for this account. */
+    public function testTheAdministratorSaysWhoCollectsThePayments(): void
+    {
+        $this->charge();
+        $page = $this->client->request('GET', self::PAGE);
+        self::assertSelectorExists('input[name="settings[STRIPE_MANAGED_PAYMENTS]"][value="0"][checked]');
+        self::assertSelectorTextContains('#mode-collector-hint', 'Dans les deux cas, vous restez le vendeur');
+        $this->client->submit($page->selectButton('Enregistrer')->form(['settings[STRIPE_MANAGED_PAYMENTS]' => '1']));
+        self::service(InstanceSettings::class)->reset();
+        $this->client->followRedirect();
+        self::assertStringContainsString('Stripe répond, en mode test', $this->flashes());
+        self::assertSelectorExists('input[name="settings[STRIPE_MANAGED_PAYMENTS]"][value="1"][checked]');
+        self::assertTrue(self::service(SubscriptionMode::class)->isManaged());
     }
 
     /** A demonstration in progress is no account to offer anything to. */
@@ -117,10 +170,7 @@ final class AdminSubscriptionTest extends FunctionalTestCase
     {
         $this->charge();
         self::service(SubscriptionRepository::class)->save(self::owner(), new Subscription(SubscriptionStatus::Active, 'cus_1', 'sub_1'), '2026-11-15T11:00:00Z');
-        $page = $this->client->request('GET', self::PAGE);
-        $this->client->submit($page->selectButton('Retirer la clé')->form());
-        self::assertResponseRedirects(self::PAGE);
-        $this->client->followRedirect();
+        $this->remove();
         self::assertStringContainsString('Stripe continue de prélever un abonné', $this->flashes());
         self::assertStringContainsString('Saisissez la clé secrète', $this->state());
     }
@@ -280,6 +330,19 @@ final class AdminSubscriptionTest extends FunctionalTestCase
             $code = TestUsers::totpCode(static::getContainer(), 0, $this->secret);
         }
         $this->submit(self::PAGE, ['settings' => $settings, 'code' => $code ?? ''], self::PAGE);
+        self::service(InstanceSettings::class)->reset();
+        $this->client->followRedirect();
+    }
+
+    /** The button that removes the Stripe key, with the next code of the administrator's app unless another one is given. */
+    private function remove(?string $code = null): void
+    {
+        if ($code === null) {
+            self::clock()->sleep(30);
+            $code = TestUsers::totpCode(static::getContainer(), 0, $this->secret);
+        }
+        $this->client->submit($this->client->request('GET', self::PAGE)->selectButton('Retirer la clé')->form(['code' => $code]));
+        self::assertResponseRedirects(self::PAGE);
         self::service(InstanceSettings::class)->reset();
         $this->client->followRedirect();
     }

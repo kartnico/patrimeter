@@ -5,7 +5,9 @@
 {% block body %}
 <section class="card login-card">
     <h1>{{ 'Vérifiez vos e-mails'|trans }}</h1>
-    <p>{{ 'Si cette adresse correspond à un compte, un lien valable 30 minutes vient d\'y être envoyé.'|trans }}</p>
-    <p class="login-alt"><a href="{{ path('app_login') }}">{{ 'Retour à la connexion'|trans }}</a></p>
+    {#- The address typed, where a mistake shows; the same page whether it has an account or not. -#}
+    <p>{{ email ? 'Si %email% correspond à un compte, un lien valable 30 minutes vient d\'y être envoyé.'|trans({'%email%': email}) : 'Si cette adresse correspond à un compte, un lien valable 30 minutes vient d\'y être envoyé.'|trans }}</p>
+    <p class="hint">{{ 'Rien reçu après quelques minutes ? Vérifiez l\'adresse et le dossier des indésirables, puis demandez un autre lien.'|trans }}</p>
+    <p class="login-alt"><a href="{{ path('app_login') }}">{{ 'Retour à la connexion'|trans }}</a> · <a href="{{ path('app_password_forgot') }}">{{ 'Demander un autre lien'|trans }}</a></p>
 </section>
 {% endblock %}

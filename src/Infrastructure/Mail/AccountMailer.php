@@ -6,6 +6,7 @@ namespace Patrimeter\Infrastructure\Mail;
 
 use Patrimeter\Domain\EmailAddress;
 use Patrimeter\Infrastructure\Persistence\UserRepository;
+use Patrimeter\Translation\FrenchSpacing;
 use Psr\Log\LoggerInterface;
 use Symfony\Bridge\Twig\Mime\TemplatedEmail;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
@@ -100,7 +101,7 @@ final class AccountMailer implements EventSubscriberInterface, ResetInterface
         return (new TemplatedEmail())
             ->from(Address::create($this->from))
             ->to($to)
-            ->subject(is_string($subject) ? $this->translator->trans($subject, [], null, $locale) : $subject->trans($this->translator, $locale))
+            ->subject(FrenchSpacing::plain(is_string($subject) ? $this->translator->trans($subject, [], null, $locale) : $subject->trans($this->translator, $locale)))
             ->locale($locale)
             ->textTemplate("emails/$template.txt.twig")
             ->context($context);

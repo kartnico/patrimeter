@@ -90,8 +90,9 @@ login, if it was created without an address), then confirm.
 
 ## Forgotten password
 
-**Forgotten your password?**, on the sign-in page, sends a link valid for 30 minutes. If your instance sends no emails,
-or if your account has no address, ask the administrator for this link. Then:
+**Forgotten your password?**, on the sign-in page, sends a link valid for 30 minutes. Nothing received after a few
+minutes? Check the address shown on the screen and your spam folder, then **Ask for another link**. If your instance
+sends no emails, or if your account has no address, ask the administrator for this link. Then:
 
 - **with your recovery key**: you choose a new password, and your data is kept;
 - **without it**: you get your access back, but **the data is lost**. Nobody, not even the administrator, can

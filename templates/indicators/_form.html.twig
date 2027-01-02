@@ -21,7 +21,7 @@
     <fieldset class="field"{% if errors.perimeter is defined %} aria-describedby="err-perimeter"{% endif %}>
         <legend>{{ 'Comptes'|trans }} <span class="muted small">{{ '(comptés une fois, même dans un niveau choisi)'|trans }}</span></legend>
         {% for account in accounts %}
-        <label class="choice"><input type="checkbox" name="accounts[]" value="{{ account.id }}"{{ (account.id ~ '') in fields.accounts ? ' checked' }}> {{ account.name }} <span class="muted small">· {{ account.level.label|trans({}, 'levels') }}</span></label>
+        <label class="choice"><input type="checkbox" name="accounts[]" value="{{ account.id }}"{{ (account.id ~ '') in fields.accounts ? ' checked' }}> <span>{{ account.name }}&nbsp;<span class="muted small">· {{ account.level.label|trans({}, 'levels') }}</span></span></label>
         {% else %}
         <p class="muted small">{{ 'Aucun compte pour l\'instant.'|trans }}</p>
         {% endfor %}

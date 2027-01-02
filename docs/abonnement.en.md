@@ -38,13 +38,32 @@ on, in **live mode**.
 Nothing else to set: Patrimeter itself prepares, at Stripe, the portal where your users change their card and read their
 invoices.
 
+### Who collects the payments?
+
+In step 2 of the **Subscription** page, choose who collects: you, or Stripe in its own name (*Managed Payments*).
+
+| | You | Stripe, in its own name |
+|---|---|---|
+| Payment page | your public name | Link, a brand of Stripe, and your public name |
+| Bank statement | your own wording | `LINK.COM*`, then your own wording |
+| VAT | up to you | taken out of your prices, then paid by Stripe |
+| Disputes | up to you | handled by Stripe |
+| Refunds | you only | you; or Stripe, without your agreement, for 60 days |
+| Fees | those of Stripe | the same, plus 3.5% of each payment (in January 2027) |
+
+**In both cases, you remain the seller**: [Stripe's contract](https://stripe.com/legal/managed-payments) says so. Your
+terms of sale, your identity and your consumer mediator are therefore still required.
+
+Stripe does not accept every account nor every country
+([conditions](https://docs.stripe.com/payments/managed-payments/eligibility)): **Check Stripe** tells you. A change
+applies to the next subscribers; the others keep the plan they started with.
+
 ## 3. Trying it, without paying
 
-1. On the **Subscription** page, paste the test key, with a code of your authenticator app: it protects the account that
-   receives the payments. Set a price per month, per year or both, tick **Charge for access to this instance**, then
-   **Save**.
-2. Patrimeter tries Stripe at once: it opens then closes a payment page, without charging anything, and prepares the
-   portal of your users. **Check Stripe** runs this test again.
+1. On the **Subscription** page, paste the test key, enter a code of your authenticator app, then **Save the key**.
+2. Set a price per month, per year or both, tick **Charge for access to this instance**, then **Save**. Patrimeter tries
+   Stripe at once: it opens then closes a payment page, without charging anything, and prepares the portal of your
+   users. **Check Stripe** runs this test again.
 3. Create a trial account and pay with the card `4242 4242 4242 4242`, a future date and any code.
 
 No activation key is asked for with a test key.
@@ -53,6 +72,7 @@ No activation key is asked for with a test key.
 
 Paste their text in step 3 of the **Subscription** page, without formatting, in French and if possible in English. Your
 users read and accept them before paying, then receive them in full by email: in France, a mere link is not enough.
+They stay one click away from every page, at the bottom of the screen.
 
 They say at least:
 
@@ -91,7 +111,8 @@ payment, but the email only gives their link.
 ## 5. Moving to real payments
 
 1. Activate your Stripe account and make the settings of [§ 2](#2-setting-up-stripe) again in live mode.
-2. On the **Subscription** page, replace the Stripe key, paste your activation key and check your terms of sale.
+2. On the **Subscription** page, paste the live key and a code, then **Replace the key**. Then paste your activation key
+   and check your terms of sale.
 
 The trial subscriptions stop there. The accounts that exist when the mode first starts keep a free access.
 
@@ -131,6 +152,8 @@ A contract or a renewal notice that could not leave is tried again every day.
 
 - **Keep track**: the **Subscription** page counts the subscribers, the trials, the late payments and the free accesses.
 - **Give free access** to someone, or withdraw it: **Users** page, **Actions** menu.
+- **Replace or remove the Stripe key**: step 1 of the **Subscription** page, with a code of your authenticator app. Then
+  delete the former key at Stripe.
 - **Change a price**: it applies to the next subscribers. The others keep theirs; change it in Stripe.
 - **Deleting an account** ends its subscription; Stripe keeps its invoices. **Suspending** it does not: do it in Stripe.
 - **Stopping the mode** makes access free, but Stripe goes on charging: also end the subscriptions in Stripe. Your

@@ -15,12 +15,12 @@ ou le supprimer.
 - **Nom** : « Apport pour la maison », « Épargne de précaution »… ;
 - **Cible** :
     - **un montant** ;
-    - **des mois de dépenses du budget**, par exemple 3 mois pour une épargne de précaution ;
+    - **des mois de dépenses** de votre budget, par exemple 3 mois pour une épargne de précaution ;
     - **l'indépendance financière** ([voir plus bas](#lindependance-financiere)) ;
 - **Mois de départ** : ce mois-ci, ou un mois passé pour un objectif déjà commencé ;
 - **À atteindre en** : le mois visé ;
-- **Ce que l'objectif mesure** : le **patrimoine net**, le **patrimoine net hors résidence principale**, **un niveau
-  de la pyramide** ou **des comptes choisis** (un crédit coché compte en moins).
+- **Ce que l'objectif mesure** : le **patrimoine net**, le même **net hors résidence principale**, **un niveau de la
+  pyramide** ou **des comptes choisis** (un crédit coché compte en moins).
 
 Avec une cible en mois de dépenses ou l'indépendance financière, le montant à atteindre suit chaque mois les dépenses
 de votre [budget](budget.md).

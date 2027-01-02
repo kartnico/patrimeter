@@ -282,8 +282,9 @@ final class GoalsTest extends FunctionalTestCase
     {
         $crawler = $this->client->request('GET', '/objectifs');
 
-        self::assertStringContainsString('Voir vos objectifs', $crawler->filter('.page-head')->text());
+        self::assertSelectorTextSame('.empty-state h2', 'Pas encore d\'objectif');
         self::assertCount(1, $crawler->filter('.empty-state a[href="/saisie/objectifs/nouveau"]'));
+        self::assertSelectorNotExists('.page-head a', 'nothing to see nor to manage yet');
     }
 
     public function testTheNumberOfGoalsIsLimited(): void

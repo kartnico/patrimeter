@@ -43,8 +43,9 @@ Bon à savoir :
 
 ## Soldes mensuels
 
-La fiche d'un compte liste ses soldes mois par mois. **Ajouter ou corriger le solde** corrige un mois passé. Pour le
-mois en cours, la [saisie du mois](saisie.md) va plus vite : tous les comptes sur un seul écran.
+La fiche d'un compte commence par son dernier solde connu, et liste les autres mois par mois. **Ajouter ou corriger le
+solde** corrige un mois passé. Pour le mois en cours, la [saisie du mois](saisie.md) va plus vite : tous les comptes sur
+un seul écran.
 
 ### Lire un relevé bancaire
 

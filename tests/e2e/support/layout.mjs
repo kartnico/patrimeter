@@ -44,6 +44,23 @@ export const brokenWords = (locator) =>
         return [...found];
     });
 
+// Choices wider than the list that holds them: their end is cut, even once chosen.
+export const cutChoices = (page) =>
+    page.evaluate(() => {
+        const context = document.createElement('canvas').getContext('2d');
+        return [...document.querySelectorAll('select')]
+            .filter((list) => list.checkVisibility())
+            .flatMap((list) => {
+                const style = getComputedStyle(list);
+                context.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+                // The arrow of the list takes the width of two letters.
+                const room = list.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight) - 18;
+                return [...list.options]
+                    .map((choice) => choice.text.trim())
+                    .filter((choice) => context.measureText(choice).width > room);
+            });
+    });
+
 // Texts of one line (an item of a list, a row) that cover each other, by pairs.
 export const coveredTexts = (locator) =>
     locator.evaluateAll((lines) => {

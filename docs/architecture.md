@@ -223,6 +223,8 @@ déplacée vers un autre compte ne se déchiffre pas ([encryption.md](encryption
   choisit ensuite (`GivenNames`, appelé par `LocaleController`). Les noms saisis par l'utilisateur ne changent jamais.
 - « de » s'élide devant une voyelle (« d’Emma », « d’octobre ») : une phrase prend le complément entier, `%of_name%`
   (`OfName`, filtre `name_of`) ou `%of_month%` (`Month::ofLabel()`, filtre `month_of`), jamais « de %name% ».
+- Une ligne ne commence jamais par une ponctuation : les textes gardent des espaces ordinaires, et le traducteur met les
+  espaces insécables du français (`Translation\FrenchSpacing`), sans toucher aux mots de l'utilisateur.
 - Textes construits en PHP : `t()` (TranslatableMessage), et `Http\Sentences` pour une suite de phrases (« Trop de
   tentatives. » puis le délai) ; ils se traduisent à l'affichage, messages flash compris. Formats des montants, des
   pourcentages, des dates et des mois selon la langue (`Money`, `Month`, filtres de `AppExtension`).

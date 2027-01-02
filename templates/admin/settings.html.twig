@@ -100,7 +100,7 @@
 {% endfor %}
 <div class="card admin-popover" popover id="restore-all-settings" role="dialog" aria-labelledby="restore-all-title">
     <h2 id="restore-all-title">{{ 'Rétablir tous les réglages système ?'|trans }}</h2>
-    <p>{{ 'Toutes les valeurs enregistrées ici, mot de passe SMTP compris, seront retirées : celles du fichier d\'environnement s\'appliqueront de nouveau.'|trans }}</p>
+    <p>{{ 'Toutes les valeurs enregistrées sur cette page, mot de passe SMTP compris, seront retirées : celles du fichier d\'environnement s\'appliqueront de nouveau. L\'abonnement, réglé sur sa propre page, ne change pas.'|trans }}</p>
     <form method="post" action="{{ path('app_admin_settings_restore_all') }}" class="actions">
         <input type="hidden" name="_csrf" value="{{ csrf_token('patrimeter') }}">
         <button type="button" class="btn" popovertarget="restore-all-settings" popovertargetaction="hide">{{ 'Annuler'|trans }}</button>

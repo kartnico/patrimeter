@@ -33,17 +33,26 @@
             <strong>{{ 'Identité confirmée par votre passkey : choisissez votre nouveau mot de passe dans les 5 minutes.'|trans }}</strong></p>
         {% else %}
         <label for="current_password">{{ 'Mot de passe actuel'|trans }}</label>
-        <input type="password" id="current_password" name="current_password" autocomplete="current-password" required>
+        <div class="password-field">
+            <input type="password" spellcheck="false" id="current_password" name="current_password" autocomplete="current-password" required>
+            {{ include('_password_toggle.html.twig', {field: 'current_password'}, with_context = false) }}
+        </div>
         {% endif %}
         <div class="form-row">
             <div class="field">
                 <label for="new_password">{{ 'Nouveau mot de passe'|trans }}</label>
-                <input type="password" id="new_password" name="new_password" autocomplete="new-password"
+                <div class="password-field">
+                    <input type="password" spellcheck="false" id="new_password" name="new_password" autocomplete="new-password"
                        minlength="{{ min_length }}" required aria-describedby="new_password-meter new-password-hint">
+                    {{ include('_password_toggle.html.twig', {field: 'new_password'}, with_context = false) }}
+                </div>
             </div>
             <div class="field">
                 <label for="new_password_confirmation">{{ 'Confirmation'|trans }}</label>
-                <input type="password" id="new_password_confirmation" name="new_password_confirmation" autocomplete="new-password" required>
+                <div class="password-field">
+                    <input type="password" spellcheck="false" id="new_password_confirmation" name="new_password_confirmation" autocomplete="new-password" required>
+                    {{ include('_password_toggle.html.twig', {field: 'new_password_confirmation'}, with_context = false) }}
+                </div>
             </div>
         </div>
         {{ include('_password_meter.html.twig', {input_id: 'new_password', confirm_id: 'new_password_confirmation', email: user.email, min_length: min_length}) }}
@@ -133,7 +142,7 @@
         <div class="field">
             <label for="email-locale">{{ 'Langue'|trans }}</label>
             <select id="email-locale" name="email_locale">
-                <option value=""{{ email_locale is null ? ' selected' }}>{{ 'Celle de l\'interface au moment de l\'envoi'|trans }}</option>
+                <option value=""{{ email_locale is null ? ' selected' }}>{{ 'Celle de l\'interface'|trans }}</option>
                 <option value="fr" lang="fr"{{ email_locale == 'fr' ? ' selected' }}>Français</option>
                 <option value="en" lang="en"{{ email_locale == 'en' ? ' selected' }}>English</option>
             </select>
@@ -176,7 +185,10 @@
         <form method="post" action="{{ path('app_data_reset') }}" class="form">
             <input type="hidden" name="_csrf" value="{{ csrf_token('patrimeter') }}">
             <label for="reset-password">{{ 'Mot de passe actuel'|trans }}</label>
-            <input type="password" id="reset-password" name="password" autocomplete="current-password" required>
+            <div class="password-field">
+                <input type="password" spellcheck="false" id="reset-password" name="password" autocomplete="current-password" required>
+                {{ include('_password_toggle.html.twig', {field: 'reset-password'}, with_context = false) }}
+            </div>
             <label><input type="checkbox" name="confirm" value="1" required> {{ 'Je confirme la suppression définitive de mes données patrimoniales.'|trans }}</label>
             <p><button class="btn btn-danger" type="submit">{{ 'Effacer et revenir à Premiers comptes'|trans }}</button></p>
         </form>
@@ -279,8 +291,8 @@
             <div class="field">
                 <label for="passkey-usage">{{ 'Usage'|trans }}</label>
                 <select id="passkey-usage" name="usage">
-                    <option value="passkey">{{ 'Passkey (FIDO2) : connexion sans mot de passe'|trans }}</option>
-                    <option value="security_key">{{ 'Clé de sécurité : second facteur'|trans }}</option>
+                    <option value="passkey">{{ 'Connexion sans mot de passe'|trans }}</option>
+                    <option value="security_key">{{ 'Second facteur (clé de sécurité)'|trans }}</option>
                 </select>
             </div>
         </div>
@@ -302,7 +314,7 @@
     <p class="muted">{{ 'Aucune session.'|trans }}</p>
     {% else %}
     <div class="table-scroll" tabindex="0" role="region" aria-labelledby="sessions-title">
-        <table class="table journal sessions">
+        <table class="table journal sessions table-fold">
             <thead>
                 <tr><th scope="col">{{ 'Navigateur'|trans }}</th><th scope="col">{{ 'Ouverte le'|trans }}</th><th scope="col">{{ 'Dernière activité'|trans }}</th><th scope="col">{{ 'Adresse IP'|trans }}</th>{% if reauthenticated %}<th scope="col"><span class="visually-hidden">{{ 'Action'|trans }}</span></th>{% endif %}</tr>
             </thead>
@@ -310,9 +322,9 @@
             {% for open_session in sessions %}
                 <tr{% if open_session.current %} class="is-current"{% endif %}>
                     <td class="journal-agent"{% if open_session.user_agent %} title="{{ open_session.user_agent }}"{% endif %}>{{ open_session.user_agent|browser_name }}{% if open_session.current %} <span class="badge badge-entered">{{ 'cette session'|trans }}</span>{% endif %}</td>
-                    <td>{{ open_session.created_at|datetime_fr }}</td>
-                    <td>{{ open_session.last_seen_at|datetime_fr }}</td>
-                    <td>{{ open_session.ip ?? '—' }}</td>
+                    <td data-label="{{ 'Ouverte le'|trans }}">{{ open_session.created_at|datetime_fr }}</td>
+                    <td data-label="{{ 'Dernière activité'|trans }}">{{ open_session.last_seen_at|datetime_fr }}</td>
+                    <td data-label="{{ 'Adresse IP'|trans }}">{{ open_session.ip ?? '—' }}</td>
                     {% if reauthenticated %}
                     <td>{% if not open_session.current %}
                         <form method="post" action="{{ path('app_security_session_revoke', {session: open_session.id}) }}">
@@ -348,7 +360,7 @@
     <p class="muted">{{ 'Aucun navigateur de confiance.'|trans }}</p>
     {% else %}
     <div class="table-scroll" tabindex="0" role="region" aria-labelledby="trusted-browsers-title">
-        <table class="table journal sessions">
+        <table class="table journal sessions table-fold">
             <thead>
                 <tr><th scope="col">{{ 'Navigateur'|trans }}</th><th scope="col">{{ 'Ajouté le'|trans }}</th><th scope="col">{{ 'Dernière utilisation'|trans }}</th><th scope="col">{{ 'Jusqu\'au'|trans }}</th><th scope="col">{{ 'Adresse IP'|trans }}</th>{% if reauthenticated %}<th scope="col"><span class="visually-hidden">{{ 'Action'|trans }}</span></th>{% endif %}</tr>
             </thead>
@@ -356,10 +368,10 @@
             {% for trusted_browser in trusted_browsers %}
                 <tr{% if trusted_browser.current %} class="is-current"{% endif %}>
                     <td class="journal-agent"{% if trusted_browser.user_agent %} title="{{ trusted_browser.user_agent }}"{% endif %}>{{ trusted_browser.user_agent|browser_name }}{% if trusted_browser.current %} <span class="badge badge-entered">{{ 'ce navigateur'|trans }}</span>{% endif %}</td>
-                    <td>{{ trusted_browser.created_at|datetime_fr }}</td>
-                    <td>{{ trusted_browser.last_used_at is null ? '—' : trusted_browser.last_used_at|datetime_fr }}</td>
-                    <td>{{ trusted_browser.expires_at|datetime_fr }}</td>
-                    <td>{{ trusted_browser.ip ?? '—' }}</td>
+                    <td data-label="{{ 'Ajouté le'|trans }}">{{ trusted_browser.created_at|datetime_fr }}</td>
+                    <td data-label="{{ 'Dernière utilisation'|trans }}">{{ trusted_browser.last_used_at is null ? '—' : trusted_browser.last_used_at|datetime_fr }}</td>
+                    <td data-label="{{ 'Jusqu\'au'|trans }}">{{ trusted_browser.expires_at|datetime_fr }}</td>
+                    <td data-label="{{ 'Adresse IP'|trans }}">{{ trusted_browser.ip ?? '—' }}</td>
                     {% if reauthenticated %}
                     <td>
                         <form method="post" action="{{ path('app_security_trusted_browser_revoke', {browser: trusted_browser.id}) }}">
@@ -396,7 +408,7 @@
     {% else %}
     {#- Horizontally scrolling area: reachable with the keyboard (arrows), announced by the section title. -#}
     <div class="table-scroll" tabindex="0" role="region" aria-labelledby="journal-title">
-        <table class="table journal">
+        <table class="table journal table-fold sign-in-log">
             <thead>
                 <tr><th scope="col">{{ 'Date'|trans }}</th><th scope="col">{{ 'Événement'|trans }}</th><th scope="col">{{ 'Navigateur'|trans }}</th><th scope="col">{{ 'Adresse IP'|trans }}</th></tr>
             </thead>

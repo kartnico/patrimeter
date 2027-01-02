@@ -18,7 +18,7 @@ final class AdminExtension extends AbstractExtension
     public const array NAVIGATION = [
         ['section' => 'status', 'route' => 'app_admin', 'icon' => 'shield', 'label' => 'État'],
         ['section' => 'users', 'route' => 'app_admin_users', 'icon' => 'user', 'label' => 'Utilisateurs'],
-        ['section' => 'settings', 'route' => 'app_admin_settings', 'icon' => 'lock', 'label' => 'Réglages'],
+        ['section' => 'settings', 'route' => 'app_admin_settings', 'icon' => 'settings', 'label' => 'Réglages'],
         ['section' => 'journal', 'route' => 'app_admin_journal', 'icon' => 'calendar', 'label' => 'Journal'],
     ];
 

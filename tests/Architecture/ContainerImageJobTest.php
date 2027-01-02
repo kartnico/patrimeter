@@ -34,6 +34,18 @@ final class ContainerImageJobTest extends TestCase
         self::assertSame(['max' => 2, 'when' => 'script_failure'], $this->job('container-publish')['retry'] ?? null);
     }
 
+    /** What only serves development leaves neither with the image nor with the archive: among it, the skills of Claude Code. */
+    public function testTheToolsOfTheDevelopersStayInTheRepository(): void
+    {
+        $image = (array) file(__DIR__ . '/../../.dockerignore', FILE_IGNORE_NEW_LINES);
+        $archive = (string) file_get_contents(__DIR__ . '/../../ci/build-release.sh');
+        foreach (['.claude', '.githooks', 'documentation', 'tests'] as $folder) {
+            self::assertDirectoryExists(__DIR__ . "/../../$folder");
+            self::assertContains($folder, $image, 'image');
+            self::assertStringContainsString("':(exclude)$folder'", $archive, 'archive');
+        }
+    }
+
     /** @return array<mixed> definition of a job, as written in .gitlab-ci.yml */
     private function job(string $name): array
     {

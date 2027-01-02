@@ -59,7 +59,7 @@
                     <th scope="row"><label for="mapping-{{ carbure_id }}">{{ carbure_name }}</label></th>
                     <td>
                         <select id="mapping-{{ carbure_id }}" name="mapping[{{ carbure_id }}]">
-                            <option value=""{{ link.mapping[carbure_id] is not defined ? ' selected' }}>{{ '— sans correspondance —'|trans }}</option>
+                            <option value=""{{ link.mapping[carbure_id] is not defined ? ' selected' }}>{{ 'Ignorée'|trans }}</option>
                             <option value="0"{{ (link.mapping[carbure_id] ?? null) == 0 and link.mapping[carbure_id] is defined ? ' selected' }}>{{ 'ignorée'|trans }}</option>
                             {% for category in categories %}
                             <option value="{{ category.id }}"{{ (link.mapping[carbure_id] ?? null) == category.id ? ' selected' }}>{{ category.name }}</option>

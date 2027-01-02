@@ -15,13 +15,17 @@
 
 {% if situation is null %}
 <div class="card empty-state">
+    <span class="empty-icon">{{ icon('budget') }}</span>
+    <h2>{{ 'Pas encore de budget'|trans }}</h2>
     <p>{{ 'Un scénario part de votre budget : renseignez d\'abord votre foyer et le budget du mois.'|trans }}</p>
     <a class="btn btn-primary" href="{{ path('app_budget') }}">{{ 'Ouvrir le budget'|trans }}</a>
 </div>
 {% else %}
 {% if cards is empty %}
 <div class="card empty-state">
-    <p>{{ 'Pas encore de scénario à vous. Composez le vôtre : qui perd des revenus, combien, pendant combien de temps, et ce que le foyer ajusterait.'|trans }}</p>
+    <span class="empty-icon">{{ icon('simulation') }}</span>
+    <h2>{{ 'Pas encore de scénario à vous'|trans }}</h2>
+    <p>{{ 'Composez le vôtre : qui perd des revenus, combien, pendant combien de temps, et ce que le foyer ajusterait.'|trans }}</p>
 </div>
 {% else %}
 <p class="sheet-lead">{{ 'Touchez un scénario pour le modifier. Ses résultats se lisent sur la page Simulation.'|trans }}</p>

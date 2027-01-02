@@ -19,10 +19,17 @@
     <ol class="setup-steps">
         <li>
             <h2>{{ 'Ajoutez le compte dans l\'application'|trans }}</h2>
+            {#- On the phone that has the application, no camera can scan its own screen: a link opens the application. -#}
+            <div class="totp-here">
+                <p>{{ 'L\'application est sur cet appareil ?'|trans }}</p>
+                <p><a class="btn" href="{{ provisioning_uri }}">{{ icon('add-box') }}{{ 'Ouvrir l\'application'|trans }}</a></p>
+            </div>
             <p>{{ 'Scannez ce QR code :'|trans }}</p>
             {{ qr_code(provisioning_uri, 'QR code à scanner avec l\'application d\'authentification'|trans) }}
             <p>{{ 'ou saisissez cette clé à la main (type « basé sur le temps ») :'|trans }}</p>
-            <p class="secret-key"><code>{{ secret }}</code></p>
+            <p class="secret-key"><code id="totp-secret">{{ secret }}</code></p>
+            <p class="copy-actions actions"><button type="button" class="btn btn-small copy-button" data-copy="totp-secret" data-copied="{{ 'Copié'|trans }}" hidden>{{ 'Copier la clé'|trans }}</button></p>
+            <p class="visually-hidden" role="status" data-copy-status data-copied-message="{{ 'Clé copiée dans le presse-papiers.'|trans }}"></p>
         </li>
         <li>
             <h2>{{ 'Saisissez le code affiché'|trans }}</h2>

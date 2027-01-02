@@ -308,7 +308,7 @@ final class BudgetTest extends FunctionalTestCase
         self::assertSame('800,00', $crawler->filter('input[name="amounts[' . $lines['rent'] . ']"]')->attr('value'));
 
         $this->client->request('GET', '/budget?mois=2026-08');
-        self::assertSelectorTextContains('.empty-state', 'Aucun budget en août 2026.');
+        self::assertSelectorTextSame('.empty-state h2', 'Aucun budget en août 2026');
         self::assertSelectorExists('.empty-state a[href="/budget?mois=2026-09"]');
         // Laid out as the savings goals page: title and muted month, settings at the top, a single "+" entry button.
         self::assertSame('Budget Août 2026', $this->client->getCrawler()->filter('h1')->text());

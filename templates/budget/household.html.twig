@@ -55,16 +55,18 @@
     {% endif %}
     {% for category in scope_categories %}
     <div class="budget-admin is-{{ category.group.value }}">
-        <h4><span class="group-dot" aria-hidden="true"></span>{{ category.name }} <span class="muted">· {{ category.group.label|trans }}</span>
-            <a class="btn-link" href="{{ path('app_budget_category_edit', {id: category.id}) }}" aria-label="{{ 'Modifier la catégorie %name%'|trans({'%name%': category.name}) }}">{{ 'Modifier'|trans }}</a></h4>
-        {{ include('budget/_move.html.twig', {route: 'app_budget_category_move', id: category.id, name: category.name, first: loop.first, last: loop.last}) }}
+        <div class="budget-admin-head">
+            <h4><span class="group-dot" aria-hidden="true"></span>{{ category.name }} <span class="muted budget-admin-group"><span aria-hidden="true">· </span>{{ category.group.label|trans }}</span></h4>
+            <a class="btn-link" href="{{ path('app_budget_category_edit', {id: category.id}) }}" aria-label="{{ 'Modifier la catégorie %name%'|trans({'%name%': category.name}) }}">{{ 'Modifier'|trans }}</a>
+            {{ include('budget/_move.html.twig', {route: 'app_budget_category_move', id: category.id, name: category.name, first: loop.first, last: loop.last}) }}
+        </div>
         {% if lines[category.id] is defined %}
         <ul class="budget-admin-lines">
             {% for budget_line in lines[category.id] %}
             <li>
-                <a href="{{ path('app_budget_line_edit', {id: budget_line.id}) }}">{{ budget_line.name }}</a>
-                {%- if budget_line.childId is not null and household.hasChild(budget_line.childId) %} <span class="muted small">· {{ 'pour %name%'|trans({'%name%': household.childName(budget_line.childId)}) }}</span>{% endif %}
-                {%- if budget_line.accountId is not null and accounts[budget_line.accountId] is defined %} <span class="muted small">· {{ 'vers %account%'|trans({'%account%': accounts[budget_line.accountId].name}) }}</span>{% endif %}
+                <span class="budget-admin-line"><a href="{{ path('app_budget_line_edit', {id: budget_line.id}) }}">{{ budget_line.name }}</a>
+                {%- if budget_line.childId is not null and household.hasChild(budget_line.childId) %} <span class="muted small budget-admin-detail"><span aria-hidden="true">· </span>{{ 'pour %name%'|trans({'%name%': household.childName(budget_line.childId)}) }}</span>{% endif %}
+                {%- if budget_line.accountId is not null and accounts[budget_line.accountId] is defined %} <span class="muted small budget-admin-detail"><span aria-hidden="true">· </span>{{ 'vers %account%'|trans({'%account%': accounts[budget_line.accountId].name}) }}</span>{% endif %}</span>
                 {{ include('budget/_move.html.twig', {route: 'app_budget_line_move', id: budget_line.id, name: budget_line.name, first: loop.first, last: loop.last}) }}
             </li>
             {% endfor %}

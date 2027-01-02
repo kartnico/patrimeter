@@ -4,6 +4,39 @@ All notable changes to Patrimeter are recorded here, one line per change since 4
 `CHANGELOG.md`). Before: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Numbering:
 [semantic versioning](https://semver.org/).
 
+## [4.9.2] - 2027-01-02
+
+### ✨ Features
+
+- feat(subscription): choose who collects: you, or Stripe in its own name (Managed Payments), VAT and disputes included
+
+### 🐛 Fixes
+
+- fix(subscription): the payment page also opens if your Stripe account turns Managed Payments on by default
+- fix(subscription): the Stripe key is added, replaced or removed with its own buttons, beside the code asked for
+- fix(sign-in): the eye, in a password field, shows what you type
+- fix(sign-in): "Forgotten your password?" keeps the address already typed, recalls it once sent and offers another link
+- fix(sign-in): on a phone, the authenticator app gets the key at a tap, without a QR code
+- fix(sign-in): the page that unlocks your data has a way out for a forgotten password
+- fix(phone): "Sign-in and security" fits the screen, and its tables read as blocks
+- fix(phone): the buttons that order the budget stay in place and are easy to touch
+- fix(screens): the choices of a list are no longer cut, on a phone nor on a computer
+- fix(simulation): on an iPhone, a future expense can be typed with its minus sign
+- fix(french): a line no longer starts with a punctuation mark
+- fix(screens): a page still empty says clearly what is missing and what to do
+- fix(screens): an error page says in plain words what happened and where to go
+- fix(accounts): the page of an account starts with its last known balance
+- fix(subscription): the terms of sale stay one click away from every page, and the plans say that everything is included
+- fix(charts): every axis writes its amounts the same way, "300 k€" in French
+
+### 📚 Documentation
+
+- docs(sign-in): the password shown, the app on the same phone and the email that does not arrive
+
+### Other changes
+
+- chore(tools): the Checklist Design skill reviews a screen of Patrimeter with Claude Code
+
 ## [4.9.1] - 2027-01-01
 
 ### 🐛 Fixes
@@ -2425,6 +2458,7 @@ First version: native PHP, SQLite, single user.
 - Authentication with a single password (Argon2id), limited attempts, hardened sessions, CSRF token, security
   headers including a strict CSP.
 
+[4.9.2]: https://github.com/kartzone-org/patrimeter/compare/v4.9.1...v4.9.2
 [4.9.1]: https://github.com/kartzone-org/patrimeter/compare/v4.9.0...v4.9.1
 [4.9.0]: https://github.com/kartzone-org/patrimeter/compare/v4.8.0...v4.9.0
 [4.8.0]: https://github.com/kartzone-org/patrimeter/compare/v4.7.0...v4.8.0

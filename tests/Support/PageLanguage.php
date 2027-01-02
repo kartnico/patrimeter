@@ -55,6 +55,28 @@ final class PageLanguage
      */
     public function foreignTexts(string $html, array $typed = []): array
     {
+        [$root, $language] = self::open($html);
+
+        return $this->select($root, $language, fn(string $text): bool => !str_contains($text, '@')
+            && $this->isForeign(str_ireplace([...$typed, ...self::PROPER_NOUNS], '…', $text), $language));
+    }
+
+    /**
+     * Texts of a French page that a narrow screen can cut before « : », « ; », « ! », « ? », « » » or « % », or after « « »:
+     * their space is an ordinary one (Translation\FrenchSpacing).
+     *
+     * @return list<string>
+     */
+    public function loosePunctuation(string $html): array
+    {
+        [$root, $language] = self::open($html);
+
+        return $language !== 'fr' ? [] : $this->select($root, $language, static fn(string $text): bool => preg_match('/ [:;!?»](?![\w\/])| %(?!\w)|« /u', $text) === 1);
+    }
+
+    /** @return array{\DOMElement, string} the page and its language */
+    private static function open(string $html): array
+    {
         $document = new \DOMDocument();
         // The parser does not know the elements of HTML 5: its warnings say nothing of the page.
         $errors = libxml_use_internal_errors(true);
@@ -66,9 +88,20 @@ final class PageLanguage
         if ($root === null || !isset(self::FOREIGN[$language])) {
             throw new \InvalidArgumentException('Page sans langue.');
         }
+
+        return [$root, $language];
+    }
+
+    /**
+     * @param \Closure(string): bool $is
+     *
+     * @return list<string> texts of the page chosen this way, each one once
+     */
+    private function select(\DOMElement $root, string $language, \Closure $is): array
+    {
         $found = [];
         foreach ($this->texts($root, $language) as $text) {
-            if (!str_contains($text, '@') && $this->isForeign(str_ireplace([...$typed, ...self::PROPER_NOUNS], '…', $text), $language)) {
+            if ($is($text)) {
                 $found[$text] = true;
             }
         }
@@ -139,7 +172,8 @@ final class PageLanguage
                 yield from $this->strings($item);
             }
         } elseif (is_string($value) && preg_match('/\pL{2}|[€%]/u', $value) === 1) {
-            yield trim((string) preg_replace('/\s+/u', ' ', $value));
+            // The spaces and the line breaks of the template; a no-break space stays.
+            yield trim((string) preg_replace('/[ \t\r\n]+/', ' ', $value));
         }
     }
 

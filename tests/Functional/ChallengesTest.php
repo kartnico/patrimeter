@@ -285,9 +285,9 @@ final class ChallengesTest extends FunctionalTestCase
         $this->submit('/defis/reglages', ['action' => 'savings_rate', 'taux' => '15', '_return' => '/defis'], '/defis');
         self::assertResponseRedirects('/defis', Response::HTTP_SEE_OTHER);
         $crawler = $this->client->followRedirect();
-        self::assertStringContainsString('Taux d\'épargne visé : 15 %.', $this->flashes());
+        self::assertStringContainsString("Taux d'épargne visé : 15\u{A0}%.", $this->flashes());
         self::assertSame('15', $card($crawler)->filter('#savings-rate option[selected]')->attr('value'));
-        self::assertStringContainsString('Encore 1 mois de suite dont le budget prévoit au moins 15 %', $card($crawler)->text(), 'October, and November carried over: two of the three months');
+        self::assertStringContainsString("Encore 1 mois de suite dont le budget prévoit au moins 15\u{A0}%", $card($crawler)->text(), 'October, and November carried over: two of the three months');
         self::assertSame('1 étoile sur 3', $card($crawler)->filter('.stars .visually-hidden')->text());
 
         // A rate that is not offered is not kept.

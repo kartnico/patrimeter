@@ -4,7 +4,11 @@
 {% block title %}{{ 'Conditions de vente'|trans }}{% endblock %}
 
 {% block body %}
-<div class="page-head"><h1>{{ 'Conditions de vente'|trans }}</h1></div>
+<div class="page-head">
+    <h1>{{ 'Conditions de vente'|trans }}</h1>
+    {#- Back to where they are read: before registering, or from the subscription. -#}
+    <a class="btn btn-small" href="{{ path(app.user ? 'app_subscription' : 'app_register') }}">‹ {{ app.user ? 'Abonnement'|trans : 'Créer un compte'|trans }}</a>
+</div>
 <section class="card" aria-label="{{ 'Conditions de vente'|trans }}">
     <div class="plain-text"{% if terms.locale != app.request.locale %} lang="{{ terms.locale }}"{% endif %}>{{ terms.text }}</div>
 </section>

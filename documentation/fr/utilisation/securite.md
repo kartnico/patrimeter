@@ -92,8 +92,9 @@ compte (ou son identifiant, s'il a été créé sans adresse), puis confirmez.
 
 ## Mot de passe oublié
 
-**Mot de passe oublié ?**, sur la page de connexion, envoie un lien valable 30 minutes. Si votre instance n'envoie pas
-d'e-mails, ou si votre compte n'a pas d'adresse, demandez ce lien à l'administrateur. Ensuite :
+**Mot de passe oublié ?**, sur la page de connexion, envoie un lien valable 30 minutes. Rien reçu après quelques
+minutes ? Vérifiez l'adresse rappelée à l'écran et vos indésirables, puis **Demander un autre lien**. Si votre instance
+n'envoie pas d'e-mails, ou si votre compte n'a pas d'adresse, demandez ce lien à l'administrateur. Ensuite :
 
 - **avec votre clé de récupération** : vous choisissez un nouveau mot de passe, et vos données sont conservées ;
 - **sans elle** : vous retrouvez l'accès, mais **vos données sont perdues**. Personne, pas même l'administrateur, ne

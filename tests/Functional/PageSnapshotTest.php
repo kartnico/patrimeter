@@ -274,6 +274,22 @@ final class PageSnapshotTest extends FunctionalTestCase
         }
     }
 
+    /** Nothing recorded yet: each page says so, and what to do first. */
+    public function testEmptyPagesRender(): void
+    {
+        $this->logIn();
+        foreach ([
+            'comptes-vide' => '/comptes', 'biens-vide' => '/biens', 'saisie-vide' => '/saisie', 'budget-saisie-vide' => '/budget/saisie',
+            'saisie-objectifs-vide' => '/saisie/objectifs', 'rapport-vide' => '/rapport',
+        ] as $name => $path) {
+            $this->client->request('GET', $path);
+            self::assertResponseIsSuccessful($name);
+            self::assertSelectorExists('.empty-state > .empty-icon + :is(h1, h2)', $name);
+            self::assertSelectorCount(1, '.empty-state .btn-primary, .empty-state > .btn:last-child', $name);
+            $this->saveSnapshot($name);
+        }
+    }
+
     /** Savings goals: empty list, form and its errors, list with a goal, dashboard card. */
     public function testGoalPagesRender(): void
     {
@@ -619,6 +635,7 @@ final class PageSnapshotTest extends FunctionalTestCase
         $this->assertHeadingsDoNotSkipLevels($name);
         $this->assertInOneLanguage($name);
         $this->assertCreationCanBeLeft($name);
+        $this->assertPasswordsCanBeShown($name);
         $directory = getenv('HTML_SNAPSHOT_DIR');
         if (!is_string($directory) || $directory === '') {
             return;
@@ -634,6 +651,7 @@ final class PageSnapshotTest extends FunctionalTestCase
     {
         $language = new PageLanguage(static::getContainer()->get(TranslatorInterface::class)->getCatalogue('en'));
         self::assertSame([], $language->foreignTexts($this->body(), self::NAMES), "$name, en français");
+        self::assertSame([], $language->loosePunctuation($this->body()), "$name : une ligne peut commencer par un signe de ponctuation");
         $request = $this->client->getInternalRequest();
         $token = $this->client->getCrawler()->filter('form.locale-form input[name="_csrf"]');
         // The answer to a form is only asked for again when it was refused: nothing was saved.
@@ -651,6 +669,21 @@ final class PageSnapshotTest extends FunctionalTestCase
         self::assertStringContainsString('<html lang="en"', $page, $name);
         self::assertSame([], $language->foreignTexts($page, self::NAMES), "$name, en anglais");
         $choose('fr');
+    }
+
+    /**
+     * Every password that a person types can be shown, to read it over (_password_toggle.html.twig); shown, it goes to no
+     * spelling service. Left out: the secrets of a server, pasted (sending of the e-mails, Stripe).
+     */
+    private function assertPasswordsCanBeShown(string $name): void
+    {
+        $page = new Crawler($this->body());
+        foreach ($page->filter('input[type="password"][autocomplete$="-password"]:not([id^="setting-"])') as $field) {
+            self::assertInstanceOf(\DOMElement::class, $field);
+            $id = $field->getAttribute('id');
+            self::assertCount(1, $page->filter(".password-field button.password-toggle[type=button][hidden][aria-pressed=false][aria-controls=\"$id\"]"), "$name, $id");
+            self::assertSame('false', $field->getAttribute('spellcheck'), "$name, $id");
+        }
     }
 
     /** Beside a button that creates something on a user's page, « Annuler » (_form_actions.html.twig); a file to import aside. */

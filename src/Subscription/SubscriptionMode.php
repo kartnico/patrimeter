@@ -94,6 +94,15 @@ final class SubscriptionMode
         return ActivationKey::read($this->value('SUBSCRIPTION_KEY'), $this->publicKey);
     }
 
+    /**
+     * Stripe collects the payments in its own name (Managed Payments, « Sold through Link »): VAT, disputes and refunds are
+     * then its business. The administrator remains the seller, with their terms, their identity and their mediator.
+     */
+    public function isManaged(): bool
+    {
+        return filter_var($this->value('STRIPE_MANAGED_PAYMENTS'), FILTER_VALIDATE_BOOL);
+    }
+
     /** Address of the instance (DEFAULT_URI), without scheme nor port: the one an activation key is made for. */
     public function host(): string
     {

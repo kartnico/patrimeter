@@ -15,6 +15,7 @@ use Patrimeter\Infrastructure\Persistence\AccountRepository;
 use Patrimeter\Infrastructure\Persistence\EntryReminderRepository;
 use Patrimeter\Infrastructure\Persistence\StatementRepository;
 use Patrimeter\Tests\Support\FunctionalTestCase;
+use Patrimeter\Tests\Support\ReadingBrowser;
 use Patrimeter\Tests\Support\TestUsers;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\HttpFoundation\Response;
@@ -317,7 +318,7 @@ final class ReminderTest extends FunctionalTestCase
         self::remind(self::owner(), 'date:10');
 
         self::assertSame(1, $reminders->sendDue());
-        $body = (string) self::lastEmail()->getTextBody();
+        $body = ReadingBrowser::plain((string) self::lastEmail()->getTextBody());
         self::assertStringContainsString('Série de saisies : 2 mois de suite.', $body);
         self::assertStringContainsString('En saisissant novembre 2026, votre série passe à 3 mois : une nouvelle étoile du défi « Mois de suite ».', $body);
         self::assertStringContainsString('ce n\'est pas un conseil en investissement', $body);
@@ -332,7 +333,7 @@ final class ReminderTest extends FunctionalTestCase
         self::remind(self::owner(), 'date:10', 'en');
 
         self::service(EntryReminders::class)->sendDue();
-        $body = (string) self::lastEmail()->getTextBody();
+        $body = ReadingBrowser::plain((string) self::lastEmail()->getTextBody());
         self::assertStringContainsString('Entry streak: 1 month in a row.', $body);
         self::assertStringContainsString('By entering November 2026, your streak goes up to 2 months; next star at 3 months in a row.', $body);
     }
@@ -344,7 +345,7 @@ final class ReminderTest extends FunctionalTestCase
         self::remind(self::owner(), 'date:10');
 
         self::service(EntryReminders::class)->sendDue();
-        $body = (string) self::lastEmail()->getTextBody();
+        $body = ReadingBrowser::plain((string) self::lastEmail()->getTextBody());
         self::assertStringNotContainsString('série', $body);
         self::assertStringNotContainsString('conseil en investissement', $body);
     }

@@ -1,15 +1,18 @@
 // Layout: no page of the application is wider than the screen, from a phone to a large computer screen, and the tiles of
 // the wealth summary stay inside their card. A block wider than the screen (the budget flows) scrolls in its own frame.
-import { expect, installsFromItsMenus, logIn, seededUser, test } from './support/helpers.mjs';
-import { brokenWords, coveredTexts, overflows } from './support/layout.mjs';
+import { expect, installsFromItsMenus, logIn, PASSWORD, seededUser, test } from './support/helpers.mjs';
+import { brokenWords, coveredTexts, cutChoices, overflows } from './support/layout.mjs';
 
 const PAGES = [
     '/',
     '/indicateurs',
     '/saisie',
     '/saisie/objectifs',
+    '/saisie/objectifs/nouveau',
     '/saisie/scenarios',
     '/saisie/scenarios/choix',
+    '/saisie/scenarios/nouveau',
+    '/saisie/scenarios/long-terme/nouveau',
     '/comptes',
     '/comptes/nouveau',
     '/comptes/nouveau?famille=objets',
@@ -20,11 +23,13 @@ const PAGES = [
     '/budget',
     '/budget/saisie',
     '/budget/foyer',
+    '/budget/carbure',
     '/simulation',
     '/simulation/credit',
     '/simulation/long-terme',
     '/defis',
     '/securite',
+    '/securite/connexion',
     '/securite/agents-ia',
     '/donnees',
     '/famille',
@@ -48,7 +53,9 @@ for (const [locale, user] of [
             // The top bar at its fullest, with the installation icon.
             await page.addInitScript(installsFromItsMenus);
             await logIn(page, seededUser(user));
-            for (const path of PAGES) {
+            await page.goto('/comptes');
+            const account = await page.locator('.ledger a[href^="/comptes/"]').first().getAttribute('href');
+            for (const path of [...PAGES, account]) {
                 await page.setViewportSize({ width: WIDTHS[0], height: 844 });
                 await page.goto(path);
                 await expect(page.locator('h1').first()).toBeVisible();
@@ -60,12 +67,33 @@ for (const [locale, user] of [
                         expect
                             .soft(await brokenWords(page.locator('main')), `mots coupés, ${path}, ${width} px`)
                             .toEqual([]);
+                        expect.soft(await cutChoices(page), `choix coupés, ${path}, ${width} px`).toEqual([]);
                     }
                 }
             }
         });
     });
 }
+
+test('connexion et sécurité : une fois l’identité confirmée, les sessions et le journal tiennent sur un téléphone', async ({
+    page,
+}) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await logIn(page, seededUser(18));
+    await page.goto('/securite/connexion');
+    await page.locator('#reauth_password').fill(PASSWORD);
+    await page.getByRole('button', { name: 'Confirmer mon identité' }).click();
+    await expect(page.getByRole('button', { name: 'Déconnecter mes autres sessions' })).toBeVisible();
+    for (const width of WIDTHS) {
+        await page.setViewportSize({ width, height: 900 });
+        expect.soft(await overflows(page), `${width} px`).toEqual([]);
+        // Nothing hidden on the side: on a narrow screen, a row is a block, each value beside its name.
+        const cut = await page
+            .locator('#sessions .table-scroll, #journal .table-scroll')
+            .evaluateAll((tables) => tables.filter((table) => table.scrollWidth > table.clientWidth + 1).length);
+        expect.soft(cut, `tableaux coupés, ${width} px`).toBe(0);
+    }
+});
 
 test('premier démarrage : les cinq étapes sur une ligne, aucun mot coupé, du petit téléphone à l’ordinateur', async ({
     page,

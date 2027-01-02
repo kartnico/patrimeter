@@ -112,7 +112,7 @@ final class CreditSimulationTest extends FunctionalTestCase
         self::assertSelectorNotExists('.sim-card[aria-current]');
         self::assertSelectorTextContains('#credit-outlook-title', 'Situation critique');
         self::assertSelectorTextContains('.sim-outlook p', "il manquerait 200\u{A0}€ chaque mois");
-        self::assertSelectorTextContains('.sim-results', 'Au-delà de 35 % des revenus');
+        self::assertSelectorTextContains('.sim-results', "Au-delà de 35\u{A0}% des revenus");
         self::assertSelectorTextContains('.sim-results table', 'Manque chaque mois');
         self::assertSame(['Besoins', 'Envies', 'Épargne', 'Disponible', 'Mensualité du crédit', 'Manque chaque mois'], $this->client->getCrawler()->filter('#credit-budget-title + .table-scroll tbody th')->each(static fn($row): string => $row->text()));
         self::assertInputValueSame('prix', '520 000');
@@ -129,8 +129,8 @@ final class CreditSimulationTest extends FunctionalTestCase
         self::assertResponseStatusCodeSame(Response::HTTP_UNPROCESSABLE_ENTITY);
         self::assertSelectorTextContains('#err-prix', "Indiquez un prix entre 100\u{A0}€ et 5\u{202F}000\u{202F}000\u{A0}€.");
         self::assertSelectorTextContains('#err-duree', 'Indiquez une durée de 1 à 360 mois.');
-        self::assertSelectorTextContains('#err-taux', 'Indiquez un taux de 0 à 20 %.');
-        self::assertSelectorTextContains('#err-valeur', 'Indiquez une évolution de -50 à +20 % par an, ou laissez le champ vide.');
+        self::assertSelectorTextContains('#err-taux', "Indiquez un taux de 0 à 20\u{A0}%.");
+        self::assertSelectorTextContains('#err-valeur', "Indiquez une évolution de -50 à +20\u{A0}% par an, ou laissez le champ vide.");
         self::assertSelectorExists('#credit-price[aria-invalid="true"][aria-describedby="err-prix"]');
         self::assertInputValueSame('taux', 'beaucoup');
         self::assertSelectorNotExists('#resultats');

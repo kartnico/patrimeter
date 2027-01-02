@@ -10,7 +10,6 @@ use Patrimeter\Infrastructure\Mail\AccountMailer;
 use Patrimeter\Infrastructure\Mail\MailDelivery;
 use Patrimeter\Security\Admin\AdminJournal;
 use Patrimeter\Subscription\SubscriptionMode;
-use Patrimeter\Subscription\Subscriptions;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\Request;
@@ -21,7 +20,8 @@ use function Symfony\Component\Translation\t;
 
 /**
  * Settings of the instance (InstanceSettings): one form per group; a value saved here overrides the environment from
- * the next request, and can go back to the environment's. The SMTP password is never shown: left empty, it is kept.
+ * the next request, and can go back to the environment's. The SMTP password is never shown: left empty, it is kept. The
+ * settings of the subscription mode have their own page (AdminSubscriptionController), and are never changed here.
  */
 final class AdminSettingsController extends AbstractController
 {
@@ -29,7 +29,6 @@ final class AdminSettingsController extends AbstractController
         private readonly InstanceSettings $settings,
         private readonly AdminJournal $journal,
         private readonly SubscriptionMode $subscriptionMode,
-        private readonly Subscriptions $subscriptions,
     ) {}
 
     #[Route('/admin/reglages', name: 'app_admin_settings', methods: ['GET'])]
@@ -95,10 +94,8 @@ final class AdminSettingsController extends AbstractController
     #[Route('/admin/reglages/retablir', name: 'app_admin_settings_restore_all', methods: ['POST'])]
     public function restoreAll(): Response
     {
-        $charged = $this->subscriptionMode->isActive();
-        $this->settings->restoreAll($this->journal);
-        $this->addFlash('success', t('Tous les réglages utilisent les valeurs du système.'));
-        $this->sayModeChange($charged);
+        $this->settings->restoreAll($this->journal, except: SubscriptionMode::SETTINGS);
+        $this->addFlash('success', t('Ces réglages utilisent de nouveau les valeurs du système.'));
 
         return $this->redirectToRoute('app_admin_settings', status: Response::HTTP_SEE_OTHER);
     }
@@ -106,16 +103,15 @@ final class AdminSettingsController extends AbstractController
     #[Route('/admin/reglages/{name}/environnement', name: 'app_admin_setting_restore', requirements: ['name' => '[A-Z_]{3,40}'], methods: ['POST'])]
     public function restore(string $name): Response
     {
-        if (!isset(InstanceSettings::DEFINITIONS[$name])) {
+        $group = InstanceSettings::DEFINITIONS[$name]['group'] ?? null;
+        if ($group === null || $group === SubscriptionMode::SETTINGS) {
             throw $this->createNotFoundException();
         }
-        $charged = $this->subscriptionMode->isActive();
         $this->settings->restore($name);
         $this->journal->record(AdminJournal::SETTING_RESET, $name);
         $this->addFlash('success', t('« %setting% » reprend la valeur de l\'environnement.', ['%setting%' => t(InstanceSettings::DEFINITIONS[$name]['label'])]));
-        $this->sayModeChange($charged);
 
-        return $this->redirectToRoute(InstanceSettings::DEFINITIONS[$name]['group'] === SubscriptionMode::SETTINGS ? 'app_admin_subscription' : 'app_admin_settings', status: Response::HTTP_SEE_OTHER);
+        return $this->redirectToRoute('app_admin_settings', status: Response::HTTP_SEE_OTHER);
     }
 
     #[Route('/admin/reglages/e-mail-de-test', name: 'app_admin_settings_test_email', methods: ['POST'])]
@@ -140,14 +136,6 @@ final class AdminSettingsController extends AbstractController
         }
 
         return $this->redirectToRoute('app_admin_settings', status: Response::HTTP_SEE_OTHER);
-    }
-
-    /** A restored value may start or stop the subscription mode. */
-    private function sayModeChange(bool $charged): void
-    {
-        foreach ($this->subscriptions->modeChanged($charged) as $message) {
-            $this->addFlash($message['type'], $message['message']);
-        }
     }
 
     private static function isOn(?string $value): bool

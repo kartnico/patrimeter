@@ -17,7 +17,7 @@
 {% if unlocked %}
 <section class="card admin-lock is-unlocked" aria-labelledby="admin-lock-title">
     <h2 id="admin-lock-title">{{ icon('lock') }} {{ 'Actions déverrouillées'|trans }}</h2>
-    <p>{{ 'Elles se verrouilleront de nouveau à %time%.'|trans({'%time%': unlocked_until|datetime_fr}) }}</p>
+    <p>{{ 'Elles se verrouilleront de nouveau le %time%.'|trans({'%time%': unlocked_until|datetime_fr}) }}</p>
     <form method="post" action="{{ path('app_admin_users_lock') }}">
         <input type="hidden" name="_csrf" value="{{ csrf_token('patrimeter') }}">
         <button type="submit" class="btn btn-small">{{ 'Verrouiller maintenant'|trans }}</button>

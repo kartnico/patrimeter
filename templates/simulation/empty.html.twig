@@ -14,7 +14,9 @@
 </div>
 
 <div class="card empty-state">
-    <p>{{ sim_credit ? 'Et si vous empruntiez ? La simulation part de votre budget : renseignez d\'abord votre foyer et le budget du mois.'|trans : 'Et si un revenu du foyer baissait ? La simulation part de votre budget : renseignez d\'abord votre foyer et le budget du mois.'|trans }}</p>
+    <span class="empty-icon">{{ icon(sim_credit ? 'percent' : 'simulation') }}</span>
+    <h2>{{ sim_credit ? 'Et si vous empruntiez ?'|trans : 'Et si un revenu du foyer baissait ?'|trans }}</h2>
+    <p>{{ 'La simulation part de votre budget : renseignez d\'abord votre foyer et le budget du mois.'|trans }}</p>
     <a class="btn btn-primary" href="{{ path('app_budget') }}">{{ 'Ouvrir le budget'|trans }}</a>
 </div>
 {% endblock %}

@@ -18,9 +18,9 @@ test.describe('sur un iPhone, avec Edge', () => {
         await menu(page).locator('summary').click();
         await expect(button(page)).toBeHidden();
         await expect(steps(page).getByRole('listitem')).toHaveText([
-            /^Touchez « Partager »/,
-            /^Touchez « Sur l'écran d'accueil »\. .+ « En voir plus »\.$/,
-            /« Ouvrir comme app web » activé, puis touchez « Ajouter »\.$/,
+            /^Touchez «\sPartager\s»/,
+            /^Touchez «\sSur l'écran d'accueil\s»\. .+ «\sEn voir plus\s»\.$/,
+            /«\sOuvrir comme app web\s» activé, puis touchez «\sAjouter\s»\.$/,
         ]);
         await page.keyboard.press('Escape');
         await expect(steps(page)).toBeHidden();

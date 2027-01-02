@@ -12,8 +12,16 @@
     <form method="post" action="{{ path('app_vault_unlock_submit') }}" class="form">
         <input type="hidden" name="_csrf" value="{{ csrf_token('patrimeter') }}">
         <label for="password">{{ 'Mot de passe'|trans }}</label>
-        <input type="password" id="password" name="password" autocomplete="current-password" required autofocus>
+        <div class="password-field">
+            <input type="password" spellcheck="false" id="password" name="password" autocomplete="current-password" required autofocus>
+            {{ include('_password_toggle.html.twig', {field: 'password'}, with_context = false) }}
+        </div>
         <button type="submit" class="btn btn-primary btn-block">{{ 'Déverrouiller'|trans }}</button>
+    </form>
+    {#- Another password is chosen from the sign-in page: the way out of this one. -#}
+    <form method="post" action="{{ path('app_logout') }}" class="login-alt">
+        <input type="hidden" name="_csrf" value="{{ csrf_token('patrimeter') }}">
+        {{ 'Mot de passe oublié ?'|trans }} <button type="submit" class="btn-link">{{ 'Revenir à la connexion'|trans }}</button>
     </form>
 </section>
 {% endblock %}

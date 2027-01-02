@@ -92,6 +92,7 @@ docker compose exec app patrimeter-console app:alert 'Essai'
 | `ADMIN_SHORTCUT` | `false` | raccourci vers l'administration dans le menu **Mon compte** de chaque utilisateur |
 | `SUBSCRIPTION_ENABLED` | `false` | [faire payer l'accès](abonnement.md) à l'instance |
 | `STRIPE_SECRET_KEY`, `SUBSCRIPTION_KEY` | vide | clé de votre compte Stripe, clé d'activation de ce mode |
+| `STRIPE_MANAGED_PAYMENTS` | `false` | `true` : Stripe [encaisse en son nom](abonnement.md#qui-encaisse) |
 | `SUBSCRIPTION_PRICE_MONTH`, `SUBSCRIPTION_PRICE_YEAR`, `SUBSCRIPTION_TRIAL_DAYS`, `SUBSCRIPTION_TERMS_URL` | vide | prix en euros, jours d'essai gratuit, adresse de vos conditions de vente ([leur texte](abonnement.md#4-vos-conditions-de-vente) se saisit dans l'administration) |
 | `UPDATE_CHECK_URL`, `UPDATE_CHECK_TOKEN` | vide | vérification quotidienne des nouvelles versions ([supervision](supervision.md)) |
 
@@ -110,14 +111,15 @@ Deux façons de régler Patrimeter, qui se combinent :
 | | Fichier d'environnement | Interface d'administration |
 |---|---|---|
 | Où | `.env.local` (Linux) ou `patrimeter.env` (Docker) | `/admin`, page **Réglages** ([Administration](administration.md)) |
-| Quels réglages | tous | envoi des e-mails (`SMTP_*`, `MAIL_FROM`, `ADMIN_EMAIL`), inscription et démonstration (`REGISTRATION_ENABLED`, `REGISTRATION_ALLOWED_DOMAINS`, `DEMO_MODE`), API et MCP (`API_ENABLED`, `MCP_ENABLED`, `MCP_ALLOWED_ORIGINS`), affichage (`GAMIFICATION`, `DOCUMENTATION_URL`, `DOCUMENTATION_ON_LOGIN`, `SHOW_VERSION`, `ADMIN_SHORTCUT`) ; abonnement (`STRIPE_SECRET_KEY`, `SUBSCRIPTION_*`), [sur sa propre page](abonnement.md) |
+| Quels réglages | tous | envoi des e-mails (`SMTP_*`, `MAIL_FROM`, `ADMIN_EMAIL`), inscription et démonstration (`REGISTRATION_ENABLED`, `REGISTRATION_ALLOWED_DOMAINS`, `DEMO_MODE`), API et MCP (`API_ENABLED`, `MCP_ENABLED`, `MCP_ALLOWED_ORIGINS`), affichage (`GAMIFICATION`, `DOCUMENTATION_URL`, `DOCUMENTATION_ON_LOGIN`, `SHOW_VERSION`, `ADMIN_SHORTCUT`) ; abonnement (`STRIPE_*`, `SUBSCRIPTION_*`), [sur sa propre page](abonnement.md) |
 | Prise en compte | au redémarrage du service ou du conteneur | dès la page suivante |
 | Priorité | valeur par défaut | **l'emporte** sur le fichier |
 
 Une valeur enregistrée dans l'administration est chiffrée dans la base et remplace celle du fichier. À côté de chaque
 champ, la page affiche la valeur du fichier, sauf pour un secret. **Rétablir la valeur système** retire une valeur
 enregistrée, et le fichier s'applique de nouveau ; **Rétablir les valeurs système**, en tête de page, les retire
-toutes, après confirmation. Si un champ est invalide, aucun réglage de son groupe n'est enregistré.
+toutes, sauf celles de l'abonnement, après confirmation. Si un champ est invalide, aucun réglage de son groupe n'est
+enregistré.
 
 **Envoi des e-mails** :
 

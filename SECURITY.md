@@ -112,8 +112,8 @@ type, la réussite, l'adresse IP, le navigateur et la date sont enregistrés, ja
   l'entropie est contrôlée.
 - **Mode abonnement** ([documentation](docs/abonnement.md)), désactivé par défaut : l'adresse e-mail de l'utilisateur
   part chez Stripe, où il paie ; ni son patrimoine ni sa carte ne passent de l'un à l'autre. La clé Stripe est chiffrée
-  dans la base et ne se réaffiche jamais : donnez-lui le moins de droits possible. Les demandes à Stripe sont limitées
-  pour chaque utilisateur.
+  dans la base et ne se réaffiche jamais : donnez-lui le moins de droits possible. L'ajouter, la remplacer ou la retirer
+  demande un code de l'application d'authentification. Les demandes à Stripe sont limitées pour chaque utilisateur.
 - **Sans HTTPS**, le mot de passe, le code et le cookie de session circulent en clair sur le
   réseau. Derrière un proxy inverse, le dernier tronçon jusqu'au serveur reste en HTTP : à réserver
   à un réseau de confiance, et à limiter à l'adresse du proxy (`allow` du vhost).

@@ -34,7 +34,7 @@ final class PropertyTest extends FunctionalTestCase
         self::assertSelectorExists('summary.account-toggle[data-current]');
         self::assertSelectorExists('nav.account-tabs a[href="/comptes"]');
         self::assertSelectorTextContains('nav.account-tabs a[href="/biens"][aria-current="page"]', 'Biens immobiliers');
-        self::assertSelectorExists('.tab-head a.btn-primary[href="/biens/nouveau"]');
+        self::assertSelectorExists('.empty-state a.btn-primary[href="/biens/nouveau"]');
 
         // A page under the tab (new property) keeps the tab current, without claiming to be its page.
         $this->client->request('GET', '/biens/nouveau');

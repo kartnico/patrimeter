@@ -175,7 +175,7 @@ test('rappel de saisie : chaque rythme ne montre que ses listes, et la page donn
     await form.getByRole('button', { name: 'Enregistrer' }).click();
     await expect(page.locator('.flash-success')).toContainText('un e-mail tous les jeudis, vers 20 h');
     await expect(page.locator('.reminder-next')).toHaveText(
-        /^Prochain rappel : jeudi \d{2}\/\d{2}\/\d{4}, vers 20 h\.$/,
+        /^Prochain rappel\s: jeudi \d{2}\/\d{2}\/\d{4}, vers 20 h\.$/,
     );
     await expect(form.getByRole('radio', { name: 'Chaque semaine' })).toBeChecked();
 });

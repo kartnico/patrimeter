@@ -282,6 +282,32 @@ describe('liste à saisie', () => {
     });
 });
 
+describe('password shown', () => {
+    test('shows what is typed, then hides it again when the form leaves', () => {
+        start(`<form><input type="password" id="password" value="ma phrase secrète">
+            <button type="button" class="password-toggle" aria-controls="password" aria-pressed="false" hidden></button></form>`);
+        const field = document.getElementById('password');
+        const button = document.querySelector('.password-toggle');
+        expect(button.hidden).toBe(false);
+
+        button.click();
+        expect(field.type).toBe('text');
+        expect(button.getAttribute('aria-pressed')).toBe('true');
+        expect(document.activeElement).toBe(field);
+        button.click();
+        expect(field.type).toBe('password');
+
+        button.click();
+        field.form.dispatchEvent(new Event('submit', { cancelable: true }));
+        expect(field.type).toBe('password');
+        expect(button.getAttribute('aria-pressed')).toBe('false');
+
+        button.click();
+        window.dispatchEvent(new Event('pagehide'));
+        expect(field.type).toBe('password');
+    });
+});
+
 describe('new password', () => {
     const page = (emailField = true) =>
         start(`<input id="email" value="anne@example.test">

@@ -288,7 +288,7 @@ final class MonthlyEntryTest extends FunctionalTestCase
     {
         $crawler = $this->client->request('GET', '/saisie?mois=2024-12');
 
-        self::assertSelectorTextContains('.empty-state', 'Aucun compte ouvert en décembre 2024.');
+        self::assertSelectorTextSame('.empty-state h2', 'Aucun compte ouvert en décembre 2024');
         self::assertSelectorTextContains('.empty-state', 'Copiez ci-dessous les soldes d\'un mois suivant');
         self::assertSame('2026-11', $crawler->filter('form.copy-form input[name="depuis"]')->attr('value'), 'mois courant proposé');
         self::assertSelectorNotExists('form.entry-form');

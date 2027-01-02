@@ -10,8 +10,9 @@
 {{ include('_entry_parts.html.twig') }}
 
 <section class="card empty-state" aria-labelledby="budget-empty-title">
+    <span class="empty-icon">{{ icon('budget') }}</span>
     <h2 id="budget-empty-title">{{ 'Pas encore de budget'|trans }}</h2>
-    <p>{{ 'Pas encore de budget. Décrivez d\'abord votre foyer (adultes et enfants) : des catégories de dépenses vous seront proposées, à adapter.'|trans }}</p>
-    <p class="actions"><a class="btn btn-primary" href="{{ path('app_budget') }}">{{ 'Créer mon foyer fiscal'|trans }}</a></p>
+    <p>{{ 'Décrivez d\'abord votre foyer (adultes et enfants) : des catégories de dépenses vous seront proposées, à adapter.'|trans }}</p>
+    <p class="actions actions-center"><a class="btn btn-primary" href="{{ path('app_budget') }}">{{ 'Créer mon foyer fiscal'|trans }}</a></p>
 </section>
 {% endblock %}

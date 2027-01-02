@@ -38,12 +38,32 @@ tard, en **mode production**.
 Rien d'autre à régler : Patrimeter prépare lui-même, chez Stripe, le portail où vos utilisateurs changent de carte et
 lisent leurs factures.
 
+### Qui encaisse ?
+
+À l'étape 2 de la page **Abonnement**, choisissez qui encaisse : vous, ou Stripe en son nom (*Managed Payments*).
+
+| | Vous | Stripe, en son nom |
+|---|---|---|
+| Page de paiement | votre nom public | Link, la marque de Stripe, et votre nom public |
+| Relevé bancaire | votre libellé | `LINK.COM*`, puis votre libellé |
+| TVA | à votre charge | prise sur vos prix, puis reversée par Stripe |
+| Litiges | à votre charge | traités par Stripe |
+| Remboursements | vous seul | vous ; ou Stripe, sans votre accord, pendant 60 jours |
+| Frais | ceux de Stripe | les mêmes, plus 3,5 % par paiement (en janvier 2027) |
+
+**Dans les deux cas, vous restez le vendeur** : le [contrat de Stripe](https://stripe.com/fr/legal/managed-payments)
+le précise. Vos conditions de vente, votre identité et votre médiateur de la consommation restent donc obligatoires.
+
+Stripe n'accepte pas tous les comptes ni tous les pays
+([conditions](https://docs.stripe.com/payments/managed-payments/eligibility)) : **Vérifier Stripe** vous le dit. Un
+changement vaut pour les prochains abonnés ; les autres gardent la formule de départ.
+
 ## 3. Essayer, sans payer
 
-1. Sur la page **Abonnement**, collez la clé de test, avec un code de votre application d'authentification : il protège
-   le compte qui reçoit les paiements. Fixez un prix par mois, par an ou les deux, cochez **Faire payer l'accès à cette
-   instance**, puis **Enregistrer**.
-2. Patrimeter essaie aussitôt Stripe : il ouvre puis referme une page de paiement, sans rien prélever, et prépare le
+1. Sur la page **Abonnement**, collez la clé de test, saisissez un code de votre application d'authentification, puis
+   **Enregistrer la clé**.
+2. Fixez un prix par mois, par an ou les deux, cochez **Faire payer l'accès à cette instance**, puis **Enregistrer**.
+   Patrimeter essaie aussitôt Stripe : il ouvre puis referme une page de paiement, sans rien prélever, et prépare le
    portail de vos utilisateurs. **Vérifier Stripe** recommence cet essai.
 3. Créez un compte d'essai et payez avec la carte `4242 4242 4242 4242`, une date future et un code quelconque.
 
@@ -53,7 +73,7 @@ Aucune clé d'activation n'est demandée avec une clé de test.
 
 Collez leur texte à l'étape 3 de la page **Abonnement**, sans mise en forme, en français et si possible en anglais. Vos
 utilisateurs les lisent et les acceptent avant de payer, puis les reçoivent en entier par e-mail : en France, un simple
-lien ne suffit pas.
+lien ne suffit pas. Elles restent à un clic de chaque page, en bas de l'écran.
 
 Elles disent au moins :
 
@@ -92,8 +112,8 @@ paiement, mais l'e-mail n'en donne que le lien.
 ## 5. Passer aux vrais paiements
 
 1. Activez votre compte Stripe et refaites les réglages du [§ 2](#2-regler-stripe) en mode production.
-2. Sur la page **Abonnement**, remplacez la clé Stripe, collez votre clé d'activation et vérifiez vos conditions de
-   vente.
+2. Sur la page **Abonnement**, collez la clé de production et un code, puis **Remplacer la clé**. Collez ensuite votre
+   clé d'activation et vérifiez vos conditions de vente.
 
 Les abonnements d'essai s'arrêtent là. Les comptes qui existent au premier démarrage du mode gardent un accès offert.
 
@@ -133,6 +153,8 @@ Un contrat ou un rappel de renouvellement qui n'a pas pu partir est retenté cha
 
 - **Suivre** : la page **Abonnement** compte les abonnés, les essais, les paiements en retard et les accès offerts.
 - **Offrir l'accès** à quelqu'un, ou le retirer : page **Utilisateurs**, menu **Actions**.
+- **Remplacer ou retirer la clé Stripe** : étape 1 de la page **Abonnement**, avec un code de votre application
+  d'authentification. Supprimez ensuite l'ancienne clé chez Stripe.
 - **Changer un prix** : il vaut pour les prochains abonnés. Les autres gardent le leur ; changez-le dans Stripe.
 - **Supprimer un compte** arrête son abonnement ; Stripe garde ses factures. Le **suspendre** ne l'arrête pas : faites-le
   dans Stripe.
